@@ -1,0 +1,21 @@
+<div class="stack">
+  @if (canApp()) {
+    <button matButton="filled" type="button" class="btn" data-initial-focus [disabled]="busy()" (click)="roll.emit()">
+      <mat-icon aria-hidden="true">casino</mat-icon>Rolar no app
+    </button>
+  }
+  @if (offerTyping()) {
+    <button matButton="outlined" type="button" class="btn" [attr.data-initial-focus]="canApp() ? null : ''" [disabled]="busy()" (click)="type.emit()">
+      Digitar o resultado
+    </button>
+  }
+  @if (skipsByRule()) {
+    <!-- The effect says when the save is not repeated: the app asks nothing about sight, the one who rolls does. -->
+    <button matButton="outlined" type="button" class="btn" [disabled]="busy()" (click)="skip.emit()">
+      Vejo quem conjurou: não rolar
+    </button>
+  }
+  <button matButton type="button" class="btn btn--link" [disabled]="busy()" (click)="hand.emit()">
+    Deixar o mestre rolar por mim
+  </button>
+</div>

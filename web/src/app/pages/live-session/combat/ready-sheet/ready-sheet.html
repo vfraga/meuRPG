@@ -80,6 +80,7 @@
             </div>
           </fieldset>
         }
+        <app-condition-picker [asks]="asksCondition()" [chosen]="conditionKey()" (pick)="conditionKey.set($event)" />
         <div class="field">
           <label class="field__label" for="ready-target">Em quem (opcional)</label>
           <select id="ready-target" class="field__control" [value]="targetId()" [disabled]="busy()" (change)="pickTarget($event)">

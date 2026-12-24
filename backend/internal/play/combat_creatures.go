@@ -6,8 +6,7 @@ import (
 	"fmt"
 	"math"
 	"slices"
-
-	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
+	"sync"
 
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
@@ -16,9 +15,12 @@ import (
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/copies"
+	"github.com/PuraFome/meuRPG/backend/internal/play/enchant"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/space"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
 // The character's creatures in a combat (MR-037). A creature is a
@@ -48,6 +50,15 @@ func sheetKey(c playdb.Combatant) string {
 // sheetOf reads the sheet a combat works a combatant from: its character's, or
 // a creature's stat block with what its spell lets it attack with.
 func (s *Service) sheetOf(ctx context.Context, tx pgx.Tx, campaignID string, c playdb.Combatant) (link.Sheet, error) {
+	sheet, err := s.bareSheetOf(ctx, tx, campaignID, c)
+	if err != nil || isCreature(c) {
+		return sheet, err
+	}
+	return s.enchanted(ctx, tx, c, sheet)
+}
+
+// bareSheetOf is sheetOf without the spells on the weapons: it reads no state of the combat.
+func (s *Service) bareSheetOf(ctx context.Context, tx pgx.Tx, campaignID string, c playdb.Combatant) (link.Sheet, error) {
 	if !isCreature(c) {
 		sheet, err := s.roster.CombatSheet(ctx, tx, campaignID, c.CharacterID)
 		// Mage Armor, cast outside the combat, gives the better of the two armor classes
@@ -86,6 +97,11 @@ func (s *Service) optionsOf(ctx context.Context, tx pgx.Tx, campaignID string, c
 		if opts, err = s.roster.CombatTurnOptions(ctx, tx, campaignID, c.CharacterID, turn); err != nil {
 			return nil, err
 		}
+		bonus, err := s.weaponBonusesOf(ctx, tx, c, "")
+		if err != nil {
+			return nil, err
+		}
+		enchant.ApplyOptions(opts, bonus)
 	} else {
 		var ok bool
 		var err error
@@ -172,35 +188,35 @@ func concentrationSpellOf(source, summonKey string) string {
 const squareNearRings = 4
 
 // squareNear finds the nearest free square to (col, row), within four squares,
-// where a creature appears next to its owner; false when there is none.
+// where a creature of one square appears next to its owner; false when there is none.
 func squareNear(e playdb.Encounter, all []playdb.Combatant, col, row int32) (int32, int32, bool) {
-	taken := func(c, r int32) bool {
-		return slices.ContainsFunc(all, func(o playdb.Combatant) bool {
-			return !o.Defeated && placed(o) && *o.GridCol == c && *o.GridRow == r
+	sq, ok := space.Near(grid.Square{Col: int(col), Row: int(row)}, squareNearRings, func(sq grid.Square) bool {
+		return inGrid(e, conv.Int32(sq.Col), conv.Int32(sq.Row)) && !slices.ContainsFunc(all, func(o playdb.Combatant) bool {
+			return !o.Defeated && placed(o) && spaceOf(all, o).Has(sq)
 		})
-	}
-	for ring := int32(1); ring <= squareNearRings; ring++ {
-		if c, r, ok := freeOnRing(e, col, row, ring, taken); ok {
-			return c, r, true
-		}
-	}
-	return 0, 0, false
+	})
+	return conv.Int32(sq.Col), conv.Int32(sq.Row), ok
 }
 
-// freeOnRing is the first free square, row by row, at exactly ring squares from
-// (col, row) and inside the grid.
-func freeOnRing(e playdb.Encounter, col, row, ring int32, taken func(c, r int32) bool) (int32, int32, bool) {
-	for dr := -ring; dr <= ring; dr++ {
-		for dc := -ring; dc <= ring; dc++ {
-			if max(dr, -dr, dc, -dc) != ring {
-				continue
-			}
-			if c, r := col+dc, row+dr; inGrid(e, c, r) && !taken(c, r) {
-				return c, r, true
-			}
+// appearBeside gives the row the nearest square around its owner where it has room, within four squares; it leaves the
+// row off the map when there is none.
+// The terrain is asked for by a big creature alone.
+func appearBeside(enc playdb.Encounter, all []playdb.Combatant, row *playdb.InsertCreatureCombatantParams, owner playdb.Combatant, ground func() (grid.Terrain, error)) error {
+	who := playdb.Combatant{Size: row.Size}
+	if spreadOf(all, who, true).Side == 1 {
+		if col, r, ok := squareNear(enc, all, *owner.GridCol, *owner.GridRow); ok {
+			row.GridCol, row.GridRow = &col, &r
 		}
+		return nil
 	}
-	return 0, 0, false
+	terrain, err := ground()
+	if err != nil {
+		return err
+	}
+	if sq, ok := space.Near(squareOfCombatant(owner), squareNearRings, func(sq grid.Square) bool { return roomAt(terrain, all, who, sq) }); ok {
+		row.GridCol, row.GridRow = new(conv.Int32(sq.Col)), new(conv.Int32(sq.Row))
+	}
+	return nil
 }
 
 // joinCreatures inserts the creatures as combatants of the combat c.enc, after
@@ -208,9 +224,9 @@ func freeOnRing(e playdb.Encounter, col, row, ring int32, taken func(c, r int32)
 // appears next to its owner's combatant when that is on the map. The
 // creatures of a group in rolls take that group's initiative (a casting in a
 // running combat, an undo); without one a creature has none yet and its owner's
-// player rolls it (a combat in SETUP). A creature of Conjurar Animais seeds
-// its owner's concentration when the owner has none. The caller saves the
-// order.
+// player rolls it (a combat in SETUP, or coming into a running fight).
+// A creature of Conjurar Animais seeds its owner's concentration when the owner has none.
+// The caller saves the order.
 func (s *Service) joinCreatures(ctx context.Context, c *combatTx, all []playdb.Combatant, creatures []link.Creature, rolls map[string]groupRoll) (_, added []playdb.Combatant, err error) {
 	all = slices.Clone(all)
 	taken := make(map[string]bool, len(all))
@@ -218,6 +234,7 @@ func (s *Service) joinCreatures(ctx context.Context, c *combatTx, all []playdb.C
 		taken[e.Label] = true
 	}
 	groupBonus := map[string]int32{} // one bonus for the group: the first creature of the casting's
+	ground := sync.OnceValues(func() (grid.Terrain, error) { return s.terrainOf(ctx, c.tx, c.session.CampaignID, c.enc) })
 	for _, cr := range creatures {
 		if len(all) >= maxCombatants {
 			break // a combat holds 40: the master leaves one out by dismissing
@@ -225,8 +242,8 @@ func (s *Service) joinCreatures(ctx context.Context, c *combatTx, all []playdb.C
 		row := creatureRow(c, cr, len(all), taken, groupBonus, rolls)
 		owner := ownerOf(all, cr)
 		if owner != nil && placed(*owner) {
-			if col, r, ok := squareNear(c.enc, all, *owner.GridCol, *owner.GridRow); ok {
-				row.GridCol, row.GridRow = &col, &r
+			if err := appearBeside(c.enc, all, &row, *owner, ground); err != nil {
+				return nil, nil, err
 			}
 		}
 		inserted, err := c.q.InsertCreatureCombatant(ctx, row)
@@ -443,15 +460,17 @@ func unseatRider(ctx context.Context, c *combatTx, cs []playdb.Combatant, mount 
 	return err
 }
 
-// discardDamageOf drops, inside the change's transaction, the damage still to roll or to
-// apply that names one of the combatants (as the attacker or as the target) before they
-// leave the combat, with a damage_discarded event for each as passing a turn over it
-// writes: the row goes with the combatant, and the log would keep an attack whose damage
-// never lands. cs are the combatants of the combat.
+// discardDamageOf drops, in the change's transaction, the damage still to roll or to apply that names one of those leaving (all of them
+// when the combat ends), with a damage_discarded event for each, as passing a turn over it writes: or the log would keep a damage
+// that never lands. cs are the combatants of the combat.
 func (s *Service) discardDamageOf(ctx context.Context, c *combatTx, cs, leaving []playdb.Combatant) error {
 	open, err := c.q.ListOpenPendingDamages(ctx, c.enc.ID)
 	if err != nil {
 		return fmt.Errorf("list the pending damage: %w", err)
+	}
+	attackers, err := withAttackers(ctx, c.q, c.enc.ID, cs, open...)
+	if err != nil {
+		return err
 	}
 	named := func(id string) bool {
 		return slices.ContainsFunc(leaving, func(o playdb.Combatant) bool { return o.ID == id })
@@ -463,7 +482,7 @@ func (s *Service) discardDamageOf(ctx context.Context, c *combatTx, cs, leaving 
 		if _, err := c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: p.ID, Status: pendingDiscarded, ResolvedAt: &c.now}); err != nil {
 			return fmt.Errorf("discard the pending damage: %w", err)
 		}
-		attacker, _ := findCombatant(cs, conv.OrZero(p.AttackerID), combatViewer{master: true})
+		attacker, _ := combatantByID(attackers, conv.OrZero(p.AttackerID))
 		target, _ := findCombatant(cs, p.TargetID, combatViewer{master: true})
 		if err := insertEvent(ctx, c, eventDamageDiscarded, &c.actorUserID, nil, actionEvent{
 			Round: c.enc.Round, Secret: secretOf(attacker, target), Actor: attacker.ID, Target: p.TargetID, Pending: p.ID, Key: p.AttackKey,
@@ -682,15 +701,6 @@ func summonOf(campaignID, characterID, spellKey, groupID string, slot int, chk l
 		sm.SummonKey, sm.OwnInitiative, sm.MaxLive, sm.ReplacesSame = spellKey, chk.TurnMode == rules.SummonTurnOwnInitiative, chk.MaxLive, chk.ReplacesSame
 	}
 	return sm
-}
-
-// summonSpecs are the creatures of a choice, with their names.
-func summonSpecs(made []link.SummonedForm, given []string) []link.CreatureSpec {
-	out := make([]link.CreatureSpec, len(made))
-	for i, m := range made {
-		out[i] = link.CreatureSpec{MonsterKey: m.MonsterKey, Name: given[i], Attack: m.Attack, CreatureType: m.CreatureType, Mount: m.Mount, MinInt: m.MinInt}
-	}
-	return out
 }
 
 // checkSummonChoice asks the roster whether the character may cast the spell

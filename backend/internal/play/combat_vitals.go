@@ -112,7 +112,7 @@ func slotAdjustment(now *playv1.CharacterVitals, slot slotRef, delta int32) (req
 		if p == nil || p.GetSlotLevel() != slot.Level {
 			return nil, "pact slot", nil
 		}
-		used, ok := slotUsedAfter(p.GetUsed(), p.GetTotal(), delta)
+		used, ok := vitalsdiff.SlotUsedAfter(p.GetUsed(), p.GetTotal(), delta)
 		if !ok {
 			return nil, "", errNoSlot(slot)
 		}
@@ -123,24 +123,11 @@ func slotAdjustment(now *playv1.CharacterVitals, slot slotRef, delta int32) (req
 		return nil, "spell slot", nil
 	}
 	u := now.GetSpellSlots()[i]
-	used, ok := slotUsedAfter(u.GetUsed(), u.GetTotal(), delta)
+	used, ok := vitalsdiff.SlotUsedAfter(u.GetUsed(), u.GetTotal(), delta)
 	if !ok {
 		return nil, "", errNoSlot(slot)
 	}
 	return &playv1.AdjustCharacterVitalsRequest{SpellSlotsUsed: []*playv1.SpellSlotsUsed{{Level: slot.Level, Used: used}}}, "", nil
-}
-
-// slotUsedAfter is the count of used slots after a spend or a give-back; false when a spend
-// finds none free. A give-back above the total is cut to it, and never goes below 0.
-func slotUsedAfter(current, total, delta int32) (int32, bool) {
-	used := current + delta
-	if used > total {
-		if delta >= 0 {
-			return 0, false
-		}
-		used = total
-	}
-	return max(used, 0), true
 }
 
 // lostOnGiveBack answers a spend that finds nothing to spend: for a spend, the

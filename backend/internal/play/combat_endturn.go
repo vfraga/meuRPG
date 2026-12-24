@@ -264,12 +264,9 @@ func (s *Service) dropPendingDamageOnEnd(ctx context.Context, c *combatTx, m aut
 	if err != nil {
 		return dropped, err
 	}
-	if !v.master {
-		// A damage on a creature the player does not see is the master's to roll (an
-		// area spell hit a hidden creature): it does not hold their turn, and no
-		// refusal says it exists (RN-10).
-		dropped = slices.DeleteFunc(dropped, func(p playdb.PendingDamage) bool { return !pendingVisible(p, cs, v) })
-	}
+	// A damage on a creature the viewer does not see is not theirs to roll (hidden from a player, RN-10; dismissed, for the
+	// master too): it holds nothing, and its row stays, so the undo of the dismissal brings it back.
+	dropped = slices.DeleteFunc(dropped, func(p playdb.PendingDamage) bool { return !pendingVisible(p, cs, v) })
 	if len(dropped) == 0 {
 		return dropped, nil
 	}

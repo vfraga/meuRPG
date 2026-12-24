@@ -15,6 +15,7 @@ import {
   concentrationTitle,
   effectSaveAbility,
   effectSaveBonus,
+  effectSaveByRule,
   effectSaveMode,
   effectSavePairHint,
   effectSaveRule,
@@ -55,6 +56,7 @@ export abstract class ReactionQueueWords {
   protected readonly effectSaveRule = effectSaveRule;
   protected readonly effectSaveWho = effectSaveWho;
   protected readonly effectSaveBonus = effectSaveBonus;
+  protected readonly effectSaveByRule = effectSaveByRule;
   protected readonly effectSaveSkippable = effectSaveSkippable;
   protected readonly rebukeTitle = rebukeTitle;
   protected readonly rebukeAggressor = rebukeAggressor;

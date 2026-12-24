@@ -130,6 +130,7 @@ Nothing is sent before its last button, and "Voltar" shows the first step again 
 The bonus, the mode and its reason come from the readier's turn options: a weapon or cantrip from `attack_targets`, a levelled spell from its entry in `spell_targets`.
 The step marks the window with `busy` `DICE` and begins the one wait of 120 s; a second device of the player reads "Você está rolando em outro aparelho.".
 A release with no roll (darts, a saving throw, a move) is answered from the first step.
+When the cast of such a release left a damage for the readier to roll, the sheet goes to the result and asks it there, also after a wait for other reactions; with nothing left to roll it closes.
 After the answer the same sheet shows the result (`attackRoll` or the cast) and asks the damage of each hit (`RollDamage`).
 A held question (Lucky, the Inspiration die) is asked in the sheet first, and the result comes after it.
 
@@ -203,6 +204,14 @@ They still see the readier's earlier concentration end: its `concentration_spell
 A hidden readier's window and lines are the master's alone.
 `internal/leaktest` (`ready_test.go`, `ready_fire_test.go`, `ready_spell_test.go`) checks each of these with canaries and positive controls.
 
+## The damage of a readied hit
+
+The damage of a readied attack, with a weapon or a spell, is rolled at once, off the readier's turn.
+The readier's player rolls it, or the master does, on anyone's turn.
+In the web app the sheet that released the attack or spell asks for that damage in place, on the player's window or in the master's row; no other sheet opens by itself, and one closed without a roll leaves the notice.
+It holds only its own roller's turn, also at 0 hit points and for a character marked dead from its page (a confirmed death leaves the turn order, with no turn to hold, and its damage can still be rolled), the master can always settle it for an absent player, and a damage on a creature the player does not see, or on one that a concentration took out of the fight (for the master too), holds nothing.
+A discarded one reads "N de dano descartado", or "o dano foi descartado" when it was never rolled.
+
 ## Readied spells
 
 A readied spell is cast at Ready and released by the trigger (SRD 5.1, "Ready").
@@ -269,6 +278,7 @@ The cast waits for the windows any cast opens (Counterspell), with the READIED w
 A spell attack's d20 held for a die waits the same way, and the master's window reads `answer_now` false.
 A countered release is the use: the row is `fired`, the reaction spent, the concentration ended and the slot lost.
 A refused release spends nothing and the window stays open.
+When a d20 kept for a question is refused for good (not only because the target is out of sight), the question ends too and the Inspiração comes back (see [held rolls](held-rolls.md#a-rerun-that-fails)).
 The readier's player sets the mark on entering the map (`MarkReactionRolling`) and clears it on going back (the same call with `clear`).
 The first set, or the master's call, starts one wait of 120 s, and no later set, clear or call restarts it.
 The master's call on an open READIED window of a player's character, without `clear`, only begins that wait; one already begun writes nothing and tells nothing.
@@ -314,9 +324,9 @@ The slot stays spent in every case.
 The held spell's key and name, its level (`slot_level`) and that it is a spell are the master's and the readier's player's (RN-10).
 `Combatant.concentration_spell` carries the held key for them and nothing for the others (`heldSpellView`).
 The `ACTION_READIED` line carries the slot (`spell.slot`) for them alone.
-The end of the previous concentration (`concentration_ended_key`) is public on that line, as on a cast line.
+That line says the previous concentration ended (`concentration_ended`); `concentration_ended_key` is the master's and the readier's player's on it.
 The concentration save of a held spell is the master's and the owner's: its window, its result and its line name the held spell (`HeldSpell` on the trigger, `Held` on the event).
-Another player reads none of it: no window, no line, and the wait reads "Esperando o mestre", never the readier's Constitution save.
+Another player reads none of it: no window, no line, and never the readier's Constitution save; a wait for it, where `tellsWait` puts it in their line, reads "Esperando o mestre".
 A line whose held spell is unknown names it "a magia preparada".
 The targets the held spell lists leave out an NPC the player does not see, and an answer that picks one is refused as one that picks an id that is nowhere.
 Another player's answer to the window, with targets or without, is denied as an answer to a window that does not exist.

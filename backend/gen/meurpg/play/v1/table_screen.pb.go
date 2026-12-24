@@ -1213,9 +1213,12 @@ type TvCombatant struct {
 	// True when it is this combatant's turn.
 	OnTurn bool `protobuf:"varint,4,opt,name=on_turn,json=onTurn,proto3" json:"on_turn,omitempty"`
 	// True for a player character.
-	IsPlayer      bool `protobuf:"varint,5,opt,name=is_player,json=isPlayer,proto3" json:"is_player,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	IsPlayer bool `protobuf:"varint,5,opt,name=is_player,json=isPlayer,proto3" json:"is_player,omitempty"`
+	// True for a player character, or a creature of one, that has no initiative yet in a running combat: the same ones the players' order says it of.
+	// An NPC of the master reads false with an initiative and without one. `state` says what it always says.
+	AwaitsInitiative bool `protobuf:"varint,6,opt,name=awaits_initiative,json=awaitsInitiative,proto3" json:"awaits_initiative,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *TvCombatant) Reset() {
@@ -1279,6 +1282,13 @@ func (x *TvCombatant) GetOnTurn() bool {
 func (x *TvCombatant) GetIsPlayer() bool {
 	if x != nil {
 		return x.IsPlayer
+	}
+	return false
+}
+
+func (x *TvCombatant) GetAwaitsInitiative() bool {
+	if x != nil {
+		return x.AwaitsInitiative
 	}
 	return false
 }
@@ -1872,13 +1882,14 @@ const file_meurpg_play_v1_table_screen_proto_rawDesc = "" +
 	"\x05order\x18\x02 \x03(\v2\x1b.meurpg.play.v1.TvCombatantR\x05order\x12!\n" +
 	"\fmasters_turn\x18\x03 \x01(\bR\vmastersTurn\x12\x10\n" +
 	"\x03log\x18\x04 \x03(\tR\x03log\x12'\n" +
-	"\x03map\x18\x05 \x01(\v2\x15.meurpg.play.v1.TvMapR\x03map\"\xa0\x01\n" +
+	"\x03map\x18\x05 \x01(\v2\x15.meurpg.play.v1.TvMapR\x03map\"\xcd\x01\n" +
 	"\vTvCombatant\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
 	"\ainitial\x18\x02 \x01(\tR\ainitial\x12-\n" +
 	"\x05state\x18\x03 \x01(\x0e2\x17.meurpg.play.v1.TvStateR\x05state\x12\x17\n" +
 	"\aon_turn\x18\x04 \x01(\bR\x06onTurn\x12\x1b\n" +
-	"\tis_player\x18\x05 \x01(\bR\bisPlayer\"f\n" +
+	"\tis_player\x18\x05 \x01(\bR\bisPlayer\x12+\n" +
+	"\x11awaits_initiative\x18\x06 \x01(\bR\x10awaitsInitiative\"f\n" +
 	"\x06TvRoll\x12\x10\n" +
 	"\x03who\x18\x01 \x01(\tR\x03who\x12\x1e\n" +
 	"\n" +

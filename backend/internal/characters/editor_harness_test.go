@@ -379,3 +379,7 @@ func editorClone(sheet *charactersv1.CharacterSheet, edit func(f *charactersv1.F
 func (*gearHostSpy) SettlingSight(ctx context.Context, _ string, run func(context.Context) error) error {
 	return run(ctx)
 }
+
+func (*gearHostSpy) SettleCombatOf(context.Context, pgx.Tx, string, string, string, time.Time, sessiontell.Tell) error {
+	return nil
+}

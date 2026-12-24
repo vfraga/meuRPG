@@ -132,6 +132,8 @@ func TestAnAttackQuestionWaitsWhileTheAttackCanBeMade(t *testing.T) {
 		{"the roller cannot act", w, "r", attack(nil), with("r", Fighter{CannotAct: true}), false},
 		{"a reaction of one that cannot act", w, "r", reaction, with("r", Fighter{CannotAct: true}), true},
 		{"a reaction of one that is down", w, "r", reaction, with("r", Fighter{Down: true}), false},
+		{"a free reaction whose roller is on turn", w, "r", reaction, nil, false},
+		{"a free reaction whose roller is off the turn", w, "o", reaction, nil, true},
 		{"the roller is defeated", w, "d", attack(nil), nil, false},
 		{"the roller left", w, "x", attack(nil), nil, false},
 		{"its offer waits", w, "r", offered, nil, true},

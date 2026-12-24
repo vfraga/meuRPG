@@ -5,7 +5,7 @@ import { MatMenuModule } from '@angular/material/menu';
 
 import { FavorState, favorHoldsText } from '../../../core/play/favor-state';
 import { FavorChip } from '../../../shared/favor-chip/favor-chip';
-import { aidTagForMaster } from '../../../core/combat/combat-effects';
+import { aidTagForMaster, armorClassNow } from '../../../core/combat/combat-effects';
 import { Nudger } from '../../../core/combat/nudger';
 import { CombatantToken } from '../../../shared/combatant-token/combatant-token';
 import { PartyMemberInfoVm, VitalsVm } from '../../../core/play/live-session.types';
@@ -63,12 +63,26 @@ export class PartyPanel {
     return this.conditions().get(characterId) ?? [];
   }
 
+  /**
+   * "CA 15 (efeito)", the base an effect gives; "CA mínima 16 (efeito)" when a floor is above it (the panel does not
+   * know the sheet's armor class, which may be higher still). Empty without either.
+   */
+  protected armorTag(v: VitalsVm): string {
+    const base = v.armorClassBase ?? 0;
+    const min = v.armorClassMin ?? 0;
+    const shown = armorClassNow(base, 0, min);
+    if (shown <= 0) {
+      return '';
+    }
+    return `CA ${min > base ? 'mínima ' : ''}${shown} (efeito)`;
+  }
+
   /** The tags under the bar: the temporary HP, what Ajuda adds, an armor an effect gives, a beast's shape and the low-HP word. */
   protected hasTags(v: VitalsVm): boolean {
     return (
       v.hitPointsTemporary > 0 ||
       (v.hitPointsMaxBonus ?? 0) > 0 ||
-      (v.armorClassBase ?? 0) > 0 ||
+      this.armorTag(v) !== '' ||
       !!v.wildShape ||
       this.hpState(v) !== null
     );

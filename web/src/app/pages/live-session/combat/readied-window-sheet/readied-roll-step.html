@@ -6,12 +6,15 @@
   @if (canApp() && !typing()) {
     <p class="title">{{ title() }}</p>
   }
+  @for (d of met(); track d.id) {
+    <app-duplicates-notice [id]="noteId + '-' + d.id" [label]="d.label" [count]="d.count" [from]="d.from" />
+  }
   @if (master() && !typing()) {
     <div class="ways">
-      <button matButton="outlined" type="button" [disabled]="busy()" (click)="app.emit()">
+      <button matButton="outlined" type="button" [attr.aria-describedby]="noteIds() || null" [disabled]="busy()" (click)="app.emit()">
         <mat-icon aria-hidden="true">casino</mat-icon>Rolar no app
       </button>
-      <button matButton="outlined" type="button" [disabled]="busy()" (click)="typeForMaster()">
+      <button matButton="outlined" type="button" [attr.aria-describedby]="noteIds() || null" [disabled]="busy()" (click)="typeForMaster()">
         Digitar por {{ master() }}
       </button>
       @if (ownBack()) {
@@ -24,6 +27,15 @@
     <app-source-rows [sources]="rl.sources" [label]="modeLabel()" />
     @if (modeNote()) {
       <p class="mr-hint" role="status">{{ modeNote() }}</p>
+    }
+    @if (imagesFields().length && (typing() || !canApp())) {
+      <app-extra-dice
+        data-duplicate
+        legend="d20 dos reflexos"
+        [describedBy]="noteIds()"
+        [fields]="imagesFields()"
+        [(faces)]="imagesFaces"
+      />
     }
     @if (hasExtras() && (typing() || !canApp())) {
       <app-extra-dice [fields]="extra().fields()" [(faces)]="extra().faces" />
@@ -41,7 +53,9 @@
         [modifier]="rl.bonus"
         [typedFormula]="hasExtras() ? typedFormula : null"
         [confirmTotal]="hasExtras()"
-        [waiting]="extrasPending()"
+        [waiting]="waits()"
+        [describedBy]="noteIds()"
+        [leadIn]="leadIn()"
         [busy]="busy()"
         [sticky]="!master()"
         [typeOutlined]="true"
@@ -63,7 +77,9 @@
         [preferApp]="preferApp()"
         [combine]="rl.combine"
         [modifier]="pairModifier()"
-        [waiting]="extrasPending()"
+        [waiting]="waits()"
+        [describedBy]="noteIds()"
+        [leadIn]="leadIn()"
         [totalNote]="master() ? '' : rl.totalNote"
         [outlined]="!!master()"
         [appLabel]="master() ? 'Rolar no app' : 'Rolar 2d20 no app'"
@@ -85,6 +101,7 @@
         [canType]="canType()"
         [preferApp]="preferApp()"
         [label]="'Role o d20 de cada raio para ' + rl.name"
+        [describedBy]="noteIds()"
         [busy]="busy()"
         backLabel="Voltar"
         [(typing)]="typing"

@@ -49,7 +49,7 @@ func (f *castFlow) checkTeleport(context.Context) error {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOT_PLACED, "the caster is not on the map yet")
 	}
 	to := grid.Square{Col: int(dest.GetCol()), Row: int(dest.GetRow())}
-	over := grid.RangeFt(squareOfCombatant(f.caster), to) - landing.ReachFt[f.call.spellKey]
+	over := grid.RangeFt(spaceOf(coverPool(f.cs, f.v), f.caster).Nearest(to), to) - landing.ReachFt[f.call.spellKey] // from the space held (RN-10)
 	if err := f.squareFree(to, over > 0 && !f.v.mayGoPast()); err != nil {
 		return err
 	}
@@ -72,23 +72,26 @@ func (f *castFlow) requireDestination(teleports bool) error {
 	return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_DESTINATION_REQUIRED, "pick the square to teleport to")
 }
 
-// squareFree judges the square by the one rule of play/landing: an error refuses the cast before anything is
-// spent; a cast that fails is noted in f.Miss. far says the reach holds the caster: the master is warned of it instead.
+// squareFree judges the caster's whole space from the square by the one rule of play/landing: an error refuses the cast
+// before anything is spent; a cast that fails is noted in f.Miss. far says the reach holds the caster: the master is
+// warned of it instead.
 func (f *castFlow) squareFree(to grid.Square, far bool) error {
+	// The caster's own size, and no mount of its own: a rider lands without it, so the mount's squares are taken for it.
+	s := grid.SpaceOf(to, sizeToGrid[sizeKey(f.caster.Size)])
 	alone := f.caster
-	alone.MountedOnID = nil // a rider lands without its mount, so the mount's square is taken for it
-	facts := landing.Facts{
+	alone.MountedOnID = nil
+	solid := func(t grid.Terrain) bool {
+		return slices.ContainsFunc(s.Squares(), func(sq grid.Square) bool {
+			return t.Walls.Has(sq) || s.Side > 1 && t.Grid.Contains(sq) && !t.Standable(sq) // one square lands on a column or a shut door too
+		})
+	}
+	refused, why := landing.Judge(landing.Facts{
 		Master: f.v.master, Accepted: f.c.replay != nil,
-		Far:    far,
-		Unseen: f.v.sight != nil && !f.v.sight.sight.Sees(f.v.userID, to),
-		Wall:   f.terrain.Walls.Has(to), KnownWall: planOn(f.v, f.terrain, f.known).Walls.Has(to),
-	}
-	for _, o := range f.cs { // a hidden creature stands there too
-		if o.ID != f.caster.ID && !samePair(o, alone) && !o.Defeated && placed(o) && squareOfCombatant(o) == to {
-			facts.Taken, facts.SeenTaken = true, facts.SeenTaken || f.v.sees(o)
-		}
-	}
-	refused, why := landing.Judge(facts)
+		Far: far, OffMap: len(s.On(f.terrain.Grid)) < len(s.Squares()),
+		Unseen: f.v.sight != nil && slices.ContainsFunc(s.Squares(), func(sq grid.Square) bool { return !f.v.sight.sight.Sees(f.v.userID, sq) }),
+		Wall:   solid(f.terrain), KnownWall: solid(planOn(f.v, f.terrain, f.known)),
+		Taken: squareTaken(f.cs, alone, s), SeenTaken: squareTaken(coverPool(f.cs, f.v), alone, s), // a hidden creature stands there too
+	})
 	switch {
 	case !refused:
 		f.Miss = landing.MissOf(why)
@@ -109,6 +112,8 @@ func (f *castFlow) teleport(ctx context.Context) error {
 		return nil
 	}
 	col, row := clamp32(f.landing.Col, 0, math.MaxInt32), clamp32(f.landing.Row, 0, math.MaxInt32)
+	was := spaceOf(f.cs, f.caster) // a rider's is its mount's, until it leaves the saddle
+	inAir := carrierOf(f.cs, f.caster).Airborne
 	mount, err := f.leaveMount(ctx, col, row)
 	if err != nil {
 		return err
@@ -122,10 +127,18 @@ func (f *castFlow) teleport(ctx context.Context) error {
 	f.out.made.Teleport = &teleportEvent{From: moveStateIn(f.cs, f.caster), Col: col, Row: row, Mount: mount}
 	moved := f.caster
 	moved.GridCol, moved.GridRow, moved.CoverMark = &col, &row, "none"
-	f.landed = &moved
+	landed := []playdb.Combatant{moved}
+	if err := f.refreshedConditions(ctx, landed); err != nil { // the trap on the landing square writes them back
+		return err
+	}
+	f.landed = &landed[0]
 	from := squareOfCombatant(f.caster)
 	// The landing comes into the areas spells keep on the map as a step does (zones_hooks.go).
-	return f.s.zonesAfterSteps(ctx, f.c, zoneStep{Who: f.caster.ID, From: &from, Path: []grid.Square{*f.landing}})
+	step := zoneStep{Who: f.caster.ID, From: &from, Path: []grid.Square{*f.landing}, Was: &was}
+	if inAir && mount != "" { // off a mount in the air the teleport sets the rider down: it comes down on the square
+		step.Lands = f.landing
+	}
+	return f.s.zonesAfterSteps(ctx, f.c, step)
 }
 
 // leaveMount takes a rider that teleports off its mount and answers the mount's ID, "" for a caster on foot. The rider spends
@@ -207,23 +220,21 @@ func (f *castFlow) fireTrapOnLanding(ctx context.Context, made actionEvent) (any
 	if f.landed == nil {
 		return made, nil
 	}
-	th, err := f.s.newTrapHook(ctx, f.c.tx, f.m.CampaignID, f.c.enc, f.caster)
+	th, err := f.s.newTrapHook(ctx, f.c.tx, f.m.CampaignID, f.c.enc, f.cs, f.caster)
 	if err != nil {
 		return nil, err
 	}
 	th.landed(*f.landing)
-	ev, err := th.fire(ctx, f.c, f.cs, *f.landed)
-	if err != nil || ev == nil {
+	if kept, ok := f.c.keepRules(made).(actionEvent); ok { // the firing writes the cast's own event, with the rules it went past
+		made = kept
+	}
+	own, err := th.fireAll(ctx, f.c, eventSpellCast, made, f.cs, *f.landed)
+	if err != nil || own.Trap == nil {
 		return made, err
 	}
-	if err := insertEvent(ctx, f.c, eventSpellCast, &f.c.actorUserID, nil, f.c.keepRules(made)); err != nil {
-		return nil, err
-	}
 	f.c.warn = rulewarn.Collector{} // the rules are on the cast's own event: the trap's line has none
-	th.fired = ev
 	f.out.hook = th
-	f.c.kind = eventTrapTriggered
-	f.out.made.Trap = ev
+	f.out.made.Trap = own.Trap
 	return f.out.made, nil
 }
 
@@ -258,5 +269,5 @@ func (s *Service) publishTeleport(ctx context.Context, campaignID string, d *enc
 	}
 	s.positionChanged(ctx, campaignID, d.enc, moved, squareOfState(ev.Teleport.From))
 	s.publishRideAlong(ctx, campaignID, d, moved, squareOfState(ev.Teleport.From))
-	s.noticeAfterMove(ctx, campaignID, d.enc, moved) // a trap near where the caster landed may be noticed, as after a move
+	s.noticeAfterMove(ctx, campaignID, d.enc, d.cs, moved) // a trap near where the caster landed may be noticed, as after a move
 }

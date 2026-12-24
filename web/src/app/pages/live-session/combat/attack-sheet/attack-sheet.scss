@@ -252,6 +252,17 @@
   margin-top: 4px;
 }
 
+// "2 reflexos" (Reflexos) beside the state of a row, and under the chosen target.
+.target__sub app-duplicates-label {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.chosen__dup {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
 .sheet__note[hidden] {
   display: none;
 }

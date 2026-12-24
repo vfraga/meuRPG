@@ -306,6 +306,18 @@
   --mat-button-outlined-outline-color: var(--mr-control-line);
 }
 
+.pill--neutral {
+  border: 1px solid var(--mr-ink);
+  background: var(--mr-surface);
+  color: var(--mr-ink);
+}
+
+// The duplicates' lines of the result (Reflexos).
+.res__line {
+  font-size: var(--mr-font-16);
+  line-height: 22px;
+}
+
 // The gavel of a target out of the rules stands at the end of its option, in the warning ink.
 .aim__gavel {
   order: 1;

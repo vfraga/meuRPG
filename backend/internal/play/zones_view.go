@@ -4,10 +4,10 @@ import (
 	"math"
 	"slices"
 
-	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
-
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/space"
 	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
@@ -36,7 +36,7 @@ func (d *encounterData) zonesView(v combatViewer, names func(string) string) []*
 				continue
 			}
 		}
-		view.OccupantIds = z.occupantsFor(d.cs, v)
+		view.OccupantIds = z.occupantsFor(boardOf(d.enc), d.cs, v)
 		out = append(out, view)
 	}
 	return out
@@ -50,7 +50,10 @@ func (z *zone) onlySeen(view *playv1.SpellZone, v combatViewer) bool {
 		return true
 	}
 	seen := func(sq grid.Square) bool { return v.sight.sight.Sees(v.userID, sq) }
-	own := func(sq grid.Square) bool { return seen(sq) || z.faces(sq, seen) }
+	// The edge of a zone that blocks sight is read too; the squares behind it are not.
+	own := func(sq grid.Square) bool {
+		return seen(sq) || (z.def.Sight != zonedef.SightNone && space.Faces(sq, z.has, seen))
+	}
 	kept := slices.DeleteFunc(slices.Clone(z.squares), func(sq grid.Square) bool { return !own(sq) })
 	if len(kept) == 0 {
 		return false
@@ -69,28 +72,12 @@ func (z *zone) onlySeen(view *playv1.SpellZone, v combatViewer) bool {
 	return true
 }
 
-// faces says whether the square of a zone that blocks sight faces the viewer: it touches a square they see now. The
-// fog never counts such a square as seen, since nothing past the edge of the cloud or the wall shows, but the edge
-// itself does. The squares behind it are not read.
-func (z *zone) faces(sq grid.Square, seen func(grid.Square) bool) bool {
-	if z.def.Sight == zonedef.SightNone || !z.has(sq) {
-		return false
-	}
-	for dr := -1; dr <= 1; dr++ {
-		for dc := -1; dc <= 1; dc++ {
-			if near := (grid.Square{Col: sq.Col + dc, Row: sq.Row + dr}); near != sq && !z.has(near) && seen(near) {
-				return true
-			}
-		}
-	}
-	return false
-}
-
-// occupantsFor are the creatures standing in the area now that the viewer sees.
-func (z *zone) occupantsFor(cs []playdb.Combatant, v combatViewer) []string {
+// occupantsFor are the creatures inside the area now, as the zone asks it (holds), that the viewer sees.
+func (z *zone) occupantsFor(board grid.Grid, cs []playdb.Combatant, v combatViewer) []string {
 	var out []string
-	for _, o := range cs {
-		if placed(o) && !o.Defeated && v.sees(o) && z.has(squareOfCombatant(o)) {
+	pool := coverPool(cs, v) // a rider whose mount the viewer does not see is its own square (RN-10)
+	for _, o := range pool {
+		if !o.Defeated && z.holds(board, pool, o) {
 			out = append(out, o.ID)
 		}
 	}
@@ -108,7 +95,7 @@ func (z *zone) view(owner playdb.Combatant, round int32, names func(string) stri
 		Id: z.row.ID, SpellKey: z.row.SpellKey, OwnerCombatantId: owner.ID, OwnerLabel: owner.Label,
 		Shape: apiwords.Shape(shape), SizeFt: clamp32(size, 0, math.MaxInt32),
 		Origin: originProto(z.origin()), Squares: squaresProto(z.squares),
-		Concentration: z.row.Concentration, RoundsLeft: z.roundsLeft(round), Movement: z.def.Movement,
+		Concentration: z.row.Concentration, RoundsLeft: zonedef.RoundsLeft(z.row.EndsRound, round), Movement: z.def.Movement,
 		Visibility: playv1.SpellZoneVisibility_SPELL_ZONE_VISIBILITY_EVERYONE,
 	}
 	if z.wall != nil {

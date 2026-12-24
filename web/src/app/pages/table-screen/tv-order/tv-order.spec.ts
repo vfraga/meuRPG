@@ -81,4 +81,9 @@ describe('TvOrder', () => {
     expect(el.querySelectorAll('.tv-order__name')).toHaveLength(TV_ORDER_MAX);
     expect(el.querySelector('.tv-order__more')?.textContent?.trim()).toBe('+4');
   });
+
+  it('says nothing about initiative of an NPC, which comes with no number', () => {
+    const el = render([who('Tor', { onTurn: true }), who('Wight', { isPlayer: false })]);
+    expect(el.textContent).not.toMatch(/iniciativa/i);
+  });
 });

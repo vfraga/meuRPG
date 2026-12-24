@@ -65,6 +65,7 @@
       @if (ch.asksAbility) {
         <app-ability-picker [chosen]="s.ability()" (pick)="ch.pickAbility($event)" />
       }
+      <app-condition-picker [asks]="ch.asksCondition" [chosen]="s.condition()" (pick)="ch.pickCondition($event)" />
       @if (ch.damageChoices().length) {
         <app-damage-type-picker
           [choices]="ch.damageChoices()"
@@ -176,6 +177,7 @@
       } @else if (ch.rule().kind !== 'none') {
         <app-cast-targets
           [rows]="ch.targetRows()"
+          [empty]="ch.targetList().empty"
           [rule]="ch.rule()"
           [chosen]="s.chosen()"
           [dealt]="s.dealt()"
@@ -183,6 +185,7 @@
           [footLine]="ft.line()"
           [npcs]="ch.npcs()"
           [creatures]="ch.creatures()"
+          [combatants]="data.state.encounter()?.combatants ?? []"
           [area]="ch.hpArea()"
           [reachAsk]="ch.reachAsk()"
           [distant]="ch.distant()"
@@ -193,6 +196,12 @@
           (deal)="ch.deal($event)"
         />
         <app-ray-count-line [line]="ch.raysLine().placed" icon="check_circle" />
+        <app-weapon-picker
+          [bearer]="ch.weapon.bearerId()"
+          [choices]="ch.weapon.choices()"
+          [chosen]="ch.weapon.key()"
+          (choose)="ch.pickWeapon($event)"
+        />
         @if (ch.sculptRows().length) {
           <app-sculpt-picker
             [rows]="ch.sculptRows()"
@@ -296,12 +305,14 @@
           />
         }
       }
+      <app-duplicate-die [state]="dups.state" [notes]="dups.notes()" />
       <app-ray-count-line [line]="rv.owed()" icon="block" />
       @if (rv.shown()) {
         <app-cast-rays
           [canApp]="canApp"
           [preferApp]="preferApp"
-          [rays]="ch.rayRows()"
+          [rays]="dups.rays()"
+          [describedBy]="dups.noteIds()"
           [total]="ch.rayCount()"
           [modifier]="data.attackBonus"
           [dice]="md.rayDice()"
@@ -313,7 +324,7 @@
           [refused]="rv.dice.ask()"
           [(typing)]="s.typing"
           (app)="caller.cast({ inApp: true })"
-          (confirmed)="caller.cast({ rays: $event })"
+          (confirmed)="caller.cast($event)"
         />
       } @else if (ch.kind() === 'attack' && md.ready() && md.faceCount() === 2 && md.canType()) {
         <app-multi-roll
@@ -328,6 +339,9 @@
           [hint]="'Role os dois d20 e digite os dois números, na ordem em que saíram (1 a 20 cada). Conta o ' + (md.combine() === 'lower' ? 'menor' : 'maior') + '.'"
           [busy]="s.busy() || !ch.ready()"
           [(typing)]="s.typing"
+          [waiting]="dups.state.waits()"
+          [describedBy]="dups.noteIds()"
+          [leadIn]="dups.state.leadIn()"
           (app)="caller.cast({ inApp: true })"
           (typed)="caller.cast({ faces: $event })"
         />
@@ -345,6 +359,9 @@
           [appLabel]="ch.metaCost() > 0 ? castText() : 'Conjurar e rolar no app'"
           [sticky]="true"
           [(typing)]="s.typing"
+          [waiting]="dups.state.waits()"
+          [describedBy]="dups.noteIds()"
+          [leadIn]="dups.state.leadIn()"
           (app)="caller.cast({ inApp: true })"
           (typed)="caller.cast({ face: $event })"
         />
@@ -467,8 +484,9 @@
         <!-- A concentration spell cast over another one: what it ends, and what goes with it (the combat's own data). -->
         <p class="ends" role="status"><mat-icon aria-hidden="true">hourglass_empty</mat-icon><span><b>{{ ends.ends }}</b>@if (ends.goes) { {{ ends.goes }}}</span></p>
       }
-      @if (ch.missing()) {
-        <p class="missing" role="status"><mat-icon aria-hidden="true">block</mat-icon>{{ ch.missing() }}</p>
+      <app-weapon-line [asks]="ch.weapon.asks" [missing]="ch.missing()" [text]="ch.weapon.line()" />
+      @if (ch.blockLine()) {
+        <p class="missing" role="status"><mat-icon aria-hidden="true">block</mat-icon>{{ ch.blockLine() }}</p>
       } @else if (ch.dartsLine()) {
         <p class="missing" role="status"><mat-icon aria-hidden="true">check_circle</mat-icon>{{ ch.dartsLine() }}</p>
       }

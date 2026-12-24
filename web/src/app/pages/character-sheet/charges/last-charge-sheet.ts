@@ -236,8 +236,12 @@ export class LastChargeSheet {
   protected readonly error = signal('');
   /** A request in the air: Esc and the backdrop do not close the sheet under it. */
   protected readonly lockWhileBusy = effect(() => this.sheet.lock(this.busy()));
+  /** The die that counts the regained charges is awaited: the d20 typed before it is still typed (#1641). */
   protected readonly leave = asksInSheet(
-    () => (this.typing() && this.text().trim() !== '' ? 'em “Última carga”' : null),
+    () =>
+      this.regainFaces() > 0 || (this.typing() && this.text().trim() !== '')
+        ? 'em “Última carga”'
+        : null,
     () => this.sheet.close(),
   );
   private readonly key = new ActionKey();

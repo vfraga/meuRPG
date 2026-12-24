@@ -8,7 +8,7 @@ export function askDice(count: 1 | 2, host: HTMLElement, injector: Injector): st
   const fields = () =>
     Array.from(
       host.querySelectorAll<HTMLInputElement>(
-        '[data-roll] :is(app-roll-picker, app-multi-roll) input',
+        '[data-roll] :is(app-extra-dice, app-roll-picker, app-multi-roll) input',
       ),
     );
   const kept = fields().map((f) => f.value);

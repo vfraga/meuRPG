@@ -41,7 +41,10 @@ export function castingErrorText(err: unknown): string {
   if (encounter?.reason === EncounterBlockedReason.WRONG_DICE_MODE) {
     return 'A campanha mudou a forma de rolar os dados. Recarregue a página.';
   }
-  if (encounter?.reason === EncounterBlockedReason.TARGET_COVER_TOTAL) {
+  if (
+    encounter?.reason === EncounterBlockedReason.TARGET_COVER_TOTAL ||
+    encounter?.reason === EncounterBlockedReason.WEAPON_NOT_ELIGIBLE
+  ) {
     return blockedMessage(encounter);
   }
   if (encounter) {

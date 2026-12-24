@@ -1,17 +1,20 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"slices"
-
-	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 
 	"github.com/jackc/pgx/v5"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
+	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -55,12 +58,12 @@ func saveView(sr *saveRoll, v combatViewer, caster, target playdb.Combatant) *pl
 				out.Roll = diceRoll(2, 20, pairOf(sr.D20, sr.D20B, sr.Counted), sr.Bonus, sr.Total, false)
 				out.Roll.CountedIndex = sr.Counted
 			}
-			sr.mark(out.Roll)
+			sr.Mark(out.Roll)
 		}
 		out.Mode, out.AutoFailed = advantage.ModeToProto[advantage.ModeOfKey(sr.RollMode)], sr.Auto
 		if out.Roll != nil {
 			out.Roll.ExtraDice = extraDiceProto(sr.Extra, v.master, nil)
-			out.Roll.Rerolled = sr.Lucky.proto() // "Sortudo: 1 → 14": the d20 the app rolled again, with the dice
+			out.Roll.Rerolled = sr.Lucky.Proto() // "Sortudo: 1 → 14": the d20 the app rolled again, with the dice
 		}
 	}
 	if v.master {
@@ -93,13 +96,13 @@ func attackRollView(h castHit, v combatViewer, caster playdb.Combatant) *playv1.
 		roll := diceRoll(1, 20, []int32{h.D20}, h.Modifier, h.Total, h.Physical)
 		roll.ExtraDice = extraDiceProto(h.Extra, v.master, nil)
 		roll.Rerolled = strokeRerolls(h.Lucky, h.Stroke)
-		return h.mark(roll)
+		return h.Mark(roll)
 	}
 	roll := diceRoll(2, 20, pairOf(h.D20, h.D20B, h.Counted), h.Modifier, h.Total, h.Physical)
 	roll.CountedIndex = h.Counted
 	roll.ExtraDice = extraDiceProto(h.Extra, v.master, nil)
 	roll.Rerolled = strokeRerolls(h.Lucky, h.Stroke) // "Sortudo: 1 → 14", with the d20 it changed
-	return h.mark(roll)
+	return h.Mark(roll)
 }
 
 // pairOf puts the two d20 of a roll in the order they were rolled: counted is the
@@ -185,18 +188,20 @@ func (s *Service) castProto(ctx context.Context, res combatResult, ev actionEven
 	if err != nil {
 		return nil, s.dbError(ctx, "list the combatants", err)
 	}
-	byID := make(map[string]playdb.Combatant, len(cs))
-	for _, c := range cs {
-		byID[c.ID] = c
-	}
+	byID := combatantsByID(cs)
 	caster := byID[ev.Actor]
 	out := castHeaderProto(ev, v, caster)
+	out.ZoneLaid = zonedef.Laid(ctx, ev.Key, ev.Placed, ev.Failed, (&keyNames{s: s, campaignID: res.session.CampaignID}).rulesContent)
+	content, err := s.roster.RulesContent(ctx, nil, res.session.CampaignID)
+	if err != nil {
+		return nil, s.dbError(ctx, "read the content for the cast's result", err)
+	}
 	for _, h := range ev.Hits {
 		target := byID[h.Target]
 		if !v.sees(target) || (!v.master && h.HiddenAtCast) { // a retry is built from the combat as it stands: a target hidden since is not told, and one that was hidden when the area hit it never is
 			continue
 		}
-		r := targetResultProto(ev, h, v, caster, target)
+		r := targetResultProto(content, ev, h, v, caster, target)
 		if h.Pending != "" && (v.master || v.owns(caster)) {
 			if err := s.attachPendingDamages(ctx, res, h, cs, r, out, v); err != nil {
 				return nil, err
@@ -227,12 +232,13 @@ func castHeaderProto(ev actionEvent, v combatViewer, caster playdb.Combatant) *p
 }
 
 // targetResultProto is what the cast did to one target, as the viewer may read it, without the pending damages.
-func targetResultProto(ev actionEvent, h castHit, v combatViewer, caster, target playdb.Combatant) *playv1.SpellTargetResult {
+func targetResultProto(content *rules.Content, ev actionEvent, h castHit, v combatViewer, caster, target playdb.Combatant) *playv1.SpellTargetResult {
 	r := &playv1.SpellTargetResult{
 		CombatantId: h.Target, Darts: h.Darts, Outcome: outcomeToProto[h.Outcome],
 		AttackRoll: attackRollView(h, v, caster), Save: creatureSaveView(ev, h, v, caster, target),
-		Effect: effectView(h, v, target),
+		Effect: effectView(h, v, target), DuplicateRoll: v.duplicatesRead(h.Duplicate, v.owns(caster)),
 	}
+	r.EffectTextPt = effecttext.CastLineOf(content, effecttext.Cast{Key: shownKey(v, caster, ev.Key), Target: target.Label, Held: h.Lasting == lastingApplied && target.ID != "", Reads: v.readsHitPointsOf(target), Casts: v.owns(caster), Weapon: effecttext.Enchanted{Name: ev.Weapon, Level: cmp.Or(castSlotLevel(ev.Slot), ev.CastLevel)}})
 	r.AttackMode = advantage.ModeToProto[advantage.ModeOfKey(h.RollMode)]
 	if h.BonusFace != 0 && r.AttackRoll != nil { // only who reads the roll reads the die added to it
 		r.BonusDice = []*playv1.BonusDie{{SourceKey: bardicInspirationFt, Sides: h.BonusSides, Face: h.BonusFace, Used: true}}
@@ -248,6 +254,9 @@ func targetResultProto(ev actionEvent, h castHit, v combatViewer, caster, target
 		if v.master {
 			r.NoEffectReasonMaster = h.NoEffectWhy
 		}
+	}
+	if h.NoEffectOwn {
+		r.NoEffectReasonMaster = v.noEffectReason(h.NoEffectWhy, h.NoEffectOwn, target)
 	}
 	coverKey, coverSource := h.coverFor(v, ev.CoverUsers)
 	r.Cover, r.CoverSource = apiwords.CoverDegree(coverKey), apiwords.CoverSource(coverSource)

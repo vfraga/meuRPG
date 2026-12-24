@@ -37,8 +37,12 @@ export class CombatCalls {
   constructor(private readonly ctx: CombatCallsContext) {}
 
   /** Runs a call that answers with the combat: applies it, or says why not. A refusal that means the screen is stale reads the
-   * combat again. `false` when it was not made (no combat, another call in the air, or the master's "Cancelar") or failed. */
-  async run(call: (e: Encounter) => Promise<Encounter | RuleCancelled>): Promise<boolean> {
+   * combat again. `false` when it was not made (no combat, another call in the air, or the master's "Cancelar") or failed.
+   * `words` says the refusal when the screen has a sentence of its own for it. */
+  async run(
+    call: (e: Encounter) => Promise<Encounter | RuleCancelled>,
+    words: (err: unknown) => string = combatErrorMessage,
+  ): Promise<boolean> {
     const e = this.ctx.encounter();
     if (!e || this.busy()) {
       return false;
@@ -53,11 +57,26 @@ export class CombatCalls {
       this.ctx.state().apply(answer);
       return true;
     } catch (err) {
-      this.error.set(combatErrorMessage(err));
+      this.error.set(words(err));
       await this.refreshAfter(err);
       return false;
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  /** Runs a call whose refusal the caller says where it was asked: applies the answer, or reads the combat again when stale and
+   * throws. Neither `busy` nor `error` moves. Nothing is made without a combat. */
+  async answered(call: (e: Encounter) => Promise<Encounter>): Promise<void> {
+    const e = this.ctx.encounter();
+    if (!e) {
+      return;
+    }
+    try {
+      this.ctx.state().apply(await call(e));
+    } catch (err) {
+      await this.refreshAfter(err);
+      throw err;
     }
   }
 

@@ -1,6 +1,15 @@
+import type { PreviewSpellAreaResponse } from '../../../gen/meurpg/play/v1/combat_pb';
 import type { AreaPick } from '../../core/combat/area-flow';
 import { type Square, arrowStep, squareAt, squareCenter } from '../../core/combat/combat-grid';
-import { type AreaShape, areaSquares, rangeFt, rotate } from '../../core/combat/spell-area';
+import {
+  type AreaShape,
+  areaSquares,
+  rangeFromSpace,
+  rangeFt,
+  rotate,
+} from '../../core/combat/spell-area';
+import { type Body, edgeSquare } from '../../core/combat/space';
+import type { MapLayers } from '../../core/maps/layers';
 import { metersFixed } from '../../core/units';
 
 /** Half a square: from a square's corner to its center, or to its side. */
@@ -48,7 +57,7 @@ export function turnedDirection(from: AreaPick | null, turn: number): AreaPick {
   return { kind: 'direction', direction: base ? rotate(base, turn) : { dx: 1, dy: 0 } };
 }
 
-/** The dashed line from the caster to the point, with its length ("7,5 m"), in squares of the map. */
+/** The dashed line from the caster (the square it holds nearest to the point) to the point, with its length ("7,5 m"), in squares of the map. */
 export function areaLine(
   caster: Square | null,
   origin: Square | null,
@@ -71,19 +80,19 @@ export function areaLine(
   };
 }
 
-/** The diamond of a shape out of the caster: on the side of the caster the area leaves from, in percent of the map. */
+/** The diamond of a shape out of the caster: on the side of the square (`from`) the area leaves from, in percent of the map. */
 export function edgeMarkOf(
   pick: AreaPick | null,
-  caster: Square | null,
+  from: Square | null,
   columns: number,
   rows: number,
 ) {
-  if (pick?.kind !== 'direction' || !caster) {
+  if (pick?.kind !== 'direction' || !from) {
     return null;
   }
   return {
-    x: ((caster.col + HALF + pick.direction.dx * HALF) / columns) * 100,
-    y: ((caster.row + HALF + pick.direction.dy * HALF) / rows) * 100,
+    x: ((from.col + HALF + pick.direction.dx * HALF) / columns) * 100,
+    y: ((from.row + HALF + pick.direction.dy * HALF) / rows) * 100,
   };
 }
 
@@ -137,11 +146,25 @@ export function listMove(
   }
 }
 
+/** The square a shape out of the caster leaves from: the server's when it answered for this direction. */
+export function leavesFrom(
+  pick: AreaPick | null,
+  body: Body | null,
+  layers: MapLayers | null,
+  answer: PreviewSpellAreaResponse | null,
+): Square | null {
+  if (pick?.kind !== 'direction' || !body) {
+    return null;
+  }
+  const o = answer?.origin;
+  return o ? { col: o.col, row: o.row } : edgeSquare(body, pick.direction, layers);
+}
+
 /** The browser's outline of an area at a pick (before the server answers): a point's sphere or cylinder, or what a direction
- * cuts out from the caster. Nothing without a pick, or a direction without the caster on the map. */
+ * cuts out from the square it leaves from. Nothing without a pick, or a direction without the caster on the map. */
 export function outlineOf(
   pick: AreaPick | null,
-  caster: Square | null,
+  from: Square | null,
   area: AreaShape,
   columns: number,
   rows: number,
@@ -152,7 +175,7 @@ export function outlineOf(
   if (pick.kind === 'point') {
     return areaSquares(area, { origin: pick.square }, columns, rows);
   }
-  return caster ? areaSquares(area, { caster, direction: pick.direction }, columns, rows) : [];
+  return from ? areaSquares(area, { caster: from, direction: pick.direction }, columns, rows) : [];
 }
 
 /** Shift and an arrow move five squares. */
@@ -176,7 +199,7 @@ export function arrowPick(
     : turnedDirection(from, step.dc + step.dr);
 }
 
-/** A point farther from the caster than the spell's range (0: no range). */
-export function beyondReach(pick: AreaPick, caster: Square, range: number): boolean {
-  return pick.kind === 'point' && range > 0 && rangeFt(caster, pick.square) > range;
+/** A point farther from the nearest square the caster holds than the spell's range (0: no range). */
+export function beyondReach(pick: AreaPick, held: readonly Square[], range: number): boolean {
+  return pick.kind === 'point' && range > 0 && rangeFromSpace(held, pick.square) > range;
 }

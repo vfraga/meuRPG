@@ -31,7 +31,7 @@ func (s *Service) protectionWindows(ctx context.Context, c *combatTx, cs []playd
 		if r.ID == attacker.ID || r.ID == target.ID || r.Defeated || r.Side != target.Side || r.Side == attacker.Side {
 			continue
 		}
-		if d, placed := distanceFt(r, target); !placed || d > reaction.ProtectionReachFt {
+		if d, placed := distanceFt(c.controllerPool(cs, r), r, target); !placed || d > reaction.ProtectionReachFt {
 			continue
 		}
 		ok, err := s.canProtect(ctx, c, r, attacker)
@@ -113,23 +113,13 @@ func (s *Service) closeOtherProtections(ctx context.Context, c *combatTx, w play
 	return nil
 }
 
-// protectionMode is the mode of a replayed attack after the Protection that was used: the source joins
-// the others and the mode is worked out again. The sentence names the bearer to whoever sees it, and is
-// "Outra fonte" to a player who does not (RN-10).
+// protectionMode is a replayed attack's mode after a Protection: it names the bearer to who sees it, "Outra fonte" to a player who does not (RN-10).
 func (r modeResult) protectionMode(bearer playdb.Combatant, v combatViewer) modeResult {
-	r.Sources = append(slices.Clone(r.Sources), combat.Source{Kind: combat.SourceProtection, Effect: combat.ModeDisadvantage})
-	r.Mode = combat.Resolve(r.Sources)
-	shown := &playv1.AdvantageSource{
-		Kind: playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_PROTECTION, Effect: playv1.RollMode_ROLL_MODE_DISADVANTAGE,
-		TextPt: "Proteção de " + bearer.Label + ": desvantagem",
-	}
+	r.read.Ctx.Protector = bearer.Label
 	if !v.master && !v.sees(bearer) {
-		shown = &playv1.AdvantageSource{
-			Kind: playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_OTHER_SOURCE, Effect: playv1.RollMode_ROLL_MODE_DISADVANTAGE, TextPt: "Outra fonte: desvantagem",
-		}
+		r.read.Hide = advantage.AlsoHide(r.read.Hide, combat.SourceProtection)
 	}
-	r.Shown = append(slices.Clone(r.Shown), shown)
-	return r
+	return r.add(combat.Source{Kind: combat.SourceProtection, Effect: combat.ModeDisadvantage})
 }
 
 // applyProtection gives the replayed attack the disadvantage of a Protection that was used. The request

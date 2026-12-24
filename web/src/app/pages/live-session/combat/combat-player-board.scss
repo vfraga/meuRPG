@@ -94,6 +94,22 @@
   min-width: 0;
 }
 
+// The space the rail leaves between its blocks, above the card too (the tab bar) and below it.
+.player__late {
+  margin-top: var(--mr-space-4);
+  margin-bottom: var(--mr-space-4);
+}
+
+// Over "Conversa" it stays at the top while the lines scroll, and leaves room for the message box.
+.player__late--held {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  max-height: calc((100dvh - var(--mr-rail-top)) * 0.6);
+  overflow-y: auto;
+  background: var(--mr-ground);
+}
+
 .player__strip {
   min-width: 0;
 }

@@ -40,6 +40,9 @@
                 [(painting)]="r.sunPainting"
                 (sunlightChange)="r.sunFlow.ask($event)"
                 (tokenDrop)="r.moves.drop($event)"
+                [refused]="r.moves.space.refused()"
+                [squeezed]="r.moves.space.squeezed()"
+                (mapTouched)="r.moves.space.clear()"
               />
             }
             @if (r.unplaced().length > 0) {
@@ -101,6 +104,7 @@
             [pending]="r.held.count()"
             [busy]="r.busy()"
             [pendingNote]="r.owed()"
+            [otherNote]="r.otherOwed()"
             [waitNote]="r.waitNote()"
             [waitWhy]="r.waitWhy()"
             [legendary]="r.legendaryLeft()"

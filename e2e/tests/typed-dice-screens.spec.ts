@@ -253,6 +253,8 @@ async function masterStep(browser: Browser, width: number, scheme: Scheme): Prom
     await shot(m, 938, 'mestre-dano', width, scheme, damage);
     await step.getByRole('button', { name: /^Confirmar \d+$/ }).click();
     await expect(step.getByRole('button', { name: 'Fechar' })).toBeVisible();
+    // Rolled in the row: the bar's chip says no damage is owed any more.
+    await expect(m.getByText(/Falta rolar o dano/)).toHaveCount(0);
     await shot(m, 938, 'mestre-depois', width, scheme, step);
   } finally {
     await close();

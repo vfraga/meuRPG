@@ -69,6 +69,8 @@ export class CombatBar {
   readonly endOnly = input(false);
   /** What the turn still owes ("Falta aplicar 5 de dano"), or `null`. */
   readonly pendingNote = input<string | null>(null);
+  /** The same for the damage of one who is not on turn: said in the bar, and "Próximo turno" asks nothing about it. */
+  readonly otherNote = input<string | null>(null);
   /** An opportunity attack waits for an answer ("Esperando a sua reação: Goblin 2"): the turn does not pass. */
   readonly waitNote = input('');
   /** Why "Próximo turno" waits, written under it ("Responda ao pedido abaixo para seguir."), or `''`. */

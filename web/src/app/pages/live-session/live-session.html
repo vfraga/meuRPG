@@ -96,6 +96,7 @@
         [lastUpdate]="state.lastUpdate()"
         [rolling]="freeDice.rolling()"
         [inCombat]="view.combatOnScreen()"
+        [fight]="view.openFight()"
         [startOff]="launch.off()"
         [tvLabel]="tableScreen.barLabel()"
         [tvMenuLine]="tableScreen.menuLine()"
@@ -209,7 +210,7 @@
           (doorOpened)="toasts.push('door_open', 'Você abriu a porta.', 'Ela aparece aberta no mapa.')"
         >
           @if (state.ownVitals(); as v) {
-            <app-player-vitals [vitals]="v" [sheet]="state.ownSheet()" [beastAc]="state.beastAc()" [campaignId]="state.campaignId()" [armorClassBonus]="view.ownArmorBonus()" [ownDeathSaves]="view.ownDeathSaves()" [onTurn]="view.ownTurn()" [lastHit]="view.ownHit()" [effectCards]="ownEffects.cards()" [conditionNames]="ownEffects.conditions()" [compact]="true" />
+            <app-player-vitals [vitals]="v" [sheet]="state.ownSheet()" [beastAc]="state.beastAc()" [campaignId]="state.campaignId()" [armorClassBonus]="view.ownArmorBonus()" [arcaneShield]="view.ownArcaneShield()" [ownDeathSaves]="view.ownDeathSaves()" [onTurn]="view.ownTurn()" [lastHit]="view.ownHit()" [effectCards]="ownEffects.cards()" [conditionNames]="ownEffects.conditions()" [compact]="true" />
           }
           @if (state.isMaster() && !view.inTheatre() && view.fogMaster()) {
             <app-fog-master-panel
@@ -686,7 +687,7 @@
         [sheet]="state.ownSheet()"
         [beastAc]="state.beastAc()"
         [campaignId]="state.campaignId()"
-        [armorClassBonus]="view.ownArmorBonus()"
+        [armorClassBonus]="view.ownArmorBonus()" [arcaneShield]="view.ownArcaneShield()"
         [ownDeathSaves]="view.ownDeathSaves()"
         [lastHit]="view.ownHit()"
         [effectCards]="ownEffects.cards()"

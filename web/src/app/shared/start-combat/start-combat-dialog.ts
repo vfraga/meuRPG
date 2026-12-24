@@ -6,19 +6,16 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
 
-import { DiceMode, DicePreference, Role } from '../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import { CharacterKind } from '../../../gen/meurpg/characters/v1/characters_pb';
 import {
   type Encounter,
   EncounterBlockedReason,
   EncounterMode,
 } from '../../../gen/meurpg/play/v1/combat_pb';
-import type { DiceOption } from '../../core/campaigns/dice-labels';
 import { TableRulesClient } from '../../core/campaigns/table-rules';
 import { THEATRE_WHY, THEATRE_WHY_DIALOG } from '../../core/combat/theatre';
 import { DiceChoice } from '../dice-choice/dice-choice';
 import { CampaignsService } from '../../core/campaigns/campaigns.service';
-import { effectivePreference, preferenceLabel } from '../../core/campaigns/dice-labels';
 import { CombatClient } from '../../core/combat/combat-client';
 import { type JoinSpec, type MonsterHp } from '../../core/combat/combat-client-types';
 import { ActionKey } from '../../core/connect/idempotency';
@@ -27,7 +24,7 @@ import { CountStepper } from '../count-stepper/count-stepper';
 import { CreaturePick } from '../creature-pick/creature-pick';
 import { becomesText } from '../../core/combat/monsters';
 import { HiddenSwitch } from '../hidden-switch/hidden-switch';
-import { type Segment, Segmented } from '../segmented/segmented';
+import { Segmented } from '../segmented/segmented';
 import { combatErrorMessage, encounterBlocked } from '../../core/combat/combat-errors';
 import { formatMeters, squaresToMeters } from '../../core/units';
 import { combatantInitial, npcKindLabel } from '../../core/combat/combat-view';
@@ -36,15 +33,31 @@ import { CombatMap } from '../combat-map/combat-map';
 import { NpcRow } from './npc-row';
 import {
   PICK_MAX,
+  addLabel,
   blockedReason,
-  copiesText,
+  enteringText,
   joinSpecs,
+  npcRowSub,
+  playerSub,
+  rollText,
   startMonsters,
+  tableDice,
+  type TableDice,
   withPicked,
 } from './start-combat-plan';
 import type { PickedMonster, StartCombatData } from './start-combat.types';
 import { SavedMonstersList } from './saved-monsters';
 import { PlayerRow } from './player-row';
+import { COMBAT_MODE_OPTIONS, HP_SEGMENTS } from './combat-mode-options';
+import {
+  type Entrances,
+  FightAdder,
+  countsLeft,
+  pickedLeft,
+  refusalText,
+  wasRefused,
+  withoutEntered,
+} from './add-to-fight';
 
 export type {
   CombatMapInfo,
@@ -54,27 +67,13 @@ export type {
   StartCombatData,
 } from './start-combat.types';
 
-/** "Como este combate é jogado" (RN-25): the two choices, here and in the bestiary's "Pôr no combate". */
-export const COMBAT_MODE_OPTIONS: readonly DiceOption<EncounterMode>[] = [
-  {
-    value: EncounterMode.GRID,
-    title: 'Com mapa',
-    description: 'Posições, alcance, névoa, armadilhas e portas valem. Pede um mapa com grade.',
-  },
-  {
-    value: EncounterMode.THEATRE,
-    title: 'Sem mapa (teatro da mente)',
-    description:
-      'Só a ordem, o movimento por número e a sua palavra: você decide quem está ao alcance. Não precisa de mapa.',
-  },
-];
-
-/** Why a reserved character (imported, not claimed by a player yet) has no checkbox: the server refuses it at the start. */
+/** Why the checkbox of a reserved character (imported, not claimed by a player yet) is off: the server refuses it at the start. */
 export const RESERVED_WHY = 'Reservado: ainda sem jogador';
 
 /**
- * "Iniciar combate" (E6-01) and "Adicionar combatente" (the same dialog,
- * with the NPCs only): the master names the combat, sees the map it is on
+ * "Iniciar combate" (E6-01) and "Adicionar combatentes" (the same dialog,
+ * with the group's characters that are out of the fight, unchecked, and the
+ * NPCs): the master names the combat, sees the map it is on
  * (a map without a grid cannot start one: "Definir a grade"), checks who of
  * the party joins and how each rolls, and says how many copies of each NPC
  * fight. An NPC starts hidden unless the master says otherwise (question 31).
@@ -110,10 +109,12 @@ export class StartCombatDialog {
   private readonly roster = inject(RosterClient);
   private readonly campaigns = inject(CampaignsService);
   private readonly tableRules = inject(TableRulesClient);
-  /** The key of "Adicionar": a tap after a lost answer is the same addition, other NPCs another. */
-  private readonly addKey = new ActionKey();
-  /** One key per picked creature in add mode (`AddMonsters`): a retry after a failure resends the same keys, so nothing enters twice. */
-  private readonly monsterKeys = new Map<string, ActionKey>();
+  /** "Adicionar": its calls and their keys. */
+  private readonly adder = new FightAdder(
+    this.combat,
+    this.data.campaignId,
+    this.data.encounterId ?? '',
+  );
 
   protected readonly adding = this.data.mode === 'add';
   /** How the combat is played (RN-25), fixed once it starts: with the table's "combate com mapa" rule as the default, and "Sem mapa" when the session has no map. */
@@ -150,10 +151,7 @@ export class StartCombatDialog {
   /** The monsters' hit points and whether they start hidden: the encounter's choice, the master's to change here. */
   protected readonly monsterHp = signal<MonsterHp>(this.saved?.hp ?? 'average');
   protected readonly monstersHidden = signal(this.saved?.hidden ?? true);
-  protected readonly hpSegments: readonly Segment<MonsterHp>[] = [
-    { value: 'average', label: 'Média' },
-    { value: 'rolled', label: 'Rolar' },
-  ];
+  protected readonly hpSegments = HP_SEGMENTS;
   protected readonly monsterRows = (this.saved?.groups ?? []).map((g) => ({
     ...g,
     becomes: becomesText(g.name || g.namePt, g.count),
@@ -175,13 +173,20 @@ export class StartCombatDialog {
   protected readonly noGridMap = signal<string | null>(null);
 
   protected readonly entries = signal<readonly RosterEntry[]>([]);
-  private readonly rolls = signal<ReadonlyMap<string, string>>(new Map());
+  /** The table's dice mode and each player's preference: how a character rolls, listed at first or by a later read. */
+  private readonly dice = signal<TableDice | null>(null);
   protected readonly included = signal<ReadonlySet<string>>(new Set());
   protected readonly counts = signal<ReadonlyMap<string, number>>(new Map());
   protected readonly hiddenAt = signal<ReadonlyMap<string, boolean>>(new Map());
 
+  /** Add mode: the characters already in the fight, and how many combatants it has; read again after a refusal. */
+  private readonly inFight = signal<ReadonlySet<string>>(new Set(this.data.inFight));
+  private readonly existing = signal(this.data.existing ?? 0);
+  /** The party the group lists: when adding, only who is out of the fight. */
   protected readonly players = computed(() =>
-    this.entries().filter((e) => e.kind === CharacterKind.PLAYER),
+    this.entries().filter(
+      (e) => e.kind === CharacterKind.PLAYER && !(this.adding && this.inFight().has(e.id)),
+    ),
   );
   protected readonly RESERVED_WHY = RESERVED_WHY;
   /** The party members that can fight: a reserved character cannot. */
@@ -196,11 +201,24 @@ export class StartCombatDialog {
     () => this.npcs().filter((n) => (this.counts().get(n.id) ?? 0) > 0).length,
   );
   protected readonly total = computed(
-    () =>
-      (this.adding ? 0 : this.included().size) +
-      this.npcTotal() +
-      this.monsterTotal() +
-      (this.data.existing ?? 0),
+    () => this.included().size + this.npcTotal() + this.monsterTotal() + this.existing(),
+  );
+  /** "1 de 2 entra no combate", or nothing while there is nobody to count. */
+  protected readonly groupCount = computed(() => {
+    const chosen = this.included().size;
+    if (!this.adding) {
+      return `${chosen} de ${this.fighters().length} no combate`;
+    }
+    return this.players().length > 0 ? enteringText(chosen, this.fighters().length) : '';
+  });
+  protected readonly emptyGroup = this.adding
+    ? 'Nenhum personagem do grupo para entrar.'
+    : 'Nenhum personagem de jogador vivo nesta campanha.';
+  protected readonly title = this.data.mode === 'add' ? 'Adicionar combatentes' : 'Iniciar combate';
+  protected readonly goLabel = computed(() =>
+    this.adding
+      ? addLabel(this.included().size, this.npcTotal() + this.monsterTotal())
+      : 'Iniciar combate',
   );
   protected readonly hasGrid = computed(() => this.adding || (this.data.map?.columns ?? 0) > 0);
   protected readonly gridMapId = computed(() => this.noGridMap() ?? this.data.map?.id ?? null);
@@ -285,28 +303,12 @@ export class StartCombatDialog {
         this.campaigns.getCampaign(this.data.campaignId),
         this.readRule(),
       ]);
-      const mode = campaign.campaign?.diceMode ?? DiceMode.PLAYERS_CHOOSE;
-      const byUser = new Map(
-        members.members
-          .filter((m) => m.role === Role.PLAYER)
-          .map((m) => [m.userId, m.dicePreference] as const),
-      );
-      this.rolls.set(
-        new Map(
-          entries.map((e) => [
-            e.id,
-            preferenceLabel(
-              effectivePreference(mode, byUser.get(e.playerUserId) ?? DicePreference.APP),
-            ),
-          ]),
-        ),
-      );
+      this.dice.set(tableDice(campaign.campaign?.diceMode, members.members));
       this.entries.set(entries);
-      this.included.set(
-        new Set(
-          entries.filter((e) => e.kind === CharacterKind.PLAYER && !e.reserved).map((e) => e.id),
-        ),
-      );
+      // Adding a goblin must not bring a character along: nobody is checked.
+      if (!this.adding) {
+        this.included.set(new Set(this.fighters().map((e) => e.id)));
+      }
       this.state.set('ready');
     } catch {
       this.state.set('error');
@@ -314,23 +316,17 @@ export class StartCombatDialog {
   }
 
   protected roll(entry: RosterEntry): string {
-    return this.rolls().get(entry.id) ?? '';
+    return rollText(this.dice(), entry.playerUserId);
   }
 
   protected rollsInApp(entry: RosterEntry): boolean {
     return this.roll(entry) === 'No app';
   }
 
-  protected playerSub(e: RosterEntry): string {
-    return [e.raceName, e.classSummary, e.playerName ? `de ${e.playerName}` : null]
-      .filter(Boolean)
-      .join(' · ');
-  }
+  protected readonly playerSub = playerSub;
 
   protected npcSub(n: RosterEntry): string {
-    const count = this.counts().get(n.id) ?? 0;
-    const kind = npcKindLabel(n.kind);
-    return count > 1 ? `${kind} · vira ${copiesText(n.name, count)}` : kind;
+    return npcRowSub(npcKindLabel(n.kind), n.name, this.counts().get(n.id) ?? 0);
   }
 
   protected initial(label: string): string {
@@ -377,40 +373,84 @@ export class StartCombatDialog {
     );
   }
 
-  /** Add mode: the NPCs (if any) through `AddCombatants`, then each picked creature through `AddMonsters`; returns the last encounter. */
-  private async addToCombat(specs: readonly JoinSpec[]): Promise<Encounter | undefined> {
-    const encounterId = this.data.encounterId ?? '';
-    let last: Encounter | undefined;
-    if (specs.length > 0) {
-      last = await this.combat.moves.add(
-        this.data.campaignId,
-        encounterId,
-        specs,
-        this.addKey.keyFor([this.data.encounterId, specs]),
-      );
-    }
-    for (const m of this.picked()) {
-      const add = {
-        creatureKey: m.key,
-        count: m.count,
-        name: '',
+  /** First the call whose answer was lost, if any; only then the choice. What enters leaves it, so nothing is sent twice. */
+  private async addToCombat(): Promise<Encounter | undefined> {
+    const on: Entrances = {
+      entered: (specs, encounter) => {
+        this.fightIs(encounter);
+        this.included.update((set) => withoutEntered(set, specs));
+        this.counts.update((counts) => countsLeft(counts, specs));
+      },
+      monsterEntered: (key, count, encounter) => {
+        this.fightIs(encounter);
+        this.picked.update((list) => pickedLeft(list, key, count));
+      },
+    };
+    const replayed = await this.adder.replay(on);
+    const sent = await this.adder.send(
+      {
+        specs: this.specs(),
+        monsters: this.picked(),
         hp: this.monsterHp(),
         hidden: this.monstersHidden(),
-      };
-      let key = this.monsterKeys.get(m.key);
-      if (!key) {
-        key = new ActionKey();
-        this.monsterKeys.set(m.key, key);
+      },
+      on,
+    );
+    return sent ?? replayed;
+  }
+
+  private specs(): JoinSpec[] {
+    return joinSpecs({
+      players: this.players(),
+      included: this.included(),
+      npcs: this.npcs(),
+      counts: this.counts(),
+      hiddenAt: this.hiddenAt(),
+    });
+  }
+
+  private fightIs(encounter: Encounter): void {
+    this.inFight.set(new Set(encounter.combatants.map((c) => c.characterId).filter(Boolean)));
+    this.existing.set(encounter.combatants.length);
+  }
+
+  /** After a refusal: the group and the fight as they are now. Who left the list is no longer checked. Answers with the names of the
+   * checked characters found in the fight, and whether the fight was found. */
+  private async readAgain(): Promise<{ names: string[]; found: boolean }> {
+    let found = false;
+    const chosen = this.players().filter((p) => this.included().has(p.id));
+    try {
+      const [entries, encounter] = await Promise.all([
+        this.roster.list(this.data.campaignId),
+        this.combat.turn.get(this.data.campaignId),
+      ]);
+      this.entries.set(entries);
+      if (encounter && encounter.id === this.data.encounterId) {
+        found = true;
+        this.fightIs(encounter);
       }
-      const made = await this.combat.turn.addMonsters(
-        this.data.campaignId,
-        encounterId,
-        add,
-        key.keyFor([encounterId, add]),
-      );
-      last = made.encounter;
+      const listed = new Set(this.fighters().map((p) => p.id));
+      this.included.update((set) => new Set([...set].filter((id) => listed.has(id))));
+    } catch {
+      // The refusal is what matters: without a new read the dialog keeps what it had.
     }
-    return last;
+    return { names: chosen.filter((p) => this.inFight().has(p.id)).map((p) => p.name), found };
+  }
+
+  private async failed(err: unknown): Promise<void> {
+    const blocked = encounterBlocked(err);
+    if (blocked?.reason === EncounterBlockedReason.MAP_HAS_NO_GRID) {
+      this.noGridMap.set(blocked.mapId || this.data.map?.id || null);
+    }
+    let message = combatErrorMessage(
+      err,
+      this.adding ? 'adicionar os combatentes' : 'iniciar o combate',
+    );
+    if (this.adding && wasRefused(err)) {
+      message = refusalText(err, await this.readAgain(), message);
+    }
+    this.error.set(message);
+    this.busy.set(false);
   }
 
   protected async submit(): Promise<void> {
@@ -419,26 +459,11 @@ export class StartCombatDialog {
     }
     this.busy.set(true);
     this.error.set('');
-    const specs = joinSpecs({
-      adding: this.adding,
-      players: this.players(),
-      included: this.included(),
-      npcs: this.npcs(),
-      counts: this.counts(),
-      hiddenAt: this.hiddenAt(),
-    });
     try {
-      const encounter = this.adding ? await this.addToCombat(specs) : await this.start(specs);
+      const encounter = this.adding ? await this.addToCombat() : await this.start(this.specs());
       this.ref.close(encounter);
     } catch (err) {
-      this.busy.set(false);
-      const blocked = encounterBlocked(err);
-      if (blocked?.reason === EncounterBlockedReason.MAP_HAS_NO_GRID) {
-        this.noGridMap.set(blocked.mapId || this.data.map?.id || null);
-      }
-      this.error.set(
-        combatErrorMessage(err, this.adding ? 'adicionar os combatentes' : 'iniciar o combate'),
-      );
+      await this.failed(err);
     }
   }
 }

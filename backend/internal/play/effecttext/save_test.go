@@ -14,6 +14,7 @@ func TestSaveQuestionSaysWhatAPassOrAFailureDoes(t *testing.T) {
 	names := func(key string) string { return "<" + key + ">" }
 	web := &rules.EffectDef{StartSave: &rules.EffectSave{Ability: "dex", OnFail: "effect:x"}}
 	hold := &rules.EffectDef{EndSave: &rules.EffectSave{Ability: "wis", OnPass: "end"}}
+	fear := &rules.EffectDef{EndSave: &rules.EffectSave{Ability: "wis", OnPass: "end", NotePT: "Só para quem não vê a zorva"}}
 	for name, tc := range map[string]struct {
 		def   *rules.EffectDef
 		start bool
@@ -21,6 +22,8 @@ func TestSaveQuestionSaysWhatAPassOrAFailureDoes(t *testing.T) {
 	}{
 		"no definition":           {nil, false, "Teste de resistência de Sabedoria."},
 		"a pass that ends":        {hold, false, "Teste de resistência de Sabedoria. Se passar, o efeito acaba sobre você. Se falhar, ele continua."},
+		"an end save with a note": {fear, false, "Teste de resistência de Sabedoria. Se passar, o efeito acaba sobre você. Se falhar, ele continua. Só para quem não vê a zorva."},
+		"no note at the start":    {fear, true, "Teste de resistência de Sabedoria. Se passar, o efeito acaba sobre você. Se falhar, ele continua."},
 		"a failure that holds":    {web, true, "Você começa o turno dentro do efeito. Teste de resistência de Sabedoria. Se falhar, o efeito prende você: <effect:x>."},
 		"a start save at the end": {web, false, "Teste de resistência de Sabedoria."},
 	} {

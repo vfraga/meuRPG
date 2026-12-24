@@ -117,7 +117,7 @@ describe('StartCombatDialog: why the main button waits', () => {
     expect(d.blocked()).toBeNull();
   });
 
-  it('in add mode asks how many NPCs enter, and accepts a picked monster', async () => {
+  it('in add mode asks who enters, and accepts a picked monster', async () => {
     const d = await setup({
       campaignId: 'c',
       mode: 'add',
@@ -125,7 +125,7 @@ describe('StartCombatDialog: why the main button waits', () => {
       encounterId: 'e',
       existing: 2,
     });
-    expect(d.blocked()).toBe('Escolha quantos NPCs entram.');
+    expect(d.blocked()).toBe('Escolha quem entra.');
     d.picked.set([{ key: 'k', namePt: 'Bandido', count: 1 }]);
     expect(d.blocked()).toBeNull();
   });

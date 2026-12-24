@@ -11,6 +11,7 @@
 //   - for a changed top-level function of an e2e/tests/*.spec.ts (a `function` or a `const` arrow or function expression), a sample of up to
 //     SAMPLE tests of the same file that call it, directly or through the other top-level functions of that file, at any depth.
 // A change outside any test body, any such hook and any such function (a comment above a test, an import, a constant, a helper that is not one of the above) maps to nothing.
+// An `e2e/tests/*-shots.spec.ts` only takes screenshots and registers no test without `E2E_SHOTS_DIR`, so neither a change in it nor a changed helper maps to it.
 //
 // Output: {playwright: [{file, title, grep, signins, serial?, why}], go: [{pkg, test, why}], notes: [string]}. `grep` is a regular expression
 // for Playwright's --grep (the title with its metacharacters escaped); `serial` is present (true) for a test of a serial describe, which must not run in parallel with its own copies; `why` is "changed", "calls <helper or function>" or "reached by a changed hook".
@@ -36,7 +37,7 @@ function typescript() {
   return tsApi;
 }
 
-const SPEC = /^e2e\/tests\/[^/]+\.spec\.ts$/;
+const SPEC = /^e2e\/tests\/(?![^/]*-shots\.spec\.ts$)[^/]+\.spec\.ts$/;
 const SUPPORT = /^e2e\/tests\/[^/]+-support\.ts$/;
 const GO_TEST = /^backend\/.*_test\.go$/;
 const LEAKTEST = /^backend\/internal\/leaktest\/[^/]+\.go$/;

@@ -14,7 +14,9 @@ import { metamagicChoices } from '../../../../core/resources/metamagic';
 import type { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 import type { RollAnimator } from '../../../../shared/roll-overlay/roll-animator';
 import { runBusy } from '../../../../shared/sheet/run-busy';
+import { DUPLICATE_REFUSAL, isDuplicateRefusal } from '../../../../core/combat/duplicates';
 import type { CastArea } from './cast-area';
+import type { CastDuplicates } from './cast-duplicates';
 import type { CastChoices } from './cast-choices';
 import type { CastDamage } from './cast-damage';
 import type { CastMode } from './cast-mode';
@@ -47,6 +49,8 @@ export class CastCaller {
       readonly md: Pick<CastMode, 'sent' | 'fav'>;
       /** Typed rays refused for the number of d20 of one: true when the rows now ask it (nothing was spent). */
       readonly raysRefused?: (err: unknown) => boolean;
+      /** The duplicates (Reflexos) of the targets of a spell attack. */
+      readonly duplicates: CastDuplicates;
       /** A release the server refused as a closed window: the sheet shows the gone state instead of the refusal. */
       readonly windowClosed?: () => void;
       /** The reactor's name when the master releases the spell: the refusals he reads name the reactor. */
@@ -88,6 +92,11 @@ export class CastCaller {
     if (this.s.busy() || !this.choices.ready()) {
       return;
     }
+    const dup = this.host.duplicates.state.take(!!die && ('face' in die || 'faces' in die));
+    if (dup === null) {
+      this.s.error.set(DUPLICATE_REFUSAL);
+      return;
+    }
     const { data } = this.s;
     await runBusy(
       this.s.busy,
@@ -111,7 +120,7 @@ export class CastCaller {
               this.s.tablePicks(),
             ])
           : die && 'rays' in die
-            ? this.rayKey.keyFor([this.castKey, die.rays, picked, this.s.reason()])
+            ? this.rayKey.keyFor([this.castKey, die, picked, this.s.reason()])
             : this.castKey;
         const spend = this.host.md.fav.spend();
         const destination = this.s.teleportFt > 0 ? this.s.destination() : null;
@@ -142,16 +151,24 @@ export class CastCaller {
             this.choices.damageType(),
             this.choices.kind() === 'attack' && !spend ? this.host.md.sent() : undefined,
             metamagicChoices(this.s.chosenMeta(), this.s.picks(), this.choices.beyondIds()),
-            { ...this.extras(sculpted, destination, spend), confirmedRules },
+            {
+              ...this.extras(sculpted, destination, spend),
+              ...(dup ? { duplicateD20Face: dup } : {}),
+              confirmedRules,
+            },
           ),
         );
         if (res === RULE_CANCELLED) {
           return;
         }
         this.host.md.fav.spent();
+        this.host.duplicates.succeeded();
         this.show(res.encounter, res.cast);
       },
       (err) => {
+        if (isDuplicateRefusal(err)) {
+          void this.host.duplicates.refused(err, this.host.api);
+        }
         if (this.questions.asks(err)) {
           // The d20 is rolled and kept for a question: the Inspiração is spent already.
           this.host.md.fav.spent();
@@ -177,11 +194,13 @@ export class CastCaller {
     return {
       ...this.area.extras(),
       ...(this.choices.asksAbility ? { abilityKey: this.s.ability() } : {}),
+      ...(this.choices.asksCondition ? { conditionKey: this.s.condition() } : {}),
       ...(sculpted.length ? { sculptedIds: sculpted } : {}),
       ...(this.s.tablePicks().length ? { spellOptions: this.s.tablePicks() } : {}),
       ...(destination ? { destination } : {}),
       ...(data.grant ? { grantedBy: data.grant.sourceKey } : {}),
       ...(spend ? { spendFavor: true } : {}),
+      ...(this.choices.weapon.key() ? { weaponKey: this.choices.weapon.key() } : {}),
     };
   }
 

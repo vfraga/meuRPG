@@ -36,7 +36,7 @@ func contestTargets(enc playdb.Encounter, cs []playdb.Combatant, who playdb.Comb
 			continue
 		}
 		target := &playv1.ContestTarget{CombatantId: t.ID, Size: sizeProto(t.Size), Eligible: true}
-		if dist, ok := distanceFt(who, t); !isTheatre(enc) && !reach.ListHold(target, dist, ok, reachFt, v.mayGoPast()) {
+		if dist, ok := distanceFt(coverPool(cs, v), who, t); !isTheatre(enc) && !reach.ListHold(target, dist, ok, reachFt, v.mayGoPast()) {
 			continue
 		}
 		if !combat.CanGrappleOrShove(who.Size, t.Size) {

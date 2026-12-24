@@ -22,7 +22,6 @@ import { EffectRollKind } from '../../../../../gen/meurpg/play/v1/lasting_effect
 import { effectivePreference } from '../../../../core/campaigns/dice-labels';
 import { CombatClient } from '../../../../core/combat/combat-client';
 import {
-  type ReleaseTyped,
   releaseAnswerOf,
   releaseChosenIn,
   releaseRollAsks,
@@ -35,7 +34,7 @@ import { dieFields, rollDiceOf } from '../../../../core/effects/effects';
 import { ExtraDiceState } from '../../../../core/effects/extra-dice-state';
 import { readiedRefusalText } from '../../../../core/combat/readied-refusal';
 import type { AimNeed } from '../../../../core/combat/readied-aim';
-import type { ReactionAnswer } from '../../../../core/combat/combat-client-types';
+import type { RayDie, ReactionAnswer } from '../../../../core/combat/combat-client-types';
 import {
   NO_PICK,
   type ReleasePick,
@@ -48,7 +47,6 @@ import { readiedPrompt, useLabelAt } from '../../../../core/combat/reaction-read
 import { ActionKey } from '../../../../core/connect/idempotency';
 import { SheetFrame } from '../../../../shared/sheet/sheet-frame/sheet-frame';
 import { injectSheet } from '../../../../shared/sheet/sheet-host';
-import { extraDiceProblem } from '../attack-sheet/attack-sheet-view';
 import { ReadiedAimList } from '../readied-aim/readied-aim';
 import type { ReadiedWindowSheetData } from './readied-window-data';
 import { readiedRays } from './readied-rays';
@@ -57,6 +55,7 @@ import { ReadiedRollStep } from './readied-roll-step';
 import { ReadiedMove } from './readied-move';
 import { ReadiedAfter } from './readied-after';
 import { askDice } from './readied-ask-dice';
+import { ReadiedImages } from './readied-images';
 import { ReadiedDetails } from './readied-details';
 import { ReadiedHeldView } from './readied-held-view';
 import { ReadiedWindowWait } from './readied-window-wait';
@@ -158,6 +157,14 @@ export class ReadiedWindowSheet {
   );
   /** The dice an effect adds to the attack roll, typed beside the d20. */
   protected readonly extra = new ExtraDiceState();
+  protected readonly images = new ReadiedImages({
+    ...this.data,
+    api: this.api,
+    reactorId: this.data.window.reactorId,
+    injector: this.injector,
+    options: (now) => this.options.set(now),
+    error: (text) => this.error.set(text),
+  });
   /** The d20 the rays take when the server says it is not the number asked. */
   protected readonly rays = readiedRays(this.data.window.id, this.roll);
 
@@ -383,26 +390,18 @@ export class ReadiedWindowSheet {
     if (!roll || !base || this.busy()) {
       return;
     }
-    const typed: ReleaseTyped =
-      how === 'app'
-        ? 'app'
-        : { typed: how, extra: this.extra.fields().length ? (this.extra.faces() as number[]) : [] };
-    if (typed !== 'app' && roll.kind === 'attack') {
-      const problem = extraDiceProblem(this.extra.fields(), this.extra.faces());
-      if (problem) {
-        this.error.set(problem);
-        return;
-      }
+    const typed = this.images.take(how, roll, this.extra);
+    if (typed) {
+      await this.send(releaseAnswerOf(base, roll, typed), true);
     }
-    await this.send(releaseAnswerOf(base, roll, typed), true);
   }
 
   /** The d20 of each ray, typed: the pairs or faces go in the order of the rays. */
-  protected async answerRays(rays: readonly (readonly number[])[]): Promise<void> {
+  protected async answerRays(die: RayDie): Promise<void> {
     const roll = this.roll();
     const base = aimedUse(this.plan(), this.release(), this.target());
     if (roll?.kind === 'rays' && base && !this.busy()) {
-      await this.send({ ...base, die: { rays } }, true);
+      await this.send({ ...base, die }, true);
     }
   }
 
@@ -439,7 +438,9 @@ export class ReadiedWindowSheet {
       this.busy.set(false);
       this.after.answered(res, { use, rolls, owed });
     } catch (err) {
-      this.refused(err);
+      if (!(await this.images.refused(err, this.host.nativeElement))) {
+        this.refused(err);
+      }
       this.busy.set(false);
     }
   }
@@ -456,9 +457,5 @@ export class ReadiedWindowSheet {
           readiedRefusalText(err, this.data.readied, 'responder à reação', this.plan()),
       );
     }
-  }
-
-  protected done(): void {
-    this.sheet.close();
   }
 }

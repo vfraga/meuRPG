@@ -5,17 +5,16 @@
     <p class="refused" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ a.alert }}</p>
   }
   <ul class="rays" aria-label="O d20 de cada raio">
-    @for (r of rows(); track r.ray.id) {
-      <li class="ray">
-        <app-combatant-token
-          [initial]="r.ray.token.initial"
-          [npc]="r.ray.token.npc"
-          [creature]="r.ray.token.creature"
-          [size]="30"
-        />
+    @for (r of lines(); track r.key) {
+      <li class="ray" [attr.data-duplicate]="r.token ? null : ''">
+        @if (r.token; as t) {
+          <app-combatant-token [initial]="t.initial" [npc]="t.npc" [creature]="t.creature" [size]="30" />
+        } @else {
+          <mat-icon class="ray__images" aria-hidden="true">{{ duplicateIcon }}</mat-icon>
+        }
         <span class="ray__text">
-          <span class="ray__n"><b>Raio {{ r.ray.number }}</b> · {{ r.ray.targetName }}</span>
-          <span class="ray__s" [class.ray__s--bad]="r.bad" [id]="id + '-' + r.ray.id">
+          <span class="ray__n"><b>{{ r.lead }}</b> · {{ r.rest }}</span>
+          <span class="ray__s" [class.ray__s--bad]="r.bad" [id]="id + '-' + r.key">
             @if (r.bad) {
               <mat-icon aria-hidden="true">error</mat-icon>Digite um número de 1 a 20
             } @else {
@@ -34,7 +33,7 @@
               autocomplete="off"
               [attr.aria-label]="f.label"
               [attr.aria-invalid]="f.bad"
-              [attr.aria-describedby]="id + '-' + r.ray.id"
+              [attr.aria-describedby]="id + '-' + r.key"
               [value]="f.text"
               (input)="onType(f.key, $event)"
               (keydown.enter)="next($event)"

@@ -65,6 +65,13 @@
   @media (max-width: 479.98px) {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  // A long spell name still takes two lines beside "Cancelar": the button grows, with room above and below them.
+  button {
+    height: auto;
+    min-height: 48px;
+    padding-block: 6px;
+  }
 }
 
 .cancel {

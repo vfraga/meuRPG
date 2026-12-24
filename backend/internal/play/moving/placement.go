@@ -16,24 +16,50 @@ const keepApartSquares = 2
 const halves = 2
 
 // Placement picks the squares of the combatants that come to a map without one
-// ("Colocar no mapa", the NPCs when the combat begins). A square is allowed when a
-// creature can stand on it (no wall, no column, no shut door) and nobody is on it.
-// Among the allowed squares, the ones farther than keepApartSquares from every
+// ("Colocar no mapa", the NPCs when the combat begins). A square is allowed when the
+// whole space of the creature from it can be stood on (no wall, no column, no shut
+// door) and nobody is on it. Among the allowed squares, the ones farther than
+// keepApartSquares from every
 // player's character come first, and the one nearest the middle of the fight wins;
 // when none is that far, the allowed square farthest from the players wins.
 type Placement struct {
 	terrain grid.Terrain
 	taken   map[grid.Square]bool
-	party   []grid.Square
+	party   []grid.Space
 	center  grid.Square
 }
 
-// apart is how many squares the square is from the nearest player's character,
+// NewPlacement works out the squares in play from the spaces that are taken, which of them are player's characters'
+// (party) and the middle of the fight: center when it is a square of the map, else the middle of the grid.
+func NewPlacement(terrain grid.Terrain, occupied, party []grid.Space, center *grid.Square) *Placement {
+	p := &Placement{terrain: terrain, taken: map[grid.Square]bool{}, party: party}
+	for _, s := range occupied {
+		p.take(s)
+	}
+	p.center = grid.Square{Col: terrain.Grid.Columns / halves, Row: terrain.Grid.Rows / halves}
+	if center != nil && terrain.Grid.Contains(*center) {
+		p.center = *center
+	}
+	return p
+}
+
+func (p *Placement) take(s grid.Space) {
+	for _, sq := range s.Squares() {
+		p.taken[sq] = true
+	}
+}
+
+// free says whether every square of the space can be stood on and has nobody.
+func (p *Placement) free(s grid.Space) bool {
+	return !slices.ContainsFunc(s.Squares(), func(sq grid.Square) bool { return p.taken[sq] || !p.terrain.Standable(sq) })
+}
+
+// apart is how many squares the space is from the nearest player's character,
 // math.MaxInt when there is none.
-func (p *Placement) apart(sq grid.Square) int {
+func (p *Placement) apart(s grid.Space) int {
 	d := math.MaxInt
 	for _, o := range p.party {
-		d = min(d, grid.RangeSquares(o, sq))
+		d = min(d, grid.SpaceRangeSquares(o, s))
 	}
 	return d
 }
@@ -61,26 +87,26 @@ func (c spot) beats(o spot) bool {
 	return c.away < o.away
 }
 
-// Next picks the square for one more combatant and takes it, or reports that the
-// map has no square left that a creature can stand on. Squares are read row by
-// row, so a tie goes to the first.
-func (p *Placement) Next() (grid.Square, bool) {
+// Next picks the stored square for one more creature, whose space has the side, and
+// takes the space, or reports that the map has no room left for it. Squares are read
+// row by row, so a tie goes to the first.
+func (p *Placement) Next(side int) (grid.Square, bool) {
 	var best spot
 	found := false
 	for row := range p.terrain.Grid.Rows {
 		for col := range p.terrain.Grid.Columns {
-			sq := grid.Square{Col: col, Row: row}
-			if p.taken[sq] || !p.terrain.Standable(sq) {
+			s := grid.Space{At: grid.Square{Col: col, Row: row}, Side: side}
+			if !p.free(s) {
 				continue
 			}
-			c := spot{sq: sq, apart: p.apart(sq), away: centerDistance(p.center, sq)}
+			c := spot{sq: s.At, apart: p.apart(s), away: centerDistance(p.center, s.Nearest(p.center))}
 			if !found || c.beats(best) {
 				best, found = c, true
 			}
 		}
 	}
 	if found {
-		p.taken[best.sq] = true
+		p.take(grid.Space{At: best.sq, Side: side})
 	}
 	return best.sq, found
 }
@@ -90,33 +116,4 @@ func (p *Placement) Next() (grid.Square, bool) {
 func centerDistance(a, b grid.Square) int {
 	dc, dr := a.Col-b.Col, a.Row-b.Row
 	return dc*dc + dr*dr
-}
-
-// NewPlacement works out the squares in play from who stands where (occupied), which of them are player's characters (party)
-// and the middle of the fight: center when it is a square of the map, else the middle of the grid.
-func NewPlacement(terrain grid.Terrain, occupied, party []grid.Square, center *grid.Square) *Placement {
-	p := &Placement{terrain: terrain, taken: map[grid.Square]bool{}, party: party}
-	for _, sq := range occupied {
-		p.taken[sq] = true
-	}
-	p.center = grid.Square{Col: terrain.Grid.Columns / halves, Row: terrain.Grid.Rows / halves}
-	if center != nil && terrain.Grid.Contains(*center) {
-		p.center = *center
-	}
-	return p
-}
-
-// mountSearchReach is how far, in squares, a rider with no free neighbor looks for the nearest free square.
-const mountSearchReach = 10
-
-// ThrownSquare is the square a rider thrown off a mount that stands on at lands on: the nearest free neighbor of the mount,
-// in the order of distance, then row, then column. With no free neighbor it is the nearest free square, and noRoom says so.
-func ThrownSquare(t grid.Terrain, occ grid.OccupantMap, at grid.Square, mover grid.Mover) (to grid.Square, noRoom bool) {
-	if near := LandingSquares(t, at, occ, mover); len(near) > 0 {
-		return slices.MinFunc(near, grid.NearerTo(at)), false
-	}
-	if far := t.FreeSquaresAround(occ, at, mountSearchReach); len(far) > 0 {
-		return slices.MinFunc(far, grid.NearerTo(at)), true
-	}
-	return at, true
 }

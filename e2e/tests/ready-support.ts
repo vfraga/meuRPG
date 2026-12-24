@@ -6,6 +6,7 @@ import { beginAttackCombatRPC, passTurnsToAndWait, pensantusCasting, tableForCom
 import { addEffectRPC } from './effects-support';
 import { setConditionsRPC } from './favor-support';
 import { openSessionPage } from './live-session-support';
+import { idOf, playRPC } from './offturn-damage-support';
 import { waitForEncounterRevision } from './revision-support';
 import { setTableRulesRPC } from './table-rules-support';
 import { beginTheatreRPC, startTheatreRPC } from './theatre-support';
@@ -137,6 +138,8 @@ export interface FiredCase {
   conditions?: string[];
   /** A Bênção on the readier: 1d4 more on the attack roll. */
   bless?: boolean;
+  /** Who has the three duplicates of Reflexos when the window opens, by label; the players read the effect. */
+  mirrored?: string;
   /** Joins another player before the combat starts; what it returns runs on the first turn, before the readier's own. */
   join?: (campaignId: string, master: Page) => Promise<(encounter: Encounter) => Promise<void>>;
 }
@@ -180,6 +183,10 @@ export async function fireReadiedCase(master: Page, player: Page, name: string, 
     const id = readied.combatants.find((x) => x.label === who)!.id;
     await addEffectRPC(master, campaignId, readied.id, 'spell:bless', [id], { casterId: id, duration: { kind: 'EFFECT_DURATION_KIND_ROUNDS', rounds: 10 } });
   }
+  if (c.mirrored) {
+    const id = readied.combatants.find((x) => x.label === c.mirrored)!.id;
+    await addEffectRPC(master, campaignId, readied.id, 'spell:mirror-image', [id], { casterId: id, duration: { kind: 'EFFECT_DURATION_KIND_ROUNDS', rounds: 10 }, playerVisible: true });
+  }
   await openSessionPage(master, campaignId);
   await passTurnsToAndWait(master, campaignId, 'Capitão Goblin', [master, player]);
   await master.locator('app-readied-fold').getByRole('button', { name: `Disparar a ação de ${who}` }).click();
@@ -192,15 +199,44 @@ export async function typeDamage(sheet: Locator, field: RegExp, sum: string): Pr
   await sheet.getByRole('button', { name: /^Confirmar \d+$/ }).click();
 }
 
+
+/** The d20 a readied attack is released with: the test chooses it, so it always takes the same road. */
+export interface ReleaseDie {
+  face: number;
+  hits: boolean;
+}
+export const releaseHits: ReleaseDie = { face: 19, hits: true };
+export const releaseMisses: ReleaseDie = { face: 1, hits: false };
+
+/** The release that `page` sends goes with `die`, as `dice` d20s rolled at the table (two with advantage or disadvantage), in place of the app's own roll. */
+export async function chooseReleaseDie(page: Page, die: ReleaseDie, dice = 1): Promise<void> {
+  await page.route('**/meurpg.play.v1.CombatService/AnswerReaction', async (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    delete body['rollInApp'];
+    await route.continue({ postData: JSON.stringify({ ...body, d20Faces: Array<number>(dice).fill(die.face) }) });
+  });
+}
+
+/** The server's word on the release, and the readier's notice that goes with it: a hit leaves one damage to roll, until somebody rolls it, a miss none. */
+export async function expectReleaseDamage(player: Page, campaignId: string, encounter: Encounter, who: string, die: ReleaseDie): Promise<void> {
+  const { pendingDamages = [] } = await playRPC<{ pendingDamages?: object[] }>(player, 'GetTurnOptions', { campaignId, encounterId: encounter.id, combatantId: idOf(encounter, who) });
+  expect(pendingDamages).toHaveLength(die.hits ? 1 : 0);
+  await expect(player.getByTestId('owed-damage')).toHaveCount(die.hits ? 1 : 0);
+}
+
 /**
- * The end of a release rolled in the app: the sheet shows the outcome; a hit asks its damage, rolled in the app too; then "Voltar à
- * sessão" closes it. The dice are the app's, so the outcome is read from the sheet.
+ * The end of a release, in the sheet that sent it: the outcome of the chosen die; a hit asks its damage there, rolled in the app, and
+ * no other sheet opens for it; then "Voltar à sessão" closes the sheet and nothing is left to roll.
  */
-export async function finishRelease(sheet: Locator): Promise<void> {
-  const pill = sheet.locator('app-attack-result .pill');
-  await expect(pill).toHaveText(/(Acertou|Crítico|Errou)/);
-  if (!(await pill.innerText()).includes('Errou')) {
-    await sheet.getByRole('button', { name: /^Rolar .*no app$/ }).click();
+export async function finishRelease(player: Page, sheet: Locator, die: ReleaseDie): Promise<void> {
+  await expect(sheet.locator('app-attack-result .pill')).toHaveText(die.hits ? /Acertou/ : /Errou/);
+  const damage = sheet.getByRole('button', { name: /^Rolar .*no app$/ });
+  await expect(damage).toHaveCount(die.hits ? 1 : 0);
+  await expect(player.locator('[role=dialog], [role=alertdialog]')).toHaveCount(1);
+  if (die.hits) {
+    await damage.click();
   }
   await sheet.getByRole('button', { name: 'Voltar à sessão' }).click();
+  await expect(player.locator('[role=dialog], [role=alertdialog]')).toHaveCount(0);
+  await expect(player.getByTestId('owed-damage')).toHaveCount(0);
 }

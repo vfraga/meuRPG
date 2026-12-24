@@ -94,7 +94,7 @@ func combatDefCases() map[string]func(d *EffectDef) {
 		"bad: a count without rounds":     func(d *EffectDef) { d.Duration = &EffectDuration{Kind: EffectDurationLongRest, Rounds: 2} },
 		"bad: applies":                    func(d *EffectDef) { d.Applies = "some" },
 		"bad: visibility":                 func(d *EffectDef) { d.Visibility = "everyone" },
-		"bad: target type":                func(d *EffectDef) { d.TargetType = "beast" },
+		"bad: target type":                func(d *EffectDef) { d.TargetType = "plant" },
 		"bad: condition":                  func(d *EffectDef) { d.Conditions = []string{"condition:prone", "condition:bored"} },
 		"bad: second modifier":            func(d *EffectDef) { d.Modifiers = append(d.Modifiers, EffectModifier{Kind: "fly"}) },
 		"bad: end save ability":           func(d *EffectDef) { d.EndSave = save(EffectSave{Ability: "luck"}) },
@@ -121,9 +121,9 @@ func combatDefCases() map[string]func(d *EffectDef) {
 			d.Applies = "some"
 		},
 		"order: applies before visibility": func(d *EffectDef) { d.Applies, d.Visibility = "some", "x" },
-		"order: visibility before target":  func(d *EffectDef) { d.Visibility, d.TargetType = "x", "beast" },
+		"order: visibility before target":  func(d *EffectDef) { d.Visibility, d.TargetType = "x", "plant" },
 		"order: target before conditions": func(d *EffectDef) {
-			d.TargetType = "beast"
+			d.TargetType = "plant"
 			d.Conditions = []string{"condition:bored"}
 		},
 		"order: conditions before modifiers": func(d *EffectDef) {
@@ -263,7 +263,7 @@ func combatEffectsCases() map[string]fstest.MapFS {
 		"bad: an effect with no key prefix": fixtureFile(conds, ``, x+`,"x":{}`),
 		"bad: an effect with no name":       fixtureFile(conds, ``, x+`,"effect:y":{}`),
 		"bad: a name with no effect":        fixtureFile(conds, ``, ``),
-		"bad: a spell that fails its check": fixtureFile(conds, `"spell:bless":{"target_type":"beast"}`, x),
+		"bad: a spell that fails its check": fixtureFile(conds, `"spell:bless":{"target_type":"plant"}`, x),
 		// Finding: a spell's kind is overwritten with "spell" before the check, so a
 		// wrong kind in the file is silently ignored.
 		"ok: a spell's kind is overwritten":   fixtureFile(conds, `"spell:bless":{"kind":"item"}`, x),

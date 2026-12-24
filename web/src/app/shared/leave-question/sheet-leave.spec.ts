@@ -17,7 +17,7 @@ import {
   summonAnswer,
 } from '../../core/creatures/creatures-testing';
 import { ImageGenClient } from '../../core/images/imagegen-client';
-import { FakeImageGenClient, reference } from '../../core/images/imagegen-testing';
+import { FakeImageGenClient, done, reference } from '../../core/images/imagegen-testing';
 import { ImageRun } from '../../core/images/imagegen-run';
 import { ShownImageClient } from '../../core/images/shown-client';
 import { MapsClient } from '../../core/maps/maps-client';
@@ -156,6 +156,8 @@ describe('a sheet over a page that holds something typed asks before a navigatio
           { path: 'antes', component: Page },
           { path: 'escrita', component: TypedPage, canDeactivate: [askBeforeLeaving] },
           { path: 'pagina', component: Page, canDeactivate: [askBeforeLeaving] },
+          { path: 'livre', component: Page },
+          { path: 'outra', component: Page },
         ]),
         provideLocationMocks(),
         { provide: CreaturesClient, useValue: creatures },
@@ -190,11 +192,15 @@ describe('a sheet over a page that holds something typed asks before a navigatio
     await harness.navigateByUrl('/antes');
     await harness.navigateByUrl(url);
     let closed = false;
+    let answer: unknown;
     void firstValueFrom(open() as ReturnType<typeof openImageGenerate>, {
       defaultValue: undefined,
-    }).then(() => (closed = true));
+    }).then((value) => {
+      closed = true;
+      answer = value;
+    });
     await turns();
-    return { router, closed: () => closed };
+    return { router, closed: () => closed, answer: () => answer };
   }
 
   const back = async () => {
@@ -214,6 +220,12 @@ describe('a sheet over a page that holds something typed asks before a navigatio
   const press = async (label: string) => {
     Array.from(document.querySelectorAll<HTMLButtonElement>('app-leave-question button'))
       .find((b) => plain(b.textContent) === label)!
+      .click();
+    await turns();
+  };
+  const click = async (tag: string, label: string) => {
+    Array.from(document.querySelectorAll<HTMLButtonElement>(`${tag} button`))
+      .find((b) => plain(b.textContent).includes(label))!
       .click();
     await turns();
   };
@@ -254,8 +266,101 @@ describe('a sheet over a page that holds something typed asks before a navigatio
         expect(s.router.url).toBe('/antes');
         expect(s.closed()).toBe(true);
       });
+
+      // No guard on the route: only the sheet's own watch of the navigation closes it.
+      it('closes when a page with no guard goes to another path', async () => {
+        const s = await onPage(sheet.open, '/livre');
+        await s.router.navigateByUrl('/outra');
+        await turns();
+        expect(s.closed()).toBe(true);
+        expect(document.querySelector(sheet.tag)).toBeNull();
+      });
+
+      it('stays open when only the query of a page with no guard changes', async () => {
+        const s = await onPage(sheet.open, '/livre');
+        await s.router.navigateByUrl('/livre?aba=2');
+        await turns();
+        expect(s.router.url).toBe('/livre?aba=2');
+        expect(s.closed()).toBe(false);
+        expect(document.querySelector(sheet.tag)).toBeTruthy();
+      });
     });
   }
+
+  describe('the last charge, after a typed 20 that asks for the regain die', () => {
+    const tag = 'app-last-charge-sheet';
+
+    /** The sheet with a roll the test answers by hand, and the 20 sent. */
+    async function twentySent() {
+      const answers: ((out: unknown) => void)[] = [];
+      const s = await onPage(() =>
+        openLastCharge(TestBed.inject(MatDialog), TestBed.inject(MatBottomSheet), {
+          itemName: 'Varinha de teia',
+          max: 7,
+          canApp: true,
+          canType: true,
+          preferApp: false,
+          roll: () => new Promise<never>((resolve) => answers.push(resolve as never)),
+        }),
+      );
+      await type('input', '20');
+      await click(tag, 'Confirmar');
+      const answer = async (out: unknown) => {
+        answers.shift()!(out);
+        await turns();
+      };
+      return { ...s, answer };
+    }
+
+    it('keeps asking when the server wants the die while the question is open', async () => {
+      const s = await twentySent();
+      await back();
+      expect(question()?.closest(tag)).toBeTruthy();
+      await s.answer({ kind: 'regain', faces: 6 });
+      expect(question()?.closest(tag)).toBeTruthy();
+      expect(s.router.url).toBe('/pagina');
+      expect(s.closed()).toBe(false);
+    });
+
+    it('asks at the regain step with the field still empty', async () => {
+      const s = await twentySent();
+      await s.answer({ kind: 'regain', faces: 6 });
+      await back();
+      expect(question()?.closest(tag)).toBeTruthy();
+      expect(s.router.url).toBe('/pagina');
+    });
+
+    it('asks nothing once the charge is settled', async () => {
+      const s = await twentySent();
+      await s.answer({ kind: 'regain', faces: 6 });
+      await type('input', '4');
+      await click(tag, 'Confirmar');
+      await s.answer({ kind: 'done', d20: 20 });
+      expect(s.closed()).toBe(true);
+      await back();
+      expect(question()).toBeNull();
+      expect(s.router.url).toBe('/antes');
+    });
+  });
+
+  describe('the image sheet closed by a navigation answers as its own close does', () => {
+    it('tells the opener what was made when the page then keeps the person', async () => {
+      (TestBed.inject(ImageGenClient) as unknown as FakeImageGenClient).polls = [done('img-1', 1)];
+      const s = await onPage(() => {
+        const diary = document.querySelector<HTMLInputElement>('input.diary')!;
+        diary.value = 'A ponte caiu';
+        diary.dispatchEvent(new Event('input'));
+        return sheets[0].open();
+      }, '/escrita');
+      await type('textarea', 'Uma cripta úmida');
+      await click(sheets[0].tag, 'Gerar imagem');
+      await back();
+      expect(s.closed()).toBe(true);
+      expect(s.answer()).toMatchObject({ generated: 1, lastImageId: 'img-1' });
+      await press('Continuar editando');
+      expect(s.router.url).toBe('/escrita');
+    });
+  });
 
   describe('the sheet and the page both hold typed text', () => {
     const lastCharge = sheets[1];

@@ -453,3 +453,18 @@ func TestTheRerollRollsTheSmiteDieAgainEveryTargetAndTheTotalCountsItForTheUndea
 		}
 	}
 }
+
+// A dead attacker has no resources to read: its damage is still rolled, and a reroll that costs nothing still applies.
+func TestADeadAttackersDamageIsStillRolledAgain(t *testing.T) {
+	t.Parallel()
+	r := newRerollTableWith(t, []*rulesv1.TableEffect{rerollRule(2, "", "")})
+	e := r.get(t, r.master)
+	res := r.mustAttack(t, r.caio, e, "Toren", battleaxe, "Capitão Goblin", d20(18))
+	if res.GetPendingDamage() == nil {
+		t.Fatalf("the attack = %v, want a hit", res.GetRoll())
+	}
+	r.killToren(t, e)
+	r.h.roller.queue(1, 5)
+	p := r.mustDamage(t, r.caio, e, res.GetPendingDamage().GetId(), inAppDamage).GetPendingDamage()
+	wantFaces(t, p, 5)
+}

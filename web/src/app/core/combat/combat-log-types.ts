@@ -43,6 +43,8 @@ export interface PoolCardRow {
   readonly word: string;
   readonly icon: string;
   readonly affected: boolean;
+  /** The server's words for why the spell passed the creature over. */
+  readonly why?: string;
 }
 
 /** What only the master reads under a Sono or a Leque Cromático (E8-03). */

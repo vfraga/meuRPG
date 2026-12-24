@@ -6,7 +6,9 @@ import { conditionTags } from '../../../../core/combat/conditions';
 import { labelTags } from '../../../../core/effects/effects';
 import { coverMarkTags, sideTags } from '../../../../core/combat/cover';
 import {
+  awaitsInitiative,
   combatantInitial,
+  isDown,
   isPlayer,
   playerWord,
   stateWord,
@@ -20,7 +22,7 @@ import {
   orderItems,
 } from '../../../../core/combat/joint-turn';
 import { OrderGroup } from '../joint-turn/order-group';
-import { CombatantTags } from '../combatant-tags/combatant-tags';
+import { CombatantTags, concentrationMark } from '../combatant-tags/combatant-tags';
 import { FormTag } from '../combatant-tags/form-tag';
 
 /**
@@ -69,7 +71,7 @@ import { FormTag } from '../combatant-tags/form-tag';
         @if (c.wildShapeBeastKey) {
           <app-form-tag [beast]="c.wildShapeBeastNamePt" />
         }
-        <app-combatant-tags [names]="tags(c)" [label]="c.label" [states]="c.states" [sources]="c.conditionSources" [people]="encounter().combatants" [compact]="true" />
+        <app-combatant-tags [names]="tags(c)" [concentration]="concentration(c)" [effectLabels]="c.effectLabels" [label]="c.label" [states]="c.states" [sources]="c.conditionSources" [people]="encounter().combatants" [compact]="true" />
       </li>
   </ng-template>
   `,
@@ -93,7 +95,7 @@ import { FormTag } from '../combatant-tags/form-tag';
 
 .chip {
   display: flex;
-  // 104px, or as wide as its one tag needs ("Concentração"), up to 150px.
+  // 104px, or as wide as its one tag or its spell's name needs, up to 150px.
   flex: 0 0 auto;
   min-width: 104px;
   max-width: 150px;
@@ -192,14 +194,18 @@ export class OrderStrip {
   }
 
   protected word(c: Combatant): string {
+    if (!c.defeated && !isDown(c) && awaitsInitiative(this.encounter().status, c)) {
+      return c.mine ? 'Falta a iniciativa' : 'Esperando a iniciativa';
+    }
     const word = isPlayer(c) ? playerWord(c) : stateWord(c.state);
     return sideTags(c).length > 0 ? `${word} · Aliado` : word;
   }
 
+  protected readonly concentration = concentrationMark;
+
   protected tags(c: Combatant): string[] {
     // The chip is 104 px: the cover says its degree only ("Meia cobertura"); the full words ("marcada pelo mestre") are in the lists and the cast.
     return [
-      ...(c.concentrationSpell ? ['Concentração'] : []),
       ...labelTags(conditionTags(c), c.effectLabels),
       ...coverMarkTags(c).map((t) => t.replace(' · marcada pelo mestre', '')),
     ];

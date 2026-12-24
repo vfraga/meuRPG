@@ -16,6 +16,7 @@ import {
   tableWithPensantus,
   openSessionMenu,
   clickStartCombat,
+  startTheatreFightRPC,
 } from './live-session-support';
 import { canvasPng, setCurrentMapRPC, uploadImageRPC } from './maps-support';
 import {
@@ -2203,6 +2204,15 @@ async function scanSessionBar(browser: Browser, colorScheme: 'light' | 'dark', w
     await expect(ask).toBeVisible();
     await expect(ask.getByRole('button', { name: 'Cancelar' })).toBeFocused();
     await expectScreenPasses(m, `Encerrar a sessão perguntado no lugar ${where}`);
+    await ask.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(ask).toHaveCount(0);
+
+    // With a combat being set up, the same question says first that the end takes it (#1626).
+    await startTheatreFightRPC(m, campaignId);
+    await openSessionMenu(m);
+    await m.getByRole('menuitem', { name: 'Encerrar sessão' }).click();
+    await expect(ask).toContainText('O combate que você está montando acaba com a sessão');
+    await expectScreenPasses(m, `Encerrar a sessão com um combate ${where}`);
     await ask.getByRole('button', { name: 'Cancelar' }).click();
     await expect(ask).toHaveCount(0);
   } finally {

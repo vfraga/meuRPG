@@ -551,7 +551,11 @@ type CastingSpell struct {
 	// Whether the spell is a spell attack: set when the spell has an attack type (melee or ranged
 	// spell attack). The cast sheet outside a fight reads it to hide the reach mark
 	// (CastSpellOutsideCombatRequest.beyond_reach_ids) for a spell attack, whose range is #1165's.
-	AttackRoll    bool `protobuf:"varint,24,opt,name=attack_roll,json=attackRoll,proto3" json:"attack_roll,omitempty"`
+	AttackRoll bool `protobuf:"varint,24,opt,name=attack_roll,json=attackRoll,proto3" json:"attack_roll,omitempty"`
+	// A spell that is cast on a weapon (Arma Mágica): the bonus it gives at each slot level it can be
+	// cast at. Not empty means that the cast needs a `weapon_key`; a target with no weapon it may take,
+	// and for a player an NPC, is out in `reach` with its reason. Empty for any other spell.
+	WeaponBonuses []*WeaponBonusAtSlot `protobuf:"bytes,25,rep,name=weapon_bonuses,json=weaponBonuses,proto3" json:"weapon_bonuses,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -752,6 +756,13 @@ func (x *CastingSpell) GetAttackRoll() bool {
 		return x.AttackRoll
 	}
 	return false
+}
+
+func (x *CastingSpell) GetWeaponBonuses() []*WeaponBonusAtSlot {
+	if x != nil {
+		return x.WeaponBonuses
+	}
+	return nil
 }
 
 // CastingDice is the dice a cast rolls at one level, "3d8".
@@ -1042,6 +1053,12 @@ type CastingTarget struct {
 	// it (5 ft a square); distance_known is false without a map, a grid or a token.
 	DistanceFt    int32 `protobuf:"varint,4,opt,name=distance_ft,json=distanceFt,proto3" json:"distance_ft,omitempty"`
 	DistanceKnown bool  `protobuf:"varint,5,opt,name=distance_known,json=distanceKnown,proto3" json:"distance_known,omitempty"`
+	// The weapons of this target, for the spells of the caster that are cast on a weapon
+	// (Arma Mágica); empty when the caster has no such spell. The list belongs to the
+	// target and is the same whatever spell is picked. A player reads the weapons of the
+	// player characters in touch reach; an NPC's
+	// weapons are the master's alone (RN-20).
+	WeaponChoices []*WeaponChoice `protobuf:"bytes,6,rep,name=weapon_choices,json=weaponChoices,proto3" json:"weapon_choices,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1109,6 +1126,13 @@ func (x *CastingTarget) GetDistanceKnown() bool {
 		return x.DistanceKnown
 	}
 	return false
+}
+
+func (x *CastingTarget) GetWeaponChoices() []*WeaponChoice {
+	if x != nil {
+		return x.WeaponChoices
+	}
+	return nil
 }
 
 // GetCastOptionsRequest names the caster.
@@ -1317,12 +1341,19 @@ type CastSpellOutsideCombatRequest struct {
 	// range ignores it unless the spell picks a creature at a reach (Eyebite); a Sight, unlimited or special range ignores it.
 	// For a spell whose other targets hang off the first (Chain Lightning) only the first target's mark holds. An id that is not in `target_ids` is `invalid_argument`.
 	BeyondReachIds []string `protobuf:"bytes,14,rep,name=beyond_reach_ids,json=beyondReachIds,proto3" json:"beyond_reach_ids,omitempty"`
+	// Blindness/Deafness only: the condition the caster picks for the cast, "condition:blinded" or "condition:deafened".
+	// Required for that spell; no pick, another key, or the field on a spell that asks none is invalid_argument, and nothing
+	// is spent.
+	ConditionKey string `protobuf:"bytes,17,opt,name=condition_key,json=conditionKey,proto3" json:"condition_key,omitempty"`
 	// The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
 	// It covers only the rules it names: a call that breaks another is refused with the warning again.
 	// The master's alone: a player's call that carries it is `permission_denied`.
 	ConfirmedRules []MasterRule `protobuf:"varint,15,rep,packed,name=confirmed_rules,json=confirmedRules,proto3,enum=meurpg.play.v1.MasterRule" json:"confirmed_rules,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Arma Mágica only: the weapon of the target the spell is cast on, a WeaponChoice.key. A weapon
+	// that cannot take it is refused with WEAPON_NOT_ELIGIBLE.
+	WeaponKey     string `protobuf:"bytes,16,opt,name=weapon_key,json=weaponKey,proto3" json:"weapon_key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CastSpellOutsideCombatRequest) Reset() {
@@ -1457,11 +1488,25 @@ func (x *CastSpellOutsideCombatRequest) GetBeyondReachIds() []string {
 	return nil
 }
 
+func (x *CastSpellOutsideCombatRequest) GetConditionKey() string {
+	if x != nil {
+		return x.ConditionKey
+	}
+	return ""
+}
+
 func (x *CastSpellOutsideCombatRequest) GetConfirmedRules() []MasterRule {
 	if x != nil {
 		return x.ConfirmedRules
 	}
 	return nil
+}
+
+func (x *CastSpellOutsideCombatRequest) GetWeaponKey() string {
+	if x != nil {
+		return x.WeaponKey
+	}
+	return ""
 }
 
 type isCastSpellOutsideCombatRequest_Roll interface {
@@ -2129,7 +2174,8 @@ type OutsideCast struct {
 	// The minutes the casting takes (the ritual's 10 included); 0 when it was cast at once.
 	CastingMinutes int32 `protobuf:"varint,11,opt,name=casting_minutes,json=castingMinutes,proto3" json:"casting_minutes,omitempty"`
 	// Whether the caster concentrates on it (while it is being cast, and while it lasts if
-	// the spell needs concentration).
+	// the spell needs concentration). While a combat carries the cast, unset for a reader
+	// who does not read the name of the caster's concentration (Combatant.concentration_spell).
 	Concentrating bool `protobuf:"varint,12,opt,name=concentrating,proto3" json:"concentrating,omitempty"`
 	// Whether the spell lasts after the cast, and for how long (0: no time to count). The
 	// app does not count the time: the spell ends by EndActiveSpell, the caster's concentration,
@@ -2412,7 +2458,11 @@ type OutsideCastTarget struct {
 	ExtraHitPoints int32 `protobuf:"varint,9,opt,name=extra_hit_points,json=extraHitPoints,proto3" json:"extra_hit_points,omitempty"`
 	// For ARMOR_CLASS, the master and the target's player only: the armor class the spell
 	// gave (13 + Dexterity), which is the one in use when it is better than the sheet's.
-	ArmorClass    int32 `protobuf:"varint,8,opt,name=armor_class,json=armorClass,proto3" json:"armor_class,omitempty"`
+	ArmorClass int32 `protobuf:"varint,8,opt,name=armor_class,json=armorClass,proto3" json:"armor_class,omitempty"`
+	// What a spell that leaves an effect did to this target, one line in Portuguese written by the
+	// server, as SpellTargetResult.effect_text_pt. The whole line goes only to the master,
+	// the caster's player and the target's player (RN-20); empty for anyone else.
+	EffectTextPt  string `protobuf:"bytes,10,opt,name=effect_text_pt,json=effectTextPt,proto3" json:"effect_text_pt,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2510,6 +2560,13 @@ func (x *OutsideCastTarget) GetArmorClass() int32 {
 	return 0
 }
 
+func (x *OutsideCastTarget) GetEffectTextPt() string {
+	if x != nil {
+		return x.EffectTextPt
+	}
+	return ""
+}
+
 var File_meurpg_play_v1_casting_proto protoreflect.FileDescriptor
 
 const file_meurpg_play_v1_casting_proto_rawDesc = "" +
@@ -2519,7 +2576,7 @@ const file_meurpg_play_v1_casting_proto_rawDesc = "" +
 	"\x06reason\x18\x01 \x01(\x0e2$.meurpg.play.v1.CastingBlockedReasonR\x06reason\x12\x1b\n" +
 	"\tmin_level\x18\x02 \x01(\x05R\bminLevel\x12\x1d\n" +
 	"\n" +
-	"missing_ft\x18\x03 \x01(\x05R\tmissingFt\"\xe3\a\n" +
+	"missing_ft\x18\x03 \x01(\x05R\tmissingFt\"\xad\b\n" +
 	"\fCastingSpell\x12,\n" +
 	"\x05spell\x18\x01 \x01(\v2\x16.meurpg.rules.v1.SpellR\x05spell\x12\x19\n" +
 	"\bcan_cast\x18\x02 \x01(\bR\acanCast\x12%\n" +
@@ -2550,7 +2607,8 @@ const file_meurpg_play_v1_casting_proto_rawDesc = "" +
 	"\x06grants\x18\x16 \x03(\v2\x1c.meurpg.play.v1.CastingGrantR\x06grants\x12?\n" +
 	"\rdice_by_level\x18\x17 \x03(\v2\x1b.meurpg.play.v1.CastingDiceR\vdiceByLevel\x12\x1f\n" +
 	"\vattack_roll\x18\x18 \x01(\bR\n" +
-	"attackRoll\"7\n" +
+	"attackRoll\x12H\n" +
+	"\x0eweapon_bonuses\x18\x19 \x03(\v2!.meurpg.play.v1.WeaponBonusAtSlotR\rweaponBonuses\"7\n" +
 	"\vCastingDice\x12\x14\n" +
 	"\x05level\x18\x01 \x01(\x05R\x05level\x12\x12\n" +
 	"\x04dice\x18\x02 \x01(\tR\x04dice\"\xca\x03\n" +
@@ -2576,14 +2634,15 @@ const file_meurpg_play_v1_casting_proto_rawDesc = "" +
 	"\fCastingReach\x12!\n" +
 	"\fcharacter_id\x18\x01 \x01(\tR\vcharacterId\x12\x19\n" +
 	"\bin_range\x18\x02 \x01(\bR\ainRange\x12\x1b\n" +
-	"\treason_pt\x18\x03 \x01(\tR\breasonPt\"\xa0\x01\n" +
+	"\treason_pt\x18\x03 \x01(\tR\breasonPt\"\xe5\x01\n" +
 	"\rCastingTarget\x12!\n" +
 	"\fcharacter_id\x18\x01 \x01(\tR\vcharacterId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x10\n" +
 	"\x03npc\x18\x03 \x01(\bR\x03npc\x12\x1f\n" +
 	"\vdistance_ft\x18\x04 \x01(\x05R\n" +
 	"distanceFt\x12%\n" +
-	"\x0edistance_known\x18\x05 \x01(\bR\rdistanceKnown\"[\n" +
+	"\x0edistance_known\x18\x05 \x01(\bR\rdistanceKnown\x12C\n" +
+	"\x0eweapon_choices\x18\x06 \x03(\v2\x1c.meurpg.play.v1.WeaponChoiceR\rweaponChoices\"[\n" +
 	"\x15GetCastOptionsRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
 	"campaignId\x12!\n" +
@@ -2596,7 +2655,7 @@ const file_meurpg_play_v1_casting_proto_rawDesc = "" +
 	"wild_shape\x18\x04 \x01(\bR\twildShape\x125\n" +
 	"\acasting\x18\x05 \x01(\v2\x1b.meurpg.play.v1.OutsideCastR\acasting\x12A\n" +
 	"\rconcentrating\x18\x06 \x01(\v2\x1b.meurpg.play.v1.OutsideCastR\rconcentrating\x120\n" +
-	"\x14armor_not_proficient\x18\a \x01(\bR\x12armorNotProficient\"\xcf\x04\n" +
+	"\x14armor_not_proficient\x18\a \x01(\bR\x12armorNotProficient\"\x93\x05\n" +
 	"\x1dCastSpellOutsideCombatRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
 	"campaignId\x12.\n" +
@@ -2615,8 +2674,11 @@ const file_meurpg_play_v1_casting_proto_rawDesc = "" +
 	"abilityKey\x12\x1d\n" +
 	"\n" +
 	"granted_by\x18\f \x01(\tR\tgrantedBy\x12(\n" +
-	"\x10beyond_reach_ids\x18\x0e \x03(\tR\x0ebeyondReachIds\x12C\n" +
-	"\x0fconfirmed_rules\x18\x0f \x03(\x0e2\x1a.meurpg.play.v1.MasterRuleR\x0econfirmedRulesB\x06\n" +
+	"\x10beyond_reach_ids\x18\x0e \x03(\tR\x0ebeyondReachIds\x12#\n" +
+	"\rcondition_key\x18\x11 \x01(\tR\fconditionKey\x12C\n" +
+	"\x0fconfirmed_rules\x18\x0f \x03(\x0e2\x1a.meurpg.play.v1.MasterRuleR\x0econfirmedRules\x12\x1d\n" +
+	"\n" +
+	"weapon_key\x18\x10 \x01(\tR\tweaponKeyB\x06\n" +
 	"\x04roll\"\x80\x02\n" +
 	"\x1cConfirmCastTimePassedRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
@@ -2698,7 +2760,7 @@ const file_meurpg_play_v1_casting_proto_rawDesc = "" +
 	"\bphysical\x18\x19 \x01(\bR\bphysical\x12\x16\n" +
 	"\x06secret\x18\x1a \x01(\bR\x06secret\x12!\n" +
 	"\fcreature_ids\x18\x1b \x03(\tR\vcreatureIds\x12=\n" +
-	"\frules_passed\x18\x1c \x03(\x0e2\x1a.meurpg.play.v1.MasterRuleR\vrulesPassed\"\xc9\x02\n" +
+	"\frules_passed\x18\x1c \x03(\x0e2\x1a.meurpg.play.v1.MasterRuleR\vrulesPassed\"\xef\x02\n" +
 	"\x11OutsideCastTarget\x12!\n" +
 	"\fcharacter_id\x18\x01 \x01(\tR\vcharacterId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x10\n" +
@@ -2709,7 +2771,9 @@ const file_meurpg_play_v1_casting_proto_rawDesc = "" +
 	"\x10hit_points_after\x18\a \x01(\x05R\x0ehitPointsAfter\x12(\n" +
 	"\x10extra_hit_points\x18\t \x01(\x05R\x0eextraHitPoints\x12\x1f\n" +
 	"\varmor_class\x18\b \x01(\x05R\n" +
-	"armorClass*\xb8\x01\n" +
+	"armorClass\x12$\n" +
+	"\x0eeffect_text_pt\x18\n" +
+	" \x01(\tR\feffectTextPt*\xb8\x01\n" +
 	"\x11OutsideCastStatus\x12#\n" +
 	"\x1fOUTSIDE_CAST_STATUS_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bOUTSIDE_CAST_STATUS_CASTING\x10\x01\x12\x1e\n" +
@@ -2811,11 +2875,13 @@ var file_meurpg_play_v1_casting_proto_goTypes = []any{
 	(*v1.Spell)(nil),                       // 26: meurpg.rules.v1.Spell
 	(*v1.SlotChoice)(nil),                  // 27: meurpg.rules.v1.SlotChoice
 	(*v1.DisabledReason)(nil),              // 28: meurpg.rules.v1.DisabledReason
-	(*SpellSlot)(nil),                      // 29: meurpg.play.v1.SpellSlot
-	(*SummonChoice)(nil),                   // 30: meurpg.play.v1.SummonChoice
-	(MasterRule)(0),                        // 31: meurpg.play.v1.MasterRule
-	(*CharacterVitals)(nil),                // 32: meurpg.play.v1.CharacterVitals
-	(*timestamppb.Timestamp)(nil),          // 33: google.protobuf.Timestamp
+	(*WeaponBonusAtSlot)(nil),              // 29: meurpg.play.v1.WeaponBonusAtSlot
+	(*WeaponChoice)(nil),                   // 30: meurpg.play.v1.WeaponChoice
+	(*SpellSlot)(nil),                      // 31: meurpg.play.v1.SpellSlot
+	(*SummonChoice)(nil),                   // 32: meurpg.play.v1.SummonChoice
+	(MasterRule)(0),                        // 33: meurpg.play.v1.MasterRule
+	(*CharacterVitals)(nil),                // 34: meurpg.play.v1.CharacterVitals
+	(*timestamppb.Timestamp)(nil),          // 35: google.protobuf.Timestamp
 }
 var file_meurpg_play_v1_casting_proto_depIdxs = []int32{
 	4,  // 0: meurpg.play.v1.CastingBlocked.reason:type_name -> meurpg.play.v1.CastingBlockedReason
@@ -2827,49 +2893,51 @@ var file_meurpg_play_v1_casting_proto_depIdxs = []int32{
 	10, // 6: meurpg.play.v1.CastingSpell.reach:type_name -> meurpg.play.v1.CastingReach
 	9,  // 7: meurpg.play.v1.CastingSpell.grants:type_name -> meurpg.play.v1.CastingGrant
 	8,  // 8: meurpg.play.v1.CastingSpell.dice_by_level:type_name -> meurpg.play.v1.CastingDice
-	7,  // 9: meurpg.play.v1.GetCastOptionsResponse.spells:type_name -> meurpg.play.v1.CastingSpell
-	11, // 10: meurpg.play.v1.GetCastOptionsResponse.targets:type_name -> meurpg.play.v1.CastingTarget
-	24, // 11: meurpg.play.v1.GetCastOptionsResponse.casting:type_name -> meurpg.play.v1.OutsideCast
-	24, // 12: meurpg.play.v1.GetCastOptionsResponse.concentrating:type_name -> meurpg.play.v1.OutsideCast
-	29, // 13: meurpg.play.v1.CastSpellOutsideCombatRequest.slot:type_name -> meurpg.play.v1.SpellSlot
-	30, // 14: meurpg.play.v1.CastSpellOutsideCombatRequest.summon:type_name -> meurpg.play.v1.SummonChoice
-	31, // 15: meurpg.play.v1.CastSpellOutsideCombatRequest.confirmed_rules:type_name -> meurpg.play.v1.MasterRule
-	30, // 16: meurpg.play.v1.ConfirmCastTimePassedRequest.summon:type_name -> meurpg.play.v1.SummonChoice
-	24, // 17: meurpg.play.v1.CastSpellOutsideCombatResponse.cast:type_name -> meurpg.play.v1.OutsideCast
-	32, // 18: meurpg.play.v1.CastSpellOutsideCombatResponse.vitals:type_name -> meurpg.play.v1.CharacterVitals
-	24, // 19: meurpg.play.v1.ConfirmCastTimePassedResponse.cast:type_name -> meurpg.play.v1.OutsideCast
-	32, // 20: meurpg.play.v1.ConfirmCastTimePassedResponse.vitals:type_name -> meurpg.play.v1.CharacterVitals
-	24, // 21: meurpg.play.v1.AbandonCastResponse.cast:type_name -> meurpg.play.v1.OutsideCast
-	24, // 22: meurpg.play.v1.EndActiveSpellResponse.cast:type_name -> meurpg.play.v1.OutsideCast
-	32, // 23: meurpg.play.v1.EndActiveSpellResponse.vitals:type_name -> meurpg.play.v1.CharacterVitals
-	24, // 24: meurpg.play.v1.ListSpellCastsResponse.active:type_name -> meurpg.play.v1.OutsideCast
-	24, // 25: meurpg.play.v1.ListSpellCastsResponse.log:type_name -> meurpg.play.v1.OutsideCast
-	0,  // 26: meurpg.play.v1.OutsideCast.status:type_name -> meurpg.play.v1.OutsideCastStatus
-	2,  // 27: meurpg.play.v1.OutsideCast.rest_ends:type_name -> meurpg.play.v1.RestThatEnds
-	33, // 28: meurpg.play.v1.OutsideCast.started_at:type_name -> google.protobuf.Timestamp
-	33, // 29: meurpg.play.v1.OutsideCast.cast_at:type_name -> google.protobuf.Timestamp
-	33, // 30: meurpg.play.v1.OutsideCast.ended_at:type_name -> google.protobuf.Timestamp
-	1,  // 31: meurpg.play.v1.OutsideCast.end_reason:type_name -> meurpg.play.v1.OutsideCastEnd
-	25, // 32: meurpg.play.v1.OutsideCast.targets:type_name -> meurpg.play.v1.OutsideCastTarget
-	31, // 33: meurpg.play.v1.OutsideCast.rules_passed:type_name -> meurpg.play.v1.MasterRule
-	3,  // 34: meurpg.play.v1.OutsideCastTarget.effect:type_name -> meurpg.play.v1.CastEffect
-	12, // 35: meurpg.play.v1.CastingService.GetCastOptions:input_type -> meurpg.play.v1.GetCastOptionsRequest
-	14, // 36: meurpg.play.v1.CastingService.CastSpellOutsideCombat:input_type -> meurpg.play.v1.CastSpellOutsideCombatRequest
-	15, // 37: meurpg.play.v1.CastingService.ConfirmCastTimePassed:input_type -> meurpg.play.v1.ConfirmCastTimePassedRequest
-	18, // 38: meurpg.play.v1.CastingService.AbandonCast:input_type -> meurpg.play.v1.AbandonCastRequest
-	20, // 39: meurpg.play.v1.CastingService.EndActiveSpell:input_type -> meurpg.play.v1.EndActiveSpellRequest
-	22, // 40: meurpg.play.v1.CastingService.ListSpellCasts:input_type -> meurpg.play.v1.ListSpellCastsRequest
-	13, // 41: meurpg.play.v1.CastingService.GetCastOptions:output_type -> meurpg.play.v1.GetCastOptionsResponse
-	16, // 42: meurpg.play.v1.CastingService.CastSpellOutsideCombat:output_type -> meurpg.play.v1.CastSpellOutsideCombatResponse
-	17, // 43: meurpg.play.v1.CastingService.ConfirmCastTimePassed:output_type -> meurpg.play.v1.ConfirmCastTimePassedResponse
-	19, // 44: meurpg.play.v1.CastingService.AbandonCast:output_type -> meurpg.play.v1.AbandonCastResponse
-	21, // 45: meurpg.play.v1.CastingService.EndActiveSpell:output_type -> meurpg.play.v1.EndActiveSpellResponse
-	23, // 46: meurpg.play.v1.CastingService.ListSpellCasts:output_type -> meurpg.play.v1.ListSpellCastsResponse
-	41, // [41:47] is the sub-list for method output_type
-	35, // [35:41] is the sub-list for method input_type
-	35, // [35:35] is the sub-list for extension type_name
-	35, // [35:35] is the sub-list for extension extendee
-	0,  // [0:35] is the sub-list for field type_name
+	29, // 9: meurpg.play.v1.CastingSpell.weapon_bonuses:type_name -> meurpg.play.v1.WeaponBonusAtSlot
+	30, // 10: meurpg.play.v1.CastingTarget.weapon_choices:type_name -> meurpg.play.v1.WeaponChoice
+	7,  // 11: meurpg.play.v1.GetCastOptionsResponse.spells:type_name -> meurpg.play.v1.CastingSpell
+	11, // 12: meurpg.play.v1.GetCastOptionsResponse.targets:type_name -> meurpg.play.v1.CastingTarget
+	24, // 13: meurpg.play.v1.GetCastOptionsResponse.casting:type_name -> meurpg.play.v1.OutsideCast
+	24, // 14: meurpg.play.v1.GetCastOptionsResponse.concentrating:type_name -> meurpg.play.v1.OutsideCast
+	31, // 15: meurpg.play.v1.CastSpellOutsideCombatRequest.slot:type_name -> meurpg.play.v1.SpellSlot
+	32, // 16: meurpg.play.v1.CastSpellOutsideCombatRequest.summon:type_name -> meurpg.play.v1.SummonChoice
+	33, // 17: meurpg.play.v1.CastSpellOutsideCombatRequest.confirmed_rules:type_name -> meurpg.play.v1.MasterRule
+	32, // 18: meurpg.play.v1.ConfirmCastTimePassedRequest.summon:type_name -> meurpg.play.v1.SummonChoice
+	24, // 19: meurpg.play.v1.CastSpellOutsideCombatResponse.cast:type_name -> meurpg.play.v1.OutsideCast
+	34, // 20: meurpg.play.v1.CastSpellOutsideCombatResponse.vitals:type_name -> meurpg.play.v1.CharacterVitals
+	24, // 21: meurpg.play.v1.ConfirmCastTimePassedResponse.cast:type_name -> meurpg.play.v1.OutsideCast
+	34, // 22: meurpg.play.v1.ConfirmCastTimePassedResponse.vitals:type_name -> meurpg.play.v1.CharacterVitals
+	24, // 23: meurpg.play.v1.AbandonCastResponse.cast:type_name -> meurpg.play.v1.OutsideCast
+	24, // 24: meurpg.play.v1.EndActiveSpellResponse.cast:type_name -> meurpg.play.v1.OutsideCast
+	34, // 25: meurpg.play.v1.EndActiveSpellResponse.vitals:type_name -> meurpg.play.v1.CharacterVitals
+	24, // 26: meurpg.play.v1.ListSpellCastsResponse.active:type_name -> meurpg.play.v1.OutsideCast
+	24, // 27: meurpg.play.v1.ListSpellCastsResponse.log:type_name -> meurpg.play.v1.OutsideCast
+	0,  // 28: meurpg.play.v1.OutsideCast.status:type_name -> meurpg.play.v1.OutsideCastStatus
+	2,  // 29: meurpg.play.v1.OutsideCast.rest_ends:type_name -> meurpg.play.v1.RestThatEnds
+	35, // 30: meurpg.play.v1.OutsideCast.started_at:type_name -> google.protobuf.Timestamp
+	35, // 31: meurpg.play.v1.OutsideCast.cast_at:type_name -> google.protobuf.Timestamp
+	35, // 32: meurpg.play.v1.OutsideCast.ended_at:type_name -> google.protobuf.Timestamp
+	1,  // 33: meurpg.play.v1.OutsideCast.end_reason:type_name -> meurpg.play.v1.OutsideCastEnd
+	25, // 34: meurpg.play.v1.OutsideCast.targets:type_name -> meurpg.play.v1.OutsideCastTarget
+	33, // 35: meurpg.play.v1.OutsideCast.rules_passed:type_name -> meurpg.play.v1.MasterRule
+	3,  // 36: meurpg.play.v1.OutsideCastTarget.effect:type_name -> meurpg.play.v1.CastEffect
+	12, // 37: meurpg.play.v1.CastingService.GetCastOptions:input_type -> meurpg.play.v1.GetCastOptionsRequest
+	14, // 38: meurpg.play.v1.CastingService.CastSpellOutsideCombat:input_type -> meurpg.play.v1.CastSpellOutsideCombatRequest
+	15, // 39: meurpg.play.v1.CastingService.ConfirmCastTimePassed:input_type -> meurpg.play.v1.ConfirmCastTimePassedRequest
+	18, // 40: meurpg.play.v1.CastingService.AbandonCast:input_type -> meurpg.play.v1.AbandonCastRequest
+	20, // 41: meurpg.play.v1.CastingService.EndActiveSpell:input_type -> meurpg.play.v1.EndActiveSpellRequest
+	22, // 42: meurpg.play.v1.CastingService.ListSpellCasts:input_type -> meurpg.play.v1.ListSpellCastsRequest
+	13, // 43: meurpg.play.v1.CastingService.GetCastOptions:output_type -> meurpg.play.v1.GetCastOptionsResponse
+	16, // 44: meurpg.play.v1.CastingService.CastSpellOutsideCombat:output_type -> meurpg.play.v1.CastSpellOutsideCombatResponse
+	17, // 45: meurpg.play.v1.CastingService.ConfirmCastTimePassed:output_type -> meurpg.play.v1.ConfirmCastTimePassedResponse
+	19, // 46: meurpg.play.v1.CastingService.AbandonCast:output_type -> meurpg.play.v1.AbandonCastResponse
+	21, // 47: meurpg.play.v1.CastingService.EndActiveSpell:output_type -> meurpg.play.v1.EndActiveSpellResponse
+	23, // 48: meurpg.play.v1.CastingService.ListSpellCasts:output_type -> meurpg.play.v1.ListSpellCastsResponse
+	43, // [43:49] is the sub-list for method output_type
+	37, // [37:43] is the sub-list for method input_type
+	37, // [37:37] is the sub-list for extension type_name
+	37, // [37:37] is the sub-list for extension extendee
+	0,  // [0:37] is the sub-list for field type_name
 }
 
 func init() { file_meurpg_play_v1_casting_proto_init() }

@@ -21,6 +21,7 @@
 }
 
 .target {
+  position: relative; // holds the hidden input inside its row (choice-cards.scss)
   display: flex;
   align-items: center;
   gap: 12px;
@@ -211,6 +212,12 @@
 
 .reach {
   margin: -4px 0 0 12px;
+}
+
+.target__sub app-duplicates-label,
+.dart__sub app-duplicates-label {
+  margin-left: 6px;
+  vertical-align: middle;
 }
 
 // A rule the master may go past: the gavel in the warning ink; the row stays on.

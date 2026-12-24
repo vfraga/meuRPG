@@ -28,6 +28,14 @@ describe('npc card view', () => {
     }) as never;
   const nbsp = (t: string) => t.replace(/ /g, ' ');
 
+  it('gives the armor class under a floor and with the shield', () => {
+    const ac = (over: object) =>
+      statsOf(combatant({ id: 'n', label: 'N', armorClass: 10, ...over }), false).ac;
+    expect(ac({ armorClassMin: 16, armorClassBonus: 5 })).toBe(16);
+    expect(ac({ armorClassBonus: 5 })).toBe(15);
+    expect(ac({ armorClass: undefined, armorClassMin: 16 })).toBeUndefined();
+  });
+
   it('lists the attacks that roll to hit only', () => {
     expect(rollableAttacks(null)).toEqual([]);
     expect(rollableAttacks(options()).map((a) => a.key)).toEqual(['a']);
@@ -86,14 +94,14 @@ describe('npc card view', () => {
   });
 
   it('holds the roll for damage owed and for a combatant that cannot act', () => {
-    expect(rollWhyOf(options(), 1)).toContain('Role ou aplique o dano');
-    expect(rollWhyOf(options(), 0)).toBe('');
+    expect(rollWhyOf(options(), [{ healing: false }])).toContain('Role ou aplique o dano');
+    expect(rollWhyOf(options(), [])).toBe('');
     const off = options({
       options: {
         attacks: [{ enabled: false, reason: { code: DisabledReasonCode.INCAPACITATED } }],
       },
     });
-    expect(rollWhyOf(off, 0)).toBe('Você não pode agir.');
+    expect(rollWhyOf(off, [])).toBe('Você não pode agir.');
   });
 
   it('builds the stats of a map and of a theatre', () => {

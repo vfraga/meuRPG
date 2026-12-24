@@ -39,11 +39,16 @@ interface Internals {
     overAsk: () => { label: string; missing: string } | null;
     moveAnyway(): Promise<void>;
     dropOverAsk(): void;
+    space: {
+      squeezed: () => string;
+      refused: () => { state: string; who: readonly string[]; at: unknown } | null;
+      clear(): void;
+    };
   };
   error: () => string;
 }
 
-function setup(move: (args: unknown[]) => Promise<void>) {
+function setup(move: (args: unknown[]) => Promise<void>, lands: { squeezed?: boolean } = {}) {
   TestBed.resetTestingModule();
   const sent: Drag[] = [];
   const state = new CombatState();
@@ -77,7 +82,16 @@ function setup(move: (args: unknown[]) => Promise<void>) {
       return async (...a: unknown[]) => {
         sent.push({ forced: a[7] === true });
         await move(a);
-        return { encounter: e, stoppedEarly: false, lockedDoor: false, provoked: false };
+        const after = lands.squeezed
+          ? encounter({
+              ...e,
+              revision: e.revision + 1,
+              combatants: e.combatants.map((c) =>
+                c.id === a[2] ? { ...c, spaceSquares: 2, squeezed: true } : c,
+              ),
+            } as never)
+          : e;
+        return { encounter: after, stoppedEarly: false, lockedDoor: false, provoked: false };
       };
     }
     if (name === 'log') {
@@ -163,6 +177,24 @@ describe('CombatView: the master\'s "Movimento forçado"', () => {
   });
 });
 
+describe('CombatView: a drop that leaves the creature squeezed', () => {
+  it('says so under the map', async () => {
+    const { view } = setup(async () => undefined, { squeezed: true });
+    await view.moves.drop({ id: 'p', col: 5, row: 5 });
+    expect(view.moves.space.squeezed()).toBe('Pensantus');
+  });
+
+  it('drops the forced note of a forced drag that ends squeezed, then and after', async () => {
+    const { view } = setup(async () => undefined, { squeezed: true });
+    view.moves.forcedMove.set(true);
+    await view.moves.drop({ id: 'p', col: 5, row: 5 });
+    expect(view.moves.space.squeezed()).toBe('Pensantus');
+    expect(view.moves.forcedNote()).toBe('');
+    view.moves.space.clear();
+    expect(view.moves.forcedNote()).toBe('');
+  });
+});
+
 describe("CombatView: an NPC's drag past the movement it has left (B4)", () => {
   const tooFar = (missingDft: number) =>
     new ConnectError('too far', Code.FailedPrecondition, undefined, [
@@ -219,5 +251,44 @@ describe("CombatView: an NPC's drag past the movement it has left (B4)", () => {
     await view.moves.drop({ id: 'p', col: 5, row: 5 });
     expect(view.moves.overAsk()).toBeNull();
     expect(view.error()).not.toBe('');
+  });
+});
+
+describe("CombatView: the master's refused drop of a big creature", () => {
+  const taken = (spaceSquares: number) =>
+    new ConnectError('occupied', Code.FailedPrecondition, undefined, [
+      {
+        desc: EncounterBlockedSchema,
+        value: create(EncounterBlockedSchema, {
+          reason: EncounterBlockedReason.SQUARE_OCCUPIED,
+          spaceSquares,
+          combatantIds: spaceSquares ? ['b'] : [],
+        }),
+      },
+    ]);
+
+  it('is kept for the line under the map, not said by the notice, until the next touch', async () => {
+    const { view } = setup(async () => {
+      throw taken(2);
+    });
+    await view.moves.drop({ id: 'p', col: 5, row: 5 });
+    expect(view.error()).toBe('');
+    expect(view.moves.space.refused()).toEqual({
+      id: 'p',
+      at: { col: 5, row: 5 },
+      state: 'taken',
+      who: ['Brisa'],
+    });
+    view.moves.space.clear();
+    expect(view.moves.space.refused()).toBeNull();
+  });
+
+  it('of one square, or met on the way, keeps the notice of today', async () => {
+    const { view } = setup(async () => {
+      throw taken(0);
+    });
+    await view.moves.drop({ id: 'p', col: 5, row: 5 });
+    expect(view.moves.space.refused()).toBeNull();
+    expect(view.error()).toBe('Ocupado: escolha outro quadrado.');
   });
 });

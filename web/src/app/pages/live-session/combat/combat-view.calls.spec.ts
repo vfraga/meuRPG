@@ -32,6 +32,7 @@ import { RollAnimator } from '../../../shared/roll-overlay/roll-animator';
 import { nextTurn, settle } from '../../../../test-settle';
 import { StartCombatDialog } from '../../../shared/start-combat/start-combat-dialog';
 import { mountCombatView, type MountOptions, type ViewApi } from './combat-view-testing';
+import { openAllRows } from './order-list/order-list-testing';
 import { AttackSheet } from './attack-sheet/attack-sheet';
 import { OpportunitySheet } from './opportunity/opportunity-sheet';
 import { SpendSheet } from './theatre/spend-sheet';
@@ -274,6 +275,27 @@ describe('CombatView calls: one client call per action', () => {
     });
     expect(await callPath(view, method, args)).toBe(false);
     expect(view.error()).toBe('Você não pode fazer isso agora.');
+  });
+
+  it("the eye of a concentration's name sends the master's choice", async () => {
+    const caster = goblin({
+      concentrating: true,
+      concentrationSpell: 'spell:bless',
+      concentrationSpellNamePt: 'Bênção',
+    });
+    const next = encounter({ round: 4, combatants: [caster] });
+    const { fixture, el, state, callsOf } = mountCombatView({
+      enc: grid('g', caster),
+      master: true,
+      api: answers(next, 'setConcentrationNameSeen'),
+    });
+    openAllRows(fixture);
+    el.querySelector<HTMLButtonElement>('app-row-concentration .eye')!.click();
+    await settle(fixture);
+    expect(callsOf('setConcentrationNameSeen').map((c) => c.args)).toEqual([
+      ['c', 'enc', 'g', true],
+    ]);
+    expect(state.encounter()?.round).toBe(4);
   });
 
   it('takeActionFor sends the action for the combatant and applies the encounter of the answer', async () => {
@@ -920,7 +942,7 @@ describe('CombatView calls: initiative rolled in the app', () => {
 });
 
 describe('CombatView calls: adding combatants', () => {
-  it('opens the start dialog for the NPCs of this combat, as a floating dialog on a desktop', () => {
+  it('opens the add dialog with who is in this combat, as a floating dialog on a desktop', () => {
     const { view, opened } = mountCombatView({
       enc: grid('g', goblin(), toren()),
       master: true,
@@ -929,7 +951,14 @@ describe('CombatView calls: adding combatants', () => {
     expect(opened).toHaveLength(1);
     expect(opened[0].component).toBe(StartCombatDialog);
     expect(opened[0].config).toEqual({
-      data: { campaignId: 'c', mode: 'add', map: null, encounterId: 'enc', existing: 2 },
+      data: {
+        campaignId: 'c',
+        mode: 'add',
+        map: null,
+        encounterId: 'enc',
+        existing: 2,
+        inFight: ['char-g', 'toren-c'],
+      },
       width: '760px',
       maxWidth: 'calc(100vw - 32px)',
       height: undefined,

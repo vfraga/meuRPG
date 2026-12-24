@@ -33,7 +33,11 @@ const RAIL_ID_PREFIX = 'rail';
         [(selected)]="selected"
       />
     }
-    <div class="rail__panels"><ng-content /></div>
+    <div class="rail__panels">
+      <!-- What stays above whichever tab is shown, and scrolls with it ('[appRailTop]'). -->
+      <ng-content select="[appRailTop]" />
+      <ng-content />
+    </div>
   `,
   styleUrl: './session-rail.scss',
 })

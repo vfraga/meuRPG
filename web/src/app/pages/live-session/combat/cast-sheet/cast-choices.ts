@@ -23,6 +23,7 @@ import { isCreature } from '../../../../core/combat/creature-names';
 import { withMark } from '../../../../core/combat/reach-mark';
 import { poolDice } from '../../../../core/combat/hp-effects';
 import { needsAbility } from '../../../../core/effects/ability-choice';
+import { needsCondition } from '../../../../core/effects/condition-choice';
 import {
   DISTANT_KEY,
   type MetamagicPicks,
@@ -54,6 +55,7 @@ import {
   toggledSculpt,
 } from './cast-sheet-view';
 import type { CastState } from './cast-state';
+import { CastWeapon } from './cast-weapon';
 import type { SculptRow } from './sculpt-picker';
 
 /** What a change of the choices does to the cast being built. */
@@ -68,11 +70,14 @@ export interface CastHooks {
  * Metamagic options and the creatures Sculpt Spells spares; and what is still missing for the button. */
 export class CastChoices {
   readonly asksAbility: boolean;
+  /** A release carries no choice: the window's answer has no field for one. */
+  readonly asksCondition: boolean;
   readonly metaOptions: NonNullable<CastState['data']['metamagic']>;
   readonly sorceryPoints: Pool | null;
   readonly sculptOffered: boolean;
   /** The grant the spell is cast through, if any. */
   readonly grant: NonNullable<CastState['data']['grant']> | null;
+  readonly weapon: CastWeapon;
   /** The slots to pick from: a granted spell has none to pick unless its grant allows one. */
   readonly rows = computed(() =>
     this.grant && !this.grant.alsoWithSlot
@@ -146,16 +151,19 @@ export class CastChoices {
   /** Distant Spell is chosen: the server lists who is too far with it (`tooFarDistant`). */
   readonly distant = computed(() => this.s.chosenMeta().includes(DISTANT_KEY));
   private readonly reachFt = computed(() => reachFtOf(this.s.details()));
-  readonly targetRows = computed(() =>
-    castRowsOf(
-      this.s.data.targets,
-      this.kind(),
-      this.s.data.casterId,
-      this.reachFt(),
-      this.distant(),
-      !!this.s.data.master,
+  readonly targetList = computed(() =>
+    this.weapon.list(
+      castRowsOf(
+        this.s.data.targets,
+        this.kind(),
+        this.s.data.casterId,
+        this.reachFt(),
+        this.distant(),
+        !!this.s.data.master,
+      ),
     ),
   );
+  readonly targetRows = computed(() => this.targetList().rows);
   /** #1475: without a map the sheet asks, for a ranged or touch spell with no attack roll, whether each target is beyond reach. */
   readonly reachAsk = computed(() =>
     this.hpArea()
@@ -228,6 +236,7 @@ export class CastChoices {
       slotChosen: !!this.s.slot() || this.viaGrant() || !!this.s.data.release,
       spellKey: this.s.data.spellKey,
       ability: this.s.ability(),
+      condition: this.asksCondition ? this.s.condition() : null,
       placedArea: !!this.area.flow,
       destinationMissing:
         this.s.teleportFt > 0 && !this.s.data.master && this.s.destination() === null,
@@ -236,7 +245,7 @@ export class CastChoices {
           chosen: this.s.chosen().length,
           dealt: this.s.dealt(),
           darts: this.dartsTotal(),
-        }),
+        }) || this.weapon.missing(),
       metaOptions: this.metaOptions,
       chosenMeta: this.s.chosenMeta(),
       picks: this.s.picks(),
@@ -244,6 +253,8 @@ export class CastChoices {
     }),
   );
   readonly ready = computed(() => this.missing() === '');
+  /** The "blocked" line of any other spell; a spell cast on a weapon has its own line. */
+  readonly blockLine = computed(() => (this.weapon.asks ? '' : this.missing()));
   /** Magic Missile's count, in the footer next to the button: it states what is missing, and when all are placed. */
   readonly dartsLine = computed(() => {
     if (this.rule().kind !== 'darts' || this.dartsTotal() === 0) {
@@ -271,9 +282,11 @@ export class CastChoices {
   ) {
     this.grant = s.data.grant ?? null;
     this.asksAbility = needsAbility(s.data.spellKey);
+    this.asksCondition = needsCondition(s.data.spellKey) && !s.data.release;
     this.metaOptions = s.data.metamagic ?? [];
     this.sorceryPoints = s.data.sorceryPoints ?? null;
     this.sculptOffered = s.data.sculptSpells ?? false;
+    this.weapon = new CastWeapon(s);
     // The lowest free slot is chosen, as the design draws it; an only target
     // and an only reachable dart target are chosen too.
     const first = this.grant ? null : defaultSlot(this.rows());
@@ -340,6 +353,11 @@ export class CastChoices {
     this.chose();
   }
 
+  pickCondition(key: string): void {
+    this.s.condition.set(key);
+    this.chose();
+  }
+
   pickDamageType(key: string): void {
     this.s.pickedType.set(key);
     this.chose();
@@ -391,9 +409,18 @@ export class CastChoices {
 
   toggle(id: string): void {
     this.s.listAsking.set(false);
+    const bearer = this.s.chosen()[0];
     this.s.chosen.set(toggled(this.rule(), this.s.chosen(), id));
+    if (this.s.chosen()[0] !== bearer) {
+      this.s.weapon.set('');
+    }
     // A creature no longer a target cannot stay the second target or the one with disadvantage.
     this.s.picks.update((p) => picksAfterTargets(p, this.s.chosen()));
+    this.chose();
+  }
+
+  pickWeapon(key: string): void {
+    this.s.weapon.set(key);
     this.chose();
   }
 

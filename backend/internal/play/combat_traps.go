@@ -17,7 +17,10 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/against"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
+	"github.com/PuraFome/meuRPG/backend/internal/play/moving"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/traprolls"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
@@ -38,7 +41,7 @@ import (
 //     three points and does nothing else here.
 //   - The master fires any trap by hand (PlayService.FireTrap) and picks who is
 //     caught.
-//   - The effect is rolled by the server (traps_effect.go). Damage to an NPC or a
+//   - The effect is rolled by the server (play/traprolls). Damage to an NPC or a
 //     creature lands at once, conditions go on the combatants, and damage to a
 //     player's character is a pending damage that waits for the master (RN-02).
 //   - The firing is one event, `trap_triggered`, with everything an undo needs: the
@@ -93,10 +96,11 @@ type trapCaughtEvent struct {
 	// On a map with the fog of war, Fogged says an NPC was caught and SeenBy lists the
 	// players (user IDs) who saw it then: the firing is public, the NPC's part of its
 	// line is theirs alone (combat_fog.go).
-	Fogged     bool     `json:"fogged,omitempty"`
-	SeenBy     []string `json:"seen_by,omitempty"`
-	CondSet    bool     `json:"cond_set,omitempty"`
-	CondBefore []string `json:"cond_before,omitempty"`
+	Fogged       bool     `json:"fogged,omitempty"`
+	SeenBy       []string `json:"seen_by,omitempty"`
+	CondSet      bool     `json:"cond_set,omitempty"`
+	CondBefore   []string `json:"cond_before,omitempty"`
+	EffectsSpent []string `json:"effects_spent,omitempty"`
 }
 
 // trapAttackEvent is one attack of the trap at a creature.
@@ -181,7 +185,7 @@ func (s *Service) trapDice(e dice.Expr) (dice.Result, error) {
 // trapTargetsOf works out what the arithmetic needs of each combatant caught: its
 // armor class when the trap attacks, and its saving throw bonus when it asks one.
 func (s *Service) trapTargetsOf(ctx context.Context, tx pgx.Tx, campaignID string, trap maplink.Trap, effect *rulesv1.TrapEffect, caught []playdb.Combatant, sun sunReading, states map[string][]playdb.CombatantState) ([]trapTarget, error) {
-	ability := trapSaveAbility(effect)
+	ability := traprolls.SaveAbility(effect)
 	out := make([]trapTarget, len(caught))
 	for i, c := range caught {
 		if err := s.trapTargetOf(ctx, tx, campaignID, trap, effect, c, sun, states, ability, &out[i]); err != nil {
@@ -193,24 +197,24 @@ func (s *Service) trapTargetsOf(ctx context.Context, tx pgx.Tx, campaignID strin
 
 // trapTargetOf is what the trap's roll needs of one caught combatant: its modes, its armor class and its save.
 func (s *Service) trapTargetOf(ctx context.Context, tx pgx.Tx, campaignID string, trap maplink.Trap, effect *rulesv1.TrapEffect, c playdb.Combatant, sun sunReading, states map[string][]playdb.CombatantState, ability string, out *trapTarget) error {
-	out.id = c.ID
+	out.ID = c.ID
 	if err := s.trapModesOf(ctx, tx, campaignID, trap, c, sun, states, ability, against.TrapSave(effect), out); err != nil {
 		return err
 	}
-	if trapNeedsAC(effect) {
+	if traprolls.NeedsAC(effect) {
 		sheet, err := s.sheetOf(ctx, tx, campaignID, c)
 		if err != nil {
 			return err
 		}
-		out.armorClass = sheet.ArmorClass + int(c.AcBonus) + int(c.EffectAcBonus)
+		out.ArmorClass = combat.FinalArmorClass(int(c.EffectAcMin), sheet.ArmorClass, int(c.AcBonus), int(c.EffectAcBonus))
 	}
 	if ability != "" {
 		save, err := s.saveOf(ctx, tx, campaignID, c, ability)
 		if err != nil {
 			return err
 		}
-		save = withRollBonus(save, states, c.ID, rules.RollAppliesSave)
-		out.save, out.saveKnown = save.Bonus, save.Known
+		save = withRollBonus(save, states, c.ID, ability)
+		out.Save, out.SaveKnown = save.Bonus, save.Known
 	}
 	return nil
 }
@@ -283,11 +287,18 @@ func (s *Service) rollTrapInCombat(ctx context.Context, c *combatTx, trap maplin
 	if err != nil {
 		return nil, err
 	}
-	targets, err := s.trapTargetsOf(ctx, c.tx, c.session.CampaignID, trap, effect, caught, s.sunOnce(ctx, c.q, c.enc), states)
+	targets, err := s.trapTargetsOf(ctx, c.tx, c.session.CampaignID, trap, effect, caught, s.sunOnce(ctx, c.q, c.enc, caught...), states)
 	if err != nil {
 		return nil, err
 	}
-	outcomes, err := resolveTrap(effect, targets, criticalRuleOf(c.rules), s.trapD20, s.trapDice, s.trapExtraDice)
+	for i, who := range caught {
+		unseen, err := c.unseenByRider(ctx, who)
+		if err != nil {
+			return nil, err
+		}
+		targets[i].Hide = hiddenToRoller(states, who, unseen)
+	}
+	outcomes, err := traprolls.Resolve(effect, targets, criticalRuleOf(c.rules), s.trapD20, s.trapDice, s.trapExtraDice)
 	if err != nil {
 		return nil, err
 	}
@@ -317,16 +328,22 @@ func (s *Service) trapFallWindows(ctx context.Context, c *combatTx, prev maplink
 // the combatant's hit points and conditions from one part to the next.
 func (s *Service) caughtInCombat(ctx context.Context, c *combatTx, pointID string, who playdb.Combatant, o trapOutcome, hold bool) (trapCaughtEvent, error) {
 	cc := trapCaughtEvent{Target: who.ID, Character: who.CharacterID, Player: who.Kind == kindPlayer, Hidden: who.Hidden}
-	for _, a := range o.attacks {
-		cc.Attacks = append(cc.Attacks, trapAttackEventOf(a, o.target))
+	for _, a := range o.Attacks {
+		cc.Attacks = append(cc.Attacks, trapAttackEventOf(a, o.Target))
 	}
-	cc.Saves = savesEventOf(o.saves)
-	cc.SaveSources = sourceRecs(o.target.saveSources, o.target.hide)
-	if err := giveTrapConditions(ctx, c, &cc, &who, o.conditions); err != nil {
+	if len(o.Attacks) > 0 {
+		var err error
+		if cc.EffectsSpent, err = s.spendAttackEffects(ctx, c, "", who.ID); err != nil {
+			return trapCaughtEvent{}, err
+		}
+	}
+	cc.Saves = savesEventOf(o.Saves)
+	cc.SaveSources = sourceRecs(o.Target.SaveSources, o.Target.Hide)
+	if err := giveTrapConditions(ctx, c, &cc, &who, o.Conditions); err != nil {
 		return trapCaughtEvent{}, err
 	}
-	for _, d := range o.damages {
-		if d.amount <= 0 && !d.half {
+	for _, d := range o.Damages {
+		if d.Amount <= 0 && !d.Half {
 			continue // a roll of 0 has nothing to apply
 		}
 		de, err := s.trapDamageInCombat(ctx, c, pointID, &who, d, hold)
@@ -351,7 +368,7 @@ func giveTrapConditions(ctx context.Context, c *combatTx, cc *trapCaughtEvent, w
 		} else if immune {
 			continue
 		}
-		merged = appendOnce(merged, k)
+		merged = traprolls.AppendOnce(merged, k)
 	}
 	cc.Conditions = keys
 	if slices.Equal(merged, who.Conditions) {
@@ -370,21 +387,25 @@ func giveTrapConditions(ctx context.Context, c *combatTx, cc *trapCaughtEvent, w
 }
 
 // attackOutcome is how an event words the result of an attack roll.
-func attackOutcome(a trapAttackRoll) string {
+func attackOutcome(a traprolls.AttackRoll) string {
 	switch {
-	case a.hit && a.critical:
+	case a.Hit && a.Critical:
 		return outcomeCrit
-	case a.hit:
+	case a.Hit:
 		return outcomeHit
 	}
 	return outcomeMiss
 }
 
 // trapAttackEventOf is an attack roll at the target as the event keeps it.
-func trapAttackEventOf(a trapAttackRoll, t trapTarget) trapAttackEvent {
+func trapAttackEventOf(a traprolls.AttackRoll, t trapTarget) trapAttackEvent {
+	sources := t.AttackSources
+	if a.Later {
+		sources = t.Later.Sources
+	}
 	return trapAttackEvent{
-		D20: conv.Int32(a.d20), Modifier: conv.Int32(a.bonus), Total: conv.Int32(a.total), Outcome: attackOutcome(a), TargetAC: conv.Int32(a.armorClass),
-		D20B: conv.Int32(a.other), Counted: conv.Int32(a.counted), Mode: advantage.ModeKey(a.mode), Sources: sourceRecs(t.attackSources, t.hide),
+		D20: conv.Int32(a.D20), Modifier: conv.Int32(a.Bonus), Total: conv.Int32(a.Total), Outcome: attackOutcome(a), TargetAC: conv.Int32(a.ArmorClass),
+		D20B: conv.Int32(a.Other), Counted: conv.Int32(a.Counted), Mode: advantage.ModeKey(a.Mode), Sources: sourceRecs(sources, t.Hide),
 	}
 }
 
@@ -401,8 +422,8 @@ func savesEventOf(rs []trapSaveRoll) []saveRoll {
 	var out []saveRoll
 	for _, r := range rs {
 		out = append(out, saveRoll{
-			D20: conv.Int32(r.d20), Bonus: conv.Int32(r.bonus), Total: conv.Int32(r.total), DC: conv.Int32(r.dc), Saved: r.saved, Unknown: !r.known, Extra: r.extra,
-			D20B: conv.Int32(r.other), Counted: conv.Int32(r.counted), RollMode: advantage.ModeKey(r.mode), Auto: r.auto, Lucky: r.lucky, countedRoll: r.countedRoll,
+			D20: conv.Int32(r.D20), Bonus: conv.Int32(r.Bonus), Total: conv.Int32(r.Total), DC: conv.Int32(r.Dc), Saved: r.Saved, Unknown: !r.Known, Extra: r.Extra,
+			D20B: conv.Int32(r.Other), Counted: conv.Int32(r.Counted), RollMode: advantage.ModeKey(r.Mode), Auto: r.Auto, Lucky: r.Lucky, countedRoll: r.Roll,
 		})
 	}
 	return out
@@ -412,7 +433,7 @@ func savesEventOf(rs []trapSaveRoll) []saveRoll {
 // character's waits for the master as a ROLLED pending damage; an NPC's or a
 // creature's is APPLIED at once (who is updated with its new hit points, so the next
 // part lands on them).
-func (s *Service) trapDamageInCombat(ctx context.Context, c *combatTx, pointID string, who *playdb.Combatant, d trapDamageRoll, hold bool) (trapDamageEvent, error) {
+func (s *Service) trapDamageInCombat(ctx context.Context, c *combatTx, pointID string, who *playdb.Combatant, d traprolls.DamageRoll, hold bool) (trapDamageEvent, error) {
 	status := pendingRolled
 	var resolved *time.Time
 	if hold { // a Feather Fall may take it away
@@ -420,15 +441,15 @@ func (s *Service) trapDamageInCombat(ctx context.Context, c *combatTx, pointID s
 	} else if holdsHP(*who) {
 		status, resolved = pendingApplied, &c.now
 	}
-	amount, err := s.afterResistance(ctx, c, *who, d.damageType, conv.Int32(d.amount))
+	amount, err := s.afterResistance(ctx, c, *who, d.DamageType, conv.Int32(d.Amount))
 	if err != nil {
 		return trapDamageEvent{}, err
 	}
 	p, err := c.q.InsertTrapPendingDamage(ctx, playdb.InsertTrapPendingDamageParams{
-		EncounterID: c.enc.ID, TargetID: who.ID, Status: status, Critical: d.critical,
-		DiceCount: clamp32(d.count, 0, 100), DiceSides: clamp32(d.sides, 0, 100), DiceBonus: clamp32(d.bonus, -1000, 1000),
-		DamageType: d.damageType, Faces: faces32(d.faces), Amount: &amount, RollTotal: new(conv.Int32(d.rollTotal)), Half: d.half,
-		CreatedAt: c.now, ResolvedAt: resolved, TrapPointID: &pointID, CriticalMax: clamp32(d.criticalMax, 0, 10000), CriticalMaxRule: d.maxRule,
+		EncounterID: c.enc.ID, TargetID: who.ID, Status: status, Critical: d.Critical,
+		DiceCount: clamp32(d.Count, 0, 100), DiceSides: clamp32(d.Sides, 0, 100), DiceBonus: clamp32(d.Bonus, -1000, 1000),
+		DamageType: d.DamageType, Faces: faces32(d.Faces), Amount: &amount, RollTotal: new(conv.Int32(d.RollTotal)), Half: d.Half,
+		CreatedAt: c.now, ResolvedAt: resolved, TrapPointID: &pointID, CriticalMax: clamp32(d.CriticalMax, 0, 10000), CriticalMaxRule: d.MaxRule,
 	})
 	if err != nil {
 		return trapDamageEvent{}, fmt.Errorf("open the trap's damage: %w", err)
@@ -436,7 +457,7 @@ func (s *Service) trapDamageInCombat(ctx context.Context, c *combatTx, pointID s
 	var hit damageHit
 	if hold {
 		hit = damageHit{Pending: p.ID, Target: who.ID, Amount: amount, Half: p.Half}
-	} else if hit, _, err = s.landDamage(ctx, c, p, *who, amount); err != nil { // only an NPC or a creature takes it now
+	} else if hit, _, err = s.landDamage(ctx, c, p, who, amount); err != nil { // only an NPC or a creature takes it now
 		return trapDamageEvent{}, err
 	}
 	if hit.Applied && hit.After != nil {
@@ -449,10 +470,10 @@ func (s *Service) trapDamageInCombat(ctx context.Context, c *combatTx, pointID s
 
 // trapDamageEventOf is a damage roll as the event keeps it: the dice and what they rolled, not
 // where the damage went.
-func trapDamageEventOf(d trapDamageRoll) trapDamageEvent {
+func trapDamageEventOf(d traprolls.DamageRoll) trapDamageEvent {
 	return trapDamageEvent{
-		Type: d.damageType, DiceCount: clamp32(d.count, 0, 100), DiceSides: clamp32(d.sides, 0, 100), Bonus: clamp32(d.bonus, -1000, 1000),
-		Faces: faces32(d.faces), RollTotal: conv.Int32(d.rollTotal), Critical: d.critical, CriticalMax: clamp32(d.criticalMax, 0, 10000), MaxRule: d.maxRule,
+		Type: d.DamageType, DiceCount: clamp32(d.Count, 0, 100), DiceSides: clamp32(d.Sides, 0, 100), Bonus: clamp32(d.Bonus, -1000, 1000),
+		Faces: faces32(d.Faces), RollTotal: conv.Int32(d.RollTotal), Critical: d.Critical, CriticalMax: clamp32(d.CriticalMax, 0, 10000), MaxRule: d.MaxRule,
 	}
 }
 
@@ -465,6 +486,9 @@ func (s *Service) takeBackTrap(ctx context.Context, c *combatTx, ev trapFireEven
 	// part by part to where each part found them.
 	for _, cc := range slices.Backward(ev.Caught) {
 		who, ok := find(cc.Target)
+		if err := unspend(ctx, c, cc.EffectsSpent); err != nil {
+			return err
+		}
 		if err := takeBackDamages(ctx, c, cc, who, ok); err != nil {
 			return err
 		}
@@ -510,11 +534,11 @@ func putBackConditions(ctx context.Context, c *combatTx, cc trapCaughtEvent, who
 
 // ---- who a trap catches ----
 
-// inArea lists the combatants standing in the area: placed, not defeated.
+// inArea lists the combatants with a square of their space in the area: placed, not defeated.
 func inArea(cs []playdb.Combatant, area maplink.Trap) []playdb.Combatant {
 	var out []playdb.Combatant
 	for _, c := range cs {
-		if placed(c) && !c.Defeated && !c.Dismissed && area.Covers(squareOfCombatant(c)) {
+		if placed(c) && !c.Defeated && !c.Dismissed && spaceOf(cs, c).Any(area.Covers) {
 			out = append(out, c)
 		}
 	}
@@ -533,13 +557,16 @@ type trapHook struct {
 	mapID  string
 	mover  playdb.Combatant
 	origin grid.Square
+	// space is what the mover takes where it comes down (landed).
+	space grid.Space
 	// traps are the armed "Ao entrar na área" traps the mover is not standing in.
 	traps []maplink.Trap
-	// entered is the trap the move entered (the first one along the line, or the one
-	// holding the landing square).
-	entered *maplink.Trap
-	// fired is what the move fired; set by finish, read after the commit.
-	fired *trapFireEvent
+	// ground is what the squares held at each step are read from (grid.Terrain.Held); zero for one square.
+	ground grid.Terrain
+	// entered are the traps the move entered, at the first step that entered one (moving.TrapsEntered).
+	entered []maplink.Trap
+	// fired is what the move fired; set by fireAll, read after the commit.
+	fired []*trapFireEvent
 }
 
 // newTrapHook reads the armed traps of the combat's map that this mover may fire:
@@ -548,19 +575,25 @@ type trapHook struct {
 // nothing. A failure to read them is the move's failure: the read runs in the
 // move's transaction, where a failed statement aborts it, so swallowing the error
 // would turn a retryable conflict (40001) into a 25P02.
-func (s *Service) newTrapHook(ctx context.Context, tx pgx.Tx, campaignID string, enc playdb.Encounter, mover playdb.Combatant) (*trapHook, error) {
+func (s *Service) newTrapHook(ctx context.Context, tx pgx.Tx, campaignID string, enc playdb.Encounter, cs []playdb.Combatant, mover playdb.Combatant) (*trapHook, error) {
 	th := &trapHook{s: s, mover: mover}
 	if s.traps == nil || enc.MapID == nil || enc.Status != statusActive || mover.Kind == kindNPC || !placed(mover) {
 		return th, nil
 	}
 	th.mapID, th.origin = *enc.MapID, squareOfCombatant(mover)
+	th.space = grid.SpaceOf(th.origin, sizeToGrid[sizeKey(mover.Size)])
 	traps, err := s.traps.Traps(ctx, tx, campaignID, th.mapID) // inside the move's transaction: a trap disarmed or deleted meanwhile makes it retry, and is simply not there
 	if err != nil {
 		return nil, fmt.Errorf("read the map's traps: %w", err)
 	}
 	for _, t := range traps {
-		if t.Armed() && t.OnEnter && len(t.Squares) > 0 && !t.Covers(th.origin) {
+		if t.Armed() && t.OnEnter && len(t.Squares) > 0 && !spaceOf(cs, mover).Any(t.Covers) { // a rider getting off stood in its mount's
 			th.traps = append(th.traps, t)
+		}
+	}
+	if len(th.traps) > 0 && th.space.Side > 1 { // a squeezed step enters only the squares it holds
+		if th.ground, err = s.terrainOf(ctx, tx, campaignID, enc); err != nil {
+			return nil, err
 		}
 	}
 	return th, nil
@@ -579,53 +612,68 @@ func (th *trapHook) stops() grid.Set {
 	return all
 }
 
-// marked records that a move on foot entered a stop square (Stopped.Marked).
-func (th *trapHook) marked(entered bool, at grid.Square) {
-	if th != nil && entered {
-		th.landed(at)
+// marked records that the walk to to entered a stop square (Stopped.Marked): the step that did takes the whole space.
+func (th *trapHook) marked(st grid.Stopped, to grid.Square) {
+	if th != nil && st.Marked {
+		th.enter(moving.StepSpace(th.ground, th.space.MoveTo(th.origin), to, st.MarkedAt))
 	}
 }
 
-// landed records where the mover ended (a jump, the master's move): a trap whose
-// area holds the square fires. A trap already entered stays the first.
+// landed records where the mover ended (a jump, the master's move), with its whole space.
 func (th *trapHook) landed(at grid.Square) {
-	if th == nil || th.entered != nil {
-		return
-	}
-	for i := range th.traps {
-		if th.traps[i].Covers(at) {
-			th.entered = &th.traps[i]
-			return
-		}
+	if th != nil {
+		th.enter(th.ground.Held(th.space.MoveTo(at)))
 	}
 }
 
-// finish returns what MoveCombatant's closure returns: the move's event, or, when
-// the move entered a trap, the move's event is written now and the trap's firing is
-// the change's own (so a retry finds it under the idempotency key). cs are the
-// combatants as they stood before the move; moved is the mover after it.
+// enter keeps the traps on s, where the mover came; an earlier entry stays.
+func (th *trapHook) enter(s grid.Space) {
+	if len(th.entered) == 0 {
+		th.entered = moving.TrapsEntered(th.traps, s)
+	}
+}
+
+// finish is fireAll over the move's event: cs are the combatants before the move, moved the mover after it.
 func (th *trapHook) finish(ctx context.Context, c *combatTx, made actionEvent, cs []playdb.Combatant, moved playdb.Combatant) (any, error) {
-	ev, err := th.fire(ctx, c, cs, moved)
-	if err != nil {
-		return nil, err
-	}
-	if ev == nil {
-		return made, nil
-	}
-	// The move comes first in the history, the firing after it (the change's own event).
-	if err := insertEvent(ctx, c, eventCombatantMoved, &c.actorUserID, nil, made); err != nil {
-		return nil, err
-	}
-	th.fired = ev
-	c.kind = eventTrapTriggered
-	return actionEvent{Round: c.enc.Round, Actor: moved.ID, Trap: ev, StoppedEarly: made.StoppedEarly, OnTurn: made.OnTurn, MoveID: made.MoveID}, nil
+	return th.fireAll(ctx, c, eventCombatantMoved, made, cs, moved)
 }
 
-// fire fires the trap the mover entered, on everyone it catches; nil when it entered none or the trap was fired
-// or disarmed meanwhile (the mover's change stands, the trap does not fire again).
-func (th *trapHook) fire(ctx context.Context, c *combatTx, cs []playdb.Combatant, moved playdb.Combatant) (*trapFireEvent, error) {
-	if th == nil || th.entered == nil {
-		return nil, nil
+// fireAll fires the traps entered, one by one, and returns the change's own event: made when none fired, else the last
+// firing, and then made is written now, as kind, so that the firing comes after it in the history (and a retry finds it
+// under the idempotency key). An earlier firing is written as an event of its own.
+func (th *trapHook) fireAll(ctx context.Context, c *combatTx, kind string, made actionEvent, cs []playdb.Combatant, moved playdb.Combatant) (actionEvent, error) {
+	own := made
+	if th == nil {
+		return own, nil
+	}
+	for _, trap := range th.entered {
+		ev, err := th.fire(ctx, c, trap, cs, moved)
+		if err != nil {
+			return own, err
+		}
+		if ev == nil {
+			continue
+		}
+		if err := insertEvent(ctx, c, kind, &c.actorUserID, nil, own); err != nil {
+			return own, err
+		}
+		th.fired = append(th.fired, ev)
+		kind, c.kind = eventTrapTriggered, eventTrapTriggered
+		own = actionEvent{Round: c.enc.Round, Actor: moved.ID, Trap: ev, StoppedEarly: made.StoppedEarly, OnTurn: made.OnTurn, MoveID: made.MoveID}
+	}
+	return own, nil
+}
+
+// fire fires a trap on everyone it catches; nil when it was fired or disarmed meanwhile (the mover's change stands).
+func (th *trapHook) fire(ctx context.Context, c *combatTx, trap maplink.Trap, cs []playdb.Combatant, moved playdb.Combatant) (*trapFireEvent, error) {
+	if len(th.fired) > 0 { // the firing before may have hurt the mover
+		var err error
+		if cs, err = listCombatants(ctx, c); err != nil {
+			return nil, err
+		}
+		if now, ok := combatantByID(cs, moved.ID); ok {
+			moved = now
+		}
 	}
 	// Who is caught: the mover, and, when the trap hits the area, everyone in it.
 	after := slices.Clone(cs)
@@ -635,14 +683,21 @@ func (th *trapHook) fire(ctx context.Context, c *combatTx, cs []playdb.Combatant
 	if rider := riderOf(after, moved.ID); rider != nil { // the rider went along on the mount's square
 		rider.GridCol, rider.GridRow = moved.GridCol, moved.GridRow
 	}
+	after, err := th.s.standingNow(ctx, c, after)
+	if err != nil {
+		return nil, err
+	}
+	if now, ok := combatantByID(after, moved.ID); ok { // the mover may squeeze where it landed
+		moved = now
+	}
 	caught := []playdb.Combatant{moved}
-	if th.entered.Spec.GetEffect().GetTargets() != rulesv1.TrapTargets_TRAP_TARGETS_MANUAL {
-		caught = inArea(after, *th.entered)
+	if trap.Spec.GetEffect().GetTargets() != rulesv1.TrapTargets_TRAP_TARGETS_MANUAL {
+		caught = inArea(after, trap)
 		if !slices.ContainsFunc(caught, func(o playdb.Combatant) bool { return o.ID == moved.ID }) {
 			caught = append([]playdb.Combatant{moved}, caught...)
 		}
 	}
-	ev, err := th.s.fireInCombat(ctx, c, *th.entered, caught, false, "")
+	ev, err := th.s.fireInCombat(ctx, c, trap, caught, false, "")
 	if errors.Is(err, maplink.ErrTrapNotArmed) {
 		return nil, nil
 	}
@@ -652,10 +707,12 @@ func (th *trapHook) fire(ctx context.Context, c *combatTx, cs []playdb.Combatant
 // after tells the streams about the traps the move changed, after the commit: the
 // trap is public now, and the combat, its log and the pending damages changed.
 func (th *trapHook) after(ctx context.Context, campaignID string, enc playdb.Encounter) {
-	if th == nil || th.fired == nil {
+	if th == nil || len(th.fired) == 0 {
 		return
 	}
-	th.s.traps.TrapChanged(ctx, campaignID, th.fired.MapID, th.fired.PointID)
+	for _, ev := range th.fired {
+		th.s.traps.TrapChanged(ctx, campaignID, ev.MapID, ev.PointID)
+	}
 	th.s.publishEncounterChanged(ctx, campaignID, enc)
 	th.s.publishLogChanged(ctx, campaignID, enc.ID, true)
 }
@@ -664,11 +721,15 @@ func (th *trapHook) after(ctx context.Context, campaignID string, enc playdb.Enc
 // that ended a move on a map with traps (MR-035): after the commit, so the maps
 // module sees the square the mover stands on now. A failure is logged and never
 // fails the move.
-func (s *Service) noticeAfterMove(ctx context.Context, campaignID string, enc playdb.Encounter, moved playdb.Combatant) {
+func (s *Service) noticeAfterMove(ctx context.Context, campaignID string, enc playdb.Encounter, cs []playdb.Combatant, moved playdb.Combatant) {
 	if s.traps == nil || enc.MapID == nil || enc.Status != statusActive || moved.Kind == kindNPC || !placed(moved) {
 		return
 	}
-	ob := maplink.Observer{CharacterID: moved.CharacterID, At: squareOfCombatant(moved)}
+	looking, err := s.lookingFrom(ctx, nil, campaignID, enc, cs, moved)
+	if err != nil {
+		s.logger.ErrorContext(ctx, "play: cannot read the walls around a creature", "error", err)
+	}
+	ob := maplink.Observer{CharacterID: moved.CharacterID, At: squareOfCombatant(moved), Squares: looking}
 	if isCreature(moved) {
 		eyes, ok, err := s.roster.CreatureEyes(ctx, nil, campaignID, conv.OrZero(moved.MonsterKey))
 		if err != nil {
@@ -685,6 +746,19 @@ func (s *Service) noticeAfterMove(ctx context.Context, campaignID string, enc pl
 	}
 }
 
+// lookingFrom are the squares a big creature looks from; nil for one square.
+func (s *Service) lookingFrom(ctx context.Context, tx pgx.Tx, campaignID string, enc playdb.Encounter, cs []playdb.Combatant, who playdb.Combatant) ([]grid.Square, error) {
+	space := spreadOf(cs, who, false)
+	if space.Side <= 1 {
+		return nil, nil
+	}
+	terrain, err := s.terrainOf(ctx, tx, campaignID, enc)
+	if err != nil {
+		return nil, err
+	}
+	return terrain.SeeingSquares(space), nil
+}
+
 // ---- the warning before stepping into a trap ----
 
 // markKnownTraps marks, on the squares a player's character can reach, the ones a
@@ -692,7 +766,7 @@ func (s *Service) noticeAfterMove(ctx context.Context, campaignID string, enc pl
 // no Fosso escondido. Mover assim mesmo?" first. The master is not warned, and a
 // trap the character does not know is never marked (RN-10). For a long jump only the
 // landing square counts: the jumper clears the squares in between.
-func (s *Service) markKnownTraps(ctx context.Context, campaignID string, enc playdb.Encounter, who playdb.Combatant, out *playv1.GetMoveOptionsResponse, jump bool) {
+func (s *Service) markKnownTraps(ctx context.Context, campaignID string, enc playdb.Encounter, who playdb.Combatant, ground grid.Terrain, from grid.Space, out *playv1.GetMoveOptionsResponse, jump bool) {
 	if s.traps == nil || enc.MapID == nil || who.Kind == kindNPC || len(out.GetReachable()) == 0 {
 		return
 	}
@@ -701,40 +775,12 @@ func (s *Service) markKnownTraps(ctx context.Context, campaignID string, enc pla
 		s.logger.ErrorContext(ctx, "play: cannot read the traps the character knows", "error", err)
 		return
 	}
-	from := squareOfCombatant(who)
-	ahead := trapsAhead(known, from)
+	ahead := moving.TrapsAhead(known, from)
 	if len(ahead) == 0 {
 		return
 	}
 	for _, r := range out.Reachable {
-		markTrapOnRoute(r, ahead, from, jump)
-	}
-}
-
-// trapsAhead are the traps that fire on entering an area the mover is not standing in.
-func trapsAhead(known []maplink.Trap, from grid.Square) []maplink.Trap {
-	var ahead []maplink.Trap
-	for _, t := range known {
-		if t.OnEnter && len(t.Squares) > 0 && !t.Covers(from) {
-			ahead = append(ahead, t)
-		}
-	}
-	return ahead
-}
-
-// markTrapOnRoute names on a reachable square the first known trap the straight move there
-// runs into; a jump runs into a trap only where it lands.
-func markTrapOnRoute(r *playv1.ReachableSquare, ahead []maplink.Trap, from grid.Square, jump bool) {
-	to := grid.Square{Col: int(r.GetCol()), Row: int(r.GetRow())}
-	steps := grid.Line(from, to)
-	if jump {
-		steps = steps[len(steps)-1:] // a jump fires a trap only where it lands
-	}
-	for _, step := range steps {
-		if i := slices.IndexFunc(ahead, func(t maplink.Trap) bool { return t.Covers(step.Square) }); i >= 0 {
-			r.KnownTrapPointId, r.KnownTrapName = ahead[i].PointID, ahead[i].Name
-			return
-		}
+		moving.MarkTrapOnRoute(r, ahead, ground, from, jump)
 	}
 }
 
@@ -859,8 +905,8 @@ func (v trapView) saveProto(sv saveRoll, sources []sourceRec, mine bool) *playv1
 	if mine {
 		if !sv.Auto {
 			r.Roll = trapD20Roll(sv.D20, sv.D20B, sv.Counted, sv.Bonus, sv.Total)
-			r.Roll.Rerolled = sv.Lucky.proto() // "Sortudo: 1 → 14": the d20 the app rolled again, with the dice
-			sv.mark(r.Roll)
+			r.Roll.Rerolled = sv.Lucky.Proto() // "Sortudo: 1 → 14": the d20 the app rolled again, with the dice
+			sv.Mark(r.Roll)
 		}
 		r.Mode, r.AutoFailed, r.Sources = advantage.ModeToProto[advantage.ModeOfKey(sv.RollMode)], sv.Auto, shownRecs(sources, v.names, v.master)
 		r.Sources = append(r.Sources, effectDieSources(sv.Extra, v.names, v.master)...)
@@ -919,19 +965,20 @@ func (s *Service) trapModesOf(ctx context.Context, tx pgx.Tx, campaignID string,
 	if err != nil {
 		return err
 	}
-	out.facts, out.hide = creature, hiddenToRoller(states, c)
-	attack := combat.AttackMode(combat.AttackScene{Target: creature, Ranged: true})
-	out.attackSources = attack.Sources
-	out.attackMode = combat.Resolve(attack.Sources)
+	out.Facts, out.Hide = creature, hiddenToRoller(states, c, nil)
+	attack := combat.AttackMode(combat.AttackScene{Target: creature, Ranged: true, AttackerNeedsNoSight: true}) // a trap relies on no sight
+	out.AttackSources = attack.Sources
+	out.AttackMode = combat.Resolve(attack.Sources)
+	out.Later = traprolls.AfterFirst(creature)
 	if ability != "" {
 		sources := combat.SaveMode(combat.SaveScene{Creature: creature, Ability: ability, EffectVisible: trap.Knows(c.CharacterID), Against: against})
-		out.saveSources, out.saveMode = sources, combat.Resolve(sources)
-		out.saveAuto = combat.AutoFailsSave(creature, ability)
-		out.lucky = luckySaver(c, sheet.Traits) // a halfling player's 1 is rolled again by the app (combat_lucky.go)
-		out.saveFloor = floorFor(sheet.Traits, rules.RollAppliesSave, false)
-		out.saveDice = effectDiceFor(states, c.ID, rules.RollAppliesSave)
-		for i := range out.saveDice {
-			out.saveDice[i].CharacterID = c.CharacterID
+		out.SaveSources, out.SaveMode = sources, combat.Resolve(sources)
+		out.SaveAuto = combat.AutoFailsSave(creature, ability)
+		out.Lucky = luckySaver(c, sheet.Traits) // a halfling player's 1 is rolled again by the app (combat_lucky.go)
+		out.SaveFloor = floors.For(sheet.Traits, rules.RollAppliesSave, false)
+		out.SaveDice = effectDiceFor(states, c.ID, rules.RollAppliesSave)
+		for i := range out.SaveDice {
+			out.SaveDice[i].CharacterID = c.CharacterID
 		}
 	}
 	return nil

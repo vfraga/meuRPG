@@ -24,6 +24,7 @@ import type { ReachAsk } from '../../../../core/combat/reach-mark';
 import { asksDamageType } from '../../../../core/combat/ready-choices';
 import { groupFeminine, groupName, isCreature } from '../../../../core/combat/creature-names';
 import { abilityMissing } from '../../../../core/effects/ability-choice';
+import { conditionMissing } from '../../../../core/effects/condition-choice';
 import { type MetamagicPicks, metamagicMissing } from '../../../../core/resources/metamagic';
 import type { Pool } from '../../../../core/resources/pools';
 import type { SculptRow } from './sculpt-picker';
@@ -173,6 +174,13 @@ export function rayRowsOf(
     .map((r, i) => ({ id: r.key, number: i + 1, targetName: r.name, token: r.token }));
 }
 
+/** The rows of the rays with the ones at a creature with duplicates (Reflexos) marked: their d20 is typed before the ray's. */
+export function withImages(rays: readonly RayRow[], met: ReadonlySet<string>): readonly RayRow[] {
+  return rays.map((r) =>
+    met.has(r.id.slice(0, r.id.lastIndexOf('#'))) ? { ...r, duplicate: true } : r,
+  );
+}
+
 /** Nothing is ticked yet: a choice of one (the master may go past it) asks for the target, a list for at least one. */
 function askTargets(rule: TargetRule): string {
   const one = rule.kind === 'single' || (!!rule.cap && rule.max === 1);
@@ -210,6 +218,8 @@ export function castMissing(i: {
   readonly slotChosen: boolean;
   readonly spellKey: string;
   readonly ability: string;
+  /** The condition picked; `null` when the cast asks for none. */
+  readonly condition?: string | null;
   /** A placed area takes no target: the server works out who is inside from the point. */
   readonly placedArea: boolean;
   /** A teleport spell on the map, cast by a player, still without the square the caster lands on. */
@@ -232,6 +242,10 @@ export function castMissing(i: {
   const ability = abilityMissing(i.spellKey, i.ability);
   if (ability) {
     return ability;
+  }
+  const condition = i.condition == null ? '' : conditionMissing(i.spellKey, i.condition);
+  if (condition) {
+    return condition;
   }
   if (i.destinationMissing) {
     return 'Escolha no mapa o espaço para onde você vai.';

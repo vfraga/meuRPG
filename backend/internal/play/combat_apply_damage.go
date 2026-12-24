@@ -342,8 +342,8 @@ func (f *applyDamageFlow) landBeast(ctx context.Context) error {
 // below 0. At 0 it is down ("Caído") and makes death saves.
 func (f *applyDamageFlow) landNormal(ctx context.Context) error {
 	dmg := combat.ApplyDamage(int(f.now.GetHitPointsCurrent()), int(f.now.GetHitPointsTemporary()), int(f.amount))
-	if relentlessEndurance(f.now, dmg) { // the half-orc stays on its feet with 1 hit point (SRD 5.1)
-		if _, err := f.s.spendResource(ctx, f.c, f.target.CharacterID, resRelentlessEndurance, 1); err != nil {
+	if damagesteps.RelentlessEndurance(f.now, dmg) { // the half-orc stays on its feet with 1 hit point (SRD 5.1)
+		if _, err := f.s.spendResource(ctx, f.c, f.target.CharacterID, damagesteps.ResRelentlessEndurance, 1); err != nil {
 			return err
 		}
 		dmg.HP, dmg.FellToZero, f.made.Relentless = 1, false, true
@@ -576,7 +576,7 @@ func (s *Service) settling(ctx context.Context, c *combatTx, pendingID string) (
 	if p.AttackerID == nil {
 		return p, target, target, nil // a trap's damage (MR-035) has no attacker: the target stands in
 	}
-	attacker, err = findCombatant(cs, *p.AttackerID, master)
+	attacker, err = attackerOf(ctx, c, cs, p)
 	return p, attacker, target, err
 }
 

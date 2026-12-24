@@ -320,6 +320,7 @@ var tvFieldRows = map[protoreflect.FullName]string{
 	"meurpg.play.v1.TvCombatant.state":                              "an enum, the RN-20 word: never the hit points, the armor class or the initiative (4,321 hit points; secret numbers are searched in every numeric field)",
 	"meurpg.play.v1.TvCombatant.on_turn":                            "a bool",
 	"meurpg.play.v1.TvCombatant.is_player":                          "a bool",
+	"meurpg.play.v1.TvCombatant.awaits_initiative":                  "a bool, true for a player's character or a creature of one only (TestAHiddenCreatureInTheOrderChangesNothingOfALateJoin); control: wantTheScreenToWait",
 	"meurpg.play.v1.TvRoll.who":                                     "the roller of a roll for the whole table (Ana's), never the master's \"Só eu\" roll (checkTableScreen: noMasterRoll, free-roll-secret)",
 	"meurpg.play.v1.TvRoll.expression":                              "the formula of a roll for the whole table",
 	"meurpg.play.v1.TvRoll.total":                                   "the total of a roll for the whole table",
@@ -547,15 +548,22 @@ func checkAHiddenMoveShowsNothing(t *testing.T, w *world, tw *tvWatcher, got *an
 	if !bandit.GetHidden() {
 		t.Fatalf("the bandit is not hidden: the check needs a hidden NPC")
 	}
+	// The hidden NPC takes 2 x 2 squares before it moves: the TV reads no more of it for that.
+	if _, err := w.pool.Exec(t.Context(), `UPDATE combatants SET size = 'large' WHERE id = $1`, bandit.GetId()); err != nil {
+		t.Fatalf("enlarge the bandit: %v", err)
+	}
 	waitChanged(t, tw, heard, "the choice of the combat") // the choice itself is heard first
 	changed := tw.count("changed")
 	must(w.master.combat.MoveCombatant(t.Context(), rq(&playv1.MoveCombatantRequest{
-		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), CombatantId: bandit.GetId(), IdempotencyKey: newKey(), Col: 22, Row: 3, Forced: true,
+		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), CombatantId: bandit.GetId(), IdempotencyKey: newKey(), Col: 17, Row: 2, Forced: true,
 	})))
 	waitChanged(t, tw, changed, "the hidden NPC's move")
 	after := w.readScreen(t, "the combat, after the hidden move", tv, got)
 	if !proto.Equal(before, after) {
 		t.Errorf("a hidden NPC's move changed what the TV shows:\n\tbefore: %v\n\tafter:  %v", before, after)
+	}
+	if _, err := w.pool.Exec(t.Context(), `UPDATE combatants SET size = 'medium' WHERE id = $1`, bandit.GetId()); err != nil {
+		t.Fatalf("give the bandit its size back: %v", err)
 	}
 	w.chooseScreen(t, rev, true, playv1.TableScreenKind_TABLE_SCREEN_KIND_COMBAT) // follow the table again
 }

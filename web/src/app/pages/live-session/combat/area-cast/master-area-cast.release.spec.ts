@@ -649,6 +649,57 @@ describe('MasterAreaCast: the master types the dice of a released pool spell (#9
     expect(s.button('Digitar por Duda')).toBeDefined();
   });
 
+  it('keeps the focus on "Tentar de novo" while it reads, and says a second failure', async () => {
+    let fail: (spell: null) => void = () => undefined;
+    const details = vi
+      .fn()
+      .mockResolvedValueOnce(null)
+      .mockReturnValueOnce(new Promise<null>((resolve) => (fail = resolve)));
+    const s = await open({ pool: sono, details });
+    await toList(s);
+    const retry = s.button('Tentar de novo')!;
+    const line = s.el.querySelector('.unread [role=status]')!;
+    retry.focus();
+    retry.click();
+    await s.settle();
+    expect(retry.disabled).toBe(false);
+    expect(retry.getAttribute('aria-disabled')).toBe('true');
+    // The line changes, so that the failure that follows is said again.
+    expect(plain(line.textContent)).toBe('Lendo a magia…');
+    retry.click();
+    await s.settle();
+    expect(details).toHaveBeenCalledTimes(2);
+    fail(null);
+    await s.settle();
+    expect(s.el.querySelector('.unread [role=status]')).toBe(line);
+    expect(plain(line.textContent)).toBe('Não deu para ler a magia.');
+    expect(retry.getAttribute('aria-disabled')).toBeNull();
+    expect(document.activeElement).toBe(retry);
+  });
+
+  it('moves the focus to the first way once "Tentar de novo" read the spell', async () => {
+    const details = vi.fn().mockResolvedValueOnce(null).mockResolvedValue(poolDetails(sono));
+    const s = await open({ pool: sono, details });
+    await toList(s);
+    s.button('Tentar de novo')!.focus();
+    await press(s, 'Tentar de novo');
+    expect(document.activeElement).toBe(s.button('Rolar no app'));
+  });
+
+  it('moves the focus to "Conjurar" after "Tentar de novo" for a spell with no dice to choose', async () => {
+    const details = vi
+      .fn()
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue(
+        create(SpellDetailsSchema, { spell: { key: 'spell:fireball', level: 3 } } as never),
+      );
+    const s = await open({ details });
+    await toList(s);
+    s.button('Tentar de novo')!.focus();
+    await press(s, 'Tentar de novo');
+    expect(document.activeElement).toBe(s.button('Conjurar Bola de Fogo'));
+  });
+
   it('keeps "Conjurar mesmo assim" off while the spell could not be read', async () => {
     const s = await open({ pool: sono, nobody: true, details: () => Promise.resolve(null) });
     await toList(s);

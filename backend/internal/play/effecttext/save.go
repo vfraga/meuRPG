@@ -18,9 +18,29 @@ func SaveQuestion(def *rules.EffectDef, start bool, ability string, names func(s
 	case start && def != nil && def.StartSave != nil && def.StartSave.OnFail != "":
 		return "Você começa o turno dentro do efeito. " + lead + " Se falhar, o efeito prende você: " + names(def.StartSave.OnFail) + "."
 	case def != nil && def.EndSave != nil && def.EndSave.OnPass == "end":
-		return lead + " Se passar, o efeito acaba sobre você. Se falhar, ele continua."
+		text := lead + " Se passar, o efeito acaba sobre você. Se falhar, ele continua."
+		if note := def.EndSave.NotePT; note != "" && !start {
+			text += " " + note + "."
+		}
+		return text
 	}
 	return lead
+}
+
+// SkipByRule says the effect's row gives this save a condition the app does not judge (Fear: only who
+// does not see the caster repeats it), so whoever rolls it may leave it unrolled. start says it is
+// asked at the start of the turn, which has no such condition.
+func SkipByRule(def *rules.EffectDef, start bool) bool {
+	return !start && def != nil && def.EndSave != nil && def.EndSave.NotePT != ""
+}
+
+// SetSkip says in a question whether its reader may leave the save unrolled. It comes in with
+// Skippable true for the master alone. byRule is SkipByRule; owns and creature are of who saves: a
+// player rolls for their own character, never for a creature, and no longer for one whose save was
+// handed to the master (p.HandedToMaster), who keeps both flags.
+func SetSkip(p *playv1.EffectSavePrompt, byRule, owns, creature bool) {
+	p.SkipByRule = byRule && (p.Skippable || owns && !creature && !p.HandedToMaster)
+	p.Skippable = p.Skippable || p.SkipByRule
 }
 
 // UnreadPrompt leaves in the question of a save only what a reader who may not read its effect gets:
@@ -28,6 +48,7 @@ func SaveQuestion(def *rules.EffectDef, start bool, ability string, names func(s
 func UnreadPrompt(p *playv1.EffectSavePrompt) {
 	p.EffectId, p.Phase, p.Dc = "", playv1.EffectPhase_EFFECT_PHASE_UNSPECIFIED, nil
 	p.SourceNamePt = otherSource
+	p.Skippable, p.SkipByRule = false, false
 	p.TextPt = SaveQuestion(nil, false, p.GetAbilityNamePt(), nil)
 }
 

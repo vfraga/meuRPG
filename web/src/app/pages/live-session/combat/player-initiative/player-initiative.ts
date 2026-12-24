@@ -23,21 +23,11 @@ import type { HeldAnswer } from '../../../../core/held-rolls/held-roll-offer';
 import type { InitiativeManeuver } from '../../../../core/combat/combat-client-types';
 import { rollDiceFor } from '../../../../core/effects/roll-die';
 import type { RollDie } from '../../../../../gen/meurpg/rules/v1/rules_pb';
+import { type CreatureInitiative, CreatureInitiatives } from './creature-initiatives';
+import { faceOf } from './face';
 import { RollDieOffer } from '../../../../shared/roll-die-offer/roll-die-offer';
 import { CombatantToken } from '../../../../shared/combatant-token/combatant-token';
 import { HeldRollPrompt } from '../../../../shared/held-roll-prompt/held-roll-prompt';
-
-/** One initiative to roll for the player's creatures: a casting rolls once for its group (RN-18). */
-export interface CreatureInitiative {
-  /** The group (or the creature alone). */
-  readonly key: string;
-  /** The combatant the roll is sent for: any member sets the whole group. */
-  readonly id: string;
-  /** "Lobos atrozes (2)" or the creature's name. */
-  readonly label: string;
-  readonly bonus: number;
-  readonly total: number | undefined;
-}
 
 /**
  * The player's initiative (E6-03, RN-18, RN-19): before rolling, the bonus
@@ -54,12 +44,22 @@ export interface CreatureInitiative {
  */
 @Component({
   selector: 'app-player-initiative',
-  imports: [CombatantToken, HeldRollPrompt, MatButtonModule, MatIconModule, RollDieOffer],
+  imports: [
+    CombatantToken,
+    CreatureInitiatives,
+    HeldRollPrompt,
+    MatButtonModule,
+    MatIconModule,
+    RollDieOffer,
+  ],
   templateUrl: './player-initiative.html',
   styleUrl: './player-initiative.scss',
 })
 export class PlayerInitiative {
   readonly encounter = input.required<Encounter>();
+  /** Drawn in a running fight, for a character (or a creature of theirs) that has no initiative: the roll card says so, the
+   * list of who rolled and the rolled card are not drawn, and only the character's button is filled. */
+  readonly late = input(false);
   readonly diceMode = input.required<DiceMode>();
   readonly dicePreference = input.required<DicePreference>();
   readonly busy = input(false);
@@ -87,6 +87,20 @@ export class PlayerInitiative {
   readonly maneuverChange = output<InitiativeManeuver | null>();
 
   protected readonly typing = signal(false);
+  /** The roll card's words: in a running fight it is the arriving character's, and its title takes the focus. */
+  protected readonly words = computed(() =>
+    this.late()
+      ? {
+          kicker: 'Você entrou no combate',
+          lead: 'A luta continua enquanto você rola.',
+          tabIndex: -1,
+        }
+      : {
+          kicker: `Combate: ${this.encounter().name}`,
+          lead: 'Ela decide a ordem dos turnos: um d20 mais o seu bônus.',
+          tabIndex: null,
+        },
+  );
   protected readonly dice = computed(() => rollDiceFor(this.rollDice(), { kind: 'initiative' }));
   /** The key of the die ticked, and the face typed for it (physical dice). */
   protected readonly pick = signal('');
@@ -100,10 +114,6 @@ export class PlayerInitiative {
   /** The typed d20 cannot go while the ticked die has no face. */
   protected readonly dieMissing = computed(() => this.die() !== null && this.dieFace() === null);
   protected readonly typed = signal('');
-  /** The key of the creature whose result is being typed, if any. */
-  protected readonly typingCreature = signal<string | null>(null);
-  protected readonly typedCreature = signal('');
-
   /** The player's creatures, one row per casting (RN-18), in the order of the combat. */
   protected readonly creatures = computed<CreatureInitiative[]>(() => {
     const groups = new Map<string, Combatant[]>();
@@ -119,11 +129,6 @@ export class PlayerInitiative {
       total: members.find((m) => m.initiative !== undefined)?.initiative,
     }));
   });
-  protected readonly creatureFace = computed(() => this.faceOf(this.typedCreature()));
-  protected readonly creatureInvalid = computed(
-    () => this.typedCreature().trim() !== '' && this.creatureFace() === null,
-  );
-
   protected readonly own = computed(() => ownCombatant(this.encounter()));
   protected readonly bonus = computed(() => this.own()?.initiativeBonus ?? 0);
   /** "1d20 + 2" (or "− 1"). */
@@ -161,7 +166,7 @@ export class PlayerInitiative {
   protected readonly chooses = computed(() => this.diceMode() === DiceMode.PLAYERS_CHOOSE);
   protected readonly wayLabel = computed(() => preferenceLabel(this.way()));
 
-  protected readonly face = computed(() => this.faceOf(this.typed()));
+  protected readonly face = computed(() => faceOf(this.typed()));
   protected readonly invalid = computed(() => this.typed().trim() !== '' && this.face() === null);
   protected readonly sum = computed(() => {
     const face = this.face();
@@ -183,28 +188,6 @@ export class PlayerInitiative {
 
   protected onTypeDie(event: Event): void {
     this.typedDie.set((event.target as HTMLInputElement).value);
-  }
-
-  private faceOf(text: string): number | null {
-    const value = text.trim();
-    return /^\d{1,2}$/.test(value) && +value >= 1 && +value <= 20 ? +value : null;
-  }
-
-  protected startTyping(key: string): void {
-    this.typedCreature.set('');
-    this.typingCreature.set(key);
-  }
-
-  protected onTypeCreature(event: Event): void {
-    this.typedCreature.set((event.target as HTMLInputElement).value);
-  }
-
-  protected confirmCreature(id: string): void {
-    const face = this.creatureFace();
-    if (face !== null && !this.busy()) {
-      this.typeCreatureFace.emit({ id, face });
-      this.typingCreature.set(null);
-    }
   }
 
   protected initial(label: string): string {

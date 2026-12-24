@@ -57,6 +57,16 @@ describe('the death saves (E6-13, RN-03)', () => {
     ).toBe('Teste contra a morte: 1d20 (5) = 5. Falha.');
     expect(outcomeText(DeathSaveOutcome.FAILURE)).toBe('Falha');
   });
+
+  it('says a natural 20 that only counts as a success gives no hit points', () => {
+    const save = { roll: roll(20), outcome: DeathSaveOutcome.SUCCESS, successes: 1 };
+    expect(saveAnnouncement(save as never, 'Brisa')).toBe(
+      'Teste contra a morte: 1d20 (20) = 20. 20 natural: conta como 1 sucesso, sem recuperar PV.',
+    );
+    expect(saveAnnouncement({ ...save, successes: 3, stable: true } as never, 'Brisa')).toContain(
+      'sem recuperar PV. Estável: não rola mais.',
+    );
+  });
 });
 
 describe('the conditions (E6-29)', () => {

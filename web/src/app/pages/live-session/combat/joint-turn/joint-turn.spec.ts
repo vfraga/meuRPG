@@ -44,6 +44,29 @@ describe("JointCard (the master's)", () => {
     expect(ended).toEqual(['b']);
   });
 
+  it("says each member's armor class under a floor", () => {
+    const fixture = TestBed.createComponent(JointCard);
+    const floored = combatant({
+      id: 'b',
+      label: 'Brisa',
+      kind: P,
+      armorClass: 12,
+      armorClassMin: 16,
+    });
+    fixture.componentRef.setInput(
+      'encounter',
+      encounter({
+        combatants: [floored, toren],
+        turnGroupIds: ['b', 't'],
+        currentCombatantId: 'b',
+      }),
+    );
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('CA 16');
+    expect(text).not.toContain('CA 12');
+  });
+
   it('shows nothing for a turn of one, and says who has the turn when the group is over', () => {
     const fixture = TestBed.createComponent(JointCard);
     fixture.componentRef.setInput('encounter', joint);

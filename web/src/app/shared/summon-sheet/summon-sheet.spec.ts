@@ -172,6 +172,7 @@ describe('SummonSheet: casting a summon outside combat (E9-10, MR-037)', () => {
       summon: { option: 0, creatureKeys: ['monster:raven'], names: ['Nanquim'] },
     });
     expect(close).toHaveBeenCalledWith({
+      spellKey: 'spell:find-familiar',
       spellName: 'Convocar Familiar',
       ritual: true,
       castingTime: '1 hora',

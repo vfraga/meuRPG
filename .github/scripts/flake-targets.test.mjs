@@ -179,6 +179,25 @@ test('a changed exported helper of a *-support.ts maps to the tests that call it
   assert.deepEqual(map(hunk('e2e/tests/thing-support.ts', 16, 16)), { playwright: [], go: [], notes: [] }); // a constant, not a function
 });
 
+test('a changed helper that only a *-shots.spec.ts calls gives no target, since the file registers no test without E2E_SHOTS_DIR', () => {
+  const tree = {
+    'e2e/tests/x-shots-support.ts': "export async function shoot(page) {\n  await page.goto('/x');\n}\n",
+    'e2e/tests/x-shots.spec.ts': "test('shot', async ({ page }) => {\n  await shoot(page);\n});\n",
+  };
+  const of = (file) => mapDiff({ diff: hunk(file, 2, 2), read: (f) => tree[f], files: (prefix) => Object.keys(tree).filter((f) => f.startsWith(prefix)) });
+  const helper = of('e2e/tests/x-shots-support.ts');
+  assert.deepEqual(helper.playwright, []);
+  assert.match(helper.notes[0], /the helper shoot changed and no test calls it/);
+  assert.deepEqual(of('e2e/tests/x-shots.spec.ts'), { playwright: [], go: [], notes: [] });
+});
+
+test('every *-shots.spec.ts of the tree is asked for by E2E_SHOTS_DIR, so no real test hides under the name', () => {
+  const dir = new URL('../../e2e/tests/', import.meta.url);
+  for (const name of fs.readdirSync(dir).filter((n) => n.endsWith('-shots.spec.ts'))) {
+    assert.match(fs.readFileSync(new URL(name, dir), 'utf8'), /E2E_SHOTS_DIR|shotsAsked/, name);
+  }
+});
+
 test('a changed leaktest helper maps to the tests that call it', () => {
   const got = map(hunk('backend/internal/leaktest/harness_test.go', 6, 6));
   assert.deepEqual(

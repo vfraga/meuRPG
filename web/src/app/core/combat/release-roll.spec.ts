@@ -380,4 +380,41 @@ describe('releaseAnswerOf (#938: what the window sends)', () => {
   it('sends the dice of the app, and the table dice with it, when the player chose to roll in the app', () => {
     expect(releaseAnswerOf(base, one, 'app')).toEqual({ ...base, die: { inApp: true } });
   });
+
+  describe('at a creature with duplicates (Reflexos)', () => {
+    const images = () => {
+      const row = reach('ogro', RollMode.NORMAL);
+      row.duplicates = 3;
+      row.duplicateFrom = 6;
+      return row;
+    };
+    const rollAt = (row = images()) =>
+      releaseRollOf({
+        readied: held(),
+        options: options('equipment:longsword', [row]),
+        plan: null,
+        target: 'ogro',
+        details: null,
+      })!;
+
+    it('says who has them, how many and the number their d20 needs', () => {
+      expect(rollAt()).toMatchObject({
+        duplicates: { id: 'ogro', label: 'Ogro', count: 3, from: 6 },
+      });
+      expect(rollAt(reach('ogro', RollMode.NORMAL))).toMatchObject({ duplicates: null });
+    });
+
+    it('sends the face of their d20 beside the attack’s, and none at a creature without them', () => {
+      const base = { use: true, creatureIds: ['ogro'] };
+      const typed = { typed: [15], extra: [], duplicate: 14 };
+      expect(releaseAnswerOf(base, rollAt(), typed)).toEqual({
+        ...base,
+        duplicateD20Face: 14,
+        die: { typed: 15 },
+      });
+      expect(
+        releaseAnswerOf(base, rollAt(reach('ogro', RollMode.NORMAL)), typed),
+      ).not.toHaveProperty('duplicateD20Face');
+    });
+  });
 });

@@ -9944,7 +9944,9 @@ export const CharacterService: GenService<{
    *     locked or the character is dead. The error carries a
    *     CharacterBlocked detail with reason SHEET_LOCKED or CHARACTER_DEAD.
    *     This wins over a stale revision: retrying would not help.
-   *   - `aborted`: revision is stale.
+   *   - `aborted`: revision is stale; or, on a save that raises the maximum hit points of a
+   *     character in a combat, the combat keeps changing: the call changes nothing and
+   *     fails with `aborted`, so try again.
    *
    * @generated from rpc meurpg.characters.v1.CharacterService.UpdateCharacter
    */
@@ -10133,6 +10135,8 @@ export const CharacterService: GenService<{
    *   - `failed_precondition`: the character waits for the master's approval
    *     (PENDING, MR-024): approve or reject it instead. The error carries a
    *     CharacterBlocked detail with reason AWAITING_APPROVAL.
+   *   - `aborted`: the combat or the session keeps changing: the call changes nothing and
+   *     fails with `aborted`, so try again.
    *
    * @generated from rpc meurpg.characters.v1.CharacterService.MarkCharacterDead
    */
@@ -10334,6 +10338,8 @@ export const CharacterService: GenService<{
    *   - `failed_precondition`: the character is not dead (NOT_DEAD), or its player
    *     already has another living character in the campaign
    *     (LIVING_CHARACTER_EXISTS: the error's CharacterBlocked names it).
+   *   - `aborted`: the combat or the session keeps changing: the call changes nothing and
+   *     fails with `aborted`, so try again.
    *
    * @generated from rpc meurpg.characters.v1.CharacterService.ReviveCharacter
    */
@@ -10610,7 +10616,9 @@ export const CharacterService: GenService<{
    * Errors:
    *   - `not_found`: the character is not in this campaign or the caller may not see it
    *     (the same for a player who does not own it and for a stranger).
-   *   - `aborted`: the revision is not the character's now.
+   *   - `aborted`: the revision is not the character's now; or, on picks that raise the
+   *     maximum hit points of a character in a combat, the combat keeps changing: the call
+   *     changes nothing, so try again.
    *   - `invalid_argument`: more than 50 picks, an empty choice key, an option key
    *     that is not a content key, a text over 40 characters, or a player's new tool
    *     pick that no list of the sheet places (a field violation at the pick's field;
@@ -10710,7 +10718,9 @@ export const CharacterService: GenService<{
    *     sheet after the level places (a field violation at the pick's field);
    *     a skill is refused first by LevelUpRefusal SKILLS.
    *   - `aborted`: revision is not the character's current one (the master
-   *     changed the sheet, or an XP award came in); read it and try again.
+   *     changed the sheet, or an XP award came in); read it and try again. Also when the
+   *     combat or the session keeps changing: the call changes nothing and fails with
+   *     `aborted`, so try again.
    *   - `failed_precondition`, with one of two details:
    *     - CharacterBlocked: CANNOT_LEVEL_UP, CHARACTER_DEAD,
    *       AWAITING_APPROVAL, or DICE_FORCED_IN_APP (a typed die result in a
@@ -10864,6 +10874,8 @@ export const CharacterService: GenService<{
    *   - `not_found`: the campaign does not exist or the caller is not a member
    *     of it, or the creature is not one the caller may see (another player's,
    *     or not a UUID).
+   *   - `aborted`: the combat or the session keeps changing: the call changes nothing and
+   *     fails with `aborted`, so try again.
    *
    * @generated from rpc meurpg.characters.v1.CharacterService.DismissCreature
    */

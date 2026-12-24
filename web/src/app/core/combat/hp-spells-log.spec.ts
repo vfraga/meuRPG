@@ -4,6 +4,7 @@ import {
   CombatEffect,
   CombatLogEntrySchema,
   CombatLogKind,
+  CombatLogSpellTargetSchema,
   SpellEffectGain,
   SpellEffectKind,
   SpellEffectOutcome,
@@ -100,6 +101,84 @@ describe('Sono in the log (E8-03)', () => {
     expect(line.card).toBeUndefined();
     // Not even the caster's pool: it is in the caster's own sheet, never in the table's log.
     expect(line.text).not.toMatch(/PV|restam|\d{2,}/);
+  });
+});
+
+describe('a creature Sono passed over (RN-20)', () => {
+  const fey =
+    'Vantagem em testes de resistência contra ficar enfeitiçado; magia não faz você dormir.';
+  // The server sends the words to the master and to the elf's own player; every other reader gets none.
+  const passed = (isMaster: boolean, why: string) => {
+    const entry = sleep(isMaster);
+    const skipped = isMaster
+      ? {
+          outcome: NOT_AFFECTED,
+          reason: SpellEffectReason.SKIPPED,
+          hitPointsBefore: 12,
+          poolLeft: 8,
+          poolOrder: 3,
+        }
+      : { outcome: NOT_AFFECTED };
+    entry.spell!.targets.push(
+      create(CombatLogSpellTargetSchema, {
+        targetId: 't',
+        targetLabel: 'Toren',
+        effect: skipped,
+        noEffectReason: why,
+      }),
+    );
+    return entry;
+  };
+  const row = (why: string) => logLine(passed(true, why), '', master)!.card!.rows[2];
+
+  it("shows the master the server's words on the pool card", () => {
+    expect(row('Sem efeito em mortos-vivos').math).toBe('Sem efeito em mortos-vivos');
+    expect(logLine(passed(true, fey), '', master)!.card!.summary).toContain(
+      `Toren (12 PV) não é afetado: ${fey}`,
+    );
+  });
+
+  it('says only that the spell does not affect it when a line has no words', () => {
+    expect(row('').math).toBe('já estava inconsciente ou a 0 PV');
+    expect(logLine(passed(true, ''), '', master)!.card!.summary).toContain(
+      'Toren (12 PV) não é afetado.',
+    );
+  });
+
+  it("shows the elf's own player the words", () => {
+    expect(plain(logLine(passed(false, fey), '', player)!.text)).toBe(
+      ` conjura Sono: o Goblin 1 adormece. O Capitão Goblin não foi afetado. Toren não foi afetado. ${fey}`,
+    );
+  });
+
+  it('reads to everybody else exactly as a creature the pool did not reach', () => {
+    expect(plain(logLine(passed(false, ''), '', player)!.text)).toBe(
+      ' conjura Sono: o Goblin 1 adormece. O Capitão Goblin não foi afetado. Toren não foi afetado.',
+    );
+  });
+
+  it("shows the master the server's words for a spell that is not a pool", () => {
+    const entry = create(CombatLogEntrySchema, {
+      id: 'atordoar',
+      kind: CombatLogKind.SPELL_CAST,
+      actorLabel: 'Oda',
+      keyNamePt: 'Palavra de Poder Atordoar',
+      spell: {
+        effectKind: SpellEffectKind.THRESHOLD,
+        effectConditionKey: 'condition:stunned',
+        targets: [
+          {
+            targetId: 'c',
+            targetLabel: 'Capitão Goblin',
+            effect: { outcome: NOT_AFFECTED },
+            noEffectReason: 'o alvo é imune à condição',
+          },
+        ],
+      },
+    });
+    expect(plain(logLine(entry, '', master)!.text)).toContain(
+      'não é afetado: o alvo é imune à condição',
+    );
   });
 });
 

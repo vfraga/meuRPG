@@ -373,7 +373,10 @@ func (s *Service) answerShield(ctx context.Context, c *combatTx, w playdb.Reacti
 	if err != nil {
 		return err
 	}
-	attacker, _ := findCombatant(cs, conv.OrZero(p.AttackerID), combatViewer{master: true})
+	attacker, err := attackerOf(ctx, c, cs, p)
+	if err != nil {
+		return err
+	}
 	if !use {
 		ev, err := s.passShield(ctx, c, w, p, reactor)
 		got.ev = ev

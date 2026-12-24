@@ -123,20 +123,17 @@ func ArmorClassBonus(modifiers []rules.EffectModifier) int {
 }
 
 // SpeedPercent is the speed, in percent of the normal one, the modifiers leave:
-// 100 with none; two doublings are not stacked (the same spell does not combine),
-// so the highest multiplier wins.
+// 100 with none. An increase and a reduction both apply (Haste and Slow give 100);
+// two of one side do not stack (the same spell does not combine), so only the
+// highest increase and the lowest reduction count.
 func SpeedPercent(modifiers []rules.EffectModifier) int {
-	pct := 100
-	found := false
+	up, down := rules.FullSpeedPercent, rules.FullSpeedPercent
 	for _, m := range modifiers {
-		if m.Kind != rules.ModifierSpeedMultiplier {
-			continue
-		}
-		if !found || m.Value > pct {
-			pct, found = m.Value, true
+		if m.Kind == rules.ModifierSpeedMultiplier {
+			up, down = max(up, m.Value), min(down, m.Value)
 		}
 	}
-	return pct
+	return up * down / rules.FullSpeedPercent
 }
 
 // SaveAdvantage says the modifiers give advantage on a saving throw of the ability.
@@ -272,11 +269,12 @@ func TurnTempHP(modifiers []rules.EffectModifier) int {
 // ---- table spells' lasting effects ----
 
 // RollBonus is what the modifiers add, flat, to a roll of the kind appliesTo
-// (rules.RollAppliesAttack, ...Save or ...Check): the sum of the roll_bonus ones.
-func RollBonus(modifiers []rules.EffectModifier, appliesTo string) int {
+// (rules.RollAppliesAttack, ...Save or ...Check): the sum of the roll_bonus ones. ability is the ability of a saving
+// throw, which a bonus with save_abilities is for; "" for a roll of no ability.
+func RollBonus(modifiers []rules.EffectModifier, appliesTo, ability string) int {
 	n := 0
 	for _, m := range modifiers {
-		if m.Kind == rules.ModifierRollBonus && slices.Contains(m.AppliesTo, appliesTo) {
+		if m.Kind == rules.ModifierRollBonus && slices.Contains(m.AppliesTo, appliesTo) && (len(m.SaveAbilities) == 0 || slices.Contains(m.SaveAbilities, ability)) {
 			n += m.Value
 		}
 	}
@@ -365,6 +363,20 @@ func HasAttackAdvantage(modifiers []rules.EffectModifier) bool {
 	})
 }
 
+// RegainsNoHitPoints says the modifiers stop the creature from regaining hit points.
+func RegainsNoHitPoints(modifiers []rules.EffectModifier) bool {
+	return slices.ContainsFunc(modifiers, func(m rules.EffectModifier) bool {
+		return m.Kind == rules.ModifierNoHealing
+	})
+}
+
+// HasAttackedAdvantage says the modifiers give the attack rolls against the creature advantage.
+func HasAttackedAdvantage(modifiers []rules.EffectModifier) bool {
+	return slices.ContainsFunc(modifiers, func(m rules.EffectModifier) bool {
+		return m.Kind == rules.ModifierAttackedAdvantage
+	})
+}
+
 // EffectResistances are the modifiers the resistance effects among the modifiers make, from the
 // effect source (its key), for the damage steps. nonmagical_bps becomes the three physical types
 // limited to nonmagical attacks.
@@ -384,4 +396,51 @@ func EffectResistances(source string, modifiers []rules.EffectModifier) []Modifi
 		out = append(out, mod)
 	}
 	return out
+}
+
+// Ward is what a lasting effect keeps off its bearer from creatures of some types (Protection from Evil and Good):
+// their attack rolls have disadvantage, and the conditions they give do not land. Key is the effect's source key.
+type Ward struct {
+	Key               string
+	Types, Conditions []string
+}
+
+// WardsOf are the wards among the modifiers of the effect of the key.
+func WardsOf(key string, modifiers []rules.EffectModifier) []Ward {
+	var out []Ward
+	for _, m := range modifiers {
+		if len(m.CreatureTypes) > 0 {
+			out = append(out, Ward{Key: key, Types: m.CreatureTypes, Conditions: m.Conditions})
+		}
+	}
+	return out
+}
+
+// Against says the ward holds against a creature of the type. A creature with no type is none of them.
+func (w Ward) Against(creatureType string) bool { return slices.Contains(w.Types, creatureType) }
+
+// WardKeeping is the first ward that holds against the type and names one of the conditions.
+func WardKeeping(wards []Ward, creatureType string, conditions ...string) (Ward, bool) {
+	for _, w := range wards {
+		if w.Against(creatureType) && slices.ContainsFunc(conditions, func(k string) bool { return slices.Contains(w.Conditions, k) }) {
+			return w, true
+		}
+	}
+	return Ward{}, false
+}
+
+// AddAbilityEffects puts on the creature the abilities the modifiers give advantage or disadvantage on.
+func AddAbilityEffects(c *Creature, mods []rules.EffectModifier) {
+	for _, m := range mods {
+		switch m.Kind {
+		case rules.ModifierSaveAdvantage:
+			c.SaveAdvantage = append(c.SaveAdvantage, m.Abilities...)
+		case rules.ModifierCheckAdvantage:
+			c.CheckAdvantage = append(c.CheckAdvantage, m.Abilities...)
+		case rules.ModifierSaveDisadvantage:
+			c.SaveDisadvantage = append(c.SaveDisadvantage, m.Abilities...)
+		case rules.ModifierCheckDisadvantage:
+			c.CheckDisadvantage = append(c.CheckDisadvantage, m.Abilities...)
+		}
+	}
 }

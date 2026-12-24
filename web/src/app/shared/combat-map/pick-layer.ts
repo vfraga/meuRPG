@@ -80,7 +80,7 @@ export class PickLayer {
       unit,
       columns,
       rows,
-      tokens: this.shown().map((c) => ({ id: c.id, col: c.col, row: c.row, span: this.span(c) })),
+      tokens: this.shown().map((c) => ({ id: c.id, ...this.box(c) })),
       tags,
       why: note
         ? { id: note.c.id, w: note.text.length * CHAR_WIDTH + WHY_PADDING, h: WHY_HEIGHT }
@@ -94,7 +94,8 @@ export class PickLayer {
     private readonly shown: () => readonly Combatant[],
     private readonly grid: () => { readonly columns: number; readonly rows: number },
     private readonly unit: () => number,
-    private readonly span: (c: Combatant) => number,
+    /** Where the map draws a creature's token: its top left and its side in squares. */
+    private readonly box: (c: Combatant) => { col: number; row: number; span: number },
   ) {}
 
   /** Tells `emit` the creature a click on the button of `id` meant, when it is one on offer (see `tappedCreature`). */
@@ -164,14 +165,14 @@ export class PickLayer {
     const { columns } = this.grid();
     return this.unit() > 0
       ? (place.x / (columns * this.unit())) * PERCENT
-      : ((c.col + this.span(c) / HALF) / columns) * PERCENT;
+      : ((this.box(c).col + this.box(c).span / HALF) / columns) * PERCENT;
   }
 
   top(c: Combatant, place: Place): number {
     const { rows } = this.grid();
     return this.unit() > 0
       ? (place.y / (rows * this.unit())) * PERCENT
-      : ((c.row + this.span(c) / HALF) / rows) * PERCENT;
+      : ((this.box(c).row + this.box(c).span / HALF) / rows) * PERCENT;
   }
 
   /** A "Vez" word above or below a token at a side edge leans inward, so the map does not cut it. */

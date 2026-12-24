@@ -60,11 +60,11 @@ describe('CombatClient: roll modes, damage parts and requests', () => {
       'spell:scorching-ray',
       null,
       [{ combatantId: 't', darts: 2 }],
-      { rays: [[15], [4]] } as never,
+      { rays: [[15], [4]], duplicates: [14, 0] } as never,
       'k',
     );
     const req = castSpell.mock.calls[0][0];
-    expect(req.rayRolls).toEqual([{ d20Faces: [15] }, { d20Faces: [4] }]);
+    expect(req.rayRolls).toEqual([{ d20Faces: [15], duplicateD20Face: 14 }, { d20Faces: [4] }]);
     expect(req.d20Faces).toEqual([]);
     expect(req.roll).toEqual({ case: undefined });
   });

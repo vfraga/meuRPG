@@ -17,6 +17,7 @@ import {
 import { CombatantToken } from '../../../../shared/combatant-token/combatant-token';
 import type { CombatantInfo } from '../combat-info';
 import { PartState } from './part-state';
+import { combatantArmorClass } from '../../../../core/combat/combat-effects';
 
 /**
  * The master's card of a joint turn (E8-01, states 4 and 6): one block per
@@ -102,7 +103,8 @@ export class JointCard {
 
   protected sub(c: Combatant): string {
     const info = this.info().get(c.characterId);
-    const ac = c.armorClass === undefined ? '' : `CA ${c.armorClass}`;
+    const shown = combatantArmorClass(c);
+    const ac = shown === undefined ? '' : `CA ${shown}`;
     if (isCreature(c)) {
       return [kindWord(c), ac, ofOwner(this.encounter(), c)].filter(Boolean).join(' · ');
     }

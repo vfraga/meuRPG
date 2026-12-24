@@ -102,7 +102,7 @@
         <app-favor-chip class="turn__favor" />
       }
       @if (banner().mine && own(); as me) {
-        <app-combatant-tags class="turn__states" [names]="conditions(me)" [label]="me.label" [states]="me.states" [sources]="me.conditionSources" [people]="encounter().combatants" />
+        <app-combatant-tags class="turn__states" [names]="conditions(me)" [effectLabels]="me.effectLabels" [label]="me.label" [states]="me.states" [sources]="me.conditionSources" [people]="encounter().combatants" />
       }
     </div>
   </div>
@@ -113,6 +113,8 @@
   @if (banner().mine && own(); as me) {
     @if (down()) {
       <p class="turn__next">{{ downText() }}</p>
+      <!-- No action banner while down, so a damage that waits is said here. -->
+      <app-owed-damages [notices]="owed()" [joined]="own()" [busy]="busy()" (roll)="rollOwed.emit($event)" />
     } @else {
     <ng-container *ngTemplateOutlet="notes" />
     <app-rage-status class="turn__rage" [subject]="me" [busy]="busy()" (endRage)="endRage.emit(me.id)" />
@@ -152,6 +154,7 @@
     } @else if (nextLine(); as next) {
       <p class="turn__next">{{ next.prefix }}<b>{{ next.name }}</b>.</p>
     }
+    <app-owed-damages [notices]="owed()" [joined]="own()" [busy]="busy()" (roll)="rollOwed.emit($event)" />
     @if (own(); as me) {
       @if (dead()) {
         <!-- A dead character has no reaction to show. -->
@@ -188,6 +191,7 @@
 </section>
 }
 <ng-template #notes>
+  <app-owed-damages [notices]="goneOwed()" [busy]="busy()" (roll)="rollOwed.emit($event)" />
   @for (s of states(); track s.tag) {
     <!-- W7-X: "Escondida" (the player reads only that, never from whom) and "Surpresa", a tag and the sentence under it. -->
     <div class="turn__state" role="status">

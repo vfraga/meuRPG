@@ -31,7 +31,11 @@ export function masterSpellRead(of: {
     /** A release sends nothing yet. */
     waits: computed(() => of.release && !details()),
     read,
+    /** A second press while it reads does nothing: the button stays focusable. */
     async retry(): Promise<void> {
+      if (reading()) {
+        return;
+      }
       await read();
       if (details()) {
         afterNextRender(() => of.next()?.focus(), { injector: of.injector });

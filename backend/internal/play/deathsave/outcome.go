@@ -43,6 +43,15 @@ func OutcomeOf(face, bonus int) string {
 	return Failure
 }
 
+// Settle is what a d20 does to the counts and how the event names it. For a creature that cannot regain hit points
+// (regainsNothing) a natural 20 brings nobody back: it is one success.
+func Settle(face, bonus, successes, failures int, noHealing bool) (combat.DeathSaveResult, string) {
+	if noHealing && face == naturalTwenty {
+		face--
+	}
+	return combat.DeathSaveWith(face, bonus, successes, failures), OutcomeOf(face, bonus)
+}
+
 // Failed says the outcome of a death save is a failure the hook answers (a natural 1 included).
 func Failed(outcome string) bool {
 	return outcome == Failure || outcome == Critical

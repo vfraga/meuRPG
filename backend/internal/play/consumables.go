@@ -72,9 +72,11 @@ func (s *Service) UseConsumable(ctx context.Context, req *connect.Request[playv1
 		use.target = id
 	}
 	var run consumableRun
-	err = s.txOpen(ctx, call.m.CampaignID, func(tx pgx.Tx, h *hints, session playdb.GameSession) error {
-		run = consumableRun{} // a retry starts over
-		return s.useConsumableTx(ctx, tx, h, session, use, &run)
+	err = s.SettlingSight(ctx, call.m.CampaignID, func(ctx context.Context) error { // the use settles the combat, and what the players see bounds the reach
+		return s.txOpen(ctx, call.m.CampaignID, func(tx pgx.Tx, h *hints, session playdb.GameSession) error {
+			run = consumableRun{} // a retry starts over
+			return s.useConsumableTx(ctx, tx, h, session, use, &run)
+		})
 	})
 	if err != nil {
 		return nil, s.dbError(ctx, "use a consumable", err)
@@ -270,6 +272,13 @@ func (s *Service) healCharacter(ctx context.Context, tx pgx.Tx, q *playdb.Querie
 	before, err := s.vitals.GetVitalsTx(ctx, tx, use.m.CampaignID, use.target)
 	if err != nil {
 		return 0, err
+	}
+	blocked, err := regainsNothing(ctx, q, playdb.Combatant{Kind: kindPlayer, CharacterID: use.target})
+	if err != nil {
+		return 0, err
+	}
+	if blocked {
+		total = 0
 	}
 	req, healed := vitalsdiff.HealRequest(before, total)
 	if healed > 0 {

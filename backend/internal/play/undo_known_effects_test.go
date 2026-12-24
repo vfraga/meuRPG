@@ -52,6 +52,7 @@ var leftByEndingAConcentrationThatTakesItsZoneAway = slices.Concat(
 		spell_key=spell:moonbeam | squares[0][0]=18 | squares[0][1]=6 | squares[1][0]=17 | squares[1][1]=7 | squares[2][0]=18
 		squares[2][1]=7 | squares[3][0]=19 | squares[3][1]=7 | squares[4][0]=18 | squares[4][1]=8 | started_round=1 | wall_dx=0
 		wall_dy=0 | wall_length_ft=0 | wall_side=`),
+	deltaOf("-", "master", "combat.zones[0].", `notes[0]=master_moonlight`),
 	deltaOf("-", "master", "", `log R1 ATTACK id=# Pensantus>Ogro key=spell:fire-bolt outcome=ATTACK_OUTCOME_MISS undoable | log.undoable=#`),
 )
 
@@ -86,7 +87,8 @@ var leftByACastWhoseSaveSpendsResistance = slices.Concat(
 	deltaOf("+", "caio master", "", `log R1 EFFECT id=# Brisa>Toren effect=COMBAT_LOG_EFFECT_CHANGE_ENDED/concentration`),
 	deltaOf("+", "db", "combatants[#].", `concentration_spell=<nil>`),
 	deltaOf("+", "master", "", `log R1 CONDITIONS_CHANGED id=# >Brisa undoable | log R1 HIT_POINTS_ADJUSTED id=# >Goblin hidden | log.undoable=#`),
-	deltaOf("-", "ana bia caio master", "combat.combatants[2].", `concentrationSpell=spell:resistance | concentrationSpellNamePt=Resistência`),
+	deltaOf("-", "ana bia caio master", "combat.combatants[2].", `concentrating=true | concentrationSpell=spell:resistance | concentrationSpellNamePt=Resistência`),
+	deltaOf("-", "master", "combat.combatants[2].", `concentrationNameSeen=true`),
 	deltaOf("-", "caio master", "combat.combatants[1].effects[0].", `
 		casterId=# | clockTextPt=Restam 10 rodadas: acaba no turno de Brisa, na rodada 11. | concentration=true
 		durationKind=EFFECT_DURATION_KIND_ROUNDS | encounterId=# | endsAt=set | groupId=# | id=#
@@ -142,7 +144,8 @@ func TestUndoOfACastWhoseSaveSpendsResistance(t *testing.T) {
 var leftByAreaDamageThatEndsAnotherTargetsConcentration = slices.Concat(
 	deltaOf("+", "ana bia caio master", "", `log R1 CONDITIONS_CHANGED id=# >Goblin 2`),
 	deltaOf("+", "db", "combatants[#].", `concentration_spell=<nil>`),
-	deltaOf("-", "ana bia caio master", "combat.combatants[4].", `concentrationSpell=spell:hold-person | concentrationSpellNamePt=Imobilizar Pessoa`),
+	deltaOf("-", "ana bia caio master", "combat.combatants[4].", `concentrating=true`),
+	deltaOf("-", "master", "combat.combatants[4].", `concentrationNameSeen=false | concentrationSpell=spell:hold-person | concentrationSpellNamePt=Imobilizar Pessoa`),
 	deltaOf("-", "db", "combatants[#].", `concentration_spell=spell:hold-person`),
 )
 

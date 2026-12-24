@@ -44,9 +44,9 @@ func (b *overlayBuilder) checkLastingEffect(c *entryErrors, key, path string, ts
 }
 
 // auraRefusedKinds are the modifiers an aura cannot give: they are written on the combatant when the effect
-// lands (the armor class, the speed, the temporary hit points), so they would stay behind when it moves away. An
+// lands (the armor class, the speeds, the temporary hit points), so they would stay behind when it moves away. An
 // aura gives what a roll or a damage reads where the creature stands then.
-var auraRefusedKinds = []string{ModifierACBonus, ModifierSpeedAdd, ModifierSpeedMultiplier, ModifierTempHP}
+var auraRefusedKinds = []string{ModifierACBonus, ModifierSpeedAdd, ModifierSpeedMultiplier, ModifierTempHP, ModifierMinAC, ModifierClimbAsWalk}
 
 // checkEffectAura checks the aura of a spell's effect: its radius and side, that the spell is one the caster
 // keeps on themself and that lasts, and that it gives only what is read at the roll.
@@ -145,7 +145,7 @@ func modifierFieldSuffix(err error) string {
 }
 
 // refusedForTableSpell are the kinds of modifier a table spell's effect does not offer.
-var refusedForTableSpell = []string{ModifierAura, ModifierBaseAC, ModifierExtraAction, ModifierNoMove, ModifierNoAction, ModifierNoReaction, ModifierConditionImmunity, ModifierTurnTempHP}
+var refusedForTableSpell = []string{ModifierAura, ModifierBaseAC, ModifierMinAC, ModifierExtraAction, ModifierNoMove, ModifierNoAction, ModifierNoReaction, ModifierConditionImmunity, ModifierTurnTempHP, ModifierClimbAsWalk, ModifierNoHealing, ModifierAttackedAdvantage}
 
 // spellModifierRefusal refuses what a modifier may be in the SRD's file but makes no sense for a table
 // spell: the base armor class and the extra action need the engine's own working out, and the rest are
@@ -158,12 +158,25 @@ func spellModifierRefusal(m EffectModifier, fromFeature bool) error {
 		return modifierField("value_ability", "only a feature's aura takes a bonus from an ability")
 	case fromFeature && m.Kind == ModifierWeaponHitDamage:
 		return modifierField("kind", "a feature's aura gives no next-hit effect")
+	case m.Kind == ModifierACBonus && m.Value < 0: // only the SRD's own effects take armor class away
+		return modifierField("value", "ac_bonus needs a value")
+	case m.Kind == ModifierSpeedAdd && m.Value < 0: // only the SRD's own effects take speed away
+		return modifierField("value", "speed_add needs a value in feet")
 	case slices.Contains(refusedForTableSpell, m.Kind):
 		return modifierField("kind", "%s is not for a table spell", m.Kind)
+	case len(m.SaveAbilities) > 0:
+		return modifierField("save_abilities", "a table spell's roll_bonus counts on every saving throw")
 	case m.FromCaster:
 		return modifierField("from_caster", "a table spell cannot take its value from the caster")
 	case m.Choose:
 		return modifierField("choose", "a table spell cannot ask the caster to choose an ability")
+	}
+	return tableDisadvantageRefusal(m)
+}
+
+// tableDisadvantageRefusal refuses what only the SRD's own attack_disadvantage may say.
+func tableDisadvantageRefusal(m EffectModifier) error {
+	switch {
 	case m.Kind == ModifierAttackDisadvantage && m.Once:
 		return modifierField("once", "attack_disadvantage of a table spell lasts as the effect does, not for one roll")
 	case m.Kind == ModifierAttackDisadvantage && m.ExceptSource:

@@ -62,18 +62,19 @@ The mode (`grid` or `theatre`) is chosen at the start and never changes (see [Th
 | `GetStartRoster` | Master, session open | Who would enter a combat started now: the party's living player characters, each with whether it has a token on the fight's map (the battle point's destination or the current map) and the square that token gives it, and whether another character's token holds that square (`shares_square`: it would start with no square). Changes nothing; `StartEncounter` still puts each combatant on its token's square when nobody stands there, and a combat that ends puts each token on its combatant's square (`combat_roster.go`) |
 | `StartEncounter` | Master, session open | Creates the combat in `setup`, on the current map (which needs a grid), on a battle point's map, or with none in theatre. Puts the group and NPC copies; each NPC rolls initiative at once. With `monsters`, also puts bestiary monsters in the same transaction (see [Encounters](encounters.md)) |
 | `GetEncounter` | Members, filtered | The session's latest combat, including one that just ended, or none |
-| `SubmitInitiative` | The player on their own character; the master on any | d20 rolled in the app (`roll_in_app`) or the typed physical d20 (`d20_face`), under RN-18. Only in `setup`. A character creature's roll sets its whole summon group. A player's character that holds a Bardic Inspiration die, or a halfling's 1, gets a question first (`held_roll_offer`, see held-rolls.md) |
+| `SubmitInitiative` | The player on their own character; the master on any | d20 rolled in the app (`roll_in_app`) or the typed physical d20 (`d20_face`), under RN-18. In `setup`, and in `active` for a combatant that has no initiative (a second roll there is `INITIATIVE_ALREADY_SET`, the master's too). A character creature's roll sets its whole summon group. A player's character that holds a Bardic Inspiration die, or a halfling's 1, gets a question first (`held_roll_offer`, see held-rolls.md) |
 | `SetInitiativeOrder` | Master | Orders a tie (same total and bonus) |
 | `BeginCombat` | Master | `active`, round 1, the first in the order on turn. Without someone's initiative: `INITIATIVE_MISSING` with who is missing |
 | `EndTurn` | The member's player; the master (any) | Ends one member's part of the turn; when the last acting member ends, the turn passes to the next group not defeated and, after the last, the round rises. `aborted` if `expected_combatant_id` is no longer a member who acts. Refused with `PENDING_DAMAGE` (damage to roll, to apply, or a reaction of the combatant on turn pending) unless the master passes anyway (`discard_pending_damage`); `DEATH_SAVE_DUE` for a player's character with a death save to roll (the master too: he rolls it with `RollDeathSave`, in the app or with a typed d20, and then ends the turn); `REACTION_PENDING`, `MOUNT_SAVE_PENDING` (a rider's save to stay on its mount), `OPPORTUNITY_PENDING`, `HIDDEN_REVEAL_PENDING` while those wait. If nobody is on turn (the combatant left or its character was deleted) only the master calls, and the turn restarts from the first in the order in the same round |
 | `EndEncounter` | Master | `ended`; the players' tokens go where they stopped, and every combatant backed by a character (a player's or an NPC's) has its Cutting Words allies switch turned off (`settleEndedCombatants`; the end of a game session does the same). Ending again is not an error |
-| `AddCombatants` | Master | Reinforcements (NPCs), initiative rolled at once |
+| `AddCombatants` | Master | Reinforcements: NPCs, initiative rolled at once, and in `setup` or `active` a player's character that is not in the fight (see [Coming into a running fight](#coming-into-a-running-fight)) |
 | `AddMonsters` | Master | "Pôr no combate" (see [Encounters](encounters.md)) |
-| `RemoveCombatant` | Master | Takes someone out; if it was their turn, the turn passes. Refused (`PENDING_DAMAGE`) while a damage the combatant attacked with or took is still to roll or apply. A character's effects go back to game time when it leaves (`effectRowsToCharacters`; its inspiration die is not given back), and its Cutting Words allies switch goes off, a player's or an NPC's (`resetCuttingWords`). A creature leaving because its owner or the master dismissed it cannot be refused: the damage waiting on it is written as dropped (`damage_discarded`, before the `combatant_removed`) |
+| `RemoveCombatant` | Master | Takes someone out; if it was their turn, the turn passes. Refused (`PENDING_DAMAGE`) while a damage the combatant attacked with or took is still to roll or apply, unless a concentration that ended took the damage's target out of the fight. A character's effects go back to game time when it leaves (`effectRowsToCharacters`; its inspiration die is not given back), and its Cutting Words allies switch goes off, a player's or an NPC's (`resetCuttingWords`). A creature leaving because its owner or the master dismissed it cannot be refused: the damage waiting on it is written as dropped (`damage_discarded`, before the `combatant_removed`) |
 | `SetCombatantSide` | Master | "Aliado" or enemy for an NPC (`side_set`); passes over opportunity offers now between allies |
+| `SetConcentrationNameSeen` | Master | Chooses whether the players read the name of what a combatant of any kind concentrates on (`concentration_name_set`); see [Who sees what](#who-sees-what-rn-10-rn-20) |
 | `SetCombatantMount` | Master | Marks an NPC or a creature as a willing mount (`controlled` or `independent`) or takes the mark off (`mount_kind_set`); see [Mounted combat](movement.md#mounted-combat) |
 | `RollMountSave` | The rider's player; the master (for an NPC rider too) | The Dexterity saving throw a mounted rider owes after its mount was moved against its will or it was knocked prone, DC 10, with the held-roll gate; a failure throws the rider prone onto the nearest free square next to the mount, and a rider at 0 hit points falls with no roll (see [Mounted combat](movement.md#the-riders-save)) |
-| `MountCombatant`, `DismountCombatant` | The rider's player; the master | The rider gets on a willing mount within 5 ft or off onto a free square next to it, for half its speed, once per move (`combatant_mounted`, `combatant_dismounted`); see [Mounted combat](movement.md#mounted-combat) |
+| `MountCombatant`, `DismountCombatant` | The rider's player; the master | The rider gets on a willing mount within 5 ft or off onto a free square next to its space, for half its speed, once per move (`combatant_mounted`, `combatant_dismounted`); see [Mounted combat](movement.md#mounted-combat) |
 | `SetCombatantHidden` | Master | Hides or shows an NPC |
 | `SetMonsterReactionMode` | Master | Chooses how an NPC's Parry is decided: the server on its own (default) or "Perguntar", a window for the master ([Reactions](reactions.md#parry)) |
 | `SetCombatantCover` | Master | Cover by hand (none, half, three-quarters, total); cleared when the combatant moves |
@@ -101,7 +102,7 @@ The mode (`grid` or `theatre`) is chosen at the start and never changes (see [Th
 | `UndoLastAction` | Master | See [Undo](undo.md) |
 | `ListCombatLog`, `GetCombatHighlights` | Members, filtered | See [Combat log and events](combat-log.md), [Highlights](highlights-and-summary.md) |
 
-State errors are `failed_precondition` with the `EncounterBlocked` detail and a reason: `MAP_HAS_NO_GRID` (with the `map_id`), `NO_CURRENT_MAP`, `ENCOUNTER_ALREADY_OPEN`, `NOT_IN_SETUP`, `NOT_ACTIVE`, `NOT_YOUR_TURN`, `NOT_PLACED`, `TOO_FAR` (with `missing_ft`), `SQUARE_OCCUPIED`, `WALL_ON_SQUARE`, `NO_FREE_SQUARE`, `TOO_MANY_COMBATANTS`, and in actions `ACTION_USED`, `BONUS_ACTION_USED`, `REACTION_USED`, `ATTACKS_USED`, `ATTACK_ACTION_FIRST`, `NO_SLOT`, `NO_USES`, `TARGET_OUT_OF_REACH`, `TARGET_DEFEATED`, `TARGET_DEAD`, `COMBATANT_DOWN`, `PENDING_DAMAGE`, `REACTION_PENDING`, `DEATH_SAVE_DUE`, `DAMAGE_ALREADY_ROLLED`, `DAMAGE_NOT_ROLLED`, `NOTHING_TO_UNDO`, `WRONG_DICE_MODE` and more (the enum in `combat.proto` is the list).
+State errors are `failed_precondition` with the `EncounterBlocked` detail and a reason: `MAP_HAS_NO_GRID` (with the `map_id`), `NO_CURRENT_MAP`, `ENCOUNTER_ALREADY_OPEN`, `NOT_IN_SETUP`, `NOT_ACTIVE`, `NOT_YOUR_TURN`, `NOT_PLACED`, `TOO_FAR` (with `missing_ft`), `SQUARE_OCCUPIED`, `WALL_ON_SQUARE`, `SPACE_OFF_MAP` (these three, from the room check of the master's move and placement, carry `space_squares` for a creature of more than one square; the `SQUARE_OCCUPIED` a walk meets on its way does not), `NO_FREE_SQUARE`, `TOO_MANY_COMBATANTS`, and in actions `ACTION_USED`, `BONUS_ACTION_USED`, `REACTION_USED`, `ATTACKS_USED`, `ATTACK_ACTION_FIRST`, `NO_SLOT`, `NO_USES`, `TARGET_OUT_OF_REACH`, `TARGET_DEFEATED`, `TARGET_DEAD`, `COMBATANT_DOWN`, `PENDING_DAMAGE`, `REACTION_PENDING`, `DEATH_SAVE_DUE`, `DAMAGE_ALREADY_ROLLED`, `DAMAGE_NOT_ROLLED`, `NOTHING_TO_UNDO`, `WRONG_DICE_MODE` and more (the enum in `combat.proto` is the list).
 Callers never depend on message text; the app turns the code and detail into Portuguese (`combat-errors.ts`).
 
 ### Using a feature
@@ -154,7 +155,7 @@ Potions, equipping, a search, moving a zone, readying and ending a rage take no 
 Nor is the master's `AssumeWildShape` or `StartFamiliarSight` (`spendAction` lets him through).
 A feature's use once a turn and Flurry of Blows before the Attack action pass for the master with no warning ([feature state](feature-state.md#using-a-feature)).
 
-**What still refuses the master**, before any warning: the turn, a defeated or dead target, a question that waits, no spell slot, a spent resource, use or usage limit, a Revivify of a character whose player has another living one (RN-03), and more targets than any cast takes (`maxSpellTargets`).
+**What still refuses the master**, before any warning: the turn, a defeated or dead target, a question that waits, no spell slot, a spent resource, use or usage limit, a Revivify of a character whose player has another living one (RN-03), more targets than any cast takes (`maxSpellTargets`), a weapon that cannot take Magic Weapon (`WEAPON_NOT_ELIGIBLE`), and a typed attack roll against duplicates with no d20 of theirs (`DUPLICATE_ROLL_NEEDED`).
 
 **When it asks.** The question is asked once, after the call's checks and before a reaction window can hold it.
 A casting that takes time is asked when it starts, not when it finishes.
@@ -227,7 +228,7 @@ A basic sheet becomes a minimal `rules.Derived` (structured attacks as `basic:0`
 
 The map has `grid_columns` (4 to 200 squares of 1.5 m across the image's width); rows follow the image's proportion (`round(columns × height / width)`, 1 to 400) and are not stored.
 The combat copies the grid when it starts (`encounters.grid_columns` and `grid_rows`), so changing the map's grid afterwards touches nobody.
-Each combatant starts on the square of the character's token if it has one (of several copies of an NPC, the first), otherwise without a position: the master places it.
+Each combatant starts on the square of the character's token if it has one and its whole space has room there (of several copies of an NPC, the first), otherwise without a position: the master places it.
 Movement is in [Movement](movement.md).
 
 **The order (RN-19).** Highest total first; on a tie, highest bonus; on a tie of both, the order the master decided (`SetInitiativeOrder`), otherwise the order of entry.
@@ -235,6 +236,17 @@ Whoever has not rolled goes last.
 The server stores each position (`order_index`) and rebuilds the order on every roll or reinforcement.
 A player rolls their own initiative once; the master can correct any value.
 Each NPC rolls its own on the server with `crypto/rand`; the physical die is validated by `platform/dice`.
+
+## Coming into a running fight
+
+A player's character comes into a fight by one road at the setup and after it (`addParticipants`).
+It brings its hit points, effects, form, concentration and creatures, and no initiative.
+It stands on its token when its whole space has room there, over no wall and nobody still in the fight (`placeOnToken`, by `roomAt`; a creature of one square may stand on a wall), otherwise off the map.
+`nextTurnGroup` never gives the turn to a combatant without an initiative, so every road that hands on a turn skips it, creatures that came unrolled too.
+If nobody who can act holds the turn (a defeated combatant left on it holds nothing), the roll starts one.
+Until its first turn begins, the master and the combatant's own player read whether it comes in this round or in the next (`Combatant.first_turn`); a roll that is undone takes it away.
+The log hosts the addition and the roll on the line of who came in (`logEntry.undoIDs`), which no player's number follows.
+An effect anchored on its turn ends at the latest as the next round starts while it has no initiative (`effectsEndingAtStart`).
 
 ## Joint turn
 
@@ -277,6 +289,7 @@ stateDiagram-v2
   The order row of the rider does not change when the mount hides.
   The part of a hidden mount is the master's to end.
   The player sees `master_turn` while it waits (the rule of a hidden member above).
+- **A save that holds the turn.** The turn of a creature a player does not see lasts, for that player, until the saving throws that hold it are answered (`playerTurn`, `saveMakers`). A save that holds nothing, as the one a player's damage asks of a creature they do not see, may still be open when the turn passes.
 - **Who still acts.** `othersActing` counts members whose part has not ended and who are not defeated; a member that dies or is taken to 0 HP (an NPC) never holds the group, and the current member is the first living one (`turnFor`).
 - **Start of the turn.** `startTurn` ends what ends at the start of effects, resets for each living member the movement, action, bonus action, Dash, reaction, Shield bonus and the death save due (`ResetCombatantTurn`), and points `current_combatant_id` at the first.
 - **"Is it their turn"** is always `actsNow` (in the turn and the part not ended): `MoveCombatant`, `RollAttack`, `RollDamage`, `TakeAction`, `CastSpell`, the death saves, the reactions and `GetTurnOptions`.
@@ -299,7 +312,7 @@ The filter runs on the server (`combat_view.go`).
 | What | The master sees | The player sees |
 | --- | --- | --- |
 | A hidden combatant (a new NPC is born hidden) | All | None: not the id, name or position |
-| A hidden one's turn | The combatant | "Vez do mestre": empty `current_combatant_id`, `master_turn` true |
+| A hidden one's turn | The combatant | "Vez do mestre": empty `current_combatant_id`, `master_turn` true; the turn of a creature a player does not see lasts, for that player, until the saving throws that hold it are answered (one that holds nothing, as the save a player's damage asks of a creature they do not see, may still be open when the turn passes) |
 | An NPC's HP and temporary HP | The numbers | One word: Ileso, Ferido, Muito ferido (half or less) or Derrotado |
 | Any combatant's AC | `Combatant.armor_class` and `AttackRoll.target_armor_class` | Never: only Acertou or Errou |
 | An NPC's initiative | Total, d20 and bonus | Only the order |
@@ -307,6 +320,9 @@ The filter runs on the server (`combat_view.go`).
 | A player's HP | The numbers | Their own from the live session; the others' only as "Caído" at 0 HP |
 | Speed, movement left, action, bonus action, reaction | All | Only of their own character |
 | Which character an NPC is a copy of | Yes | No |
+| That a combatant concentrates (`concentrating`) | Yes | Yes; a readied spell's only for their own combatant |
+| The name of what it concentrates on (`concentration_spell`, `concentration_spell_name_pt`) | Yes | Their own combatant's; another's when the master chose seen, or, with nothing chosen, when it is on the party's side and its concentration holds no effect the master hid |
+| Whether the players read that name now (`concentration_name_seen`) | Yes | No |
 
 ## Idempotency and concurrency
 
@@ -319,7 +335,7 @@ Two simultaneous changes wait for each other, so a double tap on "Encerrar turno
 ## Combat on screen
 
 The session page (`pages/live-session`) reads the combat (`CombatClient.turn.get`, `core/combat`) at every `ready` and after each `encounter_changed` newer than its copy; `CombatState` compares revisions and sets an older copy aside.
-`combatant_moved` applies in place; a combatant the screen does not know makes it read. `turn_changed` applies in place only when it is the very next revision of the copy on screen (the master's event carries the combat's `revision`; a player's says 0, with no number to compare, and applies), because a patched copy claims the revision of the event and must hold everything up to it. An event more than one revision ahead (something in between, such as the master setting a character to 0 hit points, is not in the copy), and a turn that moves to a combatant who is down (its death save due is the server's to decide at the start of the turn), and a part that ends inside a joint turn (the event names only the new current combatant, not who ended), make the page read the combat again. An event no newer than the copy changes nothing.
+`combatant_moved` carries only the square. For a creature of one square it applies in place; for one that takes more than a square or stands squeezed, or rides or carries such a creature (`moveNeedsRead`), and for a combatant the screen does not know, the page reads the combat, so the squares it squeezes come with it. The master's own drop moves the token at once (`CombatState.applyMove`): the squeeze of the old square is let go until the server answers, and a refusal brings it back. `turn_changed` applies in place only when it is the very next revision of the copy on screen (the master's event carries the combat's `revision`; a player's says 0, with no number to compare, and applies), because a patched copy claims the revision of the event and must hold everything up to it. An event more than one revision ahead (something in between, such as the master setting a character to 0 hit points, is not in the copy), and a turn that moves to a combatant who is down (its death save due is the server's to decide at the start of the turn), and a part that ends inside a joint turn (the event names only the new current combatant, not who ended), make the page read the combat again. An event no newer than the copy changes nothing.
 A read that began before one of those events, or before an answer to a call was applied, is dropped when it answers, and the page reads again up to 3 times (`CombatState.changedSince`).
 A read that fails is retried once 1.5 s later; after that the next stream event or reconnection reads it.
 The "Alvo" of an NPC's attack (`NpcCard`, `defaultTarget`) starts on the nearest hostile creature in reach (hostile: the party against the enemies by `side`), then the nearest hostile out of reach, and never an ally unless no other creature exists. It is worked out again when the options change because the NPC moved, until the master picks a target by hand (`pickedByHand`; a new turn starts clean).
@@ -398,7 +414,7 @@ The server's refusals (`FEATURE_TARGET` with the refused creatures, `FEATURE_CHO
 
 The master may make any act of a player's character on its turn (attack, cast, feature, death save, Wild Shape, summon, familiar, Bardic Inspiration, move, end of turn); the server takes the master where it takes the character's player (`mayAct`), on that combatant's turn only.
 
-- **Marked in the log.** A log line the master's hand made for a player's character (the kinds in `actedForPlayerKinds`) carries `CombatLogEntry.by_master`, derived from the event's user against the character's player; every viewer of the line gets the flag, so the player reads "(pelo mestre)" when back. The master's own tools (hit point corrections, conditions, confirming a death) are not marked.
+- **Marked in the log.** A log line the master's hand made for a player's character (the kinds in `loglines.ActedForPlayer`) carries `CombatLogEntry.by_master`, derived from the event's user against the character's player; every viewer of the line gets the flag, so the player reads "(pelo mestre)" when back. The master's own tools (hit point corrections, conditions, confirming a death) are not marked.
 - **No lock.** The player and the master may both act during the turn; the economy is the character's, so the second act reads what the first left.
 - **Targets follow the character's eyes.** For an attack or a cast the master makes for a player's character, the target is found as the character's player would find it (`combatTx.actorSight`): a creature the master hid, or an NPC in the dark of a fog map, is `not_found`. `GetTurnOptions` for that character, read by the master, keeps such creatures listed with `TargetInReach.not_seen` and `untargetable` so the screen can dim them. The master's reads of an NPC's turn are untouched.
 - **Reaction questions.** A reaction window of a player's character stays answerable by the player and by the master. The master reads `ReactionWindow.unanswered` once the player's first 10 s (`heldPlayerFirst`) pass without an answer. The first answer wins; a later one is refused with `REACTION_ALREADY_ANSWERED` ("Já respondido").

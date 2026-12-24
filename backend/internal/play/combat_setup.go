@@ -12,6 +12,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -54,10 +55,11 @@ func (s *Service) SubmitInitiative(
 	}
 
 	var held *playv1.HeldRollOffer
+	var turnStarted bool
 	var regained *playv1.CharacterVitals // the pool that returned a use on initiative
 	res, err := s.write(ctx, combatWrite{m: call.m, key: call.key, hash: idem.Hash(req.Msg), kind: eventInitiativeSubmitted, encounterID: call.encounterID}, func(c *combatTx) (any, error) {
-		held, regained = nil, nil
-		return s.initiativeWrite(ctx, c, call, force, &held, &regained)
+		held, regained, turnStarted = nil, nil, false
+		return s.initiativeWrite(ctx, c, call, force, &held, &regained, &turnStarted)
 	})
 	if err != nil {
 		return nil, s.dbError(ctx, "submit an initiative", err)
@@ -65,6 +67,10 @@ func (s *Service) SubmitInitiative(
 	out, err := s.finish(ctx, call.m, res, func(ctx context.Context, d *encounterData) {
 		s.publishEncounterChanged(ctx, call.m.CampaignID, d.enc)
 		s.publishVitals(ctx, call.m.CampaignID, regained)
+		if turnStarted {
+			s.publishTurnChanged(ctx, call.m.CampaignID, d)
+			s.publishLogChanged(ctx, call.m.CampaignID, d.enc.ID, true)
+		}
 	})
 	if err != nil {
 		return nil, err
@@ -103,7 +109,7 @@ func readInitiativeCall(ctx context.Context, req *playv1.SubmitInitiativeRequest
 
 // initiativeWrite is the transaction of SubmitInitiative: who rolls, the roll, where it is
 // stored, and the new order.
-func (s *Service) initiativeWrite(ctx context.Context, c *combatTx, call initiativeCall, force DiceForce, held **playv1.HeldRollOffer, regained **playv1.CharacterVitals) (any, error) {
+func (s *Service) initiativeWrite(ctx context.Context, c *combatTx, call initiativeCall, force DiceForce, held **playv1.HeldRollOffer, regained **playv1.CharacterVitals, turnStarted *bool) (any, error) {
 	cs, err := listCombatants(ctx, c)
 	if err != nil {
 		return nil, err
@@ -117,6 +123,10 @@ func (s *Service) initiativeWrite(ctx context.Context, c *combatTx, call initiat
 		return nil, err
 	}
 	if err := mayRollInitiative(c.enc, v, target, force, call.in.inApp); err != nil {
+		return nil, err
+	}
+	late, err := s.beforeLateRoll(ctx, c, cs, target)
+	if err != nil {
 		return nil, err
 	}
 	gate, err := s.initiativeGate(ctx, c, call, target)
@@ -148,7 +158,7 @@ func (s *Service) initiativeWrite(ctx context.Context, c *combatTx, call initiat
 		return nil, err
 	}
 	c.characterID = &target.CharacterID
-	return initiativeEvent(target, f, total, gate.Roll.Physical, extra), nil
+	return lateInitiative(ctx, c, late, initiativeEvent(target, f, total, gate.Roll.Physical, extra), turnStarted)
 }
 
 // initiativeEvent is the payload of the initiative event; a table die added to it is named with its face.
@@ -160,22 +170,17 @@ func initiativeEvent(target playdb.Combatant, face, total int32, physical bool, 
 	return ev
 }
 
-// mayRollInitiative checks that the combat is in SETUP and, for a player, that the initiative
-// is not set and the way of rolling is the table's.
+// mayRollInitiative checks that the combat is not over, that the initiative is not set (for the
+// master too once the fight runs: a character that came in rolls once, #1625) and, for a player,
+// that the way of rolling is the table's.
 func mayRollInitiative(enc playdb.Encounter, v combatViewer, target playdb.Combatant, force DiceForce, inApp bool) error {
 	if err := notEnded(enc); err != nil {
 		return err
 	}
-	if enc.Status != statusSetup {
-		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOT_IN_SETUP, "initiative is rolled before the combat begins")
-	}
-	if v.master {
-		return nil
-	}
-	if target.Initiative != nil {
+	if target.Initiative != nil && (!v.master || enc.Status == statusActive) {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_INITIATIVE_ALREADY_SET, "your initiative is already set")
 	}
-	if force.refuses(inApp) {
+	if force.refuses(inApp) { // read for a player alone: the zero value refuses nothing
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_WRONG_DICE_MODE, "this is not how the campaign has you roll your dice")
 	}
 	return nil
@@ -183,8 +188,8 @@ func mayRollInitiative(enc playdb.Encounter, v combatViewer, target playdb.Comba
 
 // initiativeGate rolls the d20 of an initiative, or keeps it for a question: initiative is a Dexterity check (SRD 5.1), so
 // a character that holds a Bardic Inspiration die, or a halfling whose d20 shows a 1, is asked before the total is set.
-// The combat is in SETUP, so the die is the character's own (it carries into the combat when it begins). A creature, an
-// NPC and the master's roll for them wait for nobody.
+// The die is the one the character holds, on its combatant. A creature, an NPC and the master's roll for them wait
+// for nobody.
 func (s *Service) initiativeGate(ctx context.Context, c *combatTx, call initiativeCall, target playdb.Combatant) (gateResult, error) {
 	spec := rollSpec{
 		Kind: heldInitiative, Key: call.key, Request: call.msg, In: call.in, Modifier: int(target.InitiativeBonus), Mode: combat.ModeNormal,
@@ -196,7 +201,7 @@ func (s *Service) initiativeGate(ctx context.Context, c *combatTx, call initiati
 			return gateResult{}, err
 		}
 		spec.Lucky, spec.MayAsk = sheet.Traits.Lucky, playedBy(target, call.m)
-		spec.Floor = floorFor(sheet.Traits, rules.RollAppliesCheck, false) // Reliable Talent never reaches an initiative
+		spec.Floor = floors.For(sheet.Traits, rules.RollAppliesCheck, false) // Reliable Talent never reaches an initiative
 	}
 	return s.heldGate(ctx, s.inspirationGate(c), spec)
 }
@@ -207,7 +212,7 @@ func saveInitiative(ctx context.Context, c *combatTx, cs []playdb.Combatant, tar
 	if isCreature(target) {
 		return saveGroupInitiative(ctx, c, cs, target, total, f)
 	}
-	countedAs := counted.countedAsPtr()
+	countedAs := counted.CountedAsPtr()
 	if err := c.q.SetCombatantInitiative(ctx, playdb.SetCombatantInitiativeParams{
 		ID: target.ID, Initiative: &total, InitiativeFace: &f, InitiativeCountedAs: countedAs, InitiativeCountedBy: counted.CountedBy,
 	}); err != nil {
@@ -508,13 +513,19 @@ func (s *Service) AddCombatants(
 		return nil, err
 	}
 
+	var joined bool // a player's character came into a running fight: the log has its line
 	res, err := s.write(ctx, combatWrite{m: m, key: key, hash: idem.Hash(req.Msg), kind: eventCombatantsAdded, encounterID: encID}, func(c *combatTx) (any, error) {
-		return s.addWrite(ctx, c, parts)
+		return s.addWrite(ctx, c, parts, &joined)
 	})
 	if err != nil {
 		return nil, s.dbError(ctx, "add combatants", err)
 	}
-	out, err := s.finish(ctx, m, res, s.changed(m.CampaignID))
+	out, err := s.finish(ctx, m, res, func(ctx context.Context, d *encounterData) {
+		s.publishEncounterChanged(ctx, m.CampaignID, d.enc)
+		if joined {
+			s.publishLogChanged(ctx, m.CampaignID, d.enc.ID, true)
+		}
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -522,7 +533,7 @@ func (s *Service) AddCombatants(
 }
 
 // addWrite is the transaction of AddCombatants.
-func (s *Service) addWrite(ctx context.Context, c *combatTx, parts []planned) (any, error) {
+func (s *Service) addWrite(ctx context.Context, c *combatTx, parts []planned, joined *bool) (any, error) {
 	if err := notEnded(c.enc); err != nil {
 		return nil, err
 	}
@@ -530,7 +541,11 @@ func (s *Service) addWrite(ctx context.Context, c *combatTx, parts []planned) (a
 	if err != nil {
 		return nil, err
 	}
-	if err := mayJoin(c.enc, cs, parts); err != nil {
+	if err := mayJoin(cs, parts); err != nil {
+		return nil, err
+	}
+	late, err := s.beforeLateJoin(ctx, c, cs, parts)
+	if err != nil {
 		return nil, err
 	}
 	_, added, err := s.addParticipants(ctx, c, link.Grid{Columns: c.enc.GridColumns, Rows: c.enc.GridRows}, cs, parts)
@@ -546,21 +561,27 @@ func (s *Service) addWrite(ctx context.Context, c *combatTx, parts []planned) (a
 			hidden++
 		}
 	}
-	return map[string]any{"added": len(added), "hidden_added": hidden}, nil
+	payload := map[string]any{"added": len(added), "hidden_added": hidden}
+	if *joined = late != nil; late != nil {
+		if err := s.lateJoined(ctx, c, late, added); err != nil {
+			return nil, err
+		}
+		payload["round"], payload["late_join"] = c.enc.Round, late
+	}
+	return payload, nil
 }
 
-// mayJoin checks that the participants fit in the combat: a player's character joins only
-// before the combat begins, and once, and the room is at most maxCombatants.
-func mayJoin(enc playdb.Encounter, cs []playdb.Combatant, parts []planned) error {
+// mayJoin checks that the participants fit in the combat: a player's character joins once, at
+// the setup or into the running fight, and the room is at most maxCombatants.
+func mayJoin(cs []playdb.Combatant, parts []planned) error {
 	count := len(cs)
 	for _, p := range parts {
 		count += p.count
 		if !p.char.Player {
 			continue
 		}
-		// A player's character cannot be rolled for later in the order.
-		if enc.Status != statusSetup || slices.ContainsFunc(cs, func(o playdb.Combatant) bool { return o.CharacterID == p.char.ID }) {
-			return connect.NewError(connect.CodeInvalidArgument, errors.New("a player's character joins only before the combat begins, and once"))
+		if slices.ContainsFunc(cs, func(o playdb.Combatant) bool { return o.CharacterID == p.char.ID }) {
+			return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_CHARACTER_ALREADY_IN_FIGHT, "a player's character joins a combat once")
 		}
 	}
 	if count > maxCombatants {
@@ -617,7 +638,7 @@ func (s *Service) removeWrite(ctx context.Context, c *combatTx, m authz.Membersh
 	if err != nil {
 		return nil, err
 	}
-	if err := mayLeave(ctx, c, target); err != nil {
+	if err := mayLeave(ctx, c, cs, target); err != nil {
 		return nil, err
 	}
 	if cs, err = s.releaseCreatures(ctx, c, cs, target); err != nil {
@@ -659,7 +680,7 @@ func (s *Service) removeWrite(ctx context.Context, c *combatTx, m authz.Membersh
 
 // mayLeave checks that the combatant may leave: not a player in a combat that is running,
 // and not while a damage still names it.
-func mayLeave(ctx context.Context, c *combatTx, target playdb.Combatant) error {
+func mayLeave(ctx context.Context, c *combatTx, cs []playdb.Combatant, target playdb.Combatant) error {
 	if target.Kind == kindPlayer && c.enc.Status == statusActive {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_PLAYER_IN_COMBAT, "a player's combatant cannot leave a combat that is running")
 	}
@@ -671,7 +692,7 @@ func mayLeave(ctx context.Context, c *combatTx, target playdb.Combatant) error {
 		return fmt.Errorf("list the pending damage: %w", err)
 	}
 	if slices.ContainsFunc(open, func(p playdb.PendingDamage) bool {
-		return p.TargetID == target.ID || conv.OrZero(p.AttackerID) == target.ID
+		return (p.TargetID == target.ID || conv.OrZero(p.AttackerID) == target.ID) && slices.ContainsFunc(cs, func(o playdb.Combatant) bool { return o.ID == p.TargetID }) // a dismissed target's holds nothing
 	}) {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_PENDING_DAMAGE, "a damage is still to roll or to apply")
 	}

@@ -18,6 +18,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -251,10 +252,10 @@ func (f *damageFlow) findParties(ctx context.Context) error {
 	f.cs = cs
 	v := f.c.viewer(f.m, cs) // the fog: an NPC the player does not see is not found
 	f.out.v = v
-	if f.attacker, err = findCombatant(cs, conv.OrZero(f.p.AttackerID), v); err != nil {
+	if f.attacker, err = attackerOf(ctx, f.c, cs, f.p); err != nil {
 		return err
 	}
-	if err := v.mayAct(f.attacker); err != nil {
+	if err := v.mayRollFor(f.attacker); err != nil {
 		return err
 	}
 	f.target, _ = findCombatant(cs, f.p.TargetID, combatViewer{master: true})
@@ -593,7 +594,7 @@ func (f *damageFlow) originOf(ctx context.Context, g playdb.PendingDamage) (comb
 
 // landHit puts the damage or the heal on the target and notes the vitals it touched.
 func (f *damageFlow) landHit(ctx context.Context, g playdb.PendingDamage, tgt playdb.Combatant, amount, shown int32) (damageHit, error) {
-	hit, vit, err := f.s.landDamage(ctx, f.c, g, tgt, amount)
+	hit, vit, err := f.s.landDamage(ctx, f.c, g, &tgt, amount)
 	if err != nil {
 		return hit, err
 	}
@@ -614,7 +615,7 @@ func (f *damageFlow) keepRoll(ctx context.Context, g playdb.PendingDamage, tgt p
 	}
 	if _, err := c.q.SetPendingDamageRolled(ctx, playdb.SetPendingDamageRolledParams{
 		ID: g.ID, Status: status, Faces: f.faces, Physical: f.roll.Physical, Amount: &amount, ResolvedAt: resolvedAt(status, c),
-		RollTotal: &f.rolledTotal, CountedDice: countedColumn(f.counted),
+		RollTotal: &f.rolledTotal, CountedDice: floors.Column(f.counted),
 	}); err != nil {
 		return fmt.Errorf("save the damage roll: %w", err)
 	}

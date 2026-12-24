@@ -25,7 +25,8 @@ import {
   aidBar,
   aidLabel,
   aidTag,
-  armorClassWithShield,
+  armorClassNow,
+  shieldShownBonus,
   shieldEndedParts,
   shieldLabelForOwner,
   shieldSum,
@@ -97,9 +98,11 @@ export class PlayerVitals {
   readonly compact = input(false);
   /** The link to the whole sheet and the line about who changes the numbers, under the card; off where the page draws them itself. */
   readonly foot = input(true);
-  /** The Escudo Arcano's bonus on the character's own combatant while a combat runs (0 without the spell); `null`
-   * when there is no combat or no combatant, which is not the shield ending. */
+  /** The sum of the armor class bonuses on the character's own combatant while a combat runs (0 without one, negative
+   * under Lentidão); `null` when there is no combat or no combatant. */
   readonly armorClassBonus = input<number | null>(null);
+  /** The Escudo Arcano is up (`arcaneShieldUp`); `null` outside a combat, which is not the shield ending. */
+  readonly arcaneShield = input<boolean | null>(null);
   /** The death saves of the player's own combatant while a combat runs; `null` without one (the pill then says only "Inconsciente"). */
   readonly ownDeathSaves = input<{ successes: number; failures: number } | null>(null);
 
@@ -155,18 +158,23 @@ export class PlayerVitals {
       ? this.beastAc()
       : betterArmorClass(this.sheet()?.armorClass ?? null, this.vitals().armorClassBase),
   );
-  /** What the shield shows: the armor class already summed with the Escudo Arcano ("18"). */
+  private readonly armorClassMin = computed(() => this.vitals().armorClassMin ?? 0);
+  /** What the shield shows: the armor class already summed with the bonuses of the combat ("18"), never under the floor. */
   protected readonly armorClass = computed(() => {
     const base = this.baseArmorClass();
-    return base === null ? null : armorClassWithShield(base, this.shieldBonus());
+    return base === null ? null : armorClassNow(base, this.shieldBonus(), this.armorClassMin());
   });
   protected readonly shieldBonus = computed(() => this.armorClassBonus() ?? 0);
-  /** The small sum under the shield: "13 + 5"; empty without the spell. */
+  /** The small sum under the shield: "13 + 5", "13 − 2"; empty without a bonus or when the floor decides. */
   protected readonly shieldSum = computed(() => {
     const base = this.baseArmorClass();
-    return base !== null && this.shieldBonus() > 0 ? shieldSum(base, this.shieldBonus()) : '';
+    return base !== null && shieldShownBonus(base, this.shieldBonus(), this.armorClassMin()) !== 0
+      ? shieldSum(base, this.shieldBonus())
+      : '';
   });
-  protected readonly shieldLabel = shieldLabelForOwner;
+  protected readonly shieldLabel = computed(() =>
+    shieldLabelForOwner(this.shieldBonus(), this.arcaneShield() === true),
+  );
   protected readonly conditions = computed(() => this.conditionNames());
   /** The level of exhaustion the master set, 0 to 6. */
   protected readonly exhaustion = computed(() => this.vitals().exhaustionLevel ?? 0);
@@ -204,7 +212,7 @@ export class PlayerVitals {
   /** The sentence of a shield that just ended, for a few seconds. */
   protected readonly shieldEnded = signal<{ lead: string; rest: string } | null>(null);
   private endedTimer: ReturnType<typeof setTimeout> | undefined;
-  private previousBonus: number | null = null;
+  private previousArcane: boolean | null = null;
 
   /** "Classe de Armadura", or "CA do Lobo" while a beast (the shield is narrow). */
   protected readonly acLabel = computed(() => {
@@ -294,14 +302,14 @@ export class PlayerVitals {
       clearTimeout(this.endedTimer);
       clearTimeout(this.wokeTimer);
     });
-    // The shield that the combat takes away (the bonus goes from above 0 to 0 on this player's own combatant) is said once,
+    // The Escudo Arcano that the combat takes away on this player's own combatant is said once,
     // politely, and goes away by itself; a combat that ended or a combatant that is gone is not "the shield ended".
     effect(() => {
-      const bonus = this.armorClassBonus();
-      const before = this.previousBonus;
-      this.previousBonus = bonus;
-      if (before !== null && before > 0 && bonus === 0) {
-        this.shieldEnded.set(shieldEndedParts(untracked(() => this.baseArmorClass())));
+      const arcane = this.arcaneShield();
+      const before = this.previousArcane;
+      this.previousArcane = arcane;
+      if (before === true && arcane === false) {
+        this.shieldEnded.set(shieldEndedParts(untracked(() => this.armorClass())));
         clearTimeout(this.endedTimer);
         this.endedTimer = setTimeout(() => this.shieldEnded.set(null), SHIELD_ENDED_MS);
       }

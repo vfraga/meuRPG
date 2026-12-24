@@ -168,7 +168,7 @@ export class ImageGenerateDialog {
           : stage === 'result' && !!this.instruction().trim();
       return typed ? 'no pedido de imagem' : null;
     },
-    () => this.sheet.close(),
+    () => this.finish(),
   );
   private generated = 0;
   private lastImageId: string | null = null;

@@ -35,6 +35,7 @@ import { CreatureActions, type CreatureAreaRequest } from './creature-actions';
 import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
 import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 import { nextTurn } from '../../../../../test-settle';
+import { ActionTargetRows } from './action-target-rows';
 
 const breath = () =>
   creatureAction({
@@ -542,6 +543,17 @@ describe('CreatureActions: an action with a distance', () => {
     expect(useCreatureAction.mock.lastCall?.[4]).toEqual(['toren', 'brisa']);
   });
 
+  it('keeps the tick made before the list of the action arrived', async () => {
+    const { fixture, root } = await open({ theatre: true });
+    const shared = root.querySelector<HTMLElement>('app-action-target-rows')!;
+    const orc = [...shared.querySelectorAll('label')].find((l) => text(l).includes('Orc'))!;
+    orc.click();
+    await settle(fixture);
+    fixture.componentRef.setInput('targetLists', [listed()]);
+    await settle(fixture);
+    expect(boxes(visage(root)).map((b) => b.checked)).toEqual([true, false, true]);
+  });
+
   it('keeps the shared rows for an action with no list', async () => {
     const { root } = await withList();
     expect(root.querySelector('#acts-targets')).not.toBeNull();
@@ -658,5 +670,29 @@ describe('CreatureActions: what comes after', () => {
     area[0].done({ action: area[0].action, result: sentResult() });
     await settle(fixture);
     expect(root.querySelector('[data-testid="creature-action-result"]')).toBeNull();
+  });
+});
+
+describe('CreatureActions: a squeezed target (#973)', () => {
+  it('says "Espremido" on the row and in the name of its box', () => {
+    const fixture = TestBed.createComponent(ActionTargetRows);
+    fixture.componentRef.setInput('headingId', 'h');
+    fixture.componentRef.setInput('heading', 'Quem a ação atinge');
+    fixture.componentRef.setInput('rows', [
+      {
+        id: 'o',
+        label: 'Ogro',
+        note: 'a 3,0 m',
+        far: false,
+        checked: false,
+        squeezed: 'Espremido',
+      },
+    ]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.squeezed mat-icon')?.textContent).toBe('compress');
+    expect(el.querySelector('app-check-box .mr-visually-hidden')?.textContent).toBe(
+      'Alvo: Ogro, a 3,0 m, Espremido',
+    );
   });
 });

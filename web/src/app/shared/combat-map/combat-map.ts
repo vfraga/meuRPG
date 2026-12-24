@@ -1,8 +1,16 @@
-import { Component, computed, input, output, signal, viewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
 import type { Combatant } from '../../../gen/meurpg/play/v1/combat_pb';
-import { CreatureSize } from '../../../gen/meurpg/rules/v1/rules_pb';
 import {
   DFT_PER_SQUARE,
   type Square,
@@ -10,6 +18,8 @@ import {
   squareCenter,
   stepSquare,
 } from '../../core/combat/combat-grid';
+import { clampCorner, spaceSide } from '../../core/combat/space';
+import { type Chosen, ChosenFrame } from './chosen-frame';
 import type { DoorSquare, MapLayers } from '../../core/maps/layers';
 import { conditionTags } from '../../core/combat/conditions';
 import { combatantInitial, isPlayer } from '../../core/combat/combat-view';
@@ -21,8 +31,14 @@ import { DoorPicks } from '../map-layers/door-picks';
 import { MapLayersOverlay } from '../map-layers/map-layers';
 import { gridPath, watchUnit } from './measure-unit';
 import { type PickMark, type PickNote, PickLayer } from './pick-layer';
+import { pillSide } from './pill-side';
+import { centreOf, drawnSide, hitBoxes, standingSquares, tokenBox } from './space-box';
+import { type DragRules, type RefusedSpace, SpaceHold, type SpaceHeld } from './space-hold';
+import { SpaceLayer } from './space-layer';
 
+export type { Chosen } from './chosen-frame';
 export type { PickMark, PickNote } from './pick-layer';
+export type { DragRules, RefusedSpace, SpaceHeld } from './space-hold';
 
 /** The map's picture: its URL and size (the frame is reserved from it). */
 export interface CombatMapImage {
@@ -36,18 +52,9 @@ export interface CombatMapImage {
  * left, or a jump's limit) and the squares it can go to. The map only draws it. */
 export interface Reach {
   readonly origin: Square;
+  readonly centre?: Square;
   readonly leftDft: number;
   readonly squares: readonly Square[];
-}
-
-/** A square the person chose; `refused` when the server said it cannot be
- * moved to, and `label` the cost ("2,1 m") written beside it. */
-export interface Chosen {
-  readonly square: Square;
-  readonly refused: boolean;
-  readonly label?: string;
-  /** A second label under the square ("Cai fora do alcance"): the cost then goes above it. */
-  readonly note?: string;
 }
 
 /** A reactor whose reach a pending opportunity offer is about, and the square
@@ -88,12 +95,24 @@ export interface TokenDrop extends Square {
  *   a square (or an arrow key) chooses it (`choose`) and Enter confirms
  *   (`confirm`), the phone's "Mover" page. The map is one focus stop; the
  *   arrows move the choice one square.
+ * - **Big creatures:** the token takes the space the server says. While one is held, with the pointer or the arrows, its
+ *   space is outlined, with a ghost of the token, and `held` tells what the page judges of it (`core/combat/space`).
+ *   The square grabbed stays under the pointer, the space stops at the edge, and `refused` keeps the outline of a drop
+ *   the server turned down. A creature that squeezes is drawn one size smaller on a plate over its squares.
  * - **Size:** it fills its container; with `cellPx` each square has that side
  *   and the container scrolls (the "Mover" page zooms in).
  */
 @Component({
   selector: 'app-combat-map',
-  imports: [CombatantToken, DoorPicks, FogBase, MapLayersOverlay, MatIconModule],
+  imports: [
+    ChosenFrame,
+    CombatantToken,
+    DoorPicks,
+    FogBase,
+    MapLayersOverlay,
+    MatIconModule,
+    SpaceLayer,
+  ],
   templateUrl: './combat-map.html',
   styleUrl: './combat-map.scss',
 })
@@ -132,6 +151,12 @@ export class CombatMap {
   /** The "Vez" word above the one on turn: left out where the page is about one mover (the "Mover" page). */
   readonly showTurn = input(true);
 
+  /** A drop the server refused for want of room: the outline stays where it was let go. */
+  readonly refused = input<RefusedSpace | null>(null);
+
+  /** How a drag moves, for what the page judges of a big creature's space. */
+  readonly dragRules = input<DragRules>({ walks: false, grapples: [] });
+
   /** A creature offered as a target was tapped (`pick`). */
   readonly pickTap = output<string>();
   /** A square was chosen (a click, or an arrow key) in `pickSquares` mode. */
@@ -142,6 +167,10 @@ export class CombatMap {
   readonly doorPick = output<DoorSquare>();
   /** A token was dropped on a square (a drag, or Enter after the arrows). */
   readonly tokenDrop = output<TokenDrop>();
+  /** What the page judges of the space of the big creature held, `null` once it is let go. */
+  readonly held = output<SpaceHeld | null>();
+  /** A touch or a key on the map: what was said of the last drop is over. */
+  readonly touched = output<void>();
   /** The places of the fog map whose tile has arrived. */
   readonly fogSettled = output<ReadonlySet<string>>();
   /** Whether the first load of the fog map is still going (a tile that arrives later is not a load). */
@@ -155,24 +184,24 @@ export class CombatMap {
   private readonly picked = signal<string | null>(null);
   /** The square the arrow keys moved to, outside `pickSquares` mode. */
   protected readonly cursor = signal<Square | null>(null);
-  private dragging: { id: string; moved: boolean; pointer: number } | null = null;
+  private dragging: { id: string; moved: boolean; pointer: number; grab: Square } | null = null;
 
   protected readonly shown = computed(() =>
     this.combatants().filter((c) => c.placed && (this.isMaster() || !c.hidden)),
   );
-  /** The squares each token covers, for the "Vez" word: it goes where it covers none (a Large creature is drawn on 2 × 2). */
-  private readonly occupied = computed(() => {
-    const cells = new Set<string>();
-    for (const c of this.shown()) {
-      const at = this.anchor(c);
-      const n = this.span(c);
-      for (let dc = 0; dc < n; dc++) {
-        for (let dr = 0; dr < n; dr++) {
-          cells.add(`${at.col + dc},${at.row + dr}`);
-        }
-      }
-    }
-    return cells;
+  /** The squares each token covers, for the "Vez" word: it goes where it covers none. */
+  private readonly occupied = computed(() => new Set(this.shown().flatMap((c) => this.cells(c))));
+  protected readonly space = new SpaceHold({
+    master: () => this.isMaster(),
+    combatants: () => this.combatants(),
+    grid: () => ({ columns: this.columns(), rows: this.rows() }),
+    layers: () => this.layers(),
+    drag: () => this.drag(),
+    cursor: () => this.cursor(),
+    keyboardId: () => (this.pickSquares() ? null : this.keyboardId()),
+    refused: () => this.refused(),
+    rules: () => this.dragRules(),
+    chosen: () => this.chosen()?.space ?? null,
   });
   private readonly surfaceEl = viewChild<ElementRef<HTMLElement>>('surface');
   protected readonly layer = new PickLayer(
@@ -184,7 +213,7 @@ export class CombatMap {
       () => this.surfaceEl()?.nativeElement,
       () => this.columns(),
     ),
-    (c) => this.span(c),
+    (c) => this.box(c),
   );
   protected readonly aspect = computed(() => `${this.image().width} / ${this.image().height}`);
   protected readonly widthPx = computed(() => {
@@ -210,7 +239,8 @@ export class CombatMap {
     if (chosen) {
       return chosen;
     }
-    const cursor = this.cursor();
+    // A big creature has the outline of its space in place of the frame.
+    const cursor = this.space.held() ? null : this.cursor();
     return cursor ? { square: cursor, refused: false } : null;
   });
   protected readonly framedToken = computed(() =>
@@ -255,13 +285,21 @@ export class CombatMap {
   protected readonly listed = computed(() =>
     this.shown().map((c) => ({
       id: c.id,
-      text: `${c.label}, coluna ${c.col + 1}, linha ${c.row + 1}${c.conditions.length ? `, ${conditionTags(c).join(', ')}` : ''}`,
+      text: [
+        `${c.label}, coluna ${c.col + 1}, linha ${c.row + 1}`,
+        ...conditionTags(c),
+        ...(c.squeezed ? ['Espremido'] : []),
+      ].join(', '),
     })),
   );
 
   protected readonly canMove = computed(
     () => this.masterMoves() || this.ownMoveId() !== null || this.pickSquares(),
   );
+
+  constructor() {
+    effect(() => this.held.emit(this.space.held()));
+  }
 
   /** Whether the cost pill of the chosen square goes above it: below by default, but never over a door (it would hide the mark), and above at the bottom edge. */
   protected costAbove(at: Square): boolean {
@@ -287,49 +325,40 @@ export class CombatMap {
 
   /** A tap on a creature's button while choosing a target: the square under the pointer decides (see `tappedCreature`). */
   protected tapPick(event: MouseEvent, id: string): void {
-    const boxes = this.shown().map((c) => ({ id: c.id, ...this.anchor(c), span: this.span(c) }));
+    const boxes = this.shown().flatMap((c) => hitBoxes(c, this.box(c)));
     this.layer.tapped(event, id, boxes, (hit) => this.pickTap.emit(hit));
   }
 
-  /** How many squares a side of the token is drawn on: Large is 2, Huge 3, Gargantuan 4 (the picture only: the server still counts one square). */
+  /** How many squares a side of the token is drawn on: its space, one size smaller while it squeezes. */
   protected span(c: Combatant): number {
-    const n = Math.max(
-      1,
-      Math.min(c.size >= CreatureSize.LARGE ? c.size - 2 : 1, this.columns(), this.rows()),
-    );
-    if (n === 1) {
-      return 1;
-    }
-    // Two big creatures side by side (two wolves) would be drawn over each other: where another token sits on the squares
-    // it would take, it is drawn on its own square.
-    const at = this.place(c);
-    const col = Math.max(0, Math.min(at.col, this.columns() - n));
-    const row = Math.max(0, Math.min(at.row, this.rows() - n));
-    const others = this.shown().filter((o) => o.id !== c.id);
-    const blocked = others.some((o) => {
-      const p = this.place(o);
-      return p.col >= col && p.col < col + n && p.row >= row && p.row < row + n;
-    });
-    return blocked ? 1 : n;
+    return drawnSide(c, this.drag()?.id === c.id, this.columns(), this.rows());
   }
 
-  /** The top-left square of the drawing, pulled back so a big token stays on the map. */
-  private anchor(c: Combatant): Square {
-    const at = this.place(c);
-    const n = this.span(c);
-    return {
-      col: Math.max(0, Math.min(at.col, this.columns() - n)),
-      row: Math.max(0, Math.min(at.row, this.rows() - n)),
-    };
+  /** Where the token is drawn: its top left (between squares for a squeezed one) and its side. */
+  private box(c: Combatant) {
+    const drag = this.drag();
+    return tokenBox(c, drag?.id === c.id ? drag : null, this.columns(), this.rows());
+  }
+
+  /** The big token under the pointer: its ghost stands for it. */
+  protected inHand(c: Combatant): boolean {
+    return this.drag()?.id === c.id && this.space.held()?.id === c.id;
+  }
+
+  private cells(c: Combatant): string[] {
+    const drag = this.drag();
+    return standingSquares(c, drag?.id === c.id ? drag : null, this.columns(), this.rows()).map(
+      (s) => `${s.col},${s.row}`,
+    );
   }
 
   /** The centre of the drawing, in percent of the map. */
   protected centerX(c: Combatant): number {
-    return ((this.anchor(c).col + this.span(c) / 2) / this.columns()) * 100;
+    return centreOf(this.box(c), this.columns(), this.rows()).x;
   }
 
   protected centerY(c: Combatant): number {
-    return ((this.anchor(c).row + this.span(c) / 2) / this.rows()) * 100;
+    return centreOf(this.box(c), this.columns(), this.rows()).y;
   }
 
   /**
@@ -339,12 +368,11 @@ export class CombatMap {
    * tie), and the garnet ring carries the turn.
    */
   protected turnSide(c: Combatant): 'above' | 'below' | 'right' | 'left' {
-    return pillSide(this.anchor(c), this.span(c), this.occupied(), this.columns(), this.rows());
-  }
-
-  protected place(c: Combatant): Square {
-    const drag = this.drag();
-    return drag && drag.id === c.id ? drag : { col: c.col, row: c.row };
+    const box = this.box(c);
+    const at = { col: Math.floor(box.col), row: Math.floor(box.row) };
+    const own = new Set(this.cells(c));
+    const taken = new Set([...this.occupied()].filter((cell) => !own.has(cell)));
+    return pillSide(at, box.span, taken, this.columns(), this.rows());
   }
 
   protected left(s: Square): number {
@@ -388,7 +416,8 @@ export class CombatMap {
       return;
     }
     this.picked.set(token.id);
-    this.dragging = { id: token.id, moved: false, pointer: event.pointerId };
+    const grab = this.space.grabbed(token, this.squareUnder(event));
+    this.dragging = { id: token.id, moved: false, pointer: event.pointerId, grab };
     this.surface().nativeElement.setPointerCapture?.(event.pointerId);
   }
 
@@ -398,7 +427,7 @@ export class CombatMap {
       return;
     }
     d.moved = true;
-    this.drag.set({ id: d.id, ...this.squareUnder(event) });
+    this.drag.set({ id: d.id, ...this.space.corner(d.id, this.squareUnder(event), d.grab) });
   }
 
   protected onPointerUp(event: PointerEvent): void {
@@ -409,9 +438,16 @@ export class CombatMap {
     }
     const drop = this.drag();
     this.drag.set(null);
-    if (event.type === 'pointerup' && d.moved && drop) {
+    if (event.type === 'pointerup' && d.moved && drop && !this.space.inPlace(drop)) {
       this.tokenDrop.emit(drop);
     }
+  }
+
+  /** A touch on the map ends what was said of the last drop and the arrows' cursor, whatever it starts. */
+  protected onPress(event: PointerEvent): void {
+    this.touched.emit();
+    this.cursor.set(null);
+    this.onPointerDown(event);
   }
 
   protected onClick(event: MouseEvent): void {
@@ -430,11 +466,17 @@ export class CombatMap {
     if ((event.target as HTMLElement).closest('[data-door]') || !this.canMove()) {
       return;
     }
+    this.touched.emit();
     if (event.key === 'Enter') {
       event.preventDefault();
       this.onEnter();
     } else if (event.key === 'Escape') {
       this.cursor.set(null);
+      // A one-square token's drag goes on; only a big one, whose space the key gives up, stops.
+      if (this.dragging && this.space.big(this.dragging.id)) {
+        this.drag.set(null);
+        this.dragging = null;
+      }
     } else if (event.key.startsWith('Arrow')) {
       event.preventDefault();
       this.onArrow(event.key);
@@ -448,9 +490,12 @@ export class CombatMap {
       return;
     }
     const cursor = this.cursor();
-    const id = this.picked() ?? this.ownMoveId();
+    // A big creature outlined from whoever is on turn drops with no click before.
+    const id = this.space.held()?.id ?? this.picked() ?? this.ownMoveId();
     if (cursor && id) {
-      this.tokenDrop.emit({ id, ...cursor });
+      if (!this.space.inPlace({ id, ...cursor })) {
+        this.tokenDrop.emit({ id, ...cursor });
+      }
       this.cursor.set(null);
     }
   }
@@ -459,11 +504,15 @@ export class CombatMap {
   private onArrow(key: string): void {
     const base = this.pickSquares()
       ? (this.chosen()?.square ?? this.reach()?.origin ?? null)
-      : (this.cursor() ?? this.tokenOf(this.picked() ?? this.ownMoveId() ?? this.currentId()));
+      : (this.cursor() ?? this.tokenOf(this.keyboardId()));
     if (!base) {
       return;
     }
-    const next = stepSquare(base, key, this.columns(), this.rows());
+    // The space of a big creature stops at the edge.
+    const mover = this.shown().find((c) => c.id === this.keyboardId());
+    const side = mover ? spaceSide(mover) : 1;
+    const step = stepSquare(base, key, this.columns(), this.rows());
+    const next = clampCorner(step, side, this.columns(), this.rows());
     if (this.pickSquares()) {
       this.choose.emit(next);
     } else {
@@ -471,59 +520,12 @@ export class CombatMap {
     }
   }
 
+  /** The creature the arrow keys move. */
+  private keyboardId(): string {
+    return this.picked() ?? this.ownMoveId() ?? this.currentId();
+  }
+
   protected onBlur(): void {
     this.cursor.set(null);
   }
-}
-
-/** The side of a token (its top-left square and its side in squares) where the "Vez" word goes; see `CombatMap.turnSide`. */
-export function pillSide(
-  at: Square,
-  n: number,
-  taken: ReadonlySet<string>,
-  columns: number,
-  rows: number,
-): 'above' | 'below' | 'right' | 'left' {
-  const sides: { side: 'above' | 'below' | 'right' | 'left'; cells: [number, number][] }[] = [
-    {
-      side: 'above',
-      cells: Array.from(
-        { length: n + 2 },
-        (_, i) => [at.col - 1 + i, at.row - 1] as [number, number],
-      ),
-    },
-    {
-      side: 'below',
-      cells: Array.from(
-        { length: n + 2 },
-        (_, i) => [at.col - 1 + i, at.row + n] as [number, number],
-      ),
-    },
-    {
-      side: 'right',
-      cells: Array.from(
-        { length: n + 2 },
-        (_, i) => [at.col + n, at.row - 1 + i] as [number, number],
-      ),
-    },
-    {
-      side: 'left',
-      cells: Array.from(
-        { length: n + 2 },
-        (_, i) => [at.col - 1, at.row - 1 + i] as [number, number],
-      ),
-    },
-  ];
-  const own = (col: number, row: number) =>
-    col >= at.col && col < at.col + n && row >= at.row && row < at.row + n;
-  const score = (cells: [number, number][]) => {
-    // The cell in the middle of the side (right against the token) is on the map or the pill has no room; the ends only count when a token is there.
-    const middle = cells.slice(1, -1);
-    if (middle.some(([col, row]) => col < 0 || row < 0 || col >= columns || row >= rows)) {
-      return 99;
-    }
-    return cells.filter(([col, row]) => !own(col, row) && taken.has(`${col},${row}`)).length;
-  };
-  const scored = sides.map((s) => ({ side: s.side, score: score(s.cells) }));
-  return scored.reduce((best, s) => (s.score < best.score ? s : best)).side;
 }

@@ -49,10 +49,14 @@ A creature that saves has none of them.
 A readied action has three lines: `ACTION_READIED`, `READIED_FIRED` (status `FIRED` or `IGNORED`) and `READIED_LOST`.
 The detail (`readied`, `readied_fired`, `readied_lost`: the trigger, the held action, the status) is the master's and the readier's player's.
 Another player reads the line with the actor alone; a hidden readier's lines are the master's alone (see [Readying](readying.md)).
-The `ACTION_READIED` line of a spell carries its slot (`spell.slot`) for the master and the readier's player; its `concentration_ended_key` is public.
+The `ACTION_READIED` line of a spell carries its slot (`spell.slot`) for the master and the readier's player.
+The line of a cast, of a change of conditions or of a readied action says that it ended a concentration in `concentration_ended`; `concentration_ended_key` is the master's and the caster's player's.
+The line of the action that starts a rage has neither field.
+When the ended concentration held a readied spell, and on an `ACTION_READIED` line, both are the master's and the readier's player's.
 A readied spell's pass and the end of its concentration write `READIED_LOST` (status `IGNORED` or `BROKEN`), which names the spell for the same two.
 The fire itself writes no line: the window tells it.
-Initiative, turn order and reinforcements are not log lines.
+Initiative, turn order and NPC reinforcements are not log lines.
+A player's character that comes into a running fight is one (`COMBAT_LOG_KIND_COMBATANT_JOINED`), a `combatants_added` event of its own, read by whoever sees the combatant.
 
 | What | The master | The player |
 | --- | --- | --- |
@@ -91,6 +95,14 @@ The entry's own first event always counts: it is the line, and a player who is g
 A player's entries carry `seq` 0: the numbers of the entries a player reads would have gaps where an event they may not see sits.
 The number of a player's answer is built from the same rule as the entries: the highest number among the entries they read (each one counting only the events the player hears of, see above) and the events that would have asked for the whole log; no event they do not hear of reaches it, whether it sits on a line of its own or joins one they read.
 They are unrelated to the live stream's `session_seq`, the hint number ([Live session](live-session.md#the-hint-number)): two counters, never compared.
+
+### A zone's damage line that waits for a roll
+
+The line of a zone's damage with no save is written before the roll, with `awaits_roll` ([A damage that waits](spell-zones.md#a-damage-that-waits)).
+The app then says the damage is still to be rolled, never an amount of 0.
+A damage discarded before it landed sets `discarded` on the line instead ([Discarding](spell-zones.md#discarding-a-damage-that-waits)).
+An attack's or a cast's line that was never rolled reads "o dano foi descartado": it carries no amount, damage type or dice.
+The end of a fight discards every damage that is still open, except a trap's rolled damage, which is kept for the master ([Traps](traps.md)).
 
 ### A reaction line that waits for a roll
 

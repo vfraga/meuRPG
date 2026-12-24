@@ -32,6 +32,7 @@ export function castExtrasBody(extras: CastExtras) {
     // Left out unless the master chose: the table rule decides then.
     ...(extras.revealHidden === undefined ? {} : { revealHidden: extras.revealHidden }),
     ...(extras.abilityKey ? { abilityKey: extras.abilityKey } : {}),
+    ...(extras.conditionKey ? { conditionKey: extras.conditionKey } : {}),
     ...(extras.sculptedIds?.length ? { sculptedIds: [...extras.sculptedIds] } : {}),
     ...(extras.destination ? { destination: { ...extras.destination } } : {}),
     ...(extras.spellOptions?.length
@@ -39,6 +40,8 @@ export function castExtrasBody(extras: CastExtras) {
       : {}),
     ...(extras.grantedBy ? { grantedBy: extras.grantedBy } : {}),
     ...(extras.spendFavor ? { spendFavor: true } : {}),
+    ...(extras.duplicateD20Face ? { duplicateD20Face: extras.duplicateD20Face } : {}),
+    ...(extras.weaponKey ? { weaponKey: extras.weaponKey } : {}),
     ...confirmedBody(extras.confirmedRules),
   };
 }
@@ -95,4 +98,12 @@ export function need<T>(value: T | undefined, call: string): T {
     throw new Error(`${call} answered without its result`);
   }
   return value;
+}
+
+/** The physical dice of each ray, for `ray_rolls`: its d20 and, on a target with duplicates, theirs. */
+export function rayRollsBody({ rays, duplicates }: RayDie) {
+  return rays.map((faces, i) => ({
+    d20Faces: [...faces],
+    ...(duplicates?.[i] ? { duplicateD20Face: duplicates[i] } : {}),
+  }));
 }

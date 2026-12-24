@@ -38,13 +38,13 @@ import (
 //     the 1st. It asks nobody; it blocks the sight of the players on a fog map.
 //   - Darkness: a sphere of 15 feet of radius at a point, magical darkness. It asks nobody; no light and no
 //     darkvision see into it.
-//   - Stinking Cloud: a sphere of 20 feet of radius at a point, heavily obscured. A creature whose square is in
+//   - Stinking Cloud: a sphere of 20 feet of radius at a point, heavily obscured. A creature completely within
 //     it at the start of its turn makes a Constitution save, and a failure spends its action.
-//   - Silence: a sphere of 20 feet of radius at a point, ruling sound. It asks nobody. A creature whose square is
-//     in it is immune to thunder damage and deafened, and a caster there cannot cast a spell with a verbal
+//   - Silence: a sphere of 20 feet of radius at a point, ruling sound. It asks nobody. A creature entirely
+//     inside it is immune to thunder damage and deafened, and a caster there cannot cast a spell with a verbal
 //     component (play/zones_silence.go).
 //   - Spike Growth: a cylinder of 20 feet of radius at a point, difficult terrain. It asks no save: a creature
-//     that moves through it takes piercing damage for every square it enters inside, on every move.
+//     that moves through it takes piercing damage for each step ending with a square of it inside (a ride is one).
 //   - Wall of Fire: a wall of fire, a line or a ring that the caster lays from a point (play/zones_wall.go). A Dexterity save
 //     at the cast for the creatures inside it, fire damage, half on a pass.
 //     Later hits ask no save: a creature that enters the wall, or ends its turn inside it or within 10 feet of its
@@ -70,10 +70,10 @@ const (
 	// open: no save and no trigger; the zone only changes what is seen (Fog Cloud, Darkness) or what is heard
 	// (Silence).
 	open
-	// Retch is a saving throw at the start of a turn of a creature whose square is inside; a failure spends its action
+	// Retch is a saving throw at the start of a turn of a creature completely inside; a failure spends its action
 	// (Stinking Cloud).
 	Retch
-	// Spikes asks no save: a creature that travels through the zone takes damage for every square it enters (Spike Growth).
+	// Spikes asks no save: a creature takes damage for each step with a square of it inside, a ride one (Spike Growth).
 	Spikes
 	// Wall is a wall of squares the caster lays from the point of origin (play/zones_wall.go). The creatures inside it make a
 	// saving throw for damage at the cast, half on a pass (Wall of Fire).
@@ -135,6 +135,9 @@ type Def struct {
 	// Silences says the creatures inside the zone are deafened and immune to thunder damage, and that no spell with a
 	// verbal component is cast from inside it (Silence).
 	Silences bool
+	// Wholly says a creature is inside only with every square of its space that is on the grid (the SRD's "completely"
+	// and "entirely": Stinking Cloud, Silence); else with any square.
+	Wholly bool
 	// call is the key of the master's call the spell leaves to the table (a line on the master's zone card).
 	call string
 }
@@ -184,7 +187,7 @@ var Defs = map[string]Def{
 		Placement: playv1.AreaPlacement_AREA_PLACEMENT_POINT, Movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FIXED,
 	},
 	"spell:stinking-cloud": {
-		Kind: Retch, OnStart: true, Shape: grid.ShapeSphere, SizeFt: stinkingCloudFt, Save: "con", Corners: true, Sight: sightCloud, call: "master_breath",
+		Kind: Retch, OnStart: true, Wholly: true, Shape: grid.ShapeSphere, SizeFt: stinkingCloudFt, Save: "con", Corners: true, Sight: sightCloud, call: "master_breath",
 		Placement: playv1.AreaPlacement_AREA_PLACEMENT_POINT, Movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FIXED,
 	},
 	"spell:spike-growth": {
@@ -192,7 +195,7 @@ var Defs = map[string]Def{
 		Placement: playv1.AreaPlacement_AREA_PLACEMENT_POINT, Movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FIXED,
 	},
 	"spell:silence": {
-		Kind: open, Shape: grid.ShapeSphere, SizeFt: silenceFt, Silences: true,
+		Kind: open, Shape: grid.ShapeSphere, SizeFt: silenceFt, Silences: true, Wholly: true,
 		Placement: playv1.AreaPlacement_AREA_PLACEMENT_POINT, Movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FIXED,
 	},
 	"spell:wall-of-fire": {
@@ -205,7 +208,7 @@ var Defs = map[string]Def{
 	},
 	"spell:moonbeam": {
 		Kind: Damage, OnEnter: true, OnStart: true, Shape: grid.ShapeCylinder, SizeFt: moonbeamFt, Save: "con",
-		Placement: playv1.AreaPlacement_AREA_PLACEMENT_POINT, Movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_ACTION,
+		Placement: playv1.AreaPlacement_AREA_PLACEMENT_POINT, Movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_ACTION, call: "master_moonlight",
 	},
 	"spell:cloudkill": {
 		Kind: Damage, OnEnter: true, OnStart: true, Shape: grid.ShapeSphere, SizeFt: cloudkillFt, Save: "con", Corners: true,
@@ -213,8 +216,8 @@ var Defs = map[string]Def{
 	},
 	"spell:web": {
 		Kind: Restrain, OnEnter: true, OnStart: true, Shape: grid.ShapeCube, SizeFt: webFt, Save: "dex", KeepsCastHits: true, Difficult: true, FillsAir: true,
-		RestrainKey: webRestrainedKey,
-		Placement:   playv1.AreaPlacement_AREA_PLACEMENT_POINT, Movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FIXED,
+		RestrainKey: webRestrainedKey, call: "master_webs",
+		Placement: playv1.AreaPlacement_AREA_PLACEMENT_POINT, Movement: playv1.SpellZoneMovement_SPELL_ZONE_MOVEMENT_FIXED,
 	},
 	"spell:grease": {
 		Kind: Prone, OnCast: true, OnEnter: true, OnTurnEnd: true, Shape: grid.ShapeCube, SizeFt: greaseFt, Save: "dex", Difficult: true,

@@ -48,6 +48,7 @@ export type CombatMasterPageReads = Pick<
   | 'moves'
   | 'nextTurn'
   | 'offers'
+  | 'otherOwed'
   | 'owed'
   | 'place'
   | 'refreshed'

@@ -4,16 +4,16 @@ import (
 	"context"
 	"slices"
 
-	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
-
 	"connectrpc.com/connect"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/play/spellreason"
 	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
 	"github.com/PuraFome/meuRPG/backend/internal/play/vitalsdiff"
@@ -101,6 +101,9 @@ func (s *Service) fillTurnLists(ctx context.Context, m authz.Membership, res *pl
 	}
 	if err := s.listSpellTargets(ctx, m, res, d, v, sight, who, terrain, modes, reads.distant); err != nil {
 		return err
+	}
+	if modes.pairs.Err != nil {
+		return s.dbError(ctx, "work out who perceives whom", modes.pairs.Err)
 	}
 	if err := s.listPendingDamage(ctx, m, res, d, v, who); err != nil {
 		return err
@@ -203,7 +206,7 @@ func (s *Service) workOutOptions(ctx context.Context, m authz.Membership, d *enc
 		return nil, none, s.dbError(ctx, "work out the turn options", err)
 	}
 	if opts.GetEconomy() != nil { // the movement left is the number the view shows: at the speed of the surface it stands on
-		standing, err := s.standingSurface(ctx, nil, d.enc, v, who)
+		standing, err := s.standingSurface(ctx, nil, d.enc, v, d.cs, who)
 		if err != nil {
 			return nil, none, s.dbError(ctx, "read the surface the combatant stands on", err)
 		}
@@ -224,7 +227,7 @@ func (s *Service) workOutOptions(ctx context.Context, m authz.Membership, d *enc
 	}
 	reads.features = featureRowsOf(opts)
 	if code != none {
-		disableAll(opts, code)
+		shaping.DisableAll(opts, code)
 		s.explainEffectReason(d, who, v, opts, code, s.namesFor(ctx, m.CampaignID))
 	} else {
 		spellreason.Explain(opts)
@@ -248,7 +251,7 @@ func (s *Service) startTurnOptions(ctx context.Context, m authz.Membership, d *e
 	if err != nil {
 		return nil, grid.Terrain{}, s.dbError(ctx, "read the table's rules", err)
 	}
-	res := &playv1.GetTurnOptionsResponse{Options: opts, YourTurn: actsNow(d.enc, who), CriticalRule: criticalRuleProto(table)}
+	res := &playv1.GetTurnOptionsResponse{Options: opts, YourTurn: actsNow(d.enc, who), CriticalRule: apiwords.TableCriticalRule(table)}
 	s.effectTurnInfo(d, who, v, res, s.namesFor(ctx, m.CampaignID))
 	return res, planOn(v, terrain, known), nil
 }
@@ -323,15 +326,20 @@ func (s *Service) listHeldTargets(ctx context.Context, m authz.Membership, res *
 	return nil
 }
 
-// listPendingDamage lists the damage the combatant's hits left waiting, the ones the viewer may know of (RN-10).
+// listPendingDamage lists a player their combatant's damage left waiting that they may know of (RN-10); the master, the whole fight's (#1623).
 func (s *Service) listPendingDamage(ctx context.Context, m authz.Membership, res *playv1.GetTurnOptionsResponse, d *encounterData, v combatViewer, who playdb.Combatant) error {
 	open, err := s.queries.ListOpenPendingDamages(ctx, d.enc.ID)
 	if err != nil {
 		return s.dbError(ctx, "list the pending damage", err)
 	}
+	cs, err := withAttackers(ctx, s.queries, d.enc.ID, d.cs, open...)
+	if err != nil {
+		return s.dbError(ctx, "list who made the pending damage", err)
+	}
 	for _, p := range open {
-		if conv.OrZero(p.AttackerID) == who.ID && pendingVisible(p, d.cs, v) {
-			res.PendingDamages = append(res.PendingDamages, s.pendingView(ctx, m.CampaignID, p, d.cs, v))
+		attacker, _ := combatantByID(cs, conv.OrZero(p.AttackerID))
+		if v.listsDamageOf(attacker, who) && pendingVisible(p, d.cs, v) {
+			res.PendingDamages = append(res.PendingDamages, s.pendingView(ctx, m.CampaignID, p, cs, v))
 		}
 	}
 	if !v.master {
@@ -390,21 +398,6 @@ func (s *Service) listManeuverDice(ctx context.Context, who playdb.Combatant, re
 	return out, nil
 }
 
-// disableAll disables every option with the reason: nothing can be done off
-// turn, outside a running combat or by a combatant that is out.
-func disableAll(o *rulesv1.TurnOptions, code rulesv1.DisabledReasonCode) {
-	reason := func() *rulesv1.DisabledReason { return &rulesv1.DisabledReason{Code: code} }
-	for _, a := range o.GetAttacks() {
-		a.Enabled, a.Reason = false, reason()
-	}
-	for _, sp := range o.GetSpells() {
-		sp.Enabled, sp.Reason = false, reason()
-	}
-	for _, a := range slices.Concat(o.GetStandardActions(), o.GetFeatureActions()) {
-		a.Enabled, a.Reason = false, reason()
-	}
-}
-
 // targetScope says where an attack's targets are listed: in a theatre (no grid), and whether the attack is a spell attack,
 // which may take its own caster (SRD 5.1, Targeting Yourself: a cantrip's line or a creature's Spell Attack action).
 type targetScope struct{ theatre, ownCaster bool }
@@ -429,7 +422,7 @@ func targetsFor(terrain grid.Terrain, cs []playdb.Combatant, attacker playdb.Com
 			out = append(out, target)
 			continue
 		}
-		if dist, ok := distanceFt(attacker, t); ok {
+		if dist, ok := distanceFt(pool, attacker, t); ok {
 			target.DistanceFt = &dist
 			target.TooFar = dist > reach
 		} else {

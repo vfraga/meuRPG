@@ -13,7 +13,9 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/heldmsg"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rollnote"
+	"github.com/PuraFome/meuRPG/backend/internal/play/shaping"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -88,7 +90,7 @@ type outsideEffects struct {
 	hiddenConds []string
 	hiddenAny   bool
 	dice        []effectDie
-	bonuses     []effectBonus
+	bonuses     []rollbonus.Bonus
 }
 
 // outsideEffectsOf reads the effects on a character out of a combat for a check or a saving throw.
@@ -101,15 +103,16 @@ func outsideEffectsOf(rows []playdb.CharacterEffect, skillKey string, check bool
 	var shown []string // conditions a visible effect gives
 	for _, r := range rows {
 		mods := modifiersOf(r.Modifiers)
-		n := combat.RollBonus(mods, applies)
+		ability, _ := shaping.CheckKey(skillKey)
+		n := combat.RollBonus(mods, applies, ability)
 		if check {
 			n += combat.CheckBonus(mods, skillKey)
 		}
 		if n != 0 {
-			of.bonuses = append(of.bonuses, effectBonus{Key: r.SourceKey, Value: n, Hidden: !r.PlayerVisible, OwnerOnly: r.Audience == audienceOwner})
+			of.bonuses = append(of.bonuses, rollbonus.Bonus{Key: r.SourceKey, Value: n, Hidden: !r.PlayerVisible, OwnerOnly: r.Audience == audienceOwner})
 		}
 		of.creature.Conditions = append(of.creature.Conditions, r.ConditionKeys...)
-		addAbilityEffects(&of.creature, mods)
+		combat.AddAbilityEffects(&of.creature, mods)
 		for _, d := range combat.EffectDice(r.SourceKey, mods, applies) {
 			of.dice = append(of.dice, effectDie{Key: d.Source, Faces: d.Faces, Sign: d.Sign, Hidden: !r.PlayerVisible, Once: d.Once, EffectID: r.ID, CharacterID: r.CharacterID})
 		}
@@ -122,22 +125,6 @@ func outsideEffectsOf(rows []playdb.CharacterEffect, skillKey string, check bool
 	}
 	of.hiddenConds = onlyHidden(of.hiddenConds, shown)
 	return of
-}
-
-// addAbilityEffects puts on the creature the abilities the modifiers give advantage or disadvantage on.
-func addAbilityEffects(c *combat.Creature, mods []rules.EffectModifier) {
-	for _, m := range mods {
-		switch m.Kind {
-		case rules.ModifierSaveAdvantage:
-			c.SaveAdvantage = append(c.SaveAdvantage, m.Abilities...)
-		case rules.ModifierCheckAdvantage:
-			c.CheckAdvantage = append(c.CheckAdvantage, m.Abilities...)
-		case rules.ModifierSaveDisadvantage:
-			c.SaveDisadvantage = append(c.SaveDisadvantage, m.Abilities...)
-		case rules.ModifierCheckDisadvantage:
-			c.CheckDisadvantage = append(c.CheckDisadvantage, m.Abilities...)
-		}
-	}
 }
 
 // modifiersOf reads the modifiers of an effect's record.
@@ -186,7 +173,7 @@ func (cm checkMode) shownCheck(names func(string) string, master bool) []*playv1
 	if master {
 		hide = nil
 	}
-	out := append(advantage.ShownSourcesHiding(cm.Sources, names, hide), bonusSources(cm.Bonuses, names, master, true)...)
+	out := append(advantage.ShownSourcesHiding(cm.Sources, names, hide), rollbonus.Sources(cm.Bonuses, names, master, true)...)
 	return append(out, effectDieSources(cm.Rolled, names, master)...)
 }
 
@@ -219,15 +206,6 @@ func effectDieSources(dd []effectDie, names func(string) string, master bool) []
 	return out
 }
 
-// effectBonus is a fixed bonus an effect adds to a roll.
-type effectBonus struct {
-	Key    string
-	Value  int
-	Hidden bool
-	// OwnerOnly says only the master and the character's player read the effect (RN-10).
-	OwnerOnly bool
-}
-
 // outsideSaveDice are the dice the effects on a character out of a combat add to its saving
 // throws (Bênção, Perdição), for a trap that fires on it.
 func (s *Service) outsideSaveDice(ctx context.Context, tx pgx.Tx, characterID string) ([]effectDie, error) {
@@ -246,14 +224,14 @@ func (s *Service) outsideSaveDice(ctx context.Context, tx pgx.Tx, characterID st
 
 // outsideSaveBonus is the flat bonus the effects on a character out of a combat add to its saving
 // throws (a table spell's roll_bonus), for a trap that fires on it.
-func (s *Service) outsideSaveBonus(ctx context.Context, tx pgx.Tx, characterID string) (int, error) {
+func (s *Service) outsideSaveBonus(ctx context.Context, tx pgx.Tx, characterID, ability string) (int, error) {
 	rows, err := s.queriesIn(tx).ListCharacterEffects(ctx, []string{characterID})
 	if err != nil {
 		return 0, fmt.Errorf("list the character's effects: %w", err)
 	}
 	n := 0
 	for _, r := range rows {
-		n += combat.RollBonus(modifiersOf(r.Modifiers), rules.RollAppliesSave)
+		n += combat.RollBonus(modifiersOf(r.Modifiers), rules.RollAppliesSave, ability)
 	}
 	return n, nil
 }

@@ -28,11 +28,12 @@ import {
   wildShapeText,
 } from './combat-log-actions';
 import { movedText, spentText } from './combat-log-move';
+import { attackSpellLines } from './attack-spell-lines';
 import { attackText, damageNotes, modeNote, pairOf } from './combat-log-attack';
 import { contestText } from './combat-log-contest';
 import { effectEndedText, effectLine, exhaustionLogText } from './combat-log-effects';
 import { LogContext, LogLine, NO_CONTEXT } from './combat-log-types';
-import { removedName } from './combat-log-words';
+import { gearSwapText, removedName } from './combat-log-words';
 import { MOUNT_LINES } from './combat-log-mount';
 import {
   followsReadiedFire,
@@ -75,15 +76,18 @@ const LINE_BUILDERS: ReadonlyMap<CombatLogKind, (args: LineArgs) => LogLine | nu
   // A spell attack (Raio de Fogo) has the sparkles E6-15 draws for spells.
   [
     CombatLogKind.ATTACK,
-    ({ e, base, older }) => {
+    ({ e, base, older, ctx }) => {
       return {
         ...base,
         icon: e.key.startsWith('spell:') ? 'auto_awesome' : 'swords',
-        text: attackText(e, followsReadiedFire(e, older)),
+        text: attackText(e, followsReadiedFire(e, older), ctx),
         roll: pairOf(e.attackRoll, 'd20 do ataque'),
-        notes: [modeNote(e.modeChange), rerollNote(e.attackRoll), ...damageNotes(e.damage)].filter(
-          Boolean,
-        ),
+        notes: [
+          ...attackSpellLines(e.key),
+          modeNote(e.modeChange),
+          rerollNote(e.attackRoll),
+          ...damageNotes(e.damage),
+        ].filter(Boolean),
       };
     },
   ],
@@ -226,6 +230,13 @@ const LINE_BUILDERS: ReadonlyMap<CombatLogKind, (args: LineArgs) => LogLine | nu
       return { ...base, icon: 'sports_martial_arts', text: hitRiderText(e) };
     },
   ],
+  // A player's character came into the running fight (RN-19): everyone who sees it reads the line.
+  [
+    CombatLogKind.COMBATANT_JOINED,
+    ({ base }) => {
+      return { ...base, icon: 'person_add', text: ' entrou no combate' };
+    },
+  ],
   // A move opened a closed door (RN-26): "Toren abriu a porta." The server sends the line only to who saw or remembers the door.
   [
     CombatLogKind.DOOR_OPENED,
@@ -327,18 +338,10 @@ const LINE_BUILDERS: ReadonlyMap<CombatLogKind, (args: LineArgs) => LogLine | nu
       if (!gear) {
         return null;
       }
-      const cost =
-        gear.cost === 'free'
-          ? ' (grátis)'
-          : gear.cost === 'action'
-            ? ' (ação)'
-            : gear.cost === 'extra_action'
-              ? ' (ação extra)'
-              : '';
       return {
         ...base,
         icon: 'swap_horiz',
-        text: ` ${gear.equipped ? 'equipou' : 'guardou'} ${gear.namePt}${cost}`,
+        text: gearSwapText(gear),
       };
     },
   ],

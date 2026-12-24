@@ -201,7 +201,8 @@ export function effectWords(
   }
 }
 
-/** Why the master is told a target was not affected, in words (only he gets the reason). */
+/** Why the master is told a target was not affected, when the server sends no words of its own
+ * (only he gets the reason). */
 export function reasonWords(
   reason: SpellEffectReason,
   hitPoints: number | undefined,

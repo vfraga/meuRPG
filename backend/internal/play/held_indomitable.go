@@ -86,7 +86,7 @@ func indomitableNote(u *indomitableUse) string {
 
 // rerollsOf lists the d20 rerolls of a save: Lucky's and Indomitable's.
 func rerollsOf(lucky *luckyReroll, ind *indomitableUse) []*playv1.Reroll {
-	return append(lucky.proto(), ind.proto()...)
+	return append(lucky.Proto(), ind.proto()...)
 }
 
 // rerolls are the rerolls an event of a saving throw tells.

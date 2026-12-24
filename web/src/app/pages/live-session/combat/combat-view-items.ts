@@ -12,7 +12,11 @@ import { focusWithRing } from '../../../core/creatures/focus-ring';
 import { ChargesClient } from '../../../core/play/charges-client';
 import { openUseConsumable } from '../../../shared/consumable-use/use-consumable-sheet';
 import { tabId } from '../../../shared/tab-list/tab-list';
-import type { CombatantSide, CoverDegree } from '../../../../gen/meurpg/play/v1/combat_pb';
+import type {
+  CombatantSide,
+  CoverDegree,
+  PendingDamage,
+} from '../../../../gen/meurpg/play/v1/combat_pb';
 import type { MineTab } from '../../../core/combat/mine';
 import { CombatItems } from './combat-items';
 import { CombatViewPartsDirective } from './combat-view-parts';
@@ -163,6 +167,8 @@ export abstract class CombatViewItemsDirective extends CombatViewPartsDirective 
     coverTargets: this.coverTargets,
     everyone: this.everyone,
     owed: this.owed,
+    otherOwed: this.otherOwed,
+    offturnDamages: this.offturnDamages,
     waitNote: this.waitNote,
     waitWhy: this.waitWhy,
     legendaryLeft: this.legendaryLeft,
@@ -222,6 +228,10 @@ export abstract class CombatViewItemsDirective extends CombatViewPartsDirective 
     useRage: (key: string, frenzy: boolean) => this.useFeature(key, frenzy),
     standardAction: (key: string) => this.standardAction(key),
     rollPendingDamage: () => this.rollPendingDamage(),
+    rollOwed: (damage: PendingDamage) =>
+      damage.attackerId === this.own()?.id
+        ? this.rollPendingDamage(damage)
+        : this.rollCreatureDamage(damage.attackerId, damage),
     leaveForm: () => this.leaveForm(),
     stayForm: () => this.stayForm(),
     adjustFor: (id: string) => this.adjustFor(id),
@@ -232,6 +242,10 @@ export abstract class CombatViewItemsDirective extends CombatViewPartsDirective 
     addCombatants: () => this.addCombatants(),
     setSide: (change: { id: string; side: CombatantSide }) => this.setSide(change),
     setCover: (change: { id: string; cover: CoverDegree }) => this.setCover(change),
+    setConcentrationNameSeen: (id: string, seen: boolean) =>
+      this.calls.answered((e) =>
+        this.api.moves.setConcentrationNameSeen(this.campaignId(), e.id, id, seen),
+      ),
     setParryAsk: (change: { id: string; ask: boolean }) => this.setParryAsk(change),
     setSunlight: (on: boolean) => this.setSunlight(on),
     endCombat: () => this.endCombat(),

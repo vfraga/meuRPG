@@ -89,6 +89,10 @@
     />
   } @else if (e.status === Status.ACTIVE) {
     <div class="stack stack--player">
+      <!-- A character without initiative: the roll card is first on a phone; from 1024 px the board draws it in the rail. -->
+      @if (lateRoll() && !laptop()) {
+        <ng-container *ngTemplateOutlet="lateRollCard" />
+      }
       @if (refreshed()) {
         <!-- The page was reloaded while the turn waits (PM-02c 9c): a line says the screen was rebuilt from the combat as it stands. -->
         <p class="refreshed" role="status">{{ refreshed() }}</p>
@@ -229,6 +233,7 @@
       <app-combat-player-board
         [reads]="childReads"
         [encounter]="e"
+        [lateCard]="lateRoll() && laptop() ? lateRollCard : null"
       >
         <ng-content />
       </app-combat-player-board>
@@ -244,6 +249,27 @@
   }
 }
 
+<ng-template #lateRollCard>
+  @if (encounter(); as e) {
+    <app-player-initiative
+      [late]="true"
+      [encounter]="e"
+      [diceMode]="diceMode()"
+      [dicePreference]="dicePreference()"
+      [busy]="busy()"
+      [error]="initiative.refused()"
+      [held]="initiative.held.offer()"
+      [rollDice]="rollDice()"
+      (maneuverChange)="initiative.maneuver = $event"
+      (answer)="initiative.held.answer($event)"
+      (rollInApp)="own() && initiative.rollInApp(own()!.id)"
+      (typeFace)="own() && initiative.submitFace(own()!.id, $event)"
+      (rollCreatureInApp)="initiative.rollInApp($event)"
+      (typeCreatureFace)="initiative.submitFace($event.id, $event.face)"
+      (changeDice)="changeDice.emit()"
+    />
+  }
+</ng-template>
 <ng-template #fogTab><ng-content select="[appMapTab=fog]" /></ng-template>
 <ng-template #trapsTab><ng-content select="[appMapTab=traps]" /></ng-template>
 <ng-template #treasureTab><ng-content select="[appMapTab=treasure]" /></ng-template>

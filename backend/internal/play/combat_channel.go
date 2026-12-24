@@ -12,6 +12,7 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -202,7 +203,7 @@ func (f *takeActionFlow) preserveTarget(ctx context.Context, may []playdb.Combat
 		return playdb.Combatant{}, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_CHANNEL_DIVINITY_TARGET, "that creature is not in the combat")
 	}
 	target := may[i]
-	if d, known := distanceFt(f.who, target); known && d > channelRangeFt {
+	if d, known := distanceFt(may, f.who, target); known && d > channelRangeFt {
 		return target, errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_CHANNEL_DIVINITY_TARGET, target.Label+" is more than 30 ft away")
 	}
 	kind, err := f.s.typeOfTarget(ctx, f.c, target)
@@ -263,9 +264,9 @@ func (f *takeActionFlow) turnUndead(ctx context.Context, sheet link.Sheet) error
 	dc := clamp32(sheet.ChannelDC, 0, math.MaxInt32)
 	ev := &channelEvent{DC: dc}
 	var turned []playdb.Combatant
-	sun := f.s.sunOnce(ctx, f.c.q, f.c.enc)
+	sun := f.s.sunOnce(ctx, f.c.q, f.c.enc, cs...)
 	for _, target := range cs {
-		if target.ID == f.who.ID || target.Defeated || target.Dismissed || !f.hearsTheCleric(target) {
+		if target.ID == f.who.ID || target.Defeated || target.Dismissed || !f.hearsTheCleric(cs, target) {
 			continue
 		}
 		undead, err := f.creatureSave(ctx, target, sun, states, dc)
@@ -286,8 +287,8 @@ func (f *takeActionFlow) turnUndead(ctx context.Context, sheet link.Sheet) error
 }
 
 // hearsTheCleric says the combatant is within 30 ft of the cleric and neither blind nor deaf: it can see or hear it.
-func (f *takeActionFlow) hearsTheCleric(c playdb.Combatant) bool {
-	if d, known := distanceFt(f.who, c); known && d > channelRangeFt {
+func (f *takeActionFlow) hearsTheCleric(cs []playdb.Combatant, c playdb.Combatant) bool {
+	if d, known := distanceFt(cs, f.who, c); known && d > channelRangeFt {
 		return false
 	}
 	return !slices.Contains(c.Conditions, "condition:blinded") || !slices.Contains(c.Conditions, "condition:deafened")
@@ -315,7 +316,7 @@ func (f *takeActionFlow) creatureSave(ctx context.Context, target playdb.Combata
 	if err != nil {
 		return nil, err
 	}
-	return turnedSave(target, save.Bonus, d20, dc, floorFor(sheet.Traits, rules.RollAppliesSave, false)), nil
+	return turnedSave(target, save.Bonus, d20, dc, floors.For(sheet.Traits, rules.RollAppliesSave, false)), nil
 }
 
 // turnedSave is the save of an undead against Turn Undead: the d20 that counts is counted by the floor (a table's roll_minimum),
@@ -401,7 +402,7 @@ func channelProto(ev *channelEvent, r channelReader) *playv1.ChannelDivinityResu
 		}
 		turn := &playv1.ChannelDivinityTurn{CombatantId: t.Target, Label: t.Label, D20: t.D20, Modifier: t.Modifier, Total: t.Total, Turned: t.Turned}
 		if t.CountedAs != 0 {
-			turn.TreatedAs, turn.TreatedAsSource = new(t.CountedAs), legacySource(t.CountedBy)
+			turn.TreatedAs, turn.TreatedAsSource = new(t.CountedAs), floors.LegacySource(t.CountedBy)
 		}
 		out.Turns = append(out.Turns, turn)
 	}

@@ -81,6 +81,9 @@ const (
 	// CombatServiceSetCombatantSideProcedure is the fully-qualified name of the CombatService's
 	// SetCombatantSide RPC.
 	CombatServiceSetCombatantSideProcedure = "/meurpg.play.v1.CombatService/SetCombatantSide"
+	// CombatServiceSetConcentrationNameSeenProcedure is the fully-qualified name of the CombatService's
+	// SetConcentrationNameSeen RPC.
+	CombatServiceSetConcentrationNameSeenProcedure = "/meurpg.play.v1.CombatService/SetConcentrationNameSeen"
 	// CombatServiceSetCombatantMountProcedure is the fully-qualified name of the CombatService's
 	// SetCombatantMount RPC.
 	CombatServiceSetCombatantMountProcedure = "/meurpg.play.v1.CombatService/SetCombatantMount"
@@ -255,9 +258,10 @@ type CombatServiceClient interface {
 	// starts hidden unless the request says otherwise (question 31).
 	//
 	// Each combatant starts on the square of its character's token on the
-	// map, if it has one (snapped to a square), and unplaced otherwise: the
-	// master places it (MoveCombatant). Every NPC's initiative is rolled at
-	// once by the app, one roll for each copy (RN-19). The players roll
+	// map, if it has one (snapped to a square) and nobody is on it, and unplaced
+	// otherwise: the master places it (MoveCombatant). A creature of more than
+	// one square needs its whole space free there. Every NPC's initiative is
+	// rolled at once by the app, one roll for each copy (RN-19). The players roll
 	// theirs (SubmitInitiative).
 	//
 	// With `monsters` ("Começar este combate", MR-043), the monsters of those SRD
@@ -321,8 +325,8 @@ type CombatServiceClient interface {
 	GetEncounter(context.Context, *connect.Request[v1.GetEncounterRequest]) (*connect.Response[v1.GetEncounterResponse], error)
 	// SubmitInitiative sets a combatant's initiative: a d20 plus the
 	// combatant's initiative bonus (RN-19). The combatant's player may roll
-	// for their own character, and the master for anyone. Only while the combat
-	// is in SETUP. A character that holds a Bardic Inspiration die, or a halfling whose d20 shows a 1, is asked first
+	// for their own character, and the master for anyone. While the combat is in
+	// SETUP, or ACTIVE (below). A character that holds a Bardic Inspiration die, or a halfling whose d20 shows a 1, is asked first
 	// (`held_roll_offer`).
 	//
 	// The roll is either rolled by the app (roll_in_app), or a face typed from
@@ -332,8 +336,14 @@ type CombatServiceClient interface {
 	// forced binds them: with "everybody rolls in the app" a typed face is
 	// refused, and with "everybody rolls their own dice" the app's roll is
 	// (WRONG_DICE_MODE). The master may do either for anyone, and may set a
-	// value again; a player sets theirs once, so nobody rolls again until the
-	// result is good.
+	// value again while the combat is in SETUP; a player sets theirs once, so
+	// nobody rolls again until the result is good.
+	//
+	// In an ACTIVE combat it rolls the initiative of a combatant that has none (a
+	// player's character that came in, or a creature): it then acts from its place,
+	// this round if that comes after the turn that is running, otherwise the next,
+	// and with the group on turn from the next round if it has its total. A second
+	// roll is refused, the master's too.
 	//
 	// Every stream gets `encounter_changed`.
 	//
@@ -342,10 +352,10 @@ type CombatServiceClient interface {
 	//     player and may not see it.
 	//   - `permission_denied`: the caller is a player and the combatant is not
 	//     their character.
-	//   - `failed_precondition`: the combat is not in SETUP (EncounterBlocked,
-	//     NOT_IN_SETUP); the player's initiative is already set
-	//     (INITIATIVE_ALREADY_SET); the master forced the other way of rolling
-	//     (WRONG_DICE_MODE).
+	//   - `failed_precondition` (EncounterBlocked): the combat is ended
+	//     (ENCOUNTER_ENDED); the initiative is already set, for a player always and
+	//     for the master in an ACTIVE combat (INITIATIVE_ALREADY_SET); the master
+	//     forced the other way of rolling (WRONG_DICE_MODE).
 	//   - `invalid_argument`: neither roll_in_app nor d20_face is set, or the
 	//     face is not 1 to 20.
 	SubmitInitiative(context.Context, *connect.Request[v1.SubmitInitiativeRequest]) (*connect.Response[v1.SubmitInitiativeResponse], error)
@@ -504,6 +514,15 @@ type CombatServiceClient interface {
 	// that is a plain walk like a player's (it pays its way, spends the NPC's movement and stops for
 	// walls, creatures and squares marked "Não dá para passar"), and one past the movement left is
 	// refused (TOO_FAR) unless `forced`. Out of its turn, and for a player's character, it stays free.
+	//
+	// The master's move and placement, forced too, need room for the creature's space
+	// (Combatant.space_squares): a space past the edge of the map is SPACE_OFF_MAP; one whose walls
+	// leave no free block one size smaller is WALL_ON_SQUARE (for a creature of one square, a wall on
+	// its square); and a creature it may not share with, on a square it would hold, is
+	// SQUARE_OCCUPIED, each with EncounterBlocked.space_squares when the creature takes more than one
+	// square. Columns, squares marked "Não dá para
+	// passar" and shut doors do not keep the master out. A creature of one square dropped on creatures of one square
+	// only is not refused for them.
 	//
 	// A readied move (ReadyService.ReadyAction, kind MOVE) is released by this call while the combatant's
 	// READIED window of that move is open, off its turn. The player's own walk is the release: it spends the
@@ -694,6 +713,24 @@ type CombatServiceClient interface {
 	//     unspecified.
 	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
 	SetCombatantSide(context.Context, *connect.Request[v1.SetCombatantSideRequest]) (*connect.Response[v1.SetCombatantSideResponse], error)
+	// SetConcentrationNameSeen says whether the players read the name of what a
+	// combatant concentrates on (`Combatant.concentration_spell` and
+	// `concentration_spell_name_pt`). It is for a combatant of any kind, and holds
+	// until the combat ends, through later concentrations. With nothing chosen,
+	// the name is read when the combatant is on the party's side and its
+	// concentration holds no effect the master hid. The master and the
+	// combatant's own player read the name in any case. A readied spell is the master's and the readier's player's
+	// whatever was chosen (RN-10). Only the master may call it. It is a session
+	// event, `concentration_name_set`, that writes no line of anybody's log. The
+	// undo passes over it, as over `sunlight_set`: it goes on to the action before
+	// it, and calling this again is what changes the choice back.
+	//
+	// Errors:
+	//   - `not_found`: the combatant is not in this combat, or an id is malformed.
+	//   - `permission_denied`: the caller is a player.
+	//   - `invalid_argument`: the idempotency key is malformed.
+	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
+	SetConcentrationNameSeen(context.Context, *connect.Request[v1.SetConcentrationNameSeenRequest]) (*connect.Response[v1.SetConcentrationNameSeenResponse], error)
 	// SetCombatantMount marks an NPC or a creature as a willing mount (SRD 5.1, "Mounted Combat": a willing
 	// creature that is at least one size larger than its rider), or takes the mark off. `kind` is "controlled" (it
 	// obeys its rider), "independent" (it keeps its own turn) or "" (not a mount). A player's character is never a mount. The mark is the
@@ -810,19 +847,24 @@ type CombatServiceClient interface {
 	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
 	SetSunlight(context.Context, *connect.Request[v1.SetSunlightRequest]) (*connect.Response[v1.SetSunlightResponse], error)
 	// AddCombatants brings reinforcements into the combat: copies of NPCs, as
-	// in StartEncounter. Only the master may call it, while the combat is in
+	// in StartEncounter, and player characters that are not in it. Only the master may call it, while the combat is in
 	// SETUP or ACTIVE. Each new NPC rolls its initiative at once and takes its
 	// place in the order; during an ACTIVE combat the turn does not change: an NPC that ties with the
 	// group on turn is in its box from the group's next turn, not now.
-	// Player characters can be added only in SETUP.
+	// A player's character comes with its hit points, effects, form, concentration
+	// and creatures, and without an initiative. In an ACTIVE combat no turn is
+	// given to it until SubmitInitiative, the log gets a COMBATANT_JOINED line, and
+	// UndoLastAction takes back the roll, then the entry; it closes at the end of a
+	// turn, as for every action. Both are offered on that line (`undoable`). When
+	// nobody who can act holds the turn, the roll starts one and is not undone.
 	//
 	// Errors:
 	//   - `not_found`: a participant is not a living character of the campaign.
 	//   - `permission_denied`: the caller is a player.
-	//   - `invalid_argument`: no participants, more than 40 combatants in all,
-	//     a player character already in the combat or added during ACTIVE, or
+	//   - `invalid_argument`: no participants, more than 40 combatants in all, or
 	//     a count outside 1 to 10.
-	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
+	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED), or a player
+	//     character is already in it (CHARACTER_ALREADY_IN_FIGHT).
 	AddCombatants(context.Context, *connect.Request[v1.AddCombatantsRequest]) (*connect.Response[v1.AddCombatantsResponse], error)
 	// AddMonsters puts N monsters of one SRD creature into the combat ("Pôr no
 	// combate", MR-042, RN-29). Only the master may call it, while the combat is
@@ -862,8 +904,9 @@ type CombatServiceClient interface {
 	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED), or
 	//     the combatant is a player's and the combat is ACTIVE
 	//     (PLAYER_IN_COMBAT), or a damage the combatant attacked with, or
-	//     took, is still to roll or to apply (PENDING_DAMAGE): the master
-	//     settles it first.
+	//     took, is still to roll or to apply (PENDING_DAMAGE), unless its
+	//     target is a creature that the end of a concentration took out: the
+	//     master settles it first.
 	RemoveCombatant(context.Context, *connect.Request[v1.RemoveCombatantRequest]) (*connect.Response[v1.RemoveCombatantResponse], error)
 	// EndEncounter ends the combat, from SETUP or ACTIVE. Only the master may
 	// call it. The player characters' tokens move to the squares where they
@@ -890,7 +933,8 @@ type CombatServiceClient interface {
 	// that rolls to hit, the targets the caller sees with the distance (the squares
 	// between the centres, rounded down, 5 ft a square: RN-21), the cover each has
 	// against this combatant's attack and whether each is too far, and the
-	// damage this combatant still has to roll or that waits for the master. For
+	// damage this combatant still has to roll or that waits for the master (a
+	// character's list has that of its creatures that left the combat too). For
 	// each spell that can be cast, it lists the targets the caller sees, with the
 	// distance and whether each is too far for the spell (spell_targets), and
 	// how many attacks of the Attack action are left (Extra Attack:
@@ -1126,8 +1170,9 @@ type CombatServiceClient interface {
 	// UndoLastAction takes back the last action, one step ("Desfazer"): an
 	// attack roll, a damage roll, an applied or discarded damage, a standard or
 	// feature action, a spell cast, a reaction used or declined, a death save,
-	// the conditions or the concentration marked, or an NPC's hit point change.
-	// It restores the hit points, the vitals (spell slots, class resources,
+	// the conditions or the concentration marked, an NPC's hit point change, or
+	// the entry of a player's character into a running fight and the initiative
+	// rolled there. It restores the hit points, the vitals (spell slots, class resources,
 	// hit points), the economy, the Escudo bonus, the concentration, the death
 	// save counts, the defeated flag and the pending damage exactly as they
 	// were, and writes a compensating event: the history keeps both. The undone
@@ -1233,8 +1278,11 @@ type CombatServiceClient interface {
 	//     effect at once, in the same transaction. A pool (Sono, Leque Cromático)
 	//     is rolled by the server (roll_in_app) or typed from physical dice
 	//     (pool_sum), RN-18; it goes through the targets in ascending order of
-	//     current hit points, skips the unconscious and those at 0, and gives the
-	//     condition to each one whose hit points fit in what is left. A threshold
+	//     current hit points, skips the unconscious, those at 0 and those it does not
+	//     touch (Sono: undead, the charm immune and Fey Ancestry; Leque Cromático: who
+	//     cannot see), and leaves a lasting effect with the condition on each one whose
+	//     hit points fit in what is left (Sono: a minute, ended by damage on that
+	//     creature; Leque Cromático: until the start of the caster's next turn). A threshold
 	//     (Palavra de Poder) affects a target at or below the limit: a condition,
 	//     or death (an NPC is defeated; a player's character drops to 0 hit points
 	//     with three death save failures, and the master confirms the death with
@@ -1289,8 +1337,11 @@ type CombatServiceClient interface {
 	//
 	// The point of origin (SRD 5.1, "Areas of Effect"): a sphere or a cylinder is
 	// centered on a point within the spell's range (`origin`); a cone, a line and a
-	// cube come out of the caster, who points a direction (`direction`), and the
-	// caster's own square is not inside; a sphere or a cylinder that is itself Self
+	// cube come out of the edge of the caster's space (the middle of the side that
+	// faces the direction, or the corner on a diagonal; with a wall there, the
+	// nearest square of those sides with none), the caster points a direction
+	// (`direction`), and the caster's space is not inside; a sphere or a cylinder
+	// that is itself Self
 	// ("a 15-foot radius around you") is centered on the caster and needs neither.
 	// A location is outside the area when no unblocked straight line runs from the
 	// origin to it, and only total cover (a wall, a closed door) blocks; a spell
@@ -1927,6 +1978,12 @@ func NewCombatServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(combatServiceMethods.ByName("SetCombatantSide")),
 			connect.WithClientOptions(opts...),
 		),
+		setConcentrationNameSeen: connect.NewClient[v1.SetConcentrationNameSeenRequest, v1.SetConcentrationNameSeenResponse](
+			httpClient,
+			baseURL+CombatServiceSetConcentrationNameSeenProcedure,
+			connect.WithSchema(combatServiceMethods.ByName("SetConcentrationNameSeen")),
+			connect.WithClientOptions(opts...),
+		),
 		setCombatantMount: connect.NewClient[v1.SetCombatantMountRequest, v1.SetCombatantMountResponse](
 			httpClient,
 			baseURL+CombatServiceSetCombatantMountProcedure,
@@ -2237,6 +2294,7 @@ type combatServiceClient struct {
 	offerOpportunity         *connect.Client[v1.OfferOpportunityRequest, v1.OfferOpportunityResponse]
 	withdrawOpportunity      *connect.Client[v1.WithdrawOpportunityRequest, v1.WithdrawOpportunityResponse]
 	setCombatantSide         *connect.Client[v1.SetCombatantSideRequest, v1.SetCombatantSideResponse]
+	setConcentrationNameSeen *connect.Client[v1.SetConcentrationNameSeenRequest, v1.SetConcentrationNameSeenResponse]
 	setCombatantMount        *connect.Client[v1.SetCombatantMountRequest, v1.SetCombatantMountResponse]
 	mountCombatant           *connect.Client[v1.MountCombatantRequest, v1.MountCombatantResponse]
 	dismountCombatant        *connect.Client[v1.DismountCombatantRequest, v1.DismountCombatantResponse]
@@ -2355,6 +2413,11 @@ func (c *combatServiceClient) WithdrawOpportunity(ctx context.Context, req *conn
 // SetCombatantSide calls meurpg.play.v1.CombatService.SetCombatantSide.
 func (c *combatServiceClient) SetCombatantSide(ctx context.Context, req *connect.Request[v1.SetCombatantSideRequest]) (*connect.Response[v1.SetCombatantSideResponse], error) {
 	return c.setCombatantSide.CallUnary(ctx, req)
+}
+
+// SetConcentrationNameSeen calls meurpg.play.v1.CombatService.SetConcentrationNameSeen.
+func (c *combatServiceClient) SetConcentrationNameSeen(ctx context.Context, req *connect.Request[v1.SetConcentrationNameSeenRequest]) (*connect.Response[v1.SetConcentrationNameSeenResponse], error) {
+	return c.setConcentrationNameSeen.CallUnary(ctx, req)
 }
 
 // SetCombatantMount calls meurpg.play.v1.CombatService.SetCombatantMount.
@@ -2627,9 +2690,10 @@ type CombatServiceHandler interface {
 	// starts hidden unless the request says otherwise (question 31).
 	//
 	// Each combatant starts on the square of its character's token on the
-	// map, if it has one (snapped to a square), and unplaced otherwise: the
-	// master places it (MoveCombatant). Every NPC's initiative is rolled at
-	// once by the app, one roll for each copy (RN-19). The players roll
+	// map, if it has one (snapped to a square) and nobody is on it, and unplaced
+	// otherwise: the master places it (MoveCombatant). A creature of more than
+	// one square needs its whole space free there. Every NPC's initiative is
+	// rolled at once by the app, one roll for each copy (RN-19). The players roll
 	// theirs (SubmitInitiative).
 	//
 	// With `monsters` ("Começar este combate", MR-043), the monsters of those SRD
@@ -2693,8 +2757,8 @@ type CombatServiceHandler interface {
 	GetEncounter(context.Context, *connect.Request[v1.GetEncounterRequest]) (*connect.Response[v1.GetEncounterResponse], error)
 	// SubmitInitiative sets a combatant's initiative: a d20 plus the
 	// combatant's initiative bonus (RN-19). The combatant's player may roll
-	// for their own character, and the master for anyone. Only while the combat
-	// is in SETUP. A character that holds a Bardic Inspiration die, or a halfling whose d20 shows a 1, is asked first
+	// for their own character, and the master for anyone. While the combat is in
+	// SETUP, or ACTIVE (below). A character that holds a Bardic Inspiration die, or a halfling whose d20 shows a 1, is asked first
 	// (`held_roll_offer`).
 	//
 	// The roll is either rolled by the app (roll_in_app), or a face typed from
@@ -2704,8 +2768,14 @@ type CombatServiceHandler interface {
 	// forced binds them: with "everybody rolls in the app" a typed face is
 	// refused, and with "everybody rolls their own dice" the app's roll is
 	// (WRONG_DICE_MODE). The master may do either for anyone, and may set a
-	// value again; a player sets theirs once, so nobody rolls again until the
-	// result is good.
+	// value again while the combat is in SETUP; a player sets theirs once, so
+	// nobody rolls again until the result is good.
+	//
+	// In an ACTIVE combat it rolls the initiative of a combatant that has none (a
+	// player's character that came in, or a creature): it then acts from its place,
+	// this round if that comes after the turn that is running, otherwise the next,
+	// and with the group on turn from the next round if it has its total. A second
+	// roll is refused, the master's too.
 	//
 	// Every stream gets `encounter_changed`.
 	//
@@ -2714,10 +2784,10 @@ type CombatServiceHandler interface {
 	//     player and may not see it.
 	//   - `permission_denied`: the caller is a player and the combatant is not
 	//     their character.
-	//   - `failed_precondition`: the combat is not in SETUP (EncounterBlocked,
-	//     NOT_IN_SETUP); the player's initiative is already set
-	//     (INITIATIVE_ALREADY_SET); the master forced the other way of rolling
-	//     (WRONG_DICE_MODE).
+	//   - `failed_precondition` (EncounterBlocked): the combat is ended
+	//     (ENCOUNTER_ENDED); the initiative is already set, for a player always and
+	//     for the master in an ACTIVE combat (INITIATIVE_ALREADY_SET); the master
+	//     forced the other way of rolling (WRONG_DICE_MODE).
 	//   - `invalid_argument`: neither roll_in_app nor d20_face is set, or the
 	//     face is not 1 to 20.
 	SubmitInitiative(context.Context, *connect.Request[v1.SubmitInitiativeRequest]) (*connect.Response[v1.SubmitInitiativeResponse], error)
@@ -2876,6 +2946,15 @@ type CombatServiceHandler interface {
 	// that is a plain walk like a player's (it pays its way, spends the NPC's movement and stops for
 	// walls, creatures and squares marked "Não dá para passar"), and one past the movement left is
 	// refused (TOO_FAR) unless `forced`. Out of its turn, and for a player's character, it stays free.
+	//
+	// The master's move and placement, forced too, need room for the creature's space
+	// (Combatant.space_squares): a space past the edge of the map is SPACE_OFF_MAP; one whose walls
+	// leave no free block one size smaller is WALL_ON_SQUARE (for a creature of one square, a wall on
+	// its square); and a creature it may not share with, on a square it would hold, is
+	// SQUARE_OCCUPIED, each with EncounterBlocked.space_squares when the creature takes more than one
+	// square. Columns, squares marked "Não dá para
+	// passar" and shut doors do not keep the master out. A creature of one square dropped on creatures of one square
+	// only is not refused for them.
 	//
 	// A readied move (ReadyService.ReadyAction, kind MOVE) is released by this call while the combatant's
 	// READIED window of that move is open, off its turn. The player's own walk is the release: it spends the
@@ -3066,6 +3145,24 @@ type CombatServiceHandler interface {
 	//     unspecified.
 	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
 	SetCombatantSide(context.Context, *connect.Request[v1.SetCombatantSideRequest]) (*connect.Response[v1.SetCombatantSideResponse], error)
+	// SetConcentrationNameSeen says whether the players read the name of what a
+	// combatant concentrates on (`Combatant.concentration_spell` and
+	// `concentration_spell_name_pt`). It is for a combatant of any kind, and holds
+	// until the combat ends, through later concentrations. With nothing chosen,
+	// the name is read when the combatant is on the party's side and its
+	// concentration holds no effect the master hid. The master and the
+	// combatant's own player read the name in any case. A readied spell is the master's and the readier's player's
+	// whatever was chosen (RN-10). Only the master may call it. It is a session
+	// event, `concentration_name_set`, that writes no line of anybody's log. The
+	// undo passes over it, as over `sunlight_set`: it goes on to the action before
+	// it, and calling this again is what changes the choice back.
+	//
+	// Errors:
+	//   - `not_found`: the combatant is not in this combat, or an id is malformed.
+	//   - `permission_denied`: the caller is a player.
+	//   - `invalid_argument`: the idempotency key is malformed.
+	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
+	SetConcentrationNameSeen(context.Context, *connect.Request[v1.SetConcentrationNameSeenRequest]) (*connect.Response[v1.SetConcentrationNameSeenResponse], error)
 	// SetCombatantMount marks an NPC or a creature as a willing mount (SRD 5.1, "Mounted Combat": a willing
 	// creature that is at least one size larger than its rider), or takes the mark off. `kind` is "controlled" (it
 	// obeys its rider), "independent" (it keeps its own turn) or "" (not a mount). A player's character is never a mount. The mark is the
@@ -3182,19 +3279,24 @@ type CombatServiceHandler interface {
 	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
 	SetSunlight(context.Context, *connect.Request[v1.SetSunlightRequest]) (*connect.Response[v1.SetSunlightResponse], error)
 	// AddCombatants brings reinforcements into the combat: copies of NPCs, as
-	// in StartEncounter. Only the master may call it, while the combat is in
+	// in StartEncounter, and player characters that are not in it. Only the master may call it, while the combat is in
 	// SETUP or ACTIVE. Each new NPC rolls its initiative at once and takes its
 	// place in the order; during an ACTIVE combat the turn does not change: an NPC that ties with the
 	// group on turn is in its box from the group's next turn, not now.
-	// Player characters can be added only in SETUP.
+	// A player's character comes with its hit points, effects, form, concentration
+	// and creatures, and without an initiative. In an ACTIVE combat no turn is
+	// given to it until SubmitInitiative, the log gets a COMBATANT_JOINED line, and
+	// UndoLastAction takes back the roll, then the entry; it closes at the end of a
+	// turn, as for every action. Both are offered on that line (`undoable`). When
+	// nobody who can act holds the turn, the roll starts one and is not undone.
 	//
 	// Errors:
 	//   - `not_found`: a participant is not a living character of the campaign.
 	//   - `permission_denied`: the caller is a player.
-	//   - `invalid_argument`: no participants, more than 40 combatants in all,
-	//     a player character already in the combat or added during ACTIVE, or
+	//   - `invalid_argument`: no participants, more than 40 combatants in all, or
 	//     a count outside 1 to 10.
-	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED).
+	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED), or a player
+	//     character is already in it (CHARACTER_ALREADY_IN_FIGHT).
 	AddCombatants(context.Context, *connect.Request[v1.AddCombatantsRequest]) (*connect.Response[v1.AddCombatantsResponse], error)
 	// AddMonsters puts N monsters of one SRD creature into the combat ("Pôr no
 	// combate", MR-042, RN-29). Only the master may call it, while the combat is
@@ -3234,8 +3336,9 @@ type CombatServiceHandler interface {
 	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED), or
 	//     the combatant is a player's and the combat is ACTIVE
 	//     (PLAYER_IN_COMBAT), or a damage the combatant attacked with, or
-	//     took, is still to roll or to apply (PENDING_DAMAGE): the master
-	//     settles it first.
+	//     took, is still to roll or to apply (PENDING_DAMAGE), unless its
+	//     target is a creature that the end of a concentration took out: the
+	//     master settles it first.
 	RemoveCombatant(context.Context, *connect.Request[v1.RemoveCombatantRequest]) (*connect.Response[v1.RemoveCombatantResponse], error)
 	// EndEncounter ends the combat, from SETUP or ACTIVE. Only the master may
 	// call it. The player characters' tokens move to the squares where they
@@ -3262,7 +3365,8 @@ type CombatServiceHandler interface {
 	// that rolls to hit, the targets the caller sees with the distance (the squares
 	// between the centres, rounded down, 5 ft a square: RN-21), the cover each has
 	// against this combatant's attack and whether each is too far, and the
-	// damage this combatant still has to roll or that waits for the master. For
+	// damage this combatant still has to roll or that waits for the master (a
+	// character's list has that of its creatures that left the combat too). For
 	// each spell that can be cast, it lists the targets the caller sees, with the
 	// distance and whether each is too far for the spell (spell_targets), and
 	// how many attacks of the Attack action are left (Extra Attack:
@@ -3498,8 +3602,9 @@ type CombatServiceHandler interface {
 	// UndoLastAction takes back the last action, one step ("Desfazer"): an
 	// attack roll, a damage roll, an applied or discarded damage, a standard or
 	// feature action, a spell cast, a reaction used or declined, a death save,
-	// the conditions or the concentration marked, or an NPC's hit point change.
-	// It restores the hit points, the vitals (spell slots, class resources,
+	// the conditions or the concentration marked, an NPC's hit point change, or
+	// the entry of a player's character into a running fight and the initiative
+	// rolled there. It restores the hit points, the vitals (spell slots, class resources,
 	// hit points), the economy, the Escudo bonus, the concentration, the death
 	// save counts, the defeated flag and the pending damage exactly as they
 	// were, and writes a compensating event: the history keeps both. The undone
@@ -3605,8 +3710,11 @@ type CombatServiceHandler interface {
 	//     effect at once, in the same transaction. A pool (Sono, Leque Cromático)
 	//     is rolled by the server (roll_in_app) or typed from physical dice
 	//     (pool_sum), RN-18; it goes through the targets in ascending order of
-	//     current hit points, skips the unconscious and those at 0, and gives the
-	//     condition to each one whose hit points fit in what is left. A threshold
+	//     current hit points, skips the unconscious, those at 0 and those it does not
+	//     touch (Sono: undead, the charm immune and Fey Ancestry; Leque Cromático: who
+	//     cannot see), and leaves a lasting effect with the condition on each one whose
+	//     hit points fit in what is left (Sono: a minute, ended by damage on that
+	//     creature; Leque Cromático: until the start of the caster's next turn). A threshold
 	//     (Palavra de Poder) affects a target at or below the limit: a condition,
 	//     or death (an NPC is defeated; a player's character drops to 0 hit points
 	//     with three death save failures, and the master confirms the death with
@@ -3661,8 +3769,11 @@ type CombatServiceHandler interface {
 	//
 	// The point of origin (SRD 5.1, "Areas of Effect"): a sphere or a cylinder is
 	// centered on a point within the spell's range (`origin`); a cone, a line and a
-	// cube come out of the caster, who points a direction (`direction`), and the
-	// caster's own square is not inside; a sphere or a cylinder that is itself Self
+	// cube come out of the edge of the caster's space (the middle of the side that
+	// faces the direction, or the corner on a diagonal; with a wall there, the
+	// nearest square of those sides with none), the caster points a direction
+	// (`direction`), and the caster's space is not inside; a sphere or a cylinder
+	// that is itself Self
 	// ("a 15-foot radius around you") is centered on the caster and needs neither.
 	// A location is outside the area when no unblocked straight line runs from the
 	// origin to it, and only total cover (a wall, a closed door) blocks; a spell
@@ -4295,6 +4406,12 @@ func NewCombatServiceHandler(svc CombatServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(combatServiceMethods.ByName("SetCombatantSide")),
 		connect.WithHandlerOptions(opts...),
 	)
+	combatServiceSetConcentrationNameSeenHandler := connect.NewUnaryHandler(
+		CombatServiceSetConcentrationNameSeenProcedure,
+		svc.SetConcentrationNameSeen,
+		connect.WithSchema(combatServiceMethods.ByName("SetConcentrationNameSeen")),
+		connect.WithHandlerOptions(opts...),
+	)
 	combatServiceSetCombatantMountHandler := connect.NewUnaryHandler(
 		CombatServiceSetCombatantMountProcedure,
 		svc.SetCombatantMount,
@@ -4616,6 +4733,8 @@ func NewCombatServiceHandler(svc CombatServiceHandler, opts ...connect.HandlerOp
 			combatServiceWithdrawOpportunityHandler.ServeHTTP(w, r)
 		case CombatServiceSetCombatantSideProcedure:
 			combatServiceSetCombatantSideHandler.ServeHTTP(w, r)
+		case CombatServiceSetConcentrationNameSeenProcedure:
+			combatServiceSetConcentrationNameSeenHandler.ServeHTTP(w, r)
 		case CombatServiceSetCombatantMountProcedure:
 			combatServiceSetCombatantMountHandler.ServeHTTP(w, r)
 		case CombatServiceMountCombatantProcedure:
@@ -4775,6 +4894,10 @@ func (UnimplementedCombatServiceHandler) WithdrawOpportunity(context.Context, *c
 
 func (UnimplementedCombatServiceHandler) SetCombatantSide(context.Context, *connect.Request[v1.SetCombatantSideRequest]) (*connect.Response[v1.SetCombatantSideResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("meurpg.play.v1.CombatService.SetCombatantSide is not implemented"))
+}
+
+func (UnimplementedCombatServiceHandler) SetConcentrationNameSeen(context.Context, *connect.Request[v1.SetConcentrationNameSeenRequest]) (*connect.Response[v1.SetConcentrationNameSeenResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("meurpg.play.v1.CombatService.SetConcentrationNameSeen is not implemented"))
 }
 
 func (UnimplementedCombatServiceHandler) SetCombatantMount(context.Context, *connect.Request[v1.SetCombatantMountRequest]) (*connect.Response[v1.SetCombatantMountResponse], error) {

@@ -64,6 +64,7 @@ async function open(holders: Record<string, string> = { 'char-c': 'Mago' }) {
     usage: [],
     pact: null,
     targets: {
+      weaponBonuses: [],
       spellKey: 'spell:fire-bolt',
       targets: [
         {

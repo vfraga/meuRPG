@@ -409,6 +409,55 @@ describe('EffectSaveSheet', () => {
     });
   });
 
+  describe('an effect that gives the save a condition', () => {
+    const skipLabel = 'Vejo quem conjurou: não rolar';
+    const skippable = { skippable: true, skipByRule: true };
+    const labels = (el: HTMLElement) =>
+      Array.from(el.querySelectorAll('.stack button')).map((b) => plain(b.textContent));
+
+    it('offers to leave it unrolled under the two rolls and above the hand-over', () => {
+      const { el } = setup(save(skippable));
+      const all = labels(el);
+      expect(all).toHaveLength(4);
+      expect(all[1]).toContain('Digitar o resultado');
+      expect(all[2]).toBe(skipLabel);
+      expect(all[3]).toBe('Deixar o mestre rolar por mim');
+    });
+
+    it('sends the skip and closes the sheet', async () => {
+      api.rollEffectSave.mockResolvedValue({
+        encounter: encounter({ reactionWindows: [] } as never),
+        result: create(EffectSaveResultSchema, { skipped: true }),
+      });
+      const { fixture, el } = setup(save(skippable));
+      button(el, skipLabel).click();
+      await flush(fixture);
+      expect(api.rollEffectSave.mock.calls[0][3]).toEqual({ kind: 'skip' });
+      expect(closed).toEqual(['closed']);
+    });
+
+    it.each([
+      ['the reader may not skip', { skippable: false, skipByRule: false }],
+      ['the save fails by itself', { ...skippable, autoFail: true }],
+      ['the save was left to the master', { ...skippable, handedToMaster: true }],
+    ])('has no such button when %s', (_name, over) => {
+      const { el } = setup(save(over));
+      expect(plain(el.textContent)).not.toContain(skipLabel);
+    });
+
+    it('has no such button while a d20 waits for a question', async () => {
+      api.rollEffectSave.mockResolvedValue({
+        encounter: encounter({ reactionWindows: [save(skippable)] } as never),
+        result: undefined,
+        held: heldDie(4, 1),
+      });
+      const { fixture, el } = setup(save(skippable));
+      button(el, 'Rolar no app').click();
+      await flush(fixture);
+      expect(plain(el.textContent)).not.toContain(skipLabel);
+    });
+  });
+
   describe('the other states', () => {
     it('has no d20 for a save that fails by itself: one "Continuar" and the app answers it', async () => {
       api.rollEffectSave.mockResolvedValue({

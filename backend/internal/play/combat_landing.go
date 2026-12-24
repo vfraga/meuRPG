@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"slices"
 	"time"
 
 	"connectrpc.com/connect"
@@ -57,32 +58,58 @@ func (s *Service) settleDamage(ctx context.Context, c *combatTx, target playdb.C
 // A heal lands at once on a player's character too, up to its maximum, through
 // the vitals (a character healed from 0 gets up and its death saves reset). A
 // damage on a player's character waits for the master: nothing lands. The hit
-// says what changed, with what an undo needs.
-func (s *Service) landDamage(ctx context.Context, c *combatTx, p playdb.PendingDamage, target playdb.Combatant, amount int32) (damageHit, *playv1.CharacterVitals, error) {
+// says what changed, with what an undo needs. A damage that lands ends what ends on damage, and leaves on
+// target the conditions it has then.
+func (s *Service) landDamage(ctx context.Context, c *combatTx, p playdb.PendingDamage, target *playdb.Combatant, amount int32) (damageHit, *playv1.CharacterVitals, error) {
 	hit := damageHit{Pending: p.ID, Target: target.ID, Amount: amount, Half: p.Half}
 	switch {
 	case p.Healing:
-		healed, vit, err := s.healCombatant(ctx, c, target, amount)
+		healed, vit, err := s.healCombatant(ctx, c, *target, amount)
 		healed.Pending, healed.Half = p.ID, p.Half
 		return healed, vit, err
-	case holdsHP(target): // an NPC and a creature take a damage at once
+	case holdsHP(*target): // an NPC and a creature take a damage at once
 		dmg := combat.ApplyDamage(int(conv.OrZero(target.HpCurrent)), int(conv.OrZero(target.HpTemp)), int(amount))
 		after := hpState{HP: clamp32(dmg.HP, 0, math.MaxInt32), Temp: clamp32(dmg.TempHP, 0, math.MaxInt32), Defeated: dmg.HP == 0}
 		if err := c.q.SetCombatantHitPoints(ctx, playdb.SetCombatantHitPointsParams{ID: target.ID, HpCurrent: &after.HP, HpTemp: &after.Temp, Defeated: after.Defeated}); err != nil {
 			return hit, nil, fmt.Errorf("apply the damage: %w", err)
 		}
-		before := hpOf(target)
+		before := hpOf(*target)
 		hit.Before, hit.After, hit.Applied = &before, &after, true
-		hit.ConcentrationDC = concentrationDC(target, amount)
+		hit.ConcentrationDC = concentrationDC(*target, amount)
+		if err := s.endEffectsOnDamage(ctx, c, target, amount, conv.OrZero(p.AttackerID)); err != nil {
+			return hit, nil, err
+		}
 	}
 	return hit, nil, nil
 }
 
+// regainsNothing says an effect stops the creature from regaining hit points (Chill Touch). Every road that heals asks it; a death save reads its own states.
+func regainsNothing(ctx context.Context, q *playdb.Queries, who playdb.Combatant) (bool, error) {
+	list, of := q.ListLastingEffects, who.EncounterID
+	if who.ID == "" { // a road with the character alone: never its creatures' combatants
+		list, of = q.ListOwnCombatEffectsOfCharacter, who.CharacterID
+	}
+	rows, err := list(ctx, of)
+	if err != nil {
+		return false, fmt.Errorf("list the effects on the healed: %w", err)
+	}
+	return slices.ContainsFunc(rows, func(st playdb.CombatantState) bool {
+		return (who.ID == "" || st.CombatantID == who.ID) && combat.RegainsNoHitPoints(effectModifiers(st))
+	}), nil
+}
+
 // healCombatant heals a combatant: an NPC's hit points, up to its maximum, or a player's character's through the vitals
-// (healed from 0 it gets up and its death saves reset, RN-03). A heal of 0 changes nothing, and so does a heal of the dead. The hit says how much it
+// (healed from 0 it gets up and its death saves reset, RN-03). A heal of 0 changes nothing, and so does a heal of the dead or of one that regains nothing. The hit says how much it
 // regained, with what an undo needs; the vitals are the character's after.
 func (s *Service) healCombatant(ctx context.Context, c *combatTx, target playdb.Combatant, amount int32) (damageHit, *playv1.CharacterVitals, error) {
 	hit := damageHit{Target: target.ID, Applied: true}
+	blocked, err := regainsNothing(ctx, c.q, target)
+	if err != nil {
+		return hit, nil, err
+	}
+	if blocked {
+		amount = 0
+	}
 	if holdsHP(target) {
 		before := hpOf(target)
 		r := combat.ApplyHeal(int(before.HP), int(conv.OrZero(target.HpMax)), int(amount))

@@ -11,6 +11,7 @@ describe('LiveSessionLoader.rereadCombat: the read after a call of the page', ()
       beginRead: vi.fn(() => ({ seq: 1 })),
       applyRead: vi.fn(),
       changedSince: vi.fn(() => true),
+      readFailed: vi.fn(),
     };
     const services = { combatApi: { turn: { get } } } as unknown as LiveSessionServices;
     const state = { campaignId: () => 'camp' } as unknown as LiveSessionState;

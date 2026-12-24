@@ -214,7 +214,7 @@ export interface TargetLine {
   readonly saved: boolean;
   /** "Teste de resistência: 1d20 (12) + 2 = 14 contra CD 13", or `''`. */
   readonly roll: string;
-  /** "Ficou Amedrontado", or `''`. */
+  /** "Ficou Amedrontado", "Não teve efeito." (with the reason for the master), or `''`. */
   readonly condition: string;
 }
 
@@ -244,15 +244,30 @@ export function targetLines(
       word,
       saved,
       roll: save?.roll ? tight(`Teste de resistência: ${d20Formula(save.roll)}${dc}`) : '',
-      condition:
-        t.conditionApplied && result.conditionNamePt ? `Ficou ${result.conditionNamePt}` : '',
+      condition: conditionLine(t, result.conditionNamePt),
     };
   });
+}
+
+/** What the action's condition did to one creature: given, kept off by a ward or an immunity (the same words for both), or nothing. */
+function conditionLine(t: CreatureActionResult['targets'][number], name: string): string {
+  if (t.noEffect) {
+    return `${noEffectWords(t.noEffectReasonMaster)}.`;
+  }
+  return t.conditionApplied && name ? `Ficou ${name}` : '';
+}
+
+/** "Não teve efeito", with the reason the server sends to the master alone. A spell has words of its own. */
+export function noEffectWords(reason: string): string {
+  return reason ? `Não teve efeito. Motivo: ${reason}` : 'Não teve efeito';
 }
 
 /** The notes of a used action: the duration and the repeated save the stat block words, for the master to keep. */
 export function resultNotes(result: CreatureActionResult): string[] {
   const notes: string[] = [];
+  if (!result.targets.some((t) => t.conditionApplied)) {
+    return notes; // nobody got the condition: there is no time to count and no save to repeat
+  }
   if (result.conditionNamePt && result.durationText) {
     notes.push(`${result.conditionNamePt} por ${durationPt(result.durationText)}.`);
   }

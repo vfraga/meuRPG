@@ -4,6 +4,7 @@ import {
   ElementRef,
   Injector,
   Directive,
+  afterEveryRender,
   computed,
   effect,
   inject,
@@ -33,7 +34,7 @@ import { CreaturesClient } from '../../../core/creatures/creatures-client';
 import { EncounterStatus } from '../../../../gen/meurpg/play/v1/combat_pb';
 import { isTheatre } from '../../../core/combat/theatre';
 import { CreatureOptionsState } from '../../../core/combat/creature-options-state';
-import { CHARACTER_TAB, type MineTab, mineTabs } from '../../../core/combat/mine';
+import { CHARACTER_TAB, type MineTab, mineTabs, ownCreatures } from '../../../core/combat/mine';
 import { offersToAnswer } from '../../../core/combat/opportunity';
 import { LayersState } from '../../../core/maps/layers-state';
 import { CombatLogState } from '../../../core/combat/combat-log-state';
@@ -45,6 +46,9 @@ import { MasterAnswering } from '../../../core/combat/master-answering';
 import { CombatCalls } from '../../../core/combat/combat-calls';
 import { removalsOf, spellSavesOf } from '../../../core/combat/group-take-out';
 import { CombatReads } from './combat-reads';
+
+export const DIALOG = '[role="dialog"], [role="alertdialog"], dialog[open]';
+const TYPING = 'input, textarea, [contenteditable]:not([contenteditable="false"])';
 
 /**
  * What the combat screen is handed (its inputs and outputs), the services it builds on and the core of what it shows: the
@@ -196,6 +200,39 @@ export abstract class CombatViewStateDirective {
     const e = this.encounter();
     const own = this.own();
     return !!e && !!own && acts(e, own);
+  });
+  /** A player whose character, or a creature of theirs, has no initiative in a running fight: the roll card is drawn. */
+  protected readonly lateRoll = computed(() => {
+    const e = this.encounter();
+    const own = this.own();
+    if (this.isMaster() || !own || e?.status !== EncounterStatus.ACTIVE) {
+      return false;
+    }
+    return [own, ...ownCreatures(e)].some((c) => c.initiative === undefined);
+  });
+  /** The character's own card is among them. */
+  private readonly lateCard = computed(
+    () => this.lateRoll() && this.own()?.initiative === undefined,
+  );
+  /** The card arrived and its title has not been drawn yet. */
+  private focusOwed = false;
+  protected readonly arrival = effect(() => {
+    this.focusOwed = this.lateCard();
+  });
+  /** The focus goes to the card's title once, when it is first drawn, as it goes to the hero when a turn arrives. A dialog
+   * open or a field being typed in keeps the focus, and it is not taken later. */
+  protected readonly focusLateCard = afterEveryRender(() => {
+    if (!this.focusOwed) {
+      return;
+    }
+    const title = this.host.nativeElement.querySelector<HTMLElement>('#roll-title');
+    if (!title) {
+      return;
+    }
+    this.focusOwed = false;
+    if (!document.querySelector(DIALOG) && !document.activeElement?.matches(TYPING)) {
+      title.focus();
+    }
   });
   /** The tabs of the turn bar: the character, then each group of creatures (a casting's, in a joint turn, or one alone). */
   protected readonly tabs = computed<readonly MineTab[]>(() => {

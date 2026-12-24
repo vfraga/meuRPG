@@ -184,7 +184,7 @@ describe('NpcCard: the idempotency key follows the target', () => {
     } as unknown as CombatState);
     const open = {
       ...(opts(['t1']) as object),
-      pendingDamages: [{ id: 'p1', status: PendingDamageStatus.AWAITING_ROLL }],
+      pendingDamages: [{ id: 'p1', attackerId: 'npc', status: PendingDamageStatus.AWAITING_ROLL }],
     } as never;
     fixture.componentRef.setInput('options', open);
     fixture.detectChanges();
@@ -203,6 +203,42 @@ describe('NpcCard: the idempotency key follows the target', () => {
     await card.rollApp();
     expect(rollAttack).toHaveBeenCalledTimes(1);
     expect((fixture.nativeElement as HTMLElement).querySelector('#roll-why')).toBeNull();
+  });
+
+  it('names the healing that holds the next attack when only a healing is open', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: CombatClient, useValue: fakeCombatClient({}) }],
+    });
+    const fixture = TestBed.createComponent(NpcCard);
+    fixture.componentRef.setInput('campaignId', 'c');
+    fixture.componentRef.setInput(
+      'encounter',
+      encounter({ combatants: [combatant({ id: 'npc', label: 'Goblin' })] }),
+    );
+    fixture.componentRef.setInput('subject', combatant({ id: 'npc', label: 'Goblin' }));
+    fixture.componentRef.setInput('state', {
+      apply: vi.fn(),
+      removals: () => [],
+      saves: () => [],
+    } as unknown as CombatState);
+    const healing = {
+      id: 'h1',
+      attackerId: 'npc',
+      status: PendingDamageStatus.AWAITING_ROLL,
+      healing: true,
+    };
+    const why = async (pendingDamages: object[]) => {
+      fixture.componentRef.setInput('options', { ...(opts(['t1']) as object), pendingDamages });
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return (fixture.nativeElement as HTMLElement).querySelector('#roll-why')?.textContent?.trim();
+    };
+    expect(await why([healing])).toContain('Role a cura anterior antes de rolar outro ataque.');
+    expect(await why([healing, { ...healing, id: 'p2', healing: false }])).toContain(
+      'Role ou aplique o dano do ataque anterior antes de rolar outro.',
+    );
   });
 
   it('rolls the next attack while the options list the applied damage a take-out could undo', async () => {
@@ -848,5 +884,82 @@ describe('NpcCard: a roll out of the rules', () => {
     await roll();
     expect(rollAttack).toHaveBeenCalledTimes(3);
     expect(rollAttack.mock.lastCall?.at(-1)).toEqual({ confirmedRules: [MasterRule.ACTION_USED] });
+  });
+});
+
+describe('NpcCard: an NPC squeezed (#973)', () => {
+  it('shows "Espremido" on the card', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: CombatClient, useValue: {} }] });
+    const fixture = TestBed.createComponent(NpcCard);
+    const ogre = combatant({
+      id: 'o',
+      label: 'Ogro',
+      effectLabels: [{ effectId: 'squeezed', textPt: 'Espremido' }] as never,
+    });
+    fixture.componentRef.setInput('campaignId', 'c');
+    fixture.componentRef.setInput('encounter', encounter({ combatants: [ogre] }));
+    fixture.componentRef.setInput('subject', ogre);
+    fixture.componentRef.setInput('state', {
+      apply: vi.fn(),
+      removals: () => [],
+      saves: () => [],
+      encounter: () => encounter({ combatants: [ogre] }),
+    } as unknown as CombatState);
+    fixture.detectChanges();
+    const states = (fixture.nativeElement as HTMLElement).querySelector('.card__states')!;
+    expect(states.querySelector('mat-icon')?.textContent).toBe('compress');
+  });
+
+  it('keeps the arrows\' ligature out of the closed "Alvo" field with a squeezed target', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: CombatClient, useValue: fakeCombatClient({}) }],
+    });
+    const fixture = TestBed.createComponent(NpcCard);
+    const wight = combatant({ id: 'npc', label: 'Wight', side: CombatantSide.ENEMY });
+    const toren = combatant({
+      id: 'toren',
+      label: 'Toren',
+      side: CombatantSide.PARTY,
+      effectLabels: [{ effectId: 'squeezed', textPt: 'Espremido' }] as never,
+    });
+    fixture.componentRef.setInput('campaignId', 'c');
+    fixture.componentRef.setInput('encounter', encounter({ combatants: [wight, toren] }));
+    fixture.componentRef.setInput('subject', wight);
+    fixture.componentRef.setInput('state', {
+      apply: vi.fn(),
+      removals: () => [],
+      saves: () => [],
+    } as unknown as CombatState);
+    fixture.componentRef.setInput('options', {
+      options: {
+        attacks: [
+          {
+            attack: {
+              key: 'a1',
+              saveDc: 0,
+              attackBonus: 4,
+              namePt: 'Garra',
+              damage: '1d6',
+              damageTypePt: 'cortante',
+              rangeFt: 5,
+              longRangeFt: 0,
+            },
+          },
+        ],
+      },
+      attackTargets: [{ attackKey: 'a1', targets: [{ combatantId: 'toren', label: 'Toren' }] }],
+      pendingDamages: [],
+    });
+    await settle(fixture);
+    const root = fixture.nativeElement as HTMLElement;
+    const closed = () =>
+      root.querySelector('.aim .mat-mdc-select-value')?.textContent?.replace(/\s+/g, ' ').trim();
+    expect(closed()).toBe('Toren Espremido');
+    root.querySelector<HTMLElement>('.aim .mat-mdc-select-trigger')!.click();
+    await settle(fixture);
+    expect(document.querySelector('mat-option mat-icon')?.textContent).toBe('compress');
+    expect(closed()).toBe('Toren Espremido');
   });
 });

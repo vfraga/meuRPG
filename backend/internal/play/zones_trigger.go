@@ -162,7 +162,7 @@ func (s *Service) resolveCatch(ctx context.Context, c *combatTx, cs []playdb.Com
 	}
 	writeZoneCaught(c, k, owner, hit, dealt)
 	if dealt.landed {
-		return s.afterDamage(ctx, c, k.who, damageLanded{key: k.z.row.SpellKey, pending: dealt.pending, hit: dealt.hit})
+		return s.afterDamage(ctx, c, k.who, damageLanded{dealer: owner.ID, key: k.z.row.SpellKey, pending: dealt.pending, hit: dealt.hit})
 	}
 	return nil
 }
@@ -244,7 +244,7 @@ func (s *Service) dealZoneDamage(ctx context.Context, c *combatTx, k zoneCatch, 
 			return zoneDamageDealt{}, err
 		}
 	}
-	hit, _, err := s.landDamage(ctx, c, p, k.who, amount)
+	hit, _, err := s.landDamage(ctx, c, p, &k.who, amount)
 	if err != nil {
 		return zoneDamageDealt{}, err
 	}
@@ -430,7 +430,7 @@ func carrierOf(cs []playdb.Combatant, who playdb.Combatant) playdb.Combatant {
 	return who
 }
 
-// spikeCatch hurts a creature for each square it crossed in a Spike Growth.
+// spikeCatch hurts a creature for each step on which it had a square in a Spike Growth.
 // Nobody is spared, and the same creature is hurt again on every move.
 // A flier is not: it moves over the ground, as the ground's difficult terrain costs it nothing.
 func (s *Service) spikeCatch(ctx context.Context, c *combatTx, z *zone, st zoneStep) error {

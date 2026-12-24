@@ -9,8 +9,6 @@ import (
 	"slices"
 	"time"
 
-	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
-
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -20,13 +18,18 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/db"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/cutting"
+	"github.com/PuraFome/meuRPG/backend/internal/play/latejoin"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
+	"github.com/PuraFome/meuRPG/backend/internal/play/mirror"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/space"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
 
 // Who sees what in a combat (RN-10, RN-20). The master sees everything. A
@@ -79,6 +82,12 @@ func (v combatViewer) saveDCFor(roller playdb.Combatant) bool {
 	return v.master || (v.showSaveDC && v.owns(roller))
 }
 
+// readsEffectDC says whether the reader may read the DC of an effect's save: the master, the caster's own player, and whom
+// saveDCFor tells it to.
+func (v combatViewer) readsEffectDC(caster playdb.Combatant, casterKnown bool, reactor *playdb.Combatant) bool {
+	return v.master || (casterKnown && v.owns(caster)) || (reactor != nil && v.saveDCFor(*reactor))
+}
+
 // deathHiddenFrom says whether the table hides this character's death saves
 // from the viewer: the successes, the failures, each roll and every
 // intermediate step. Its owner and the master always see them.
@@ -109,7 +118,8 @@ func (v combatViewer) hidesSource(states map[string][]playdb.CombatantState, cs 
 		conds = append(conds, hiddenConditionsOf(states, c)...)
 		unread = unread || hasUnreadEffect(states, c, v)
 	}
-	return advantage.HideFor(conds, unread)
+	// The roller comes first and the target last; a creature alone is both.
+	return advantage.Veiling(advantage.HideFor(conds, unread), space.VeiledFor(cs[0].SpaceOff, cs[0].MountedOnID, v.unseen), space.VeiledFor(cs[len(cs)-1].SpaceOff, cs[len(cs)-1].MountedOnID, v.unseen))
 }
 
 // hiddenFrom is deathHiddenFrom for an event that was stamped when it was written:
@@ -134,24 +144,30 @@ func (v combatViewer) answersForPlayer() bool { return v.master && !v.mayGoPast(
 // readsRulesOf says whether the viewer reads the rules the combatant broke in an action: the master, and its own player.
 func (v combatViewer) readsRulesOf(breaker playdb.Combatant) bool { return v.master || v.owns(breaker) }
 
+// readsEveryConcentrationOf says the viewer reads whatever the combatant concentrates on, and its name: the master, and its
+// own player.
+func (v combatViewer) readsEveryConcentrationOf(c playdb.Combatant) bool {
+	return v.master || v.owns(c)
+}
+
 // seesAt says whether the viewer sees the combatant standing on the square, as it
 // stood there at some moment (an opportunity offer's square, a move's old one): a
-// combatant they see now, or an NPC whose square they see, whatever it is now.
-func (v combatViewer) seesAt(c playdb.Combatant, sq grid.Square) bool {
+// combatant they see now, or an NPC of which they see a square it held there, on ground.
+func (v combatViewer) seesAt(ground grid.Terrain, c playdb.Combatant, sq grid.Square) bool {
 	if v.sees(c) {
 		return true
 	}
-	return !c.Hidden && v.sight != nil && c.Kind == kindNPC && v.sight.sight.Sees(v.userID, sq)
+	return !c.Hidden && v.sight != nil && c.Kind == kindNPC && v.sight.seesAny(v.userID, space.SquaresAt(ground, spreadOf(nil, c, false), sq))
 }
 
 // seesAtOffer is seesAt for the square an opportunity offer was made at. An offer
 // the master made by hand has no square: nobody
 // stood anywhere, so the viewer sees the mover only if they see it now.
-func (v combatViewer) seesAtOffer(c playdb.Combatant, o playdb.OpportunityOffer) bool {
+func (v combatViewer) seesAtOffer(ground grid.Terrain, c playdb.Combatant, o playdb.OpportunityOffer) bool {
 	if o.LeftCol == nil || o.LeftRow == nil {
 		return v.sees(c)
 	}
-	return v.seesAt(c, grid.Square{Col: int(*o.LeftCol), Row: int(*o.LeftRow)})
+	return v.seesAt(ground, c, grid.Square{Col: int(*o.LeftCol), Row: int(*o.LeftRow)})
 }
 
 func viewerOf(m authz.Membership) combatViewer {
@@ -161,8 +177,33 @@ func viewerOf(m authz.Membership) combatViewer {
 // readsInstantDeath says the viewer reads from which amount a pending damage kills: the master alone.
 func (v combatViewer) readsInstantDeath() bool { return v.master }
 
+// listsDamageOf says the viewer's open damages of the combatant's turn hold one of the attacker's: the master every one,
+// a player the combatant's own and those of its creatures that left the fight.
+func (v combatViewer) listsDamageOf(attacker, who playdb.Combatant) bool {
+	return v.master || attacker.ID == who.ID || ownsGone(who, attacker)
+}
+
+// missesGone says c left the fight and is not on the caller's page: only its player and the master still settle what it did.
+func (v combatViewer) missesGone(c playdb.Combatant) bool {
+	return c.Dismissed && !v.master && !v.owns(c)
+}
+
+// mayRollFor refuses who may not roll the damage of the attacker.
+func (v combatViewer) mayRollFor(attacker playdb.Combatant) error {
+	if attacker.ID == "" || !v.sees(attacker) || v.missesGone(attacker) {
+		return errCombatantNotFound()
+	}
+	return v.mayAct(attacker)
+}
+
 // readsKnownWalls says the viewer reads the walls the player knows of; the master judges, and reads none.
 func (v combatViewer) readsKnownWalls() bool { return !v.master }
+
+// readsSenses says the viewer reads who perceives whom by which sense: the master alone (RN-10, RN-20).
+func (v combatViewer) readsSenses() bool { return v.master }
+
+// picksAnyWeapon says the viewer may cast on the weapon of any creature, an NPC's too (RN-20).
+func (v combatViewer) picksAnyWeapon() bool { return v.master }
 
 // sees says whether the viewer sees the combatant.
 func (v combatViewer) sees(c playdb.Combatant) bool {
@@ -176,11 +217,17 @@ func (v combatViewer) readsHitPointsOf(c playdb.Combatant) bool {
 	return v.master || v.owns(c)
 }
 
+// readsRoomRefused says the viewer is told the size of the space a refused move had no room for: the master alone.
+func (v combatViewer) readsRoomRefused() bool { return v.master }
+
 // answersQuietWindows says the viewer reads and answers a window that holds nothing: the master alone.
 func (v combatViewer) answersQuietWindows() bool { return v.master }
 
 // readsFailureCause says the viewer reads why a cast failed: the master alone.
 func (v combatViewer) readsFailureCause() bool { return v.master }
+
+// readsZoneLaid says the viewer reads on the line of a cast that it laid a zone: the master alone.
+func (v combatViewer) readsZoneLaid() bool { return v.master }
 
 // seesAtAction says the viewer reads a creature of an action as it was when the action was made: the master all of
 // them, a player one they see that the master had not hidden then. A combatant with no ID is one that is gone.
@@ -193,6 +240,15 @@ func (v combatViewer) seesAtAction(c playdb.Combatant, hiddenAtAction bool) bool
 // player's character is "mine" (Combatant.mine); controlled_by_me is this.
 func (v combatViewer) owns(c playdb.Combatant) bool {
 	return !v.master && c.UserID != nil && v.userID != "" && *c.UserID == v.userID
+}
+
+// noEffectReason is why a spell or a creature's action did nothing to the target, as the viewer may read it: the
+// master always, the target's own player when own says so (Fey Ancestry), "" for everybody else.
+func (v combatViewer) noEffectReason(why string, own bool, target playdb.Combatant) string {
+	if v.master || (own && v.owns(target)) {
+		return why
+	}
+	return ""
 }
 
 // mayJumpPastLimit says the caller is not held to the creature's jump limits.
@@ -218,8 +274,8 @@ type encounterData struct {
 	// allHolds are the rolls of every kind held in the combat that wait for an answer, for the question each
 	// combatant carries (Combatant.held_roll_offer).
 	allHolds []heldRoll
-	// setupOffers are the questions of the initiatives that wait in SETUP, by the character that rolls: that roll is
-	// the character's, not the combatant's, since the die it may use is still the character's own.
+	// setupOffers are the questions of the initiatives that wait (at the setup, or of one that came into a running
+	// fight), by the character that rolls: their hold names no combatant.
 	setupOffers map[string]heldOffer
 	riders      []playdb.HitRider
 	// zones are the areas spells keep on the map.
@@ -228,6 +284,8 @@ type encounterData struct {
 	readied []playdb.ReadiedAction
 	// openWindows are the open reaction windows, read before the rows that say what became of them (readied above).
 	openWindows []playdb.ReactionWindow
+	// marks are what the initiatives rolled in the running fight left about the first turns.
+	marks map[string]latejoin.Mark
 }
 
 // loadEncounter reads a combat's combatants, in turn order.
@@ -275,22 +333,26 @@ func loadEncounter(ctx context.Context, q *playdb.Queries, enc playdb.Encounter,
 	if err != nil {
 		return nil, fmt.Errorf("list the readied actions: %w", err)
 	}
-	cs = withSilenceDeaf(cs, zones)
-	return &encounterData{enc: enc, cs: cs, states: states, requests: requests, holds: holds, allHolds: allHolds, setupOffers: setupOffers, riders: riders, zones: zones, readied: readied, openWindows: open}, nil
+	marks, err := firstTurnMarks(ctx, q, enc, cs)
+	if err != nil {
+		return nil, err
+	}
+	cs = withSilenceDeaf(boardOf(enc), cs, zones)
+	return &encounterData{marks: marks, enc: enc, cs: cs, states: states, requests: requests, holds: holds, allHolds: allHolds, setupOffers: setupOffers, riders: riders, zones: zones, readied: readied, openWindows: open}, nil
 }
 
-// openInitiatives are the questions of the initiatives of a combat in SETUP that wait for an answer, by character: the
-// die they ask about is the character's, kept out of the combat until it begins.
+// openInitiatives are the questions of the initiatives that wait for an answer, by character: at the setup, and in a
+// running fight for a character that came in and has none.
 func openInitiatives(ctx context.Context, q *playdb.Queries, enc playdb.Encounter, cs []playdb.Combatant) (map[string]heldOffer, error) {
-	if enc.Status != statusSetup {
+	if enc.Status == statusEnded {
 		return nil, nil
 	}
 	var out map[string]heldOffer
 	for _, c := range cs {
-		if c.Kind != kindPlayer || !backedByCharacter(c) {
+		if c.Kind != kindPlayer || !backedByCharacter(c) || enc.Status == statusActive && c.Initiative != nil {
 			continue
 		}
-		asked, found, err := openInitiativeOf(ctx, q, c.CharacterID)
+		asked, found, err := openInitiativeOf(ctx, q, inCombat{enc: enc, cs: cs, who: c})
 		if err != nil {
 			return nil, err
 		}
@@ -305,8 +367,9 @@ func openInitiatives(ctx context.Context, q *playdb.Queries, enc playdb.Encounte
 }
 
 // openInitiativeOf is the question of the initiative of a character that waits, if any and if there is still something to
-// ask: Lucky's 1, or a die the character still holds.
-func openInitiativeOf(ctx context.Context, q *playdb.Queries, characterID string) (heldOffer, bool, error) {
+// ask: Lucky's 1, or a die the character still holds (on its combatant, or out of the combat).
+func openInitiativeOf(ctx context.Context, q *playdb.Queries, in inCombat) (heldOffer, bool, error) {
+	characterID := in.who.CharacterID
 	holds, err := newHeldStores(q).openOf(ctx, heldRoller{CharacterID: characterID})
 	if err != nil {
 		return heldOffer{}, false, err
@@ -320,6 +383,9 @@ func openInitiativeOf(ctx context.Context, q *playdb.Queries, characterID string
 			return heldOffer{}, false, fmt.Errorf("find the die of the character: %w", err)
 		}
 		st := rollerState{Die: heldDie{Sides: row.Sides, Source: row.SourceCharacterID}, Holds: err == nil}
+		if die, holds := dieIn(in); holds {
+			st = rollerState{Die: die, Holds: true}
+		}
 		if asked := askedBy(h, st); asked.Asks == askLucky || st.Holds {
 			return asked, true, nil
 		}
@@ -375,23 +441,43 @@ type turnView struct {
 //   - A group of NPCs alone is the master's: the player gets the members they
 //     see so the app can say "Vez dos Goblins", but no member is made the
 //     current one when there are two or more, and no flags.
+//   - The turn of a creature the player does not see lasts, for that player,
+//     until the saving throws that hold it are answered (saveMakers). A save
+//     that holds nothing, as the one a player's damage asks of a creature they
+//     do not see, may still be open when the turn passes.
 func (d *encounterData) turnFor(v combatViewer) turnView {
 	if d.enc.Status != statusActive {
 		return turnView{}
 	}
 	members := turnMembers(d.cs)
+	if !v.master {
+		return playerTurn(v, members, d.saveMakers())
+	}
 	first, someone := firstActing(members)
 	if !someone {
 		return turnView{}
 	}
-	if v.master {
-		return turnView{currentID: first.ID, groupIDs: idsOf(members), flags: true}
-	}
-	return playerTurn(v, members)
+	return turnView{currentID: first.ID, groupIDs: idsOf(members), flags: true}
 }
 
-// playerTurn is the turn a player is told, from the members of the group on turn.
-func playerTurn(v combatViewer, members []playdb.Combatant) turnView {
+// saveMakers are who makes each saving throw of an effect or of a concentration that holds the combat.
+func (d *encounterData) saveMakers() []playdb.Combatant {
+	var out []playdb.Combatant
+	for _, w := range holding(d.openWindows) {
+		if kind := reaction.Kind(w.Kind); kind != reaction.EffectSave && kind != reaction.Concentration {
+			continue
+		}
+		if i := slices.IndexFunc(d.cs, func(c playdb.Combatant) bool { return c.ID == conv.OrZero(w.ReactorID) }); i >= 0 {
+			out = append(out, d.cs[i])
+		}
+	}
+	return out
+}
+
+// playerTurn is the turn a player is told, from the members of the group on turn and who makes the
+// saving throws that wait. With nobody acting, the turn goes on only while there are such throws and
+// the player sees none of who makes them: it is then the master's.
+func playerTurn(v combatViewer, members, saving []playdb.Combatant) turnView {
 	var seen []playdb.Combatant
 	for _, c := range members {
 		if v.sees(c) {
@@ -401,6 +487,9 @@ func playerTurn(v combatViewer, members []playdb.Combatant) turnView {
 	hasPlayer := slices.ContainsFunc(members, inParty) // a player's character or its creature: a player plays it
 	first, visibleActs := firstActing(seen)
 	if !visibleActs {
+		if _, acts := firstActing(members); !acts && (len(saving) == 0 || slices.ContainsFunc(saving, v.sees)) {
+			return turnView{}
+		}
 		return turnView{masterTurn: true, groupIDs: idsOf(seen), flags: hasPlayer} // only hidden members act
 	}
 	if !hasPlayer && len(seen) > 1 {
@@ -487,7 +576,7 @@ func (d *encounterData) viewOn(v combatViewer, vitals map[string]*playv1.Charact
 		byCombatant: statesOf(d.states),
 		// Players in the same joint turn read each other's economy: they act
 		// together and say what each still has. A player outside the group does not.
-		sun:    sunlightFrom(d.enc, d.zones),
+		sun:    sunlightFrom(d.enc, d.zones, d.cs),
 		shared: !v.master && slices.ContainsFunc(d.cs, func(c playdb.Combatant) bool { return v.owns(c) && inTurn(d.enc, c) }),
 	}
 	for _, c := range d.cs {
@@ -550,7 +639,7 @@ func (r combatantReader) read(c playdb.Combatant) *playv1.Combatant {
 	if c.Kind == kindPlayer { // a creature's character_id is its owner's: never the owner's vitals
 		vit = r.vitals[c.CharacterID]
 	}
-	p := combatantToProto(c, v, r.ties[c.ID], vit, r.armorClass[sheetKey(c)], r.npcs[sheetKey(c)].portrait, actsNow(e, c), r.names, r.standing[c.ID])
+	p := combatantToProto(c, d.states, v, r.ties[c.ID], vit, r.armorClass[sheetKey(c)], r.npcs[sheetKey(c)].portrait, actsNow(e, c), r.names, r.standing[c.ID])
 	mountFor(p, c, d.cs, v)
 	if v.master {
 		r.masterView(p, c)
@@ -571,6 +660,7 @@ func (r combatantReader) read(c playdb.Combatant) *playv1.Combatant {
 	if v.master || v.owns(c) { // the two things that decide whether a rage ends, and the readied action (RN-10)
 		p.AttackedHostileSinceLastTurn, p.TookDamageSinceLastTurn = c.AttackedHostile, c.TookDamage
 		p.Readied = readiedView(d.readied, c, r.names)
+		p.FirstTurn = d.firstTurn(c.ID)
 	}
 	heldSpellView(p, p.GetReadied(), c)
 	return p
@@ -592,10 +682,10 @@ func (r combatantReader) masterView(p *playv1.Combatant, c playdb.Combatant) {
 // its sheet's portrait, for the master's copy only (0 and "" when unknown).
 // onTurn says it acts now: it is in the group on turn and its part has not
 // ended, in a running combat.
-func combatantToProto(c playdb.Combatant, v combatViewer, tieUnresolved bool, vitals *playv1.CharacterVitals, armorClass int32, portrait string, onTurn bool, names func(key string) string, standing grid.Surface) *playv1.Combatant {
+func combatantToProto(c playdb.Combatant, states []playdb.CombatantState, v combatViewer, tieUnresolved bool, vitals *playv1.CharacterVitals, armorClass int32, portrait string, onTurn bool, names func(key string) string, standing grid.Surface) *playv1.Combatant {
 	controls := v.owns(c)          // the caller's player plays it: their character or its creature
 	detail := v.master || controls // the numbers of the turn: the master's and the player's
-	out := publicCombatant(c, v, controls)
+	out := publicCombatant(c, states, v, controls)
 	for _, key := range c.Conditions {
 		out.ConditionNamesPt = append(out.ConditionNamesPt, names(key))
 	}
@@ -619,7 +709,7 @@ func combatantToProto(c playdb.Combatant, v combatViewer, tieUnresolved bool, vi
 		if c.ReactionUsed { // which reaction and when: the owner's and the master's; a joint-turn partner reads reaction_used
 			out.ReactionKind, out.ReactionRound = reactionKindOf(c.ReactionKind), conv.OrZero(c.ReactionRound)
 		}
-		out.ArmorClassBonus = c.AcBonus + c.EffectAcBonus
+		out.ArmorClassBonus, out.ArmorClassMin = c.AcBonus+c.EffectAcBonus, c.EffectAcMin
 		out.ObjectInteractionUsed = c.ObjectInteractionUsed
 		out.DeathSaveDue = onTurn && deathSaveDue(c, vitals)
 	}
@@ -631,30 +721,34 @@ func combatantToProto(c playdb.Combatant, v combatViewer, tieUnresolved bool, vi
 		out.HitPointsMaxBonus = c.HpMaxBonus
 	}
 	if v.master {
-		masterFields(out, c, tieUnresolved, vitals, armorClass, portrait)
+		masterFields(out, c, states, tieUnresolved, vitals, armorClass, portrait)
 	}
 	out.State = stateWordFor(out.State, c, v, vitals)
 	return out
 }
 
 // publicCombatant is the Combatant with what every viewer who sees it reads.
-func publicCombatant(c playdb.Combatant, v combatViewer, controls bool) *playv1.Combatant {
+func publicCombatant(c playdb.Combatant, states []playdb.CombatantState, v combatViewer, controls bool) *playv1.Combatant {
 	out := &playv1.Combatant{
-		Id:                 c.ID,
-		Label:              c.Label,
-		Kind:               kindToProto[c.Kind],
-		Mine:               controls && c.Kind == kindPlayer, // only their own character is "mine"; the web finds its combatant with it
-		ControlledByMe:     controls,
-		Placed:             placed(c),
-		State:              stateOf(c),
-		Defeated:           c.Defeated,
-		DeathSuccesses:     c.DeathSuccesses,
-		DeathFailures:      c.DeathFailures,
-		Conditions:         c.Conditions,
-		ConcentrationSpell: conv.OrZero(c.ConcentrationSpell),
-		Side:               sideProto(c.Side),
-		Size:               sizeProto(c.Size),
-		CoverMark:          apiwords.CoverDegree(markKeyOf(c)),
+		Id:             c.ID,
+		Label:          c.Label,
+		Kind:           kindToProto[c.Kind],
+		Mine:           controls && c.Kind == kindPlayer, // only their own character is "mine"; the web finds its combatant with it
+		ControlledByMe: controls,
+		Placed:         placed(c),
+		State:          stateOf(c),
+		Defeated:       c.Defeated,
+		DeathSuccesses: c.DeathSuccesses,
+		DeathFailures:  c.DeathFailures,
+		Conditions:     c.Conditions,
+		Concentrating:  v.readsConcentration(c),
+		Side:           sideProto(c.Side),
+		Size:           sizeProto(c.Size),
+		SpaceSquares:   spaceSquares(c.Size),
+		CoverMark:      apiwords.CoverDegree(markKeyOf(c)),
+	}
+	if v.readsConcentrationName(c, states) {
+		out.ConcentrationSpell = conv.OrZero(c.ConcentrationSpell)
 	}
 	if v.deathHiddenFrom(c) {
 		// The table keeps the death saves to the owner and the master (RN-24): the
@@ -694,25 +788,6 @@ func characterFormsFor(out *playv1.Combatant, c playdb.Combatant, vitals *playv1
 	}
 	if fs := vitals.GetFamiliarSight(); fs != nil && c.Kind == kindPlayer && detail {
 		out.FamiliarSightCreatureId = fs.GetCreatureId()
-	}
-}
-
-// masterFields are what only the master reads of a combatant.
-func masterFields(out *playv1.Combatant, c playdb.Combatant, tieUnresolved bool, vitals *playv1.CharacterVitals, armorClass int32, portrait string) {
-	out.Hidden = c.Hidden
-	out.TieUnresolved = tieUnresolved
-	if armorClass > 0 {
-		out.ArmorClass = new(armorClass)
-	}
-	out.HitPointsCurrent, out.HitPointsMax, out.HitPointsTemporary = c.HpCurrent, c.HpMax, c.HpTemp
-	out.HitPointsMaxBonus = c.HpMaxBonus
-	out.XpValue = c.XpValue // an NPC's, the master's alone (RN-20); 0 for a player's character
-	out.PortraitUrl = portrait
-	if vitals != nil {
-		out.HitPointsCurrent = new(vitals.GetHitPointsCurrent())
-		out.HitPointsMax = new(vitals.GetHitPointsMax())
-		out.HitPointsTemporary = new(vitals.GetHitPointsTemporary())
-		out.HitPointsMaxBonus = vitals.GetHitPointsMaxBonus()
 	}
 }
 
@@ -905,7 +980,7 @@ func (s *Service) armorClasses(ctx context.Context, m authz.Membership, d *encou
 		if _, done := out[sheetKey(c)]; done {
 			continue
 		}
-		sheet, err := s.sheetOf(ctx, nil, m.CampaignID, c)
+		sheet, err := s.bareSheetOf(ctx, nil, m.CampaignID, c)
 		if err != nil {
 			continue
 		}
@@ -1124,5 +1199,41 @@ func (s *Service) cuttingWordsView(ctx context.Context, m authz.Membership, d *e
 		out.Combatants[i].CuttingWords = &playv1.CombatantCuttingWords{
 			Ask: cutting.AskEnum(st.CuttingAsk), Allies: st.CuttingAllies, UsesLeft: kit{who: c, vit: vitals[c.CharacterID]}.resourceLeft(resBardic),
 		}
+	}
+}
+
+// duplicatesRead is what the viewer reads of an attack's duplicates; attacked says the viewer's own creature made the attack.
+func (v combatViewer) duplicatesRead(r *mirror.Roll, attacked bool) *playv1.DuplicateRoll {
+	return r.View(v.master, v.userID, v.master || attacked)
+}
+
+// readsDuplicates says the viewer reads this duplicates' roll (mirror.Roll.Reads).
+func (v combatViewer) readsDuplicates(r *mirror.Roll) bool { return v.duplicatesRead(r, false) != nil }
+
+// readsKeptOff says whether the viewer reads that a condition was kept off the target ("Não teve efeito."): whoever would
+// read the condition had it been given, and nothing of a target they do not see (RN-10, RN-39).
+func (v combatViewer) readsKeptOff(condition string, target playdb.Combatant) bool {
+	return v.readsHitPointsOf(target) || (v.sees(target) && len(withoutOwnerOnly([]string{condition})) > 0)
+}
+
+// masterFields are what only the master reads of a combatant.
+func masterFields(out *playv1.Combatant, c playdb.Combatant, states []playdb.CombatantState, tieUnresolved bool, vitals *playv1.CharacterVitals, armorClass int32, portrait string) {
+	out.Hidden = c.Hidden
+	out.TieUnresolved = tieUnresolved
+	if concentrationTold(c) { // whether the players read the name now
+		out.ConcentrationNameSeen = new(nameSeenByPlayers(c, states))
+	}
+	if armorClass > 0 {
+		out.ArmorClass = new(armorClass)
+	}
+	out.HitPointsCurrent, out.HitPointsMax, out.HitPointsTemporary = c.HpCurrent, c.HpMax, c.HpTemp
+	out.HitPointsMaxBonus = c.HpMaxBonus
+	out.XpValue = c.XpValue // an NPC's, the master's alone (RN-20); 0 for a player's character
+	out.PortraitUrl = portrait
+	if vitals != nil {
+		out.HitPointsCurrent = new(vitals.GetHitPointsCurrent())
+		out.HitPointsMax = new(vitals.GetHitPointsMax())
+		out.HitPointsTemporary = new(vitals.GetHitPointsTemporary())
+		out.HitPointsMaxBonus = vitals.GetHitPointsMaxBonus()
 	}
 }

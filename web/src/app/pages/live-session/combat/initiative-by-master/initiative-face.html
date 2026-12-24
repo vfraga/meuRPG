@@ -1,0 +1,28 @@
+<label class="row__formula row__formula--edit">
+  <span class="mr-visually-hidden">Resultado do d20 de {{ combatant().label }}</span>
+  1d20 (
+  <input
+    #field
+    class="row__field"
+    type="text"
+    inputmode="numeric"
+    maxlength="2"
+    autocomplete="off"
+    [value]="typed()"
+    [attr.aria-invalid]="invalid()"
+    [attr.aria-describedby]="invalid() ? errorId() : null"
+    (input)="onType($event)"
+    (keydown.enter)="save()"
+    (keydown.escape)="cancelled.emit()"
+  />
+  ) {{ bonus() }} = {{ total() }}
+</label>
+<span class="row__actions">
+  <button matButton type="button" class="row__cancel" (click)="cancelled.emit()">Cancelar</button>
+  <button matButton="outlined" type="button" [disabled]="face() === null || busy()" (click)="save()">
+    Salvar
+  </button>
+</span>
+@if (invalid()) {
+  <p [id]="errorId()" class="row__error" role="alert">Digite um número de 1 a 20.</p>
+}

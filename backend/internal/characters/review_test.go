@@ -488,3 +488,7 @@ func TestRN10_TheReasonReachesOnlyTheMasterAndTheOwner(t *testing.T) {
 func (*hostSpy) SettlingSight(ctx context.Context, _ string, run func(context.Context) error) error {
 	return run(ctx)
 }
+
+func (*hostSpy) SettleCombatOf(context.Context, pgx.Tx, string, string, string, time.Time, sessiontell.Tell) error {
+	return nil
+}

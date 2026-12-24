@@ -138,6 +138,26 @@ describe('ReactionSheet', () => {
   });
 
   describe('the question', () => {
+    it('says the armor class with the floor and the bonus it was opened with', async () => {
+      api.answerReaction.mockResolvedValue({
+        encounter: encounter({ reactionWindows: [] } as never),
+        result: {
+          used: true,
+          kind: ReactionKind.SHIELD,
+          nextWindowId: '',
+          result: { case: 'shield', value: { stopped: true } },
+        },
+      });
+      const { fixture, el } = setup(shield(), {
+        armorClass: 10,
+        armorClassBonus: 2,
+        armorClassMin: 19,
+      });
+      button(el, 'Conjurar Escudo Arcano').click();
+      await flush(fixture);
+      expect(plain(el.textContent)).toContain('Sua CA é 19 até o começo do seu próximo turno.');
+    });
+
     it('keeps the Escudo copy, with two buttons of one size and the safe one first in focus', () => {
       const { el } = setup();
       expect(el.querySelector('h2')?.textContent).toBe('Você foi atingido');

@@ -197,6 +197,20 @@ SELECT * FROM combatants
 WHERE encounter_id = $1
 ORDER BY order_index, created_at, id;
 
+-- name: ListSpaces :many
+-- What settling the spaces reads (combat_squeeze.go): the combatants whose space can be less than whole. A rider is
+-- listed for its mount's sake.
+SELECT id, size, grid_col, grid_row, mounted_on_id, hidden, space_off FROM combatants
+WHERE encounter_id = $1 AND NOT dismissed
+    AND (size IN ('large', 'huge', 'gargantuan') OR mounted_on_id IS NOT NULL OR space_off IS NOT NULL)
+ORDER BY id;
+
+-- name: SetCombatantSpace :exec
+-- What a combatant's space does not hold, as worked out for where it stands (play/space.Pack).
+UPDATE combatants
+SET space_off = $2
+WHERE id = $1;
+
 -- name: InsertCombatant :one
 INSERT INTO combatants (
     encounter_id, character_id, user_id, label, kind, hidden, initiative, initiative_bonus, initiative_face,
@@ -492,6 +506,13 @@ UPDATE combatants
 SET ac_bonus = $2
 WHERE id = $1;
 
+-- name: SetCombatantConcentrationNameSeen :exec
+-- The master's choice of who reads the name of its concentration, or NULL for none: the name is read when the combatant
+-- is on the party's side and its concentration holds no effect the master hid (RN-22).
+UPDATE combatants
+SET concentration_name_seen = $2
+WHERE id = $1;
+
 -- name: SetCombatantConcentration :exec
 -- The spell the combatant concentrates on, or NULL when it stops (RN-22).
 UPDATE combatants
@@ -678,6 +699,18 @@ SELECT id, seq, kind, actor_user_id, payload, created_at FROM session_events
 WHERE encounter_id = $1
 ORDER BY seq DESC
 LIMIT $2;
+
+-- name: ListLateRolls :many
+-- The initiatives rolled in a running combat that no undo took back, newest first (session_events_encounter_id_seq_idx).
+-- One that started a turn keeps only "came".
+SELECT e.payload FROM session_events e
+WHERE e.encounter_id = sqlc.arg(encounter_id) AND e.kind = 'initiative_submitted'
+  AND (e.payload->'late_roll' IS NOT NULL OR e.payload->'came' IS NOT NULL)
+  AND NOT EXISTS (
+    SELECT 1 FROM session_events u
+    WHERE u.encounter_id = sqlc.arg(encounter_id) AND u.kind = 'action_undone' AND u.payload->>'undone_id' = e.id::TEXT)
+ORDER BY e.seq DESC
+LIMIT 100;
 
 -- name: GetOfferRulesEvent :one
 -- The event of an offer by hand that went past a rule (`rules_passed`), for the attack that answers it.
@@ -1895,7 +1928,8 @@ RETURNING *;
 
 -- name: SetLastingEffectSpent :exec
 -- An effect a roll used up while its clock still runs (Zombaria Viciosa: the attack roll it gave
--- disadvantage to); NULL gives it back (the master's undo of that roll).
+-- disadvantage to; Guiding Bolt: the attack roll against its bearer it gave advantage to); NULL gives
+-- it back (the master's undo of that roll).
 UPDATE combatant_states SET spent_at = sqlc.narg(spent_at) WHERE id = $1 AND kind = 'effect';
 
 -- name: CountLastingEffectTrigger :exec
@@ -1905,9 +1939,9 @@ UPDATE combatant_states SET triggers_fired = triggers_fired + 1 WHERE id = $1;
 -- name: SetCombatantEffectState :exec
 -- What the effects leave on a combatant, worked out again (combat_effects.go): the
 -- conditions (the ones set by hand and the effects'), the ones that came from effects,
--- the armor class bonus, the speed in percent and the lethargy.
+-- the armor class bonus and floor, the speed in percent, the lethargy and the climbing.
 UPDATE combatants
-SET conditions = $2, effect_conditions = $3, effect_ac_bonus = $4, effect_speed_pct = $5, effect_no_action = $6, effect_no_move = $7, effect_speed_add_ft = $8, effect_no_reaction = $9
+SET conditions = $2, effect_conditions = $3, effect_ac_bonus = $4, effect_speed_pct = $5, effect_no_action = $6, effect_no_move = $7, effect_speed_add_ft = $8, effect_no_reaction = $9, effect_ac_min = $10, effect_climb = $11
 WHERE id = $1;
 
 -- name: SetCombatantExhaustion :exec
@@ -2041,10 +2075,19 @@ JOIN encounters e ON e.id = c.encounter_id
 WHERE c.character_id = $1 AND cs.kind = 'effect' AND e.status <> 'ended'
 ORDER BY cs.created_at, cs.id;
 
+-- name: ListOwnCombatEffectsOfCharacter :many
+-- The effects on a character's own combatants in the combats that are not ended: not those of its creatures, whose
+-- combatants carry their owner's character_id.
+SELECT cs.* FROM combatant_states cs
+JOIN combatants c ON c.id = cs.combatant_id
+JOIN encounters e ON e.id = c.encounter_id
+WHERE c.character_id = $1 AND c.kind = 'player' AND cs.kind = 'effect' AND e.status <> 'ended'
+ORDER BY cs.created_at, cs.id;
+
 -- name: ListCombatEffectsOfGroup :many
 -- The effects of one casting that a combat holds now (the cast ended while a fight ran), with
 -- the character each is on.
-SELECT cs.id, c.character_id FROM combatant_states cs
+SELECT cs.id, cs.combatant_id, cs.encounter_id, c.character_id FROM combatant_states cs
 JOIN combatants c ON c.id = cs.combatant_id
 JOIN encounters e ON e.id = cs.encounter_id
 WHERE cs.group_id = $1 AND cs.kind = 'effect' AND e.status <> 'ended'
@@ -2225,7 +2268,8 @@ UPDATE inspiration_holds SET faces = $2, counted = $3, total = $4, stroke_answer
 -- A roll held in a combat (round set) has its die on the combatant and is forgotten by the
 -- round it was held in (outsideRoll) or when the combat ends (dieToCharacters). A roll whose
 -- Lucky question, whose reroll question or whose Stroke of Luck question still waits stays: those questions need no die. A check of
--- the master's side (npc_check) waits for the bards' dice, never for the NPC's: it stays.
+-- the master's side (npc_check) waits for the bards' dice, never for the NPC's: it stays. An initiative in a running
+-- fight names no round, and its die is on the combatant.
 -- Only hold_forget.go calls it.
 WITH changed AS (
 DELETE FROM inspiration_holds h
@@ -2235,6 +2279,8 @@ WHERE h.campaign_id = $1 AND h.answer_key IS NULL AND h.round IS NULL
   AND NOT h.reroll_ask
   AND h.kind <> 'npc_check'
   AND NOT EXISTS (SELECT 1 FROM character_inspiration d WHERE d.character_id = h.character_id)
+  AND NOT (h.kind = 'initiative' AND EXISTS (SELECT 1 FROM combatants c JOIN encounters e ON e.id = c.encounter_id
+    WHERE c.character_id = h.character_id AND c.kind = 'player' AND c.inspiration_sides IS NOT NULL AND e.status = 'active'))
 RETURNING h.id, h.campaign_id, h.character_id, h.user_id, h.combatant_id, h.encounter_id, h.window_hold, h.idempotency_key, h.favor_spent, h.favor_prompt_id, h.answer_key
 )
 SELECT campaign_id, character_id, user_id, combatant_id, encounter_id, window_hold, idempotency_key, (answer_key IS NULL)::boolean AS unanswered, (favor_spent AND answer_key IS NULL)::boolean AS unsettled_favor, favor_prompt_id FROM changed ORDER BY id;
@@ -2416,3 +2462,10 @@ SELECT * FROM changed ORDER BY created_at, id;
 -- name: EncounterHasRiders :one
 -- Whether any combatant of the combat sits on a mount: the cheap check before the scans that look for a mount's rider.
 SELECT EXISTS (SELECT 1 FROM combatants WHERE encounter_id = $1 AND mounted_on_id IS NOT NULL);
+
+-- name: GetPendingDamageCaster :one
+-- The caster named by the line of a damage that a zone or an effect rolled, and that waited for the master.
+SELECT (payload->'lasting'->>'caster')::TEXT AS caster FROM session_events
+WHERE encounter_id = $1 AND payload->>'pending_id' = sqlc.arg(pending_id)::TEXT AND payload->'lasting'->>'caster' IS NOT NULL
+ORDER BY seq DESC
+LIMIT 1;

@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
@@ -132,33 +133,13 @@ func writeCreatureSpent(ctx context.Context, q *playdb.Queries, id string, spent
 	if err != nil {
 		return fmt.Errorf("encode what the creature spent: %w", err)
 	}
-	if n := jsonbTextLen(body); n > creatureSpentLimit {
+	if n := conv.JSONBTextLen(body); n > creatureSpentLimit {
 		return fmt.Errorf("%w: %d bytes", errCreatureSpentFull, n)
 	}
 	if err := q.SetCombatantCreatureSpent(ctx, playdb.SetCombatantCreatureSpentParams{ID: id, CreatureSpent: body}); err != nil {
 		return fmt.Errorf("save what the creature spent: %w", err)
 	}
 	return nil
-}
-
-// jsonbTextLen is the length of the text form of compact JSON that the database checks:
-// JSONB writes ": " and ", " where compact JSON writes ":" and ",", one byte more for
-// each one outside a string.
-func jsonbTextLen(compact []byte) int {
-	n, inString, escaped := len(compact), false, false
-	for _, b := range compact {
-		switch {
-		case escaped:
-			escaped = false
-		case inString && b == '\\':
-			escaped = true
-		case b == '"':
-			inString = !inString
-		case !inString && (b == ',' || b == ':'):
-			n++
-		}
-	}
-	return n
 }
 
 // usesLeft is what is left of an allowance of per after spent was used, never below 0.

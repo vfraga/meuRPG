@@ -104,9 +104,9 @@ func (q roundOverRoll) run(t *testing.T, spend bool) {
 	}
 }
 
-// A weapon attack made as a reaction off the character's turn, with no offer, waits for its question the same way: the master's end of turn
-// turns the round over it, and the character's next attack drops the old question and gives the Inspiration back once.
-func TestAWeaponAttacksQuestionOfAnEarlierRoundGoesWithTheNextAttack(t *testing.T) {
+// A weapon attack made as a reaction off the character's turn, with no offer and no window, cannot be made on the character's own
+// turn: its question ends when that turn comes, the Inspiration goes back once, and the next attack rolls as any other.
+func TestAFreeReactionsQuestionEndsWhenItsRollersTurnComes(t *testing.T) {
 	t.Parallel()
 	for _, q := range roundOverRolls {
 		for _, spend := range []bool{false, true} {
@@ -142,8 +142,8 @@ func (q roundOverRoll) runWeapon(t *testing.T, spend bool) {
 		t.Fatalf("the attack asked %q (Inspiration there %v), want a question with the Inspiration spent", old, f.favorHolds(t))
 	}
 	f.turnRoundTo(t, "Toren")
-	if !f.holdExists(t, old) {
-		t.Fatalf("the hold %s went with the turns: the test does not reach the next attack", old)
+	if f.holdExists(t, old) || f.rows(t) != 1 {
+		t.Fatalf("on Toren's turn the hold %s is there (%v) with %d Inspiration rows, want it gone and the one spent back", old, f.holdExists(t, old), f.rows(t))
 	}
 
 	faces := q.plain

@@ -128,6 +128,11 @@
   font-size: var(--mr-font-15);
 }
 
+// The fight the end takes with it (#1626), on its own line above the question.
+.session__fight {
+  display: block;
+}
+
 .session__end--confirm {
   --mat-button-outlined-label-text-color: var(--mr-danger-ink);
   --mat-button-outlined-outline-color: var(--mr-danger-ink);

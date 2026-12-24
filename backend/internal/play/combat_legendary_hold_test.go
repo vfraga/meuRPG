@@ -51,8 +51,11 @@ func resistFightIn(t *testing.T, a *armed, creature string, dragons ...string) (
 		})
 	}
 	e = a.begin(t, a.get(t, a.master))
+	for _, name := range dragons { // off the map first: no dragon stands where another goes
+		a.execSQL(t, `UPDATE combatants SET grid_col = NULL, grid_row = NULL WHERE id = $1`, a.id(t, name))
+	}
 	for i, name := range dragons { // one east of the wizard, the next south: a cone reaches one of them
-		a.put(t, name, [2]int32{8, 5}[i], [2]int32{5, 8}[i])
+		a.put(t, name, [2]int32{8, 4}[i], [2]int32{5, 7}[i])
 	}
 	if cur := byLabel(t, e, "Pensantus"); e.GetCurrentCombatantId() != cur.GetId() {
 		t.Fatalf("on turn = %s, want Pensantus", e.GetCurrentCombatantId())
@@ -435,9 +438,9 @@ func TestLegendaryResistance_AnAnswerWithNoUseLeftIsRefused(t *testing.T) {
 func TestLegendaryResistance_AManyTargetCastConvertsOnlyTheChosenFailures(t *testing.T) {
 	t.Parallel()
 	a, e := resistFight(t, "Draco", "Drago")
-	a.put(t, "Draco", 8, 4)
-	a.put(t, "Drago", 8, 5)
-	a.put(t, "Goblin", 8, 6)
+	a.put(t, "Draco", 7, 2)
+	a.put(t, "Drago", 7, 6)
+	a.put(t, "Goblin", 7, 5)
 	a.h.roller.queue(20, 1, 1)
 	if _, err := a.holdAt(t, "Draco", "Drago", "Goblin"); err != nil {
 		t.Fatalf("CastSpell() error = %v", err)
@@ -634,9 +637,9 @@ func TestLegendaryResistance_AWindowOfMixedSavesLastsWhileAnyHolderStays(t *test
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			a, e := resistFight(t, "Draco", "Drago")
-			a.put(t, "Draco", 8, 4)
-			a.put(t, "Drago", 8, 5)
-			a.put(t, "Goblin", 8, 6)
+			a.put(t, "Draco", 7, 2)
+			a.put(t, "Drago", 7, 6)
+			a.put(t, "Goblin", 7, 5)
 			a.h.roller.queue(1, 20, 1) // the goblin rolls first: it fails; Draco passes and Drago fails
 			if _, err := a.holdAt(t, "Draco", "Drago", "Goblin"); err != nil {
 				t.Fatalf("CastSpell() error = %v", err)

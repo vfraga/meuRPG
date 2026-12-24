@@ -173,12 +173,12 @@ func (s *Service) adjustWrite(ctx context.Context, tx pgx.Tx, h *hints, session 
 	// A combat in progress with this character shows its state ("Caído", the
 	// healing) from the vitals: its revision goes up in the same transaction, so
 	// every screen reads it again.
-	if run.touched, err = s.touchCombatOf(ctx, q, session.ID, call.charText, ownBody); err != nil {
+	if run.touched, err = s.touchOwnBody(ctx, tx, q, session.ID, call, ownBody); err != nil {
 		return err
 	}
 	if run.touched != nil {
 		run.visionMap = conv.OrZero(run.touched.MapID)
-		change := vitalsChange{call.m.UserID, call.charText, call.msg.GetEndStates(), before, adjusted}
+		change := vitalsChange{call.m.UserID, call.charText, call.msg.GetEndStates(), before, adjusted, 0}
 		if run.zonesEnded, err = s.followVitalsInCombat(ctx, tx, h, q, session, change, run.touched); err != nil {
 			return err
 		}
@@ -191,6 +191,23 @@ func (s *Service) adjustWrite(ctx context.Context, tx pgx.Tx, h *hints, session 
 	run.after = adjusted
 	s.tellAdjusted(h, call.m.CampaignID, *run)
 	return nil
+}
+
+// touchOwnBody is touchCombatOf for the master's correction, which may give the combatant its own body back: the zones
+// that follow it are then laid again, on its own size.
+func (s *Service) touchOwnBody(ctx context.Context, tx pgx.Tx, q *playdb.Queries, sessionID string, call adjustCall, ownBody *link.Character) (*playdb.Encounter, error) {
+	if ownBody == nil { // no form ended: the side of its space is what it was
+		return s.touchCombatOf(ctx, q, sessionID, call.charText, nil)
+	}
+	_, was, err := characterCombatant(ctx, q, sessionID, call.charText) // in the beast's size still
+	if err != nil {
+		return nil, err
+	}
+	touched, err := s.touchCombatOf(ctx, q, sessionID, call.charText, ownBody)
+	if err != nil || touched == nil {
+		return touched, err
+	}
+	return touched, s.relayZonesOfCharacter(ctx, q, tx, call.m.CampaignID, *touched, was)
 }
 
 // leaveBeastForm is what the master taking a druid out of its beast form (the beast's hit
@@ -212,7 +229,8 @@ func (s *Service) leaveBeastForm(ctx context.Context, tx pgx.Tx, q *playdb.Queri
 	if err != nil {
 		return nil, adjusted, fmt.Errorf("next event number: %w", err)
 	}
-	encID, round, actor, hidden, _ := s.shapeLine(ctx, q, sessionID, call.charText)
+	enc, who, _ := characterCombatant(ctx, q, sessionID, call.charText)
+	encID, round, actor, hidden, _ := shapeLine(enc, who)
 	ended, err := json.Marshal(actionEvent{OwnerCharacter: call.charText, Beast: before.GetWildShape().GetBeastKey(), Reason: endedByMaster, EncounterID: encID, Round: round, Actor: actor, Secret: hidden})
 	if err != nil {
 		return nil, adjusted, fmt.Errorf("encode the event payload: %w", err)
@@ -338,6 +356,8 @@ type vitalsChange struct {
 	actorUserID, characterID string
 	endStates                []string
 	before, after            *playv1.CharacterVitals
+	// damage is what a damage settled outside the combat's write took (a trap's); 0 for any other change.
+	damage int32
 }
 
 // followVitalsInCombat is what such a change leaves in the combat the character is in: the concentration a character at 0 hit
@@ -346,6 +366,9 @@ type vitalsChange struct {
 func (s *Service) followVitalsInCombat(ctx context.Context, tx pgx.Tx, h *hints, q *playdb.Queries, session playdb.GameSession, change vitalsChange, enc *playdb.Encounter) (zonesEnded bool, err error) {
 	c, err := s.settlingTx(ctx, combatTx{tx: tx, q: q, session: session, enc: *enc, now: s.now(), actorUserID: change.actorUserID, master: true, hints: h})
 	if err != nil {
+		return false, err
+	}
+	if err := s.wakeCharacter(ctx, c, change.characterID, change.damage); err != nil {
 		return false, err
 	}
 	if err := s.endConcentrationOfDownCharacter(ctx, c, change.characterID, change.after); err != nil {

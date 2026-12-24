@@ -7,7 +7,7 @@ import {
   StartCombatDialog,
 } from '../../../shared/start-combat/start-combat-dialog';
 
-/** The start dialog in its "add" mode (the NPCs only); it closes with the encounter, or with nothing. */
+/** The start dialog in its "add" mode (the characters out of the fight, and the NPCs); it closes with the encounter, or with nothing. */
 export function openAddCombatants(
   dialog: MatDialog,
   campaignId: string,
@@ -22,6 +22,7 @@ export function openAddCombatants(
         map: null,
         encounterId: encounter.id,
         existing: encounter.combatants.length,
+        inFight: encounter.combatants.map((c) => c.characterId).filter(Boolean),
       },
       width: phone ? '100vw' : '760px',
       maxWidth: phone ? '100vw' : 'calc(100vw - 32px)',

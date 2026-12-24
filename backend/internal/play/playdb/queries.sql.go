@@ -2249,6 +2249,8 @@ WHERE h.campaign_id = $1 AND h.answer_key IS NULL AND h.round IS NULL
   AND NOT h.reroll_ask
   AND h.kind <> 'npc_check'
   AND NOT EXISTS (SELECT 1 FROM character_inspiration d WHERE d.character_id = h.character_id)
+  AND NOT (h.kind = 'initiative' AND EXISTS (SELECT 1 FROM combatants c JOIN encounters e ON e.id = c.encounter_id
+    WHERE c.character_id = h.character_id AND c.kind = 'player' AND c.inspiration_sides IS NOT NULL AND e.status = 'active'))
 RETURNING h.id, h.campaign_id, h.character_id, h.user_id, h.combatant_id, h.encounter_id, h.window_hold, h.idempotency_key, h.favor_spent, h.favor_prompt_id, h.answer_key
 )
 SELECT campaign_id, character_id, user_id, combatant_id, encounter_id, window_hold, idempotency_key, (answer_key IS NULL)::boolean AS unanswered, (favor_spent AND answer_key IS NULL)::boolean AS unsettled_favor, favor_prompt_id FROM changed ORDER BY id
@@ -2271,7 +2273,8 @@ type DeleteOrphanInspirationHoldsRow struct {
 // A roll held in a combat (round set) has its die on the combatant and is forgotten by the
 // round it was held in (outsideRoll) or when the combat ends (dieToCharacters). A roll whose
 // Lucky question, whose reroll question or whose Stroke of Luck question still waits stays: those questions need no die. A check of
-// the master's side (npc_check) waits for the bards' dice, never for the NPC's: it stays.
+// the master's side (npc_check) waits for the bards' dice, never for the NPC's: it stays. An initiative in a running
+// fight names no round, and its die is on the combatant.
 // Only hold_forget.go calls it.
 func (q *Queries) DeleteOrphanInspirationHolds(ctx context.Context, campaignID string) ([]DeleteOrphanInspirationHoldsRow, error) {
 	rows, err := q.db.Query(ctx, deleteOrphanInspirationHolds, campaignID)
@@ -3784,6 +3787,26 @@ func (q *Queries) GetPendingDamage(ctx context.Context, arg GetPendingDamagePara
 	return i, err
 }
 
+const getPendingDamageCaster = `-- name: GetPendingDamageCaster :one
+SELECT (payload->'lasting'->>'caster')::TEXT AS caster FROM session_events
+WHERE encounter_id = $1 AND payload->>'pending_id' = $2::TEXT AND payload->'lasting'->>'caster' IS NOT NULL
+ORDER BY seq DESC
+LIMIT 1
+`
+
+type GetPendingDamageCasterParams struct {
+	EncounterID *string
+	PendingID   string
+}
+
+// The caster named by the line of a damage that a zone or an effect rolled, and that waited for the master.
+func (q *Queries) GetPendingDamageCaster(ctx context.Context, arg GetPendingDamageCasterParams) (string, error) {
+	row := q.db.QueryRow(ctx, getPendingDamageCaster, arg.EncounterID, arg.PendingID)
+	var caster string
+	err := row.Scan(&caster)
+	return caster, err
+}
+
 const getPendingFavorPassOfGiver = `-- name: GetPendingFavorPassOfGiver :one
 SELECT id, campaign_id, game_session_id, from_character_id, to_character_id, asked_by_user_id, status, ask_key, closed_key, created_at, closed_at FROM favor_passes WHERE from_character_id = $1 AND status = 'pending'
 `
@@ -4749,7 +4772,7 @@ INSERT INTO combatants (
     $19, $20, $21, $22, $23, $24,
     $25, $26, $27, $28, $21 > 0 AND $21 >= $13
 )
-RETURNING id, encounter_id, character_id, user_id, label, kind, hidden, initiative, initiative_bonus, initiative_face, tie_ordered, order_index, grid_col, grid_row, speed_ft, movement_used_ft, dashed, action_used, bonus_action_used, reaction_used, hp_current, hp_max, hp_temp, defeated, death_successes, death_failures, conditions, concentration_spell, created_at, attacks_made, ac_bonus, death_save_rolled, xp_value, turn_state, movement_used_dft, last_move_dft, side, size, speed_fly_ft, jump_long_dft, jump_high_dft, cover_mark, disengaged, creature_id, monster_key, summon_attack, summon_group_id, dismissed, action_surged, spell_cast, bonus_spell_cast, action_attack_key, bonus_attacks_left, hp_max_bonus, mage_armor_ac, attacked_hostile, took_damage, rage_end_pending, condition_sources, sneak_attack_turn, colossus_slayer_turn, inspiration_sides, inspiration_from, inspiration_expires_round, slots_used, death_round, death_order_index, revivify_blocked, effect_conditions, effect_ac_bonus, effect_speed_pct, effect_speed_add_ft, effect_no_action, effect_no_move, extra_action_used, exhaustion_level, hp_max_base, melee_hit_turn, effect_no_reaction, jump_long_bonus_dft, jump_doubled, table_once_turns, creature_spent, reaction_kind, reaction_round, initiative_counted_as, initiative_counted_by, object_interaction_used, speed_swim_ft, speed_climb_ft, speed_burrow_ft, feature_state, mounted_on_id, mount_kind, mount_prior_init, mount_move_used, airborne, hovers
+RETURNING id, encounter_id, character_id, user_id, label, kind, hidden, initiative, initiative_bonus, initiative_face, tie_ordered, order_index, grid_col, grid_row, speed_ft, movement_used_ft, dashed, action_used, bonus_action_used, reaction_used, hp_current, hp_max, hp_temp, defeated, death_successes, death_failures, conditions, concentration_spell, created_at, attacks_made, ac_bonus, death_save_rolled, xp_value, turn_state, movement_used_dft, last_move_dft, side, size, speed_fly_ft, jump_long_dft, jump_high_dft, cover_mark, disengaged, creature_id, monster_key, summon_attack, summon_group_id, dismissed, action_surged, spell_cast, bonus_spell_cast, action_attack_key, bonus_attacks_left, hp_max_bonus, mage_armor_ac, attacked_hostile, took_damage, rage_end_pending, condition_sources, sneak_attack_turn, colossus_slayer_turn, inspiration_sides, inspiration_from, inspiration_expires_round, slots_used, death_round, death_order_index, revivify_blocked, effect_conditions, effect_ac_bonus, effect_speed_pct, effect_speed_add_ft, effect_no_action, effect_no_move, extra_action_used, exhaustion_level, hp_max_base, melee_hit_turn, effect_no_reaction, jump_long_bonus_dft, jump_doubled, table_once_turns, creature_spent, reaction_kind, reaction_round, initiative_counted_as, initiative_counted_by, object_interaction_used, speed_swim_ft, speed_climb_ft, speed_burrow_ft, feature_state, mounted_on_id, mount_kind, mount_prior_init, mount_move_used, airborne, hovers, concentration_name_seen, effect_ac_min, effect_climb, space_off
 `
 
 type InsertCombatantParams struct {
@@ -4914,6 +4937,10 @@ func (q *Queries) InsertCombatant(ctx context.Context, arg InsertCombatantParams
 		&i.MountMoveUsed,
 		&i.Airborne,
 		&i.Hovers,
+		&i.ConcentrationNameSeen,
+		&i.EffectAcMin,
+		&i.EffectClimb,
+		&i.SpaceOff,
 	)
 	return i, err
 }
@@ -5003,7 +5030,7 @@ INSERT INTO combatants (
     'party', $19, $20, $21, $22,
     $23, $24, $25, $26, $27, $20 > 0 AND $20 >= $11
 )
-RETURNING id, encounter_id, character_id, user_id, label, kind, hidden, initiative, initiative_bonus, initiative_face, tie_ordered, order_index, grid_col, grid_row, speed_ft, movement_used_ft, dashed, action_used, bonus_action_used, reaction_used, hp_current, hp_max, hp_temp, defeated, death_successes, death_failures, conditions, concentration_spell, created_at, attacks_made, ac_bonus, death_save_rolled, xp_value, turn_state, movement_used_dft, last_move_dft, side, size, speed_fly_ft, jump_long_dft, jump_high_dft, cover_mark, disengaged, creature_id, monster_key, summon_attack, summon_group_id, dismissed, action_surged, spell_cast, bonus_spell_cast, action_attack_key, bonus_attacks_left, hp_max_bonus, mage_armor_ac, attacked_hostile, took_damage, rage_end_pending, condition_sources, sneak_attack_turn, colossus_slayer_turn, inspiration_sides, inspiration_from, inspiration_expires_round, slots_used, death_round, death_order_index, revivify_blocked, effect_conditions, effect_ac_bonus, effect_speed_pct, effect_speed_add_ft, effect_no_action, effect_no_move, extra_action_used, exhaustion_level, hp_max_base, melee_hit_turn, effect_no_reaction, jump_long_bonus_dft, jump_doubled, table_once_turns, creature_spent, reaction_kind, reaction_round, initiative_counted_as, initiative_counted_by, object_interaction_used, speed_swim_ft, speed_climb_ft, speed_burrow_ft, feature_state, mounted_on_id, mount_kind, mount_prior_init, mount_move_used, airborne, hovers
+RETURNING id, encounter_id, character_id, user_id, label, kind, hidden, initiative, initiative_bonus, initiative_face, tie_ordered, order_index, grid_col, grid_row, speed_ft, movement_used_ft, dashed, action_used, bonus_action_used, reaction_used, hp_current, hp_max, hp_temp, defeated, death_successes, death_failures, conditions, concentration_spell, created_at, attacks_made, ac_bonus, death_save_rolled, xp_value, turn_state, movement_used_dft, last_move_dft, side, size, speed_fly_ft, jump_long_dft, jump_high_dft, cover_mark, disengaged, creature_id, monster_key, summon_attack, summon_group_id, dismissed, action_surged, spell_cast, bonus_spell_cast, action_attack_key, bonus_attacks_left, hp_max_bonus, mage_armor_ac, attacked_hostile, took_damage, rage_end_pending, condition_sources, sneak_attack_turn, colossus_slayer_turn, inspiration_sides, inspiration_from, inspiration_expires_round, slots_used, death_round, death_order_index, revivify_blocked, effect_conditions, effect_ac_bonus, effect_speed_pct, effect_speed_add_ft, effect_no_action, effect_no_move, extra_action_used, exhaustion_level, hp_max_base, melee_hit_turn, effect_no_reaction, jump_long_bonus_dft, jump_doubled, table_once_turns, creature_spent, reaction_kind, reaction_round, initiative_counted_as, initiative_counted_by, object_interaction_used, speed_swim_ft, speed_climb_ft, speed_burrow_ft, feature_state, mounted_on_id, mount_kind, mount_prior_init, mount_move_used, airborne, hovers, concentration_name_seen, effect_ac_min, effect_climb, space_off
 `
 
 type InsertCreatureCombatantParams struct {
@@ -5171,6 +5198,10 @@ func (q *Queries) InsertCreatureCombatant(ctx context.Context, arg InsertCreatur
 		&i.MountMoveUsed,
 		&i.Airborne,
 		&i.Hovers,
+		&i.ConcentrationNameSeen,
+		&i.EffectAcMin,
+		&i.EffectClimb,
+		&i.SpaceOff,
 	)
 	return i, err
 }
@@ -7302,7 +7333,7 @@ func (q *Queries) ListCombatEffectsOfCharacter(ctx context.Context, characterID 
 }
 
 const listCombatEffectsOfGroup = `-- name: ListCombatEffectsOfGroup :many
-SELECT cs.id, c.character_id FROM combatant_states cs
+SELECT cs.id, cs.combatant_id, cs.encounter_id, c.character_id FROM combatant_states cs
 JOIN combatants c ON c.id = cs.combatant_id
 JOIN encounters e ON e.id = cs.encounter_id
 WHERE cs.group_id = $1 AND cs.kind = 'effect' AND e.status <> 'ended'
@@ -7311,6 +7342,8 @@ ORDER BY cs.created_at, cs.id
 
 type ListCombatEffectsOfGroupRow struct {
 	ID          string
+	CombatantID string
+	EncounterID string
 	CharacterID string
 }
 
@@ -7325,7 +7358,12 @@ func (q *Queries) ListCombatEffectsOfGroup(ctx context.Context, groupID *string)
 	var items []ListCombatEffectsOfGroupRow
 	for rows.Next() {
 		var i ListCombatEffectsOfGroupRow
-		if err := rows.Scan(&i.ID, &i.CharacterID); err != nil {
+		if err := rows.Scan(
+			&i.ID,
+			&i.CombatantID,
+			&i.EncounterID,
+			&i.CharacterID,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -7433,7 +7471,7 @@ func (q *Queries) ListCombatantStates(ctx context.Context, encounterID string) (
 }
 
 const listCombatants = `-- name: ListCombatants :many
-SELECT id, encounter_id, character_id, user_id, label, kind, hidden, initiative, initiative_bonus, initiative_face, tie_ordered, order_index, grid_col, grid_row, speed_ft, movement_used_ft, dashed, action_used, bonus_action_used, reaction_used, hp_current, hp_max, hp_temp, defeated, death_successes, death_failures, conditions, concentration_spell, created_at, attacks_made, ac_bonus, death_save_rolled, xp_value, turn_state, movement_used_dft, last_move_dft, side, size, speed_fly_ft, jump_long_dft, jump_high_dft, cover_mark, disengaged, creature_id, monster_key, summon_attack, summon_group_id, dismissed, action_surged, spell_cast, bonus_spell_cast, action_attack_key, bonus_attacks_left, hp_max_bonus, mage_armor_ac, attacked_hostile, took_damage, rage_end_pending, condition_sources, sneak_attack_turn, colossus_slayer_turn, inspiration_sides, inspiration_from, inspiration_expires_round, slots_used, death_round, death_order_index, revivify_blocked, effect_conditions, effect_ac_bonus, effect_speed_pct, effect_speed_add_ft, effect_no_action, effect_no_move, extra_action_used, exhaustion_level, hp_max_base, melee_hit_turn, effect_no_reaction, jump_long_bonus_dft, jump_doubled, table_once_turns, creature_spent, reaction_kind, reaction_round, initiative_counted_as, initiative_counted_by, object_interaction_used, speed_swim_ft, speed_climb_ft, speed_burrow_ft, feature_state, mounted_on_id, mount_kind, mount_prior_init, mount_move_used, airborne, hovers FROM combatants
+SELECT id, encounter_id, character_id, user_id, label, kind, hidden, initiative, initiative_bonus, initiative_face, tie_ordered, order_index, grid_col, grid_row, speed_ft, movement_used_ft, dashed, action_used, bonus_action_used, reaction_used, hp_current, hp_max, hp_temp, defeated, death_successes, death_failures, conditions, concentration_spell, created_at, attacks_made, ac_bonus, death_save_rolled, xp_value, turn_state, movement_used_dft, last_move_dft, side, size, speed_fly_ft, jump_long_dft, jump_high_dft, cover_mark, disengaged, creature_id, monster_key, summon_attack, summon_group_id, dismissed, action_surged, spell_cast, bonus_spell_cast, action_attack_key, bonus_attacks_left, hp_max_bonus, mage_armor_ac, attacked_hostile, took_damage, rage_end_pending, condition_sources, sneak_attack_turn, colossus_slayer_turn, inspiration_sides, inspiration_from, inspiration_expires_round, slots_used, death_round, death_order_index, revivify_blocked, effect_conditions, effect_ac_bonus, effect_speed_pct, effect_speed_add_ft, effect_no_action, effect_no_move, extra_action_used, exhaustion_level, hp_max_base, melee_hit_turn, effect_no_reaction, jump_long_bonus_dft, jump_doubled, table_once_turns, creature_spent, reaction_kind, reaction_round, initiative_counted_as, initiative_counted_by, object_interaction_used, speed_swim_ft, speed_climb_ft, speed_burrow_ft, feature_state, mounted_on_id, mount_kind, mount_prior_init, mount_move_used, airborne, hovers, concentration_name_seen, effect_ac_min, effect_climb, space_off FROM combatants
 WHERE encounter_id = $1 AND NOT dismissed
 ORDER BY order_index, created_at, id
 `
@@ -7548,6 +7586,10 @@ func (q *Queries) ListCombatants(ctx context.Context, encounterID string) ([]Com
 			&i.MountMoveUsed,
 			&i.Airborne,
 			&i.Hovers,
+			&i.ConcentrationNameSeen,
+			&i.EffectAcMin,
+			&i.EffectClimb,
+			&i.SpaceOff,
 		); err != nil {
 			return nil, err
 		}
@@ -7560,7 +7602,7 @@ func (q *Queries) ListCombatants(ctx context.Context, encounterID string) ([]Com
 }
 
 const listCombatantsWithDismissed = `-- name: ListCombatantsWithDismissed :many
-SELECT id, encounter_id, character_id, user_id, label, kind, hidden, initiative, initiative_bonus, initiative_face, tie_ordered, order_index, grid_col, grid_row, speed_ft, movement_used_ft, dashed, action_used, bonus_action_used, reaction_used, hp_current, hp_max, hp_temp, defeated, death_successes, death_failures, conditions, concentration_spell, created_at, attacks_made, ac_bonus, death_save_rolled, xp_value, turn_state, movement_used_dft, last_move_dft, side, size, speed_fly_ft, jump_long_dft, jump_high_dft, cover_mark, disengaged, creature_id, monster_key, summon_attack, summon_group_id, dismissed, action_surged, spell_cast, bonus_spell_cast, action_attack_key, bonus_attacks_left, hp_max_bonus, mage_armor_ac, attacked_hostile, took_damage, rage_end_pending, condition_sources, sneak_attack_turn, colossus_slayer_turn, inspiration_sides, inspiration_from, inspiration_expires_round, slots_used, death_round, death_order_index, revivify_blocked, effect_conditions, effect_ac_bonus, effect_speed_pct, effect_speed_add_ft, effect_no_action, effect_no_move, extra_action_used, exhaustion_level, hp_max_base, melee_hit_turn, effect_no_reaction, jump_long_bonus_dft, jump_doubled, table_once_turns, creature_spent, reaction_kind, reaction_round, initiative_counted_as, initiative_counted_by, object_interaction_used, speed_swim_ft, speed_climb_ft, speed_burrow_ft, feature_state, mounted_on_id, mount_kind, mount_prior_init, mount_move_used, airborne, hovers FROM combatants
+SELECT id, encounter_id, character_id, user_id, label, kind, hidden, initiative, initiative_bonus, initiative_face, tie_ordered, order_index, grid_col, grid_row, speed_ft, movement_used_ft, dashed, action_used, bonus_action_used, reaction_used, hp_current, hp_max, hp_temp, defeated, death_successes, death_failures, conditions, concentration_spell, created_at, attacks_made, ac_bonus, death_save_rolled, xp_value, turn_state, movement_used_dft, last_move_dft, side, size, speed_fly_ft, jump_long_dft, jump_high_dft, cover_mark, disengaged, creature_id, monster_key, summon_attack, summon_group_id, dismissed, action_surged, spell_cast, bonus_spell_cast, action_attack_key, bonus_attacks_left, hp_max_bonus, mage_armor_ac, attacked_hostile, took_damage, rage_end_pending, condition_sources, sneak_attack_turn, colossus_slayer_turn, inspiration_sides, inspiration_from, inspiration_expires_round, slots_used, death_round, death_order_index, revivify_blocked, effect_conditions, effect_ac_bonus, effect_speed_pct, effect_speed_add_ft, effect_no_action, effect_no_move, extra_action_used, exhaustion_level, hp_max_base, melee_hit_turn, effect_no_reaction, jump_long_bonus_dft, jump_doubled, table_once_turns, creature_spent, reaction_kind, reaction_round, initiative_counted_as, initiative_counted_by, object_interaction_used, speed_swim_ft, speed_climb_ft, speed_burrow_ft, feature_state, mounted_on_id, mount_kind, mount_prior_init, mount_move_used, airborne, hovers, concentration_name_seen, effect_ac_min, effect_climb, space_off FROM combatants
 WHERE encounter_id = $1
 ORDER BY order_index, created_at, id
 `
@@ -7674,6 +7716,10 @@ func (q *Queries) ListCombatantsWithDismissed(ctx context.Context, encounterID s
 			&i.MountMoveUsed,
 			&i.Airborne,
 			&i.Hovers,
+			&i.ConcentrationNameSeen,
+			&i.EffectAcMin,
+			&i.EffectClimb,
+			&i.SpaceOff,
 		); err != nil {
 			return nil, err
 		}
@@ -7686,7 +7732,7 @@ func (q *Queries) ListCombatantsWithDismissed(ctx context.Context, encounterID s
 }
 
 const listCreatureCombatants = `-- name: ListCreatureCombatants :many
-SELECT id, encounter_id, character_id, user_id, label, kind, hidden, initiative, initiative_bonus, initiative_face, tie_ordered, order_index, grid_col, grid_row, speed_ft, movement_used_ft, dashed, action_used, bonus_action_used, reaction_used, hp_current, hp_max, hp_temp, defeated, death_successes, death_failures, conditions, concentration_spell, created_at, attacks_made, ac_bonus, death_save_rolled, xp_value, turn_state, movement_used_dft, last_move_dft, side, size, speed_fly_ft, jump_long_dft, jump_high_dft, cover_mark, disengaged, creature_id, monster_key, summon_attack, summon_group_id, dismissed, action_surged, spell_cast, bonus_spell_cast, action_attack_key, bonus_attacks_left, hp_max_bonus, mage_armor_ac, attacked_hostile, took_damage, rage_end_pending, condition_sources, sneak_attack_turn, colossus_slayer_turn, inspiration_sides, inspiration_from, inspiration_expires_round, slots_used, death_round, death_order_index, revivify_blocked, effect_conditions, effect_ac_bonus, effect_speed_pct, effect_speed_add_ft, effect_no_action, effect_no_move, extra_action_used, exhaustion_level, hp_max_base, melee_hit_turn, effect_no_reaction, jump_long_bonus_dft, jump_doubled, table_once_turns, creature_spent, reaction_kind, reaction_round, initiative_counted_as, initiative_counted_by, object_interaction_used, speed_swim_ft, speed_climb_ft, speed_burrow_ft, feature_state, mounted_on_id, mount_kind, mount_prior_init, mount_move_used, airborne, hovers FROM combatants
+SELECT id, encounter_id, character_id, user_id, label, kind, hidden, initiative, initiative_bonus, initiative_face, tie_ordered, order_index, grid_col, grid_row, speed_ft, movement_used_ft, dashed, action_used, bonus_action_used, reaction_used, hp_current, hp_max, hp_temp, defeated, death_successes, death_failures, conditions, concentration_spell, created_at, attacks_made, ac_bonus, death_save_rolled, xp_value, turn_state, movement_used_dft, last_move_dft, side, size, speed_fly_ft, jump_long_dft, jump_high_dft, cover_mark, disengaged, creature_id, monster_key, summon_attack, summon_group_id, dismissed, action_surged, spell_cast, bonus_spell_cast, action_attack_key, bonus_attacks_left, hp_max_bonus, mage_armor_ac, attacked_hostile, took_damage, rage_end_pending, condition_sources, sneak_attack_turn, colossus_slayer_turn, inspiration_sides, inspiration_from, inspiration_expires_round, slots_used, death_round, death_order_index, revivify_blocked, effect_conditions, effect_ac_bonus, effect_speed_pct, effect_speed_add_ft, effect_no_action, effect_no_move, extra_action_used, exhaustion_level, hp_max_base, melee_hit_turn, effect_no_reaction, jump_long_bonus_dft, jump_doubled, table_once_turns, creature_spent, reaction_kind, reaction_round, initiative_counted_as, initiative_counted_by, object_interaction_used, speed_swim_ft, speed_climb_ft, speed_burrow_ft, feature_state, mounted_on_id, mount_kind, mount_prior_init, mount_move_used, airborne, hovers, concentration_name_seen, effect_ac_min, effect_climb, space_off FROM combatants
 WHERE encounter_id = $1 AND kind = 'creature' AND NOT dismissed
 ORDER BY order_index, created_at, id
 `
@@ -7801,6 +7847,10 @@ func (q *Queries) ListCreatureCombatants(ctx context.Context, encounterID string
 			&i.MountMoveUsed,
 			&i.Airborne,
 			&i.Hovers,
+			&i.ConcentrationNameSeen,
+			&i.EffectAcMin,
+			&i.EffectClimb,
+			&i.SpaceOff,
 		); err != nil {
 			return nil, err
 		}
@@ -8275,6 +8325,39 @@ func (q *Queries) ListLastingEffects(ctx context.Context, encounterID string) ([
 	return items, nil
 }
 
+const listLateRolls = `-- name: ListLateRolls :many
+SELECT e.payload FROM session_events e
+WHERE e.encounter_id = $1 AND e.kind = 'initiative_submitted'
+  AND (e.payload->'late_roll' IS NOT NULL OR e.payload->'came' IS NOT NULL)
+  AND NOT EXISTS (
+    SELECT 1 FROM session_events u
+    WHERE u.encounter_id = $1 AND u.kind = 'action_undone' AND u.payload->>'undone_id' = e.id::TEXT)
+ORDER BY e.seq DESC
+LIMIT 100
+`
+
+// The initiatives rolled in a running combat that no undo took back, newest first (session_events_encounter_id_seq_idx).
+// One that started a turn keeps only "came".
+func (q *Queries) ListLateRolls(ctx context.Context, encounterID *string) ([][]byte, error) {
+	rows, err := q.db.Query(ctx, listLateRolls, encounterID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items [][]byte
+	for rows.Next() {
+		var payload []byte
+		if err := rows.Scan(&payload); err != nil {
+			return nil, err
+		}
+		items = append(items, payload)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listNPCsGivingBackToRest = `-- name: ListNPCsGivingBackToRest :many
 SELECT npc.character_id
 FROM npc_spell_use npc
@@ -8379,7 +8462,7 @@ func (q *Queries) ListOpenAttackHolds(ctx context.Context, encounterID *string) 
 }
 
 const listOpenCombatantsOfCreatures = `-- name: ListOpenCombatantsOfCreatures :many
-SELECT cb.id, cb.encounter_id, cb.character_id, cb.user_id, cb.label, cb.kind, cb.hidden, cb.initiative, cb.initiative_bonus, cb.initiative_face, cb.tie_ordered, cb.order_index, cb.grid_col, cb.grid_row, cb.speed_ft, cb.movement_used_ft, cb.dashed, cb.action_used, cb.bonus_action_used, cb.reaction_used, cb.hp_current, cb.hp_max, cb.hp_temp, cb.defeated, cb.death_successes, cb.death_failures, cb.conditions, cb.concentration_spell, cb.created_at, cb.attacks_made, cb.ac_bonus, cb.death_save_rolled, cb.xp_value, cb.turn_state, cb.movement_used_dft, cb.last_move_dft, cb.side, cb.size, cb.speed_fly_ft, cb.jump_long_dft, cb.jump_high_dft, cb.cover_mark, cb.disengaged, cb.creature_id, cb.monster_key, cb.summon_attack, cb.summon_group_id, cb.dismissed, cb.action_surged, cb.spell_cast, cb.bonus_spell_cast, cb.action_attack_key, cb.bonus_attacks_left, cb.hp_max_bonus, cb.mage_armor_ac, cb.attacked_hostile, cb.took_damage, cb.rage_end_pending, cb.condition_sources, cb.sneak_attack_turn, cb.colossus_slayer_turn, cb.inspiration_sides, cb.inspiration_from, cb.inspiration_expires_round, cb.slots_used, cb.death_round, cb.death_order_index, cb.revivify_blocked, cb.effect_conditions, cb.effect_ac_bonus, cb.effect_speed_pct, cb.effect_speed_add_ft, cb.effect_no_action, cb.effect_no_move, cb.extra_action_used, cb.exhaustion_level, cb.hp_max_base, cb.melee_hit_turn, cb.effect_no_reaction, cb.jump_long_bonus_dft, cb.jump_doubled, cb.table_once_turns, cb.creature_spent, cb.reaction_kind, cb.reaction_round, cb.initiative_counted_as, cb.initiative_counted_by, cb.object_interaction_used, cb.speed_swim_ft, cb.speed_climb_ft, cb.speed_burrow_ft, cb.feature_state, cb.mounted_on_id, cb.mount_kind, cb.mount_prior_init, cb.mount_move_used, cb.airborne, cb.hovers FROM combatants AS cb
+SELECT cb.id, cb.encounter_id, cb.character_id, cb.user_id, cb.label, cb.kind, cb.hidden, cb.initiative, cb.initiative_bonus, cb.initiative_face, cb.tie_ordered, cb.order_index, cb.grid_col, cb.grid_row, cb.speed_ft, cb.movement_used_ft, cb.dashed, cb.action_used, cb.bonus_action_used, cb.reaction_used, cb.hp_current, cb.hp_max, cb.hp_temp, cb.defeated, cb.death_successes, cb.death_failures, cb.conditions, cb.concentration_spell, cb.created_at, cb.attacks_made, cb.ac_bonus, cb.death_save_rolled, cb.xp_value, cb.turn_state, cb.movement_used_dft, cb.last_move_dft, cb.side, cb.size, cb.speed_fly_ft, cb.jump_long_dft, cb.jump_high_dft, cb.cover_mark, cb.disengaged, cb.creature_id, cb.monster_key, cb.summon_attack, cb.summon_group_id, cb.dismissed, cb.action_surged, cb.spell_cast, cb.bonus_spell_cast, cb.action_attack_key, cb.bonus_attacks_left, cb.hp_max_bonus, cb.mage_armor_ac, cb.attacked_hostile, cb.took_damage, cb.rage_end_pending, cb.condition_sources, cb.sneak_attack_turn, cb.colossus_slayer_turn, cb.inspiration_sides, cb.inspiration_from, cb.inspiration_expires_round, cb.slots_used, cb.death_round, cb.death_order_index, cb.revivify_blocked, cb.effect_conditions, cb.effect_ac_bonus, cb.effect_speed_pct, cb.effect_speed_add_ft, cb.effect_no_action, cb.effect_no_move, cb.extra_action_used, cb.exhaustion_level, cb.hp_max_base, cb.melee_hit_turn, cb.effect_no_reaction, cb.jump_long_bonus_dft, cb.jump_doubled, cb.table_once_turns, cb.creature_spent, cb.reaction_kind, cb.reaction_round, cb.initiative_counted_as, cb.initiative_counted_by, cb.object_interaction_used, cb.speed_swim_ft, cb.speed_climb_ft, cb.speed_burrow_ft, cb.feature_state, cb.mounted_on_id, cb.mount_kind, cb.mount_prior_init, cb.mount_move_used, cb.airborne, cb.hovers, cb.concentration_name_seen, cb.effect_ac_min, cb.effect_climb, cb.space_off FROM combatants AS cb
 JOIN encounters AS e ON e.id = cb.encounter_id
 JOIN game_sessions AS gs ON gs.id = e.game_session_id
 WHERE gs.campaign_id = $1::UUID
@@ -8504,6 +8587,10 @@ func (q *Queries) ListOpenCombatantsOfCreatures(ctx context.Context, arg ListOpe
 			&i.MountMoveUsed,
 			&i.Airborne,
 			&i.Hovers,
+			&i.ConcentrationNameSeen,
+			&i.EffectAcMin,
+			&i.EffectClimb,
+			&i.SpaceOff,
 		); err != nil {
 			return nil, err
 		}
@@ -9053,6 +9140,68 @@ func (q *Queries) ListOpenTrapPendingDamagesOfEncounter(ctx context.Context, enc
 			&i.SavageDice,
 			&i.CountedDice,
 			&i.AwaitedDamageTypeKey,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listOwnCombatEffectsOfCharacter = `-- name: ListOwnCombatEffectsOfCharacter :many
+SELECT cs.id, cs.encounter_id, cs.combatant_id, cs.kind, cs.source_id, cs.ends_combatant_id, cs.ends_phase, cs.ends_round, cs.started_round, cs.amount, cs.created_at, cs.group_id, cs.source_key, cs.source_kind, cs.concentration, cs.condition_keys, cs.modifiers, cs.duration_kind, cs.end_save_ability, cs.start_save_ability, cs.save_dc, cs.on_fail_effect, cs.follows_key, cs.trigger_dice, cs.trigger_damage_type, cs.trigger_max_triggers, cs.triggers_fired, cs.player_visible, cs.audience, cs.player_label, cs.spent_at FROM combatant_states cs
+JOIN combatants c ON c.id = cs.combatant_id
+JOIN encounters e ON e.id = c.encounter_id
+WHERE c.character_id = $1 AND c.kind = 'player' AND cs.kind = 'effect' AND e.status <> 'ended'
+ORDER BY cs.created_at, cs.id
+`
+
+// The effects on a character's own combatants in the combats that are not ended: not those of its creatures, whose
+// combatants carry their owner's character_id.
+func (q *Queries) ListOwnCombatEffectsOfCharacter(ctx context.Context, characterID string) ([]CombatantState, error) {
+	rows, err := q.db.Query(ctx, listOwnCombatEffectsOfCharacter, characterID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CombatantState
+	for rows.Next() {
+		var i CombatantState
+		if err := rows.Scan(
+			&i.ID,
+			&i.EncounterID,
+			&i.CombatantID,
+			&i.Kind,
+			&i.SourceID,
+			&i.EndsCombatantID,
+			&i.EndsPhase,
+			&i.EndsRound,
+			&i.StartedRound,
+			&i.Amount,
+			&i.CreatedAt,
+			&i.GroupID,
+			&i.SourceKey,
+			&i.SourceKind,
+			&i.Concentration,
+			&i.ConditionKeys,
+			&i.Modifiers,
+			&i.DurationKind,
+			&i.EndSaveAbility,
+			&i.StartSaveAbility,
+			&i.SaveDc,
+			&i.OnFailEffect,
+			&i.FollowsKey,
+			&i.TriggerDice,
+			&i.TriggerDamageType,
+			&i.TriggerMaxTriggers,
+			&i.TriggersFired,
+			&i.PlayerVisible,
+			&i.Audience,
+			&i.PlayerLabel,
+			&i.SpentAt,
 		); err != nil {
 			return nil, err
 		}
@@ -9858,6 +10007,53 @@ func (q *Queries) ListShownStage(ctx context.Context, gameSessionID string) ([]S
 			&i.Speaking,
 			&i.CreatedAt,
 			&i.Hidden,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listSpaces = `-- name: ListSpaces :many
+SELECT id, size, grid_col, grid_row, mounted_on_id, hidden, space_off FROM combatants
+WHERE encounter_id = $1 AND NOT dismissed
+    AND (size IN ('large', 'huge', 'gargantuan') OR mounted_on_id IS NOT NULL OR space_off IS NOT NULL)
+ORDER BY id
+`
+
+type ListSpacesRow struct {
+	ID          string
+	Size        string
+	GridCol     *int32
+	GridRow     *int32
+	MountedOnID *string
+	Hidden      bool
+	SpaceOff    *int64
+}
+
+// What settling the spaces reads (combat_squeeze.go): the combatants whose space can be less than whole. A rider is
+// listed for its mount's sake.
+func (q *Queries) ListSpaces(ctx context.Context, encounterID string) ([]ListSpacesRow, error) {
+	rows, err := q.db.Query(ctx, listSpaces, encounterID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListSpacesRow
+	for rows.Next() {
+		var i ListSpacesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Size,
+			&i.GridCol,
+			&i.GridRow,
+			&i.MountedOnID,
+			&i.Hidden,
+			&i.SpaceOff,
 		); err != nil {
 			return nil, err
 		}
@@ -10709,6 +10905,24 @@ func (q *Queries) SetCombatantConcentration(ctx context.Context, arg SetCombatan
 	return err
 }
 
+const setCombatantConcentrationNameSeen = `-- name: SetCombatantConcentrationNameSeen :exec
+UPDATE combatants
+SET concentration_name_seen = $2
+WHERE id = $1
+`
+
+type SetCombatantConcentrationNameSeenParams struct {
+	ID                    string
+	ConcentrationNameSeen *bool
+}
+
+// The master's choice of who reads the name of its concentration, or NULL for none: the name is read when the combatant
+// is on the party's side and its concentration holds no effect the master hid (RN-22).
+func (q *Queries) SetCombatantConcentrationNameSeen(ctx context.Context, arg SetCombatantConcentrationNameSeenParams) error {
+	_, err := q.db.Exec(ctx, setCombatantConcentrationNameSeen, arg.ID, arg.ConcentrationNameSeen)
+	return err
+}
+
 const setCombatantConditionSources = `-- name: SetCombatantConditionSources :exec
 UPDATE combatants
 SET condition_sources = $2
@@ -10860,7 +11074,7 @@ func (q *Queries) SetCombatantEconomy(ctx context.Context, arg SetCombatantEcono
 
 const setCombatantEffectState = `-- name: SetCombatantEffectState :exec
 UPDATE combatants
-SET conditions = $2, effect_conditions = $3, effect_ac_bonus = $4, effect_speed_pct = $5, effect_no_action = $6, effect_no_move = $7, effect_speed_add_ft = $8, effect_no_reaction = $9
+SET conditions = $2, effect_conditions = $3, effect_ac_bonus = $4, effect_speed_pct = $5, effect_no_action = $6, effect_no_move = $7, effect_speed_add_ft = $8, effect_no_reaction = $9, effect_ac_min = $10, effect_climb = $11
 WHERE id = $1
 `
 
@@ -10874,11 +11088,13 @@ type SetCombatantEffectStateParams struct {
 	EffectNoMove     bool
 	EffectSpeedAddFt int32
 	EffectNoReaction bool
+	EffectAcMin      int32
+	EffectClimb      bool
 }
 
 // What the effects leave on a combatant, worked out again (combat_effects.go): the
 // conditions (the ones set by hand and the effects'), the ones that came from effects,
-// the armor class bonus, the speed in percent and the lethargy.
+// the armor class bonus and floor, the speed in percent, the lethargy and the climbing.
 func (q *Queries) SetCombatantEffectState(ctx context.Context, arg SetCombatantEffectStateParams) error {
 	_, err := q.db.Exec(ctx, setCombatantEffectState,
 		arg.ID,
@@ -10890,6 +11106,8 @@ func (q *Queries) SetCombatantEffectState(ctx context.Context, arg SetCombatantE
 		arg.EffectNoMove,
 		arg.EffectSpeedAddFt,
 		arg.EffectNoReaction,
+		arg.EffectAcMin,
+		arg.EffectClimb,
 	)
 	return err
 }
@@ -11377,6 +11595,23 @@ func (q *Queries) SetCombatantSide(ctx context.Context, arg SetCombatantSidePara
 	return err
 }
 
+const setCombatantSpace = `-- name: SetCombatantSpace :exec
+UPDATE combatants
+SET space_off = $2
+WHERE id = $1
+`
+
+type SetCombatantSpaceParams struct {
+	ID       string
+	SpaceOff *int64
+}
+
+// What a combatant's space does not hold, as worked out for where it stands (play/space.Pack).
+func (q *Queries) SetCombatantSpace(ctx context.Context, arg SetCombatantSpaceParams) error {
+	_, err := q.db.Exec(ctx, setCombatantSpace, arg.ID, arg.SpaceOff)
+	return err
+}
+
 const setCombatantSpellsCast = `-- name: SetCombatantSpellsCast :exec
 UPDATE combatants
 SET spell_cast = $2, bonus_spell_cast = $3
@@ -11752,7 +11987,8 @@ type SetLastingEffectSpentParams struct {
 }
 
 // An effect a roll used up while its clock still runs (Zombaria Viciosa: the attack roll it gave
-// disadvantage to); NULL gives it back (the master's undo of that roll).
+// disadvantage to; Guiding Bolt: the attack roll against its bearer it gave advantage to); NULL gives
+// it back (the master's undo of that roll).
 func (q *Queries) SetLastingEffectSpent(ctx context.Context, arg SetLastingEffectSpentParams) error {
 	_, err := q.db.Exec(ctx, setLastingEffectSpent, arg.ID, arg.SpentAt)
 	return err

@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import type { Combatant, Encounter } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { CombatantState } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import {
+  awaitsInitiative,
   combatantInitial,
   isDown,
   isPlayer,
@@ -22,7 +23,7 @@ import { conditionTags } from '../../../../core/combat/conditions';
 import { combatPool } from '../../../../core/combat/form-pool';
 import { labelTags } from '../../../../core/effects/effects';
 import { coverMarkTags, sideTags } from '../../../../core/combat/cover';
-import { CombatantTags } from '../combatant-tags/combatant-tags';
+import { CombatantTags, concentrationMark } from '../combatant-tags/combatant-tags';
 import { FormTag } from '../combatant-tags/form-tag';
 import { OrderGroup } from '../joint-turn/order-group';
 import { PartState } from '../joint-turn/part-state';
@@ -83,7 +84,7 @@ import { CombatantToken } from '../../../../shared/combatant-token/combatant-tok
             @if (c.wildShapeBeastKey && !c.mine) {
               <app-form-tag [beast]="c.wildShapeBeastNamePt" />
             }
-            <app-combatant-tags [names]="tags(c)" [label]="c.label" [states]="c.states" [sources]="c.conditionSources" [people]="encounter().combatants" />
+            <app-combatant-tags [names]="tags(c)" [concentration]="concentration(c)" [effectLabels]="c.effectLabels" [label]="c.label" [states]="c.states" [sources]="c.conditionSources" [people]="encounter().combatants" />
           </span>
         </li>
       </ng-template>
@@ -100,14 +101,11 @@ export class OrderColumn {
     return combatantInitial(c.label);
   }
 
+  protected readonly concentration = concentrationMark;
+
   /** The conditions, "Aliado" and the master's cover mark under the name: what everyone who sees it may read. */
   protected tags(c: Combatant): string[] {
-    // The concentration is public: everyone at the table sees who holds a spell (the spell's name stays with the sheet and the master).
-    return [
-      ...(c.concentrationSpell ? ['Concentração'] : []),
-      ...labelTags(conditionTags(c), c.effectLabels),
-      ...coverMarkTags(c),
-    ];
+    return [...labelTags(conditionTags(c), c.effectLabels), ...coverMarkTags(c)];
   }
 
   protected npc(c: Combatant): boolean {
@@ -156,6 +154,10 @@ export class OrderColumn {
     if (c.defeated) {
       return isPlayer(c) ? stateWord(CombatantState.DEAD, c.label) : 'Derrotado';
     }
+    const waits = !isDown(c) && awaitsInitiative(this.encounter().status, c);
+    if (waits && c.mine) {
+      return 'Você · Falta a iniciativa';
+    }
     // A character at 0 hit points says so, even the person's own ("Você, caída").
     const down = isPlayer(c) && isDown(c) ? stateWord(c.state, c.label) : '';
     if (c.mine) {
@@ -163,7 +165,8 @@ export class OrderColumn {
       const own = this.ownNumbers(c);
       return down ? `Você, ${down.toLowerCase()}${own}` : `Você${own}`;
     }
-    const word = isPlayer(c) ? playerWord(c) : stateWord(c.state);
+    const usual = isPlayer(c) ? playerWord(c) : stateWord(c.state);
+    const word = waits ? 'Esperando a iniciativa' : usual;
     if (isCreature(c)) {
       // "da Sálvia · Ileso": whose it is and how hurt, in a word (RN-20: never its hit points).
       return [ofOwner(this.encounter(), c), word].filter(Boolean).join(' · ');

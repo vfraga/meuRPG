@@ -1,5 +1,6 @@
 import { computed } from '@angular/core';
 
+import { arcaneShieldUp } from '../../core/combat/combat-effects';
 import {
   CombatantKind,
   type Encounter,
@@ -7,6 +8,7 @@ import {
 } from '../../../gen/meurpg/play/v1/combat_pb';
 import { acts } from '../../core/combat/joint-turn';
 import { mineTabs } from '../../core/combat/mine';
+import { openFightOf } from '../../core/play/session-end-warning';
 import { isTheatre } from '../../core/combat/theatre';
 import type { CluePlayer } from '../../core/maps/scene-clues';
 import { trapPoints, treasurePoints } from '../../core/traps/trap-text';
@@ -96,11 +98,16 @@ export class LiveSessionView {
   /** The traps and the treasures of the current map: the counts of their tabs under the combat's map. */
   readonly trapCount = computed(() => trapPoints(this.parts.mapState.points()).length);
   readonly treasureCount = computed(() => treasurePoints(this.parts.mapState.points()).length);
+  /** The fight that ending the session would take with it; `unknown` while the combat was not read. */
+  readonly openFight = computed(() => {
+    const fight = openFightOf(this.parts.combat.encounter()?.status);
+    return fight === 'none' && !this.parts.combat.known() ? 'unknown' : fight;
+  });
   readonly combatOnScreen = computed(() => {
     const e = this.parts.combat.shown();
     return e !== null && (this.state.isMaster() || e.status !== EncounterStatus.ENDED);
   });
-  /** The Escudo Arcano's bonus on the player's own combatant while a combat is on; `null` outside one, so a combat that
+  /** The sum of the armor class bonuses on the player's own combatant while a combat is on; `null` outside one, so a combat that
    * ends is not read as the shield ending. */
   readonly ownArmorBonus = computed(() => {
     const e = this.parts.combat.encounter();
@@ -108,6 +115,15 @@ export class LiveSessionView {
       return null;
     }
     return e.combatants.find((c) => c.mine)?.armorClassBonus ?? null;
+  });
+  /** Whether that combatant's Escudo Arcano is up; `null` with no combat, as `ownArmorBonus`. */
+  readonly ownArcaneShield = computed(() => {
+    const e = this.parts.combat.encounter();
+    if (this.state.isMaster() || e?.status !== EncounterStatus.ACTIVE) {
+      return null;
+    }
+    const own = e.combatants.find((c) => c.mine);
+    return own ? arcaneShieldUp(own) : null;
   });
   /** The latest attack that hurt the player's own character, for the sheet's announcement. */
   readonly ownHit = computed(() => this.parts.combat.ownHit());

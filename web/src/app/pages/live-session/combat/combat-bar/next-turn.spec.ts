@@ -51,6 +51,31 @@ describe('NextTurn', () => {
     expect(go.textContent?.trim()).toBe('Passar o turno');
   });
 
+  it('asks about the healing when only a healing is owed, and discards it on "Passar o turno"', async () => {
+    const { fixture, el, sent } = setup('Falta rolar a cura');
+    el.querySelector<HTMLButtonElement>('.next')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const ask = el.querySelector('[role="alertdialog"]')!;
+    expect(ask.querySelector('.ask__title')?.textContent?.trim()).toBe(
+      'Há cura sem rolar. Passar o turno mesmo assim?',
+    );
+    expect(ask.querySelector('.ask__text')?.textContent?.trim()).toBe(
+      'A cura que ficou esperando é descartada.',
+    );
+    el.querySelectorAll<HTMLButtonElement>('.ask__buttons button')[1].click();
+    expect(sent).toEqual([true]);
+  });
+
+  it('asks about the damage when one is still to roll, alone or with a healing', () => {
+    const { fixture, el } = setup('Falta rolar o dano');
+    el.querySelector<HTMLButtonElement>('.next')!.click();
+    fixture.detectChanges();
+    const ask = el.querySelector('[role="alertdialog"]')!;
+    expect(ask.textContent).toContain('Há dano sem aplicar. Passar o turno mesmo assim?');
+    expect(ask.textContent).toContain('O dano que ficou esperando é descartado.');
+  });
+
   it('stays in its place, off, with the reason, in a joint turn; pressing it passes nothing', () => {
     const { fixture, el, sent } = setup(null);
     fixture.componentRef.setInput('joint', true);

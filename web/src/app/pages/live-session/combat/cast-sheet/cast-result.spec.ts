@@ -9,6 +9,7 @@ import {
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { castRows, effectSentence } from '../../../../core/combat/cast-flow';
 import { CastResult } from './cast-result';
+import { isPlainCast } from './cast-result-view';
 
 describe('CastResult for a spell that reads hit points (E8-03, state 3)', () => {
   const labels = new Map([
@@ -43,7 +44,7 @@ describe('CastResult for a spell that reads hit points (E8-03, state 3)', () => 
     const el = render('5d8 (2, 4, 1, 5, 3) = 15');
     expect(el.querySelector('[aria-live]')).not.toBeNull();
     expect(el.querySelector('.sentence')!.textContent).toBe(
-      'O Goblin 1 adormeceu. Sem efeito no Capitão Goblin.',
+      'O Goblin 1 adormeceu por 1 minuto ou até sofrer dano. Sem efeito no Capitão Goblin.',
     );
     expect(el.querySelector('.pool__cap')!.textContent).toBe('Sua rolagem');
     expect(el.querySelector('.pool__roll')!.textContent).toBe('5d8 (2, 4, 1, 5, 3) = 15');
@@ -65,6 +66,40 @@ describe('CastResult for a spell that reads hit points (E8-03, state 3)', () => 
 
   it('has no roll block when the caster has none to show', () => {
     expect(render('').querySelector('.pool')).toBeNull();
+  });
+});
+
+describe('CastResult for a spell that leaves an effect', () => {
+  const labels = new Map([
+    ['a', { label: 'Toren', state: CombatantState.UNHURT }],
+    ['b', { label: 'Brisa', state: CombatantState.UNHURT }],
+  ]);
+  const cast = create(SpellCastSchema, {
+    spellKey: 'spell:barkskin',
+    targets: [
+      { combatantId: 'a', effectTextPt: 'CA mínima 16 por até 1 hora.' },
+      { combatantId: 'b', effectTextPt: 'Invisível por até 1 hora.' },
+    ],
+  });
+
+  it('shows the line of each target, and no sentence about the master', () => {
+    const fixture = TestBed.createComponent(CastResult);
+    fixture.componentRef.setInput('rows', castRows(cast, new Map(), labels));
+    fixture.componentRef.setInput('plain', isPlainCast(cast, 'plain'));
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const sections = [...el.querySelectorAll('section.tg')];
+    expect(sections.map((s) => s.querySelector('.tg__line')?.textContent)).toEqual([
+      'CA mínima 16 por até 1 hora.',
+      'Invisível por até 1 hora.',
+    ]);
+    expect(el.querySelector('.plain')).toBeNull();
+  });
+
+  it('keeps the sentence about the master for targets with neither a result nor a text', () => {
+    expect(isPlainCast(create(SpellCastSchema, { targets: [{ combatantId: 'a' }] }), 'plain')).toBe(
+      true,
+    );
   });
 });
 

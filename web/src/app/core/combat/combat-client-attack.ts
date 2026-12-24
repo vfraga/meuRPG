@@ -21,7 +21,7 @@ import {
   type ConcentrationOutcome,
   type LegendaryResistanceAnswer,
 } from './combat-client-types';
-import { attackResult, confirmedBody, need } from './combat-client-wire';
+import { attackResult, confirmedBody, need, rayRollsBody } from './combat-client-wire';
 import { type CombatClientBase } from './combat-client-base';
 
 /** What a concentration answer rolled in the app or typed adds: the table die, the legendary resistance and the Inspiração. */
@@ -91,6 +91,7 @@ export class CombatAttackCalls {
       // the extra action an effect gives (Velocidade).
       extraDieFaces: [...(effects.extraDieFaces ?? [])],
       useExtraAction: effects.useExtraAction ?? false,
+      ...(effects.duplicateD20Face ? { duplicateD20Face: effects.duplicateD20Face } : {}),
       // The table die ticked on a weapon attack (Golpe Certeiro): its face is the last of `extraDieFaces`.
       ...(effects.maneuverKey ? { maneuverKey: effects.maneuverKey } : {}),
       // The power attack trade ticked: the server checks it again. Its pin (`power_attack_pin`) is the server's alone, never sent.
@@ -305,11 +306,9 @@ export class CombatAttackCalls {
       maneuverKey: answer.maneuverKey ?? '',
       roll: reactionRollOf(answer.die),
       d20Faces: answer.die && 'd20Faces' in answer.die ? [...answer.die.d20Faces] : [],
-      rayRolls:
-        answer.die && 'rays' in answer.die
-          ? answer.die.rays.map((faces) => ({ d20Faces: [...faces] }))
-          : [],
+      rayRolls: answer.die && 'rays' in answer.die ? rayRollsBody(answer.die) : [],
       extraDieFaces: [...(answer.extraDieFaces ?? [])],
+      ...(answer.duplicateD20Face ? { duplicateD20Face: answer.duplicateD20Face } : {}),
       idempotencyKey: key,
     });
     return {

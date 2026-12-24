@@ -568,6 +568,20 @@ describe('the result of the cast', () => {
     expect(castNotes(create(SpellCastSchema, { spellKey: 'spell:shield' }), spell).length).toBe(1);
   });
 
+  it('says what a cast that laid no zone leaves to the master, and not when the zone says it', () => {
+    const spell = {
+      name: 'Teia',
+      economy: ActionEconomy.ACTION,
+      metaOptions: [],
+      sorceryPoints: null,
+    };
+    const of = (zoneLaid: boolean) =>
+      castNotes(create(SpellCastSchema, { spellKey: 'spell:web', zoneLaid }), spell);
+    expect(of(false).length).toBe(2);
+    expect(of(false)[1]).toContain('teia exposto ao fogo');
+    expect(of(true).length).toBe(1);
+  });
+
   it('knows a plain cast: nothing to roll, hit or save', () => {
     expect(isPlainCast(create(SpellCastSchema, { targets: [{ combatantId: 'a' }] }), 'plain')).toBe(
       true,

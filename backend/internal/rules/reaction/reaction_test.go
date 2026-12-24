@@ -86,6 +86,10 @@ func TestClosureReasonsAreTheReactorsOwnFirst(t *testing.T) {
 		ok   bool
 	}{
 		{"nothing changed", Shield, Facts{}, ReasonNone, false},
+		{"the dead owe no concentration save", Concentration, Facts{Incapacitated: true, Dead: true}, ReasonReactorIncapacitated, true},
+		{"the dead owe no effect save", EffectSave, Facts{Incapacitated: true, Dead: true}, ReasonReactorIncapacitated, true},
+		{"the dead owe no mount save", MountSave, Facts{Incapacitated: true, Dead: true}, ReasonReactorIncapacitated, true},
+		{"one only down still owes an effect save", EffectSave, Facts{Incapacitated: true}, ReasonNone, false},
 		{"the reaction was spent", FeatherFall, Facts{ReactionUsed: true}, ReasonReactionSpent, true},
 		{"a Slow Fall waits on the monk's reaction", SlowFall, Facts{ReactionUsed: true}, ReasonReactionSpent, true},
 		{"a Slow Fall closes when the fall is gone", SlowFall, Facts{TriggerGone: true}, ReasonTriggerGone, true},

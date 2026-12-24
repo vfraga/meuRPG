@@ -3,9 +3,13 @@ package play
 import (
 	"context"
 
+	"google.golang.org/protobuf/proto"
+
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
+	"github.com/PuraFome/meuRPG/backend/internal/play/mirror"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
@@ -34,6 +38,8 @@ type spellAttackPre struct {
 	toHit int
 	// die is the combatant's die as it was before the answer used it, for the undo of the cast.
 	die heldDie
+	// duplicates is what the attack meets of the target's Mirror Image, nil for none.
+	duplicates *mirror.Roll
 }
 
 // holdSpellAttack is asked by every cast before anything is spent, and has something to say about a cast
@@ -55,14 +61,18 @@ func (s *Service) holdSpellAttack(
 	spec := rollSpec{
 		Kind: heldSpellAttack, Key: key, Window: c.replay != nil, Request: req, Roller: heldRoller{CampaignID: m.CampaignID, CharacterID: caster.CharacterID, UserID: m.UserID},
 		In: in, Modifier: sp.ToHit, Lucky: modes.traits.Lucky, MayAsk: true, // a halfling: a d20 of 1 may be rolled again
-		Floor: floorFor(modes.traits, rules.RollAppliesAttack, false),
+		Floor: floors.For(modes.traits, rules.RollAppliesAttack, false),
 	}
 	// Stroke of Luck (held_stroke.go): the rogue of the 20th level is asked about a spell attack that missed.
 	blind := len(effectDiceFor(modes.in.states, caster.ID, rules.RollAppliesAttack)) > 0
 	spec.Stroke = attackStrokeRule(func() (int, error) { return armor(target) }, modes.traits.SpellCriticalRange, blind)
 	_, forced := heldReplyOf(ctx)
 	before, err := s.spellDieBefore(ctx, env, spec, forced)
-	if err != nil || (!forced && !before.Holds && !spec.Lucky && !s.strokeAvailable(ctx, env, spec) && !s.rerollAvailable(ctx, env, spec)) {
+	if err != nil || !s.spellMayWait(ctx, env, spec, before, forced) {
+		return nil, err
+	}
+	met, err := s.heldDuplicates(ctx, c, &spec, req, caster, target, in, modes)
+	if err != nil {
 		return nil, err
 	}
 	// The mode is worked out as spellAttack does, without writing while the roll only waits and as the
@@ -89,12 +99,33 @@ func (s *Service) holdSpellAttack(
 	case step.Held != nil:
 		return s.outsideAskOf(ctx, c.tx, step.Held), nil
 	case step.Settled:
-		pre := spellAttackPre{target: target.ID, truth: truth, choice: choice, step: step, toHit: spec.Modifier, die: before.Die}
+		pre := spellAttackPre{target: target.ID, truth: truth, choice: choice, step: step, toHit: spec.Modifier, die: before.Die, duplicates: met}
 		if modes.pre, err = s.settledSpellAttack(ctx, c, pre, forced); err != nil {
 			return nil, err
 		}
 	}
 	return nil, nil // settled, or no die after all: the cast goes on
+}
+
+// spellMayWait says the spell attack's d20 may wait for a question, or brings the answer to one.
+func (s *Service) spellMayWait(ctx context.Context, env gateEnv, spec rollSpec, before rollerState, forced bool) bool {
+	return forced || before.Holds || spec.Lucky || s.strokeAvailable(ctx, env, spec) || s.rerollAvailable(ctx, env, spec)
+}
+
+// heldDuplicates rolls the duplicates' d20 of a spell attack that may wait, before the attack's: the request the hold keeps
+// carries it, and Stroke of Luck reads the duplicate's armor class when the attack goes to it.
+func (s *Service) heldDuplicates(ctx context.Context, c *combatTx, spec *rollSpec, req *playv1.CastSpellRequest, caster, target playdb.Combatant, in rollInput, modes *spellModes) (*mirror.Roll, error) {
+	met, reads, err := s.rollDuplicates(ctx, c, modes.v, caster, target, modes.senses, in)
+	if err != nil || met == nil {
+		return nil, err
+	}
+	if duplicatesACRead(met, caster, reads) { // Stroke of Luck reads the armor class the attack misses
+		spec.Stroke = attackStrokeRule(func() (int, error) { return met.ArmorClass, nil }, modes.traits.SpellCriticalRange, spec.Stroke.Blind)
+	}
+	pinned, _ := proto.Clone(req).(*playv1.CastSpellRequest) // the answer keeps this d20
+	pinned.DuplicatePin = mirror.Pin(met)
+	spec.Request = pinned
+	return met, nil
 }
 
 // spellToHit is the bonus the spell attack is rolled with. An answer settles the roll on the bonus it was held with, which has the

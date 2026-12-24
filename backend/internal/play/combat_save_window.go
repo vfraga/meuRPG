@@ -29,8 +29,10 @@ func (s *Service) handSaveToMaster(ctx context.Context, c *combatTx, w playdb.Re
 }
 
 // refuseSaveAnswer checks who may answer a save window, for the concentration save and the
-// effect's: the master's own options (keep, skip) are refused to a player, "leave it to the
-// master" to the master, and a save already handed over to anybody but the master.
+// effect's: the master's own option of a concentration save (keep) is refused to a player,
+// "leave it to the master" to the master, and a save already handed over to anybody but the master.
+// The skip of an effect's save is the master's always and the player's where the effect's row
+// gives the save a condition: refusePlayerSkip judges that one.
 func refuseSaveAnswer(t windowTrigger, master, masterOnly, handOver bool) error {
 	switch {
 	case masterOnly && !master:
@@ -67,6 +69,7 @@ func (s *Service) windowToAnswer(ctx context.Context, c *combatTx, m authz.Membe
 		if err != nil {
 			return none, reactor, err
 		}
+		c.held = cs
 		if r, ok := combatantByID(cs, *w.ReactorID); ok {
 			reactor = r
 		}

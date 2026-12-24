@@ -9,6 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
@@ -31,6 +32,8 @@ type readyCall struct {
 	// spellKey and slotLevel are the spell a SPELL holds and the level of the slot it is cast with (0 for a cantrip).
 	spellKey  string
 	slotLevel int32
+	// condition is the pick of a spell that asks one (condition_key).
+	condition string
 }
 
 // readReadyCall reads the ids of the request; the trigger and the action are checked in the transaction, after the turn.
@@ -38,7 +41,7 @@ func readReadyCall(req *playv1.ReadyActionRequest, key, encID string) (readyCall
 	call := readyCall{
 		take:    takeActionCall{key: key, encounterID: encID, actionKey: actionReady},
 		trigger: req.GetTriggerText(), kind: readiedKinds[req.GetKind()], key: req.GetActionKey(),
-		spellKey: req.GetSpellKey(), slotLevel: req.GetSlotLevel(),
+		spellKey: req.GetSpellKey(), slotLevel: req.GetSlotLevel(), condition: req.GetConditionKey(),
 	}
 	var err error
 	if call.take.combatantID, err = parseCombatID(req.GetCombatantId(), "combatant"); err != nil {
@@ -100,6 +103,9 @@ func (f *readyFlow) run(ctx context.Context) (actionEvent, error) {
 		return actionEvent{}, err
 	}
 	t.made.Readied = readiedEventOf(row)
+	if f.spell != nil {
+		t.made.Readied.ConditionKey = f.spell.sp.PickedCondition
+	}
 	if err := touch(ctx, t.c); err != nil {
 		return actionEvent{}, err
 	}
@@ -121,6 +127,9 @@ func (f *readyFlow) check(ctx context.Context) error {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_READY_TRIGGER, "the trigger must have 1 to 200 characters")
 	}
 	f.call.trigger = trigger
+	if f.call.condition != "" && f.call.kind != readiedSpell {
+		return connect.NewError(connect.CodeInvalidArgument, errors.New("condition_key is for a readied spell that asks one"))
+	}
 	if err := f.checkAction(); err != nil {
 		return err
 	}

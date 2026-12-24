@@ -1,0 +1,40 @@
+@for (plate of space().plates(); track plate.id) {
+  <app-space-outline
+    class="plate"
+    kind="plate"
+    [columns]="columns()"
+    [rows]="rows()"
+    [solid]="plate.squares"
+  />
+}
+@for (b of space().badges(); track b.id) {
+  <span
+    class="badge"
+    aria-hidden="true"
+    [style.left.%]="b.x"
+    [style.top.%]="b.y"
+    [style.--span]="b.span"
+    ><mat-icon>compress</mat-icon></span
+  >
+}
+@if (space().outline(); as o) {
+  <app-space-outline
+    class="space"
+    [columns]="columns()"
+    [rows]="rows()"
+    [solid]="o.solid"
+    [dashed]="o.dashed"
+    [hatched]="o.hatched"
+  />
+}
+@if (space().ghost(); as g) {
+  <span
+    class="ghost"
+    aria-hidden="true"
+    [class.ghost--npc]="g.npc"
+    [style.left.%]="g.x"
+    [style.top.%]="g.y"
+    [style.--span]="g.span"
+    >{{ g.initial }}</span
+  >
+}

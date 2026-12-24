@@ -19,12 +19,17 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
 import { parseSum, typedTotal } from '../../core/combat/combat-dice';
+import type { RayDie } from '../../core/combat/combat-client-types';
+import { DUPLICATE_ICON, dieLead } from '../../core/combat/duplicates';
 import type { RayCount, RayDiceAsk } from '../../core/combat/ray-dice';
 import { CombatantToken } from '../combatant-token/combatant-token';
 
 let nextId = 0;
 
 const D20 = 20;
+
+/** What ends the key of the field of the duplicates' d20 of a ray; its own d20s end with their place. */
+const DUPLICATE = 'reflexos';
 
 /** One ray (an attack roll of a spell with several): its identity (the same while it stays on its target), its number and the
  * target it goes to, with that target's token. */
@@ -33,6 +38,8 @@ export interface RayRow {
   readonly number: number;
   readonly targetName: string;
   readonly token: { readonly initial: string; readonly npc: boolean; readonly creature: boolean };
+  /** The target has duplicates (Reflexos): their d20 has a row of its own, before the ray's. */
+  readonly duplicate?: boolean;
 }
 
 /** One d20 a ray, or two, of which the higher or the lower counts. */
@@ -79,8 +86,9 @@ export class RayRoll {
   /** The server refused the cast for the number of d20 of a ray: the numbers to ask now, and what to say. */
   readonly asked = input<RayDiceAsk | null>(null);
 
-  /** The faces of each ray, in the order of the rows. */
-  readonly confirmed = output<number[][]>();
+  /** The faces of each ray, in the order of the rows, with the duplicates' d20 where a ray has one. */
+  readonly confirmed = output<RayDie>();
+  protected readonly duplicateIcon = DUPLICATE_ICON;
 
   protected readonly id = `ray-roll-${nextId++}`;
   private readonly inputs = viewChildren<ElementRef<HTMLInputElement>>('field');
@@ -138,33 +146,64 @@ export class RayRoll {
   });
 
   protected readonly rows = computed(() => {
-    const texts = this.texts();
     const counts = this.counts();
     return this.rays().map((ray, at) => {
       const two = counts[at] === 2;
       const fields: Field[] = Array.from({ length: counts[at] }, (_, i) => {
-        const key = `${ray.id}:${i}`;
-        const text = texts[key] ?? '';
-        const face = parseSum(text, 1, D20);
         const which = two ? `${i === 0 ? 'Primeiro' : 'Segundo'} d20` : 'd20';
-        return {
-          key,
-          label: `${which} do raio ${ray.number}, ${ray.targetName}`,
-          text,
-          face,
-          bad: text.trim() !== '' && face === null,
-        };
+        return this.fieldOf(`${ray.id}:${i}`, `${which} do raio ${ray.number}, ${ray.targetName}`);
       });
+      const duplicate = ray.duplicate
+        ? this.fieldOf(
+            `${ray.id}:${DUPLICATE}`,
+            `d20 dos reflexos do raio ${ray.number}, ${ray.targetName}`,
+          )
+        : null;
       const faces = fields.every((f) => f.face !== null) ? fields.map((f) => f.face!) : null;
       return {
         ray,
         fields,
         faces,
+        duplicate,
         bad: fields.some((f) => f.bad),
         line: faces ? this.line(faces) : '1 a 20',
       };
     });
   });
+
+  /** The rows as drawn: the duplicates' d20 of a ray, then the ray's own. */
+  protected readonly lines = computed(() =>
+    this.rows().flatMap(({ ray, duplicate: d, ...own }) => [
+      ...(d
+        ? [
+            {
+              key: d.key,
+              token: null,
+              lead: 'Reflexos',
+              rest: `raio ${ray.number}, ${ray.targetName}`,
+              fields: [d],
+              bad: d.bad,
+              line: d.face ? dieLead(d.face) : '1 a 20',
+            },
+          ]
+        : []),
+      {
+        key: ray.id,
+        token: ray.token,
+        lead: `Raio ${ray.number}`,
+        rest: ray.targetName,
+        fields: own.fields,
+        bad: own.bad,
+        line: own.line,
+      },
+    ]),
+  );
+
+  private fieldOf(key: string, label: string): Field {
+    const text = this.texts()[key] ?? '';
+    const face = parseSum(text, 1, D20);
+    return { key, label, text, face, bad: text.trim() !== '' && face === null };
+  }
 
   private line(faces: readonly number[]): string {
     const dice = this.dice();
@@ -177,19 +216,25 @@ export class RayRoll {
     return faces.length === 1 ? sum : `Conta o ${dice === 'lower' ? 'menor' : 'maior'}: ${sum}`;
   }
 
-  /** "Falta o d20 do raio 3." or "Faltam o d20 do raio 2 e o do raio 3.". */
+  /** "Falta o d20 do raio 3." or "Faltam o d20 do raio 2 e o do raio 3."; the duplicates' d20 of a ray is named before its own. */
   private readonly missingText = computed(() => {
-    const missing = this.rows()
-      .filter((r) => !r.faces)
-      .map((r) => r.ray.number);
+    const rows = this.rows();
+    const images = rows.some((r) => r.duplicate && r.duplicate.face === null);
+    const missing = rows.flatMap((r) => [
+      ...(r.duplicate && r.duplicate.face === null
+        ? [`o d20 dos reflexos do raio ${r.ray.number}`]
+        : []),
+      ...(r.faces ? [] : [`o d20 do raio ${r.ray.number}`]),
+    ]);
     if (!missing.length) {
       return '';
     }
-    const [first, ...rest] = missing;
-    if (!rest.length) {
-      return `Falta o d20 do raio ${first}.`;
+    if (missing.length === 1) {
+      return `Falta ${missing[0]}.`;
     }
-    const names = [`o d20 do raio ${first}`, ...rest.map((n) => `o do raio ${n}`)];
+    const names = images
+      ? missing
+      : missing.map((name, i) => (i === 0 ? name : name.replace('o d20', 'o')));
     return `Faltam ${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}.`;
   });
   protected readonly reason = computed(() => this.blocked() || this.missingText());
@@ -204,7 +249,12 @@ export class RayRoll {
         return;
       }
       untracked(() => {
-        const at = asked.counts.slice(0, asked.from).reduce<number>((sum, c) => sum + c, 0);
+        const at = this.rays()
+          .slice(0, asked.from + 1)
+          .reduce(
+            (sum, ray, i) => sum + (i < asked.from ? asked.counts[i] : 0) + (ray.duplicate ? 1 : 0),
+            0,
+          );
         afterNextRender(() => this.inputs()[at]?.nativeElement.focus(), {
           injector: this.injector,
         });
@@ -224,7 +274,13 @@ export class RayRoll {
 
   protected send(): void {
     if (!this.reason() && !this.busy()) {
-      this.confirmed.emit(this.rows().map((r) => r.faces!));
+      const rows = this.rows();
+      this.confirmed.emit({
+        rays: rows.map((r) => r.faces!),
+        ...(rows.some((r) => r.duplicate)
+          ? { duplicates: rows.map((r) => r.duplicate?.face ?? 0) }
+          : {}),
+      });
     }
   }
 

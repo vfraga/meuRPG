@@ -17,6 +17,8 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/campaignpackage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/battleplan"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/puzzlekinds"
+	"github.com/PuraFome/meuRPG/backend/internal/play/puzzlerules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
@@ -184,7 +186,7 @@ func (p *packagePart) stagePuzzle(in *campaignpackage.Import, pp *pkgv1.PackageP
 		return bad(pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_INVALID)
 	}
 	name = input.name
-	kind := kindOf(input.config)
+	kind := puzzlekinds.Of(input.config)
 	if kind == nil {
 		return bad(pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_UNKNOWN_CONTENT)
 	}
@@ -199,23 +201,23 @@ func (p *packagePart) stagePuzzle(in *campaignpackage.Import, pp *pkgv1.PackageP
 	if err != nil {
 		return bad(pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_INVALID)
 	}
-	parts, reason := p.stageParts(in, name, input.parts)
+	parts, reason := puzzlerules.Parts(packageFacts(in), name, input.parts)
 	if reason != 0 {
 		return bad(reason)
 	}
-	onWrong, reason := p.stageOnWrong(in, name, kind, input.onWrong)
+	onWrong, reason := puzzlerules.OnWrong(packageFacts(in), name, kind.Judges(), input.onWrong)
 	if reason != 0 {
 		return bad(reason)
 	}
 	seed := input.seed
-	if kind.generates() && seed <= 0 {
+	if kind.Generates() && seed <= 0 {
 		seed = s.newSeed()
 	}
-	built, err := kind.build(input, seed)
+	built, err := kind.Build(input.ofKind(), seed)
 	if err != nil {
 		return bad(pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_INVALID)
 	}
-	built.hintCheck, built.parts, built.onWrong = hintCheck, parts, onWrong
+	built.HintCheck, built.Parts, built.OnWrong = hintCheck, parts, onWrong
 	d, err := fromBuilt(kind, input, built, action, target)
 	if err != nil {
 		return bad(pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_INVALID)
@@ -250,138 +252,21 @@ func (p *packagePart) stageOnSolve(in *campaignpackage.Import, name string, on *
 		}
 		return solveNotify, out, 0
 	}
-	if reason := stageSolveTarget(in, name, on, out); reason != 0 {
+	if reason := puzzlerules.SolveTarget(packageFacts(in), name, on, out); reason != 0 {
 		return "", nil, reason
 	}
 	return solveActionName(action), out, 0
 }
 
-// stageSolveTarget checks the target of an action that has one and writes it, with
-// the new ids, into out.
-func stageSolveTarget(in *campaignpackage.Import, name string, on, out *playv1.PuzzleOnSolve) pkgv1.PackageProblemReason {
-	kind := pkgv1.PackageProblemKind_PACKAGE_PROBLEM_KIND_PUZZLE
-	switch out.GetAction() {
-	case playv1.PuzzleSolveAction_PUZZLE_SOLVE_ACTION_OPEN_DOOR:
-		t := on.GetDoor()
-		if t == nil || in.Facts.DoorAt == nil || !in.Facts.DoorAt(t.GetMapId(), int(t.GetCol()), int(t.GetRow())) {
-			return pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_NOT_IN_PACKAGE
-		}
-		out.Target = &playv1.PuzzleOnSolve_Door{Door: &playv1.PuzzleDoorTarget{
-			MapId: in.IDs.Ref("map", t.GetMapId(), kind, name), Col: t.GetCol(), Row: t.GetRow(),
-		}}
-	case playv1.PuzzleSolveAction_PUZZLE_SOLVE_ACTION_REVEAL_POINT:
-		t := on.GetPoint()
-		if t == nil || in.Facts.PointMap[t.GetPointId()] != t.GetMapId() || in.Facts.PointKind[t.GetPointId()] == "light" {
-			return pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_NOT_IN_PACKAGE
-		}
-		out.Target = &playv1.PuzzleOnSolve_Point{Point: &playv1.PuzzlePointTarget{
-			MapId: in.IDs.Ref("map", t.GetMapId(), kind, name), PointId: in.IDs.Ref("point", t.GetPointId(), kind, name),
-		}}
-	case playv1.PuzzleSolveAction_PUZZLE_SOLVE_ACTION_REVEAL_CLUE:
-		t := on.GetClue()
-		if t == nil {
-			return pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_INVALID
-		}
-		out.Target = &playv1.PuzzleOnSolve_Clue{Clue: &playv1.PuzzleClueTarget{ClueId: in.IDs.Ref("clue", t.GetClueId(), kind, name)}}
-	default:
-		return pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_INVALID
+// packageFacts is the import as puzzlerules reads it.
+func packageFacts(in *campaignpackage.Import) puzzlerules.Package {
+	return puzzlerules.Package{
+		DoorAt:    in.Facts.DoorAt,
+		PointMap:  in.Facts.PointMap,
+		PointKind: in.Facts.PointKind,
+		Players:   in.Facts.Players,
+		Ref:       in.IDs.Ref,
 	}
-	return 0
-}
-
-// stageParts normalises the split information as checkParts does: up to 8
-// parts of 1 to 300 characters, each for a player's character of the package or
-// for nobody yet, and no character twice.
-func (p *packagePart) stageParts(in *campaignpackage.Import, name string, parts []*playv1.PuzzlePart) ([]*playv1.PuzzlePart, pkgv1.PackageProblemReason) {
-	invalid := pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_INVALID
-	if len(parts) > maxParts {
-		return nil, invalid
-	}
-	var out []*playv1.PuzzlePart
-	owners := map[string]bool{}
-	for _, pt := range parts {
-		text := strings.TrimSpace(pt.GetText())
-		if n := len([]rune(text)); n < 1 || n > maxPartText {
-			return nil, invalid
-		}
-		id := strings.TrimSpace(pt.GetCharacterId())
-		if id != "" {
-			if !in.Facts.Players[id] {
-				return nil, pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_NOT_IN_PACKAGE
-			}
-			if owners[id] {
-				return nil, invalid
-			}
-			owners[id] = true
-			id = in.IDs.Ref("character", id, pkgv1.PackageProblemKind_PACKAGE_PROBLEM_KIND_PUZZLE, name)
-		}
-		out = append(out, &playv1.PuzzlePart{CharacterId: id, Text: text})
-	}
-	return out, 0
-}
-
-// stageOnWrong normalises "Ao errar" as checkOnWrong does, and checks its trap
-// against the package.
-func (p *packagePart) stageOnWrong(in *campaignpackage.Import, name string, kind puzzleKind, on *playv1.PuzzleOnWrong) (*playv1.PuzzleOnWrong, pkgv1.PackageProblemReason) {
-	if on == nil {
-		return nil, 0
-	}
-	out := &playv1.PuzzleOnWrong{}
-	if reason := stageWrongLimits(kind, on, out); reason != 0 {
-		return nil, reason
-	}
-	if reason := stageWrongTrap(in, name, kind, on, out); reason != 0 {
-		return nil, reason
-	}
-	if out.GetTrap() == nil && out.GetAttemptsPerPlayer() == 0 && out.GetMaxMoves() == 0 && out.GetTimeLimitSeconds() == 0 {
-		return nil, 0
-	}
-	return out, 0
-}
-
-// stageWrongLimits checks the attempts, the moves and the time of "Ao errar" and
-// copies them into out.
-func stageWrongLimits(kind puzzleKind, on, out *playv1.PuzzleOnWrong) pkgv1.PackageProblemReason {
-	invalid := pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_INVALID
-	if n := on.GetAttemptsPerPlayer(); n != 0 {
-		if n < 1 || n > maxAttempts || !kind.judges() {
-			return invalid
-		}
-		out.AttemptsPerPlayer = n
-	}
-	if n := on.GetMaxMoves(); n != 0 {
-		if n < 1 || n > maxMovesLimit {
-			return invalid
-		}
-		out.MaxMoves = n
-	}
-	if n := on.GetTimeLimitSeconds(); n != 0 {
-		if n < minTimeLimit || n > maxTimeLimit {
-			return invalid
-		}
-		out.TimeLimitSeconds = n
-	}
-	return 0
-}
-
-// stageWrongTrap checks the trap of "Ao errar" against the package and writes it,
-// with the new ids, into out.
-func stageWrongTrap(in *campaignpackage.Import, name string, kind puzzleKind, on, out *playv1.PuzzleOnWrong) pkgv1.PackageProblemReason {
-	t := on.GetTrap()
-	if t == nil {
-		return 0
-	}
-	if !kind.judges() {
-		return pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_INVALID
-	}
-	if in.Facts.PointMap[t.GetPointId()] != t.GetMapId() || in.Facts.PointKind[t.GetPointId()] != "trap" {
-		return pkgv1.PackageProblemReason_PACKAGE_PROBLEM_REASON_NOT_IN_PACKAGE
-	}
-	out.Trap = &playv1.PuzzleTrapTarget{
-		MapId:   in.IDs.Ref("map", t.GetMapId(), pkgv1.PackageProblemKind_PACKAGE_PROBLEM_KIND_PUZZLE, name),
-		PointId: in.IDs.Ref("point", t.GetPointId(), pkgv1.PackageProblemKind_PACKAGE_PROBLEM_KIND_PUZZLE, name),
-	}
-	return 0
 }
 
 // Apply implements campaignpackage.Part.

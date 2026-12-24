@@ -14,7 +14,7 @@ import {
   type ReactionWindow,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { EffectRollKind } from '../../../../../gen/meurpg/play/v1/lasting_effects_pb';
-import type { ReactionAnswer } from '../../../../core/combat/combat-client-types';
+import type { RayDie, ReactionAnswer } from '../../../../core/combat/combat-client-types';
 import { aimedUse } from '../../../../core/combat/readied-release';
 import type { MasterReleaseHost } from './master-release-host';
 import type { MasterReleasePicked } from './master-release-picked';
@@ -31,7 +31,6 @@ import { MasterReleaseGone } from './master-release-gone';
 import { readiedRefusalText } from '../../../../core/combat/readied-refusal';
 import {
   type ReleaseRoll,
-  type ReleaseTyped,
   releaseAnswerOf,
   releaseRollOf,
   singleDiceRefusal,
@@ -42,9 +41,9 @@ import { ActionKey } from '../../../../core/connect/idempotency';
 import { dieFields, rollDiceOf } from '../../../../core/effects/effects';
 import { ExtraDiceState } from '../../../../core/effects/extra-dice-state';
 import { answerWarned } from '../answer-warned';
-import { extraDiceProblem } from '../attack-sheet/attack-sheet-view';
 import { watchGroupSum } from '../attack-sheet/group-sum-follow';
 import { askDice } from '../readied-window-sheet/readied-ask-dice';
+import { ReadiedImages } from '../readied-window-sheet/readied-images';
 import { readiedRays } from '../readied-window-sheet/readied-rays';
 import type { ReleaseResult, ReleaseRolled } from '../readied-window-sheet/release-result';
 
@@ -65,6 +64,7 @@ interface ReleaseWaiting {
  */
 export class MasterRelease {
   readonly extra = new ExtraDiceState();
+  readonly images: ReadiedImages;
   /** The d20 the server said the one attack takes, once it refused the number sent. */
   private readonly asked = signal<1 | 2 | null>(null);
   /** What the row had picked when the step opened; "Tentar de novo" fills in what did not load. */
@@ -140,6 +140,12 @@ export class MasterRelease {
     this.first = host.state.shown()!;
     this.encounterId = this.first.id;
     this.rays = readiedRays(window.id, this.roll);
+    this.images = new ReadiedImages({
+      ...this.readsOf(),
+      injector: host.injector,
+      options: (options) => this.chosen.update((c) => ({ ...c, options })),
+      error: (text) => this.error.set(text),
+    });
     const { readied } = picked;
     runInInjectionContext(host.injector, () => {
       this.watching = [effect(() => this.follow()), effect(() => this.focusClose())];
@@ -347,26 +353,18 @@ export class MasterRelease {
       }
       return;
     }
-    const typed: ReleaseTyped =
-      how === 'app'
-        ? 'app'
-        : { typed: how, extra: this.extra.fields().length ? (this.extra.faces() as number[]) : [] };
-    if (typed !== 'app' && roll.kind === 'attack') {
-      const problem = extraDiceProblem(this.extra.fields(), this.extra.faces());
-      if (problem) {
-        this.error.set(problem);
-        return;
-      }
+    const typed = this.images.take(how, roll, this.extra);
+    if (typed) {
+      await this.send(releaseAnswerOf(base, roll, typed), roll, stepElement);
     }
-    await this.send(releaseAnswerOf(base, roll, typed), roll, stepElement);
   }
 
   /** The d20 of each ray, in the order of the rays. */
-  async answerRays(rays: readonly (readonly number[])[], stepElement: HTMLElement): Promise<void> {
+  async answerRays(die: RayDie, stepElement: HTMLElement): Promise<void> {
     const roll = this.roll();
     const base = this.base();
     if (roll?.kind === 'rays' && base && !this.busy()) {
-      await this.send({ ...base, die: { rays } }, roll, stepElement);
+      await this.send({ ...base, die }, roll, stepElement);
     }
   }
 
@@ -425,7 +423,12 @@ export class MasterRelease {
       }
       this.focusWanted.set('result');
     } catch (err) {
-      this.refused(err, roll, stepElement);
+      // The new field comes before the ones typed: what the step keeps of them is in new places.
+      const values = () => Array.from(stepElement.querySelectorAll('input'), (f) => f.value);
+      const kept = () => this.drafts.set('roll', values());
+      if (!(await this.images.refused(err, stepElement, kept))) {
+        this.refused(err, roll, stepElement);
+      }
     } finally {
       this.busy.set(false);
     }

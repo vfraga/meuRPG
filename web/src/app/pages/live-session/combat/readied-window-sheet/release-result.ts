@@ -66,6 +66,11 @@ export interface ReleaseResultInput {
 const missedAll = (cast: SpellCast | undefined) =>
   !!cast?.targets.length && cast.targets.every((t) => t.outcome === AttackOutcome.MISS);
 
+/** The damages that are still the readier's to roll: the ones that wait, but not one rolled that only waits for the master. */
+export function stillToRoll(pendings: readonly PendingDamage[]): PendingDamage[] {
+  return openPendingDamages(pendings).filter((p) => p.status !== PendingDamageStatus.ROLLED);
+}
+
 const onlyDamages = (r: ReleaseRolled) => !r.cast && !r.attackRoll && !!r.castResume?.length;
 
 /**
@@ -222,11 +227,7 @@ export class ReleaseResult {
   /** The damages still to roll, as the server has them now: one rolled (it waits for the master) or gone is no longer owed, one
    * that waited for a reaction is asked once it is open. */
   private settle(pendings: readonly PendingDamage[]): void {
-    const open = new Map(
-      openPendingDamages(pendings)
-        .filter((p) => p.status !== PendingDamageStatus.ROLLED)
-        .map((p) => [p.id, p]),
-    );
+    const open = new Map(stillToRoll(pendings).map((p) => [p.id, p]));
     const next = new Map(this.castDamage.pendings());
     let lost = false;
     let changed = false;

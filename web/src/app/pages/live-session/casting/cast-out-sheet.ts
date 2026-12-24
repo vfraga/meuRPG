@@ -14,7 +14,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { DiceMode, DicePreference } from '../../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import type {
   CastingSpell,
-  CastingTarget,
   GetCastOptionsResponse,
   OutsideCast,
 } from '../../../../gen/meurpg/play/v1/casting_pb';
@@ -43,16 +42,27 @@ import {
   type OutsideCastRequest,
 } from '../../../core/casting/casting-client';
 import { castingErrorText } from '../../../core/casting/casting-errors';
-import { type SlotRow, castLevelOf, slotRows } from '../../../core/combat/cast-flow';
+import {
+  type SlotRow,
+  castLevelOf,
+  picksCreatures,
+  slotRows,
+} from '../../../core/combat/cast-flow';
 import { ActionKey } from '../../../core/connect/idempotency';
 import { needsAbility } from '../../../core/effects/ability-choice';
+import { needsCondition } from '../../../core/effects/condition-choice';
 import { SheetFrame } from '../../../shared/sheet/sheet-frame/sheet-frame';
 import { injectSheet, openSheet } from '../../../shared/sheet/sheet-host';
 import { AbilityPicker } from '../effects/ability-picker/ability-picker';
 import { RollPicker } from '../../../shared/roll-picker/roll-picker';
 import { SlotPicker } from '../../../shared/slot-picker/slot-picker';
+import { CastOutWeapon } from './cast-out-weapon';
 import { OverLimitLine } from '../../../shared/rule-warning/outside-rule-note';
 import { ChoiceCards } from './choice-cards';
+import { WeaponLine } from './weapon-line';
+import { WeaponPicker } from './weapon-picker';
+import { ConditionPicker } from './condition-picker/condition-picker';
+import { openSummonSheet } from './cast-out-summon';
 import {
   castRequestOf,
   reachRowsOf,
@@ -62,15 +72,14 @@ import {
   diceTextAt,
   endsConfirmText,
   missingOf,
+  onlyFreeSlot,
   spellRowsOf,
-  summonedNotice,
   choicesOf,
   wayCardsOf,
 } from './cast-out-view';
 import { withMark } from '../../../core/combat/reach-mark';
 import { ReachMarks } from './reach-marks';
 import { askCastConfirm } from './confirm-sheet';
-import { openCastSummon } from './cast-out-summon';
 import { RULE_CANCELLED } from '../../../core/combat/rule-warning';
 import { MasterWarning } from '../../../shared/rule-warning/master-warning';
 import type { CastOutData } from './cast-out-view';
@@ -101,12 +110,15 @@ export function openCastOut(dialog: MatDialog, bottomSheet: MatBottomSheet, data
     OverLimitLine,
     AbilityPicker,
     ChoiceCards,
+    ConditionPicker,
     MatButtonModule,
     MatIconModule,
     ReachMarks,
     RollPicker,
     SheetFrame,
     SlotPicker,
+    WeaponLine,
+    WeaponPicker,
   ],
   templateUrl: './cast-out-sheet.html',
   styleUrl: './cast-out-sheet.scss',
@@ -130,6 +142,7 @@ export class CastOutSheet {
   protected readonly slot = signal<SlotRow | null>(null);
   protected readonly chosen = signal<string[]>([]);
   protected readonly ability = signal('');
+  protected readonly condition = signal('');
   protected readonly beyond = signal<string[]>([]); // marked beyond the spell's reach (#1475)
   protected readonly typing = signal(false);
   protected readonly busy = signal(false);
@@ -211,10 +224,18 @@ export class CastOutSheet {
   );
   protected readonly showTargets = computed(() => {
     const s = this.spell();
-    return !!s && this.rule().kind !== 'none' && (needsTarget(s) || s.maxTargets > 0);
+    return (
+      !!s &&
+      this.rule().kind !== 'none' &&
+      (needsTarget(s) || s.maxTargets > 0 || picksCreatures(s.spell?.key))
+    );
   });
-  private readonly targets = computed<readonly CastingTarget[]>(
-    () => this.options()?.targets ?? [],
+  private readonly targets = computed(() => this.options()?.targets ?? []);
+  protected readonly weapon: CastOutWeapon = new CastOutWeapon(
+    this.spell,
+    this.targets,
+    this.chosen,
+    computed(() => this.level()),
   );
   protected readonly targetChoices = computed(() => {
     const s = this.spell();
@@ -236,6 +257,7 @@ export class CastOutSheet {
     return s ? minutesOf(s, this.way()) : 0;
   });
   protected readonly asksAbility = computed(() => needsAbility(this.spellKey()));
+  protected readonly asksCondition = computed(() => needsCondition(this.spellKey()));
   protected readonly rollsDice = computed(() => !!this.spell()?.rollsDice && !this.long());
   /** The dice the cast rolls at the level it is cast at ("3d8"). */
   protected readonly diceText = computed(() => {
@@ -253,9 +275,13 @@ export class CastOutSheet {
       chosen: this.chosen(),
       spellKey: this.spellKey(),
       ability: this.ability(),
+      weapon: this.weapon.key(),
+      condition: this.condition(),
     }),
   );
   protected readonly ready = computed(() => this.missing() === '' && !this.busy());
+  /** The "blocked" line of any other spell; a spell cast on a weapon has its own line. */
+  protected readonly blocked = computed(() => (this.weapon.asks() ? '' : this.missing()));
   protected readonly buttonLabel = computed(() => {
     const s = this.spell();
     if (!s) {
@@ -312,25 +338,17 @@ export class CastOutSheet {
     this.spellKey.set(key);
     const s = this.spell();
     this.wayId.set(s ? defaultWayId(s) : 'slot');
-    this.slot.set(null);
     this.chosen.set([]);
     this.ability.set('');
+    this.condition.set('');
     this.error.set('');
-    const rows = this.slots();
-    const free = rows.filter((r) => r.enabled);
-    if (free.length === 1) {
-      this.slot.set(free[0]);
-    }
+    this.slot.set(onlyFreeSlot(this.slots()));
   }
 
   protected pickWay(id: string): void {
     this.wayId.set(id);
-    this.slot.set(null);
     this.error.set('');
-    const free = this.slots().filter((r) => r.enabled);
-    if (free.length === 1) {
-      this.slot.set(free[0]);
-    }
+    this.slot.set(onlyFreeSlot(this.slots()));
   }
 
   protected pickSlot(r: SlotRow): void {
@@ -372,24 +390,17 @@ export class CastOutSheet {
       beyond: this.reachRows().length ? this.beyond() : [],
       dice: this.rollsDice() ? (dice ?? { inApp: true as const }) : null,
       ability: this.asksAbility() ? this.ability() : null,
+      weapon: this.weapon.key(),
+      condition: this.asksCondition() ? this.condition() : null,
     });
   }
 
-  /** "Escolher a criatura": the creature sheet picks the form, the slot or ritual and casts (CastSummon). */
   protected openSummon(): void {
     const s = this.spell();
-    if (!s) {
-      return;
+    if (s) {
+      const ids = { campaignId: this.data.campaignId, characterId: this.casterId() };
+      openSummonSheet(this.dialog, this.bottomSheet, ids, s, (notice) => this.summoned.set(notice));
     }
-    openCastSummon(this.dialog, this.bottomSheet, s.spell?.namePt ?? '', {
-      campaignId: this.data.campaignId,
-      characterId: this.casterId(),
-      spellKey: this.spellKey(),
-    }).subscribe((r) => {
-      if (r) {
-        this.summoned.set(summonedNotice(r));
-      }
-    });
   }
 
   /** "Conjurar": asks first when it ends a concentration, then casts. */
@@ -400,11 +411,7 @@ export class CastOutSheet {
     }
     const ends = this.ends();
     if (ends) {
-      const sure = await askCastConfirm(
-        this.dialog,
-        this.bottomSheet,
-        endsConfirmText(s.spell?.namePt ?? '', ends),
-      );
+      const sure = await askCastConfirm(this.dialog, endsConfirmText(s.spell?.namePt ?? '', ends));
       if (!sure) {
         return;
       }

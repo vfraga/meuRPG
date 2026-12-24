@@ -214,7 +214,7 @@ func (s *Service) mountSavePrompt(ctx context.Context, m authz.Membership, d *en
 	if mount, ok := combatantByID(d.cs, t.Target); ok && v.sees(mount) {
 		out.MountId = mount.ID
 	}
-	facts, err := s.mountSaveFacts(ctx, nil, m.CampaignID, rider, s.sunOnce(ctx, s.queries, d.enc), statesOf(d.states))
+	facts, err := s.mountSaveFacts(ctx, nil, m.CampaignID, rider, s.sunOnce(ctx, s.queries, d.enc, d.cs...), statesOf(d.states))
 	if err != nil {
 		return nil, err
 	}

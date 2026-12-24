@@ -60,11 +60,14 @@ import {
   withoutMaterial,
 } from '../../../../shared/spell-details/spell-details-map';
 import { SpellHelp } from '../../../../shared/spell-details/spell-help';
+import { ConditionPicker } from '../../casting/condition-picker/condition-picker';
 import { AbilityPicker } from '../../effects/ability-picker/ability-picker';
 import { ReleaseBandView } from '../release-band/release-band';
 import { CheckRow } from '../../../../shared/form-fields/check-row';
 import { MultiRoll } from '../../../../shared/multi-roll/multi-roll';
 import { RollModePicker } from '../roll-mode/roll-mode-picker';
+import { WeaponLine } from '../../casting/weapon-line';
+import { WeaponPicker } from '../../casting/weapon-picker';
 import { isPlayer } from '../../../../core/combat/combat-view';
 import {
   type FavorCircumstances,
@@ -77,6 +80,8 @@ import { CastArea } from './cast-area';
 import { CastCaller } from './cast-caller';
 import { CastChoices } from './cast-choices';
 import { CastDamage } from './cast-damage';
+import { CastDuplicates } from './cast-duplicates';
+import { DuplicateDie } from '../duplicates/duplicate-die';
 import { D20_FIELDS, CastMode } from './cast-mode';
 import { CastQuestions } from './cast-questions';
 import { CastRays } from './cast-rays';
@@ -115,11 +120,13 @@ export type { CastMapData, CastRelease, CastSheetData } from './cast-sheet-types
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-cast-sheet',
   imports: [
+    ConditionPicker,
     AreaList,
     AreaNotice,
     AreaMap,
     AreaStep,
     WallControls,
+    DuplicateDie,
     CastResult,
     CastSlots,
     CastTargets,
@@ -144,6 +151,8 @@ export type { CastMapData, CastRelease, CastSheetData } from './cast-sheet-types
     SpellHelp,
     TableOptionPicker,
     TeleportMap,
+    WeaponLine,
+    WeaponPicker,
   ],
   templateUrl: './cast-sheet.html',
   styleUrl: './cast-sheet.scss',
@@ -242,6 +251,8 @@ export class CastSheet {
   });
   protected readonly md: CastMode = new CastMode(this.s, this.ch, this.hooks, this.fav);
   protected readonly rv = new CastRayView(this.s, this.ch, this.md, this.canApp);
+  /** The targets' duplicates (Reflexos): the notices, and the d20 typed for a single spell attack. */
+  protected readonly dups = new CastDuplicates(this.s, this.ch, () => this.md, this.canApp);
   /** The cast of a spell attack held for a question (Lucky's, then the Bardic Inspiration die's): the sheet asks it before
    * the result is told (`CastQuestions`). */
   protected readonly questions = new CastQuestions({
@@ -279,6 +290,7 @@ export class CastSheet {
       md: this.md,
       raysRefused: (err) => this.rv.dice.fromRefusal(err, this.ch.rayCount(), this.md.faceCount()),
       warning: inject(MasterWarning),
+      duplicates: this.dups,
       // Only a release has a window to lose: an ordinary cast shows every refusal's sentence.
       windowClosed: this.release ? () => this.watch?.closedByServer() : undefined,
       reactor: this.data.master ? this.release?.reactorLabel : undefined,

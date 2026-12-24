@@ -15,6 +15,8 @@ import {
   HeldRollKind,
   PendingDamageSchema,
   PendingDamageStatus,
+  EncounterBlockedReason,
+  EncounterBlockedSchema,
   EncounterStatus,
   ReactionBusy,
   ReactionKind,
@@ -110,6 +112,8 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
     held?: object;
     /** What the sheet shares with the page about its own release. */
     asking?: ReleaseAsking;
+    /** What the row of the zombie says of its duplicates (Reflexos), each time the options are read. */
+    images?: () => object;
     /** A second creature the sword reaches. */
     second?: boolean;
     /** The sword no longer reaches the zombie (it fell). */
@@ -242,6 +246,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
                               label: 'Zumbi 1',
                               state: CombatantState.UNHURT,
                               distanceFt: 5,
+                              ...opts.images?.(),
                               rollMode: opts.rollMode ?? RollMode.NORMAL,
                               sources: (opts.sources ?? []).map((s) =>
                                 create(AdvantageSourceSchema, s as never),
@@ -322,6 +327,78 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
     close.mockReset();
     answerHeldRoll.mockReset();
     forgetAnsweredHere();
+  });
+
+  const needsImages = () =>
+    new ConnectError('dup', Code.FailedPrecondition, undefined, [
+      {
+        desc: EncounterBlockedSchema,
+        value: { reason: EncounterBlockedReason.DUPLICATE_ROLL_NEEDED },
+      },
+    ]);
+  const three = { duplicates: 3, duplicateFrom: 6 };
+
+  describe('at a creature with duplicates (Reflexos)', () => {
+    it('warns over the dice, asks their d20 first and sends the two', async () => {
+      answerReaction.mockResolvedValue({ encounter: encounter({ revision: 5 } as never) });
+      const s = await toStepTwo({ images: () => three });
+      const step = s.el.querySelector('[data-roll]')!;
+      expect(flat(step)).toContain(
+        'Zumbi 1 tem 3 reflexos. O d20 dos reflexos vem antes do ataque: com 6 ou mais, o ataque vai num reflexo.',
+      );
+      const first = step.querySelector('input')!;
+      expect(first.closest('[data-duplicate]')).not.toBeNull();
+      expect(document.activeElement).toBe(first);
+      await s.type('15', 1);
+      s.button('Confirmar').click();
+      await s.settle();
+      expect(answerReaction).not.toHaveBeenCalled();
+      await s.type('14', 0);
+      s.button('Confirmar 15').click();
+      await s.settle();
+      expect(answerReaction.mock.calls[0]).toContainEqual(
+        expect.objectContaining({ duplicateD20Face: 14, die: { typed: 15 } }),
+      );
+    });
+
+    it('asks it once with the two d20 of disadvantage', async () => {
+      answerReaction.mockResolvedValue({ encounter: encounter({ revision: 5 } as never) });
+      const s = await toStepTwo({ images: () => three, rollMode: RollMode.DISADVANTAGE });
+      expect(s.el.querySelectorAll('[data-roll] input')).toHaveLength(3);
+      for (const [i, face] of ['14', '15', '9'].entries()) {
+        await s.type(face, i);
+      }
+      s.button('Confirmar').click();
+      await s.settle();
+      expect(answerReaction.mock.calls[0]).toContainEqual(
+        expect.objectContaining({ duplicateD20Face: 14, die: { d20Faces: [15, 9] } }),
+      );
+    });
+
+    it('brings the field after the refusal of an older screen, with the focus and the d20 kept', async () => {
+      let now = {};
+      const s = await toStepTwo({ images: () => now });
+      expect(s.el.querySelector('[data-duplicate]')).toBeNull();
+      await s.type('15');
+      now = three;
+      answerReaction.mockRejectedValueOnce(needsImages());
+      s.button('Confirmar 15').click();
+      await s.settle();
+      await s.settle();
+      expect(flat(s.el.querySelector('[role=alert]'))).toContain(
+        'O alvo tem reflexos: digite também o d20 dos reflexos. Nada foi gasto.',
+      );
+      const fields = s.el.querySelectorAll<HTMLInputElement>('[data-roll] input');
+      expect([...fields].map((f) => f.value)).toEqual(['', '15']);
+      expect(document.activeElement).toBe(fields[0]);
+      answerReaction.mockResolvedValue({ encounter: encounter({ revision: 5 } as never) });
+      await s.type('14', 0);
+      s.button('Confirmar 15').click();
+      await s.settle();
+      expect(answerReaction.mock.calls[1]).toContainEqual(
+        expect.objectContaining({ duplicateD20Face: 14, die: { typed: 15 } }),
+      );
+    });
   });
 
   async function toStepTwo(opts: Opts = {}) {
@@ -746,6 +823,23 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       await s.settle();
       expect(answerReaction.mock.calls[0]).toContainEqual(
         expect.objectContaining({ die: { rays: [[15], [4], [18]] } }),
+      );
+    });
+
+    it('asks the d20 of the duplicates before each ray at who has them', async () => {
+      answerReaction.mockResolvedValue({ encounter: encounter({ revision: 5 } as never) });
+      const s = await toRays({
+        spellTargets: {
+          ...opts.spellTargets,
+          targets: [{ combatantId: 'z1', label: 'Zumbi 1', ...three }],
+        },
+      });
+      expect(s.el.querySelectorAll('[data-roll] app-duplicates-notice')).toHaveLength(1);
+      await typeRays(s, ['14', '15', '2', '4', '20', '18']);
+      s.button('Confirmar os 3 raios').click();
+      await s.settle();
+      expect(answerReaction.mock.calls[0]).toContainEqual(
+        expect.objectContaining({ die: { rays: [[15], [4], [18]], duplicates: [14, 2, 20] } }),
       );
     });
 

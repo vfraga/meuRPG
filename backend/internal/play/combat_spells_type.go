@@ -45,7 +45,11 @@ func (s *Service) cannotHear(ctx context.Context, c *combatTx, spellKey string, 
 		return false, nil
 	}
 	zs, err := listZones(ctx, c)
-	return slices.Contains(t.Conditions, conditionDeafened) || silencedBy(zs, t), err
+	if err != nil {
+		return false, err
+	}
+	cs, err := mountsOf(ctx, c.q, c.enc.ID, t, silencing(zs))
+	return slices.Contains(t.Conditions, conditionDeafened) || silencedBy(zs, boardOf(c.enc), cs, t), err
 }
 
 // spellTypeRule is the rule the target's creature type and hearing give the spell (combat.SpellTypeRule), the one that may

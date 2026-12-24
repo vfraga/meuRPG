@@ -32,6 +32,8 @@ export interface EffectCardView {
   readonly clock: string;
   /** "No fim de cada turno seu: teste de resistência de Sabedoria." */
   readonly save: string;
+  /** "Para se soltar: ..." on the card of a creature a spell holds; empty on any other. */
+  readonly breakFree?: string;
   /** The lines of "O que isso muda". */
   readonly changes: readonly string[];
 }
@@ -51,6 +53,13 @@ function saveLine(effect: LastingEffect): string {
     return `No começo de cada turno seu: teste de resistência de ${saveWords(effect.startSave)}.`;
   }
   return '';
+}
+
+/** How the bearer gets free: the action and the ability; the player never reads the DC. */
+function breakFreeLine(effect: LastingEffect): string {
+  return effect.breakFreeAbility
+    ? `Para se soltar: use a ação e faça um teste de ${abilityName(effect.breakFreeAbility, '')} contra a CD da magia.`
+    : '';
 }
 
 /** What a pending hit effect does, as the sentence of its card; empty for any other row and for one a hit already spent. */
@@ -73,6 +82,7 @@ export function combatCards(
     tags: [...e.tagsPt],
     clock: e.clockTextPt,
     save: saveLine(e),
+    breakFree: breakFreeLine(e),
     changes: [...hitLines(e, markNameOf), ...e.changesPt],
   }));
 }
@@ -110,6 +120,7 @@ export function characterCards(effects: readonly CharacterEffect[]): EffectCardV
       tags: [...e.tagsPt],
       clock: timed ? '' : upFirst(e.durationTextPt),
       save: '',
+      breakFree: '',
       changes: [],
     };
   });
@@ -147,6 +158,8 @@ export interface ExtraDieField {
   readonly name: string;
   readonly faces: number;
   readonly sign: number;
+  /** The line under the field, when it is not an effect's die (the duplicates' d20 of Reflexos). */
+  readonly hint?: string;
 }
 
 /** The dice the effects on a combatant add to (sign 1) or take from (sign -1) a kind of roll, as the caller may read them. */
@@ -174,6 +187,9 @@ export function dieFieldLabel(faces: number, name: string): string {
 
 /** "Bênção soma 1d4 a esta jogada. Role um d4 além do d20." */
 export function dieFieldHint(f: ExtraDieField): string {
+  if (f.hint) {
+    return f.hint;
+  }
   const verb = f.sign < 0 ? 'subtrai' : 'soma';
   const to = f.sign < 0 ? 'desta' : 'a esta';
   return `${f.name || 'Um efeito'} ${verb} 1d${f.faces} ${to} jogada. Role um d${f.faces} além do d20.`;

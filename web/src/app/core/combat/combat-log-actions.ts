@@ -18,7 +18,12 @@ import { conditionName, listNames } from './conditions';
 import { circleLabel } from './combat-options';
 import type { LogContext } from './combat-log-types';
 import { pointsText } from '../resources/pools';
-import { countsSentence, saveRollText } from './death-saves';
+import {
+  countsSentence,
+  isNaturalTwentySuccess,
+  NATURAL_20_SUCCESS,
+  saveRollText,
+} from './death-saves';
 import { article } from '../format/article';
 import { dcLabel } from '../format/save-dc';
 import { inThe, pushText, subject, the } from './combat-log-words';
@@ -82,6 +87,20 @@ export function resourceText(e: CombatLogEntry): { icon: string; text: string } 
   }
 }
 
+/** The word of a death save's result in the log. */
+function saveWord(s: NonNullable<CombatLogEntry['deathSave']>): string {
+  switch (s.outcome) {
+    case DeathSaveOutcome.REVIVED:
+      return 'volta com 1 PV';
+    case DeathSaveOutcome.CRITICAL_FAILURE:
+      return 'falha crítica, conta duas falhas';
+    case DeathSaveOutcome.FAILURE:
+      return 'falha';
+    default:
+      return isNaturalTwentySuccess(s) ? NATURAL_20_SUCCESS : 'sucesso';
+  }
+}
+
 export function deathSaveText(e: CombatLogEntry): string {
   const s = e.deathSave;
   if (!s) {
@@ -91,14 +110,7 @@ export function deathSaveText(e: CombatLogEntry): string {
   if (s.stable && !s.roll && s.outcome === DeathSaveOutcome.UNSPECIFIED) {
     return ' estabilizou';
   }
-  const word =
-    s.outcome === DeathSaveOutcome.REVIVED
-      ? 'volta com 1 PV'
-      : s.outcome === DeathSaveOutcome.CRITICAL_FAILURE
-        ? 'falha crítica, conta duas falhas'
-        : s.outcome === DeathSaveOutcome.FAILURE
-          ? 'falha'
-          : 'sucesso';
+  const word = saveWord(s);
   // The d20 is the master's and the character's own player's; the others read the outcome.
   const roll = s.roll
     ? `rola o teste contra a morte: ${saveRollText(s.roll, s.mode)}, `
@@ -128,10 +140,10 @@ export function conditionsText(e: CombatLogEntry): string {
   const names = e.conditions.map(conditionName).filter(Boolean);
   // An entry that only ended a concentration carries no conditions: it must
   // not read as "ficou sem condições".
-  if (names.length > 0 || !e.concentrationEndedKey) {
+  if (names.length > 0 || !e.concentrationEnded) {
     parts.push(names.length > 0 ? `ficou ${listNames(names)}` : 'ficou sem condições');
   }
-  if (e.concentrationEndedKey) {
+  if (e.concentrationEnded) {
     parts.push('deixou de se concentrar');
   }
   return ` ${parts.join('; ')}`;
@@ -364,6 +376,15 @@ function treatedOf(r: {
     : { as: r.treatedAs, source: r.treatedAsSource, name: r.treatedAsSourceName };
 }
 
+/** What follows a rider's line when a ward or an immunity kept the condition off: with damage, it was the condition. */
+function keptOffText(r: NonNullable<CombatLogEntry['hitRider']>): string {
+  if (!r.noEffect) {
+    return '';
+  }
+  const what = r.damage ? 'a condição não teve efeito' : 'não teve efeito';
+  return `; ${what}${r.noEffectReasonMaster ? ` (${r.noEffectReasonMaster})` : ''}`;
+}
+
 /**
  * The line of a creature's rider the master answered (the extra save or the grapple of an attack): "usou Garras em Brisa: Brisa
  * falhou no teste (1d20 (8) + 2 = 10 contra CD 10); ficou Paralisado por 1 minuto". Only what the entry carries is written: a player
@@ -394,7 +415,7 @@ function creatureRiderText(e: CombatLogEntry, r: NonNullable<CombatLogEntry['hit
   } else if (r.conditionNamePt) {
     result = `: ${target} ficou ${r.conditionNamePt}${escape}${duration}${repeat}`;
   }
-  return ` usou ${name} em ${target}${result}`;
+  return ` usou ${name} em ${target}${result}${keptOffText(r)}`;
 }
 
 /**

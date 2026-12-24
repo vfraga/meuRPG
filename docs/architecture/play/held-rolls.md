@@ -31,7 +31,7 @@ Whichever path rolls the d20 asks the same gate.
 | Contest check | `StartContest` (the initiator's d20) and `RespondContest` (the defender's); one kind, since both are an ability check | `inspiration_holds` |
 | Hide check | `Hide` (the Stealth check) | `inspiration_holds` |
 | Counterspell check | `AnswerReaction` (the ability check of a Counterspell above the slot's level) | `inspiration_holds` |
-| Initiative | `SubmitInitiative` (a player's character in SETUP; the master may roll for it and then waits for the player's first 10 s) | `inspiration_holds` |
+| Initiative | `SubmitInitiative` (a player's character in SETUP, or one that came into a running fight; the master may roll for it and then waits for the player's first 10 s) | `inspiration_holds` |
 | Mount save | `RollMountSave` (the rider's Dexterity saving throw against DC 10; a retry of a written save answers with its result read back from the event, the Bardic Inspiration die in `Res` included) | `inspiration_holds` |
 
 **Death saves.** The d20 of a death save is gated like a saving throw with no modifier (`deathSaveWrite`): a Bardic Inspiration die the combatant holds or a halfling's 1 keeps it with the counts untouched until the answer, and the die moves the total across 10 (`combat.DeathSaveWith`) but never a natural 1 (two failures) or a natural 20 (back with 1 hit point). The event keeps the die (`Res`, which the undo gives back) and the Lucky reroll. A failed death save is also offered Indomitable once Lucky and the die are answered, and the counts stay untouched until that is answered too. The player's screen shows the question under the counts (`CombatDeaths.held`, read again from the combatant's `held_roll_offer`).
@@ -42,7 +42,7 @@ Whichever path rolls the d20 asks the same gate.
 
 **Counterspell.** The ability check of a Counterspell whose slot is below the spell (`counterspellCheck`) is put through the gate before the reaction or the slot is spent (`counterspellD20`). A kept d20 leaves the window open and writes nothing, and the response of `AnswerReaction` carries `held_roll_offer` instead of the result; the answer runs `AnswerReaction` again with the same request and settles the check with the die added (the line of the check shows it as part of the modifier). A reactor that is not a player's character (an enemy wizard, the master's NPC) rolls at once.
 
-**Initiative.** Initiative is a Dexterity check (SRD 5.1), so `initiativeGate` asks a character that holds a Bardic Inspiration die, or a halfling whose d20 shows a 1, before the total is set. The combat is in SETUP, so the roller is the character alone (no combatant has a die yet) and the die is the one in `character_inspiration`, which carries into the combat when it begins; the hold is the character's, and the combat's read hands the question to the character's combatant (`openInitiatives`, for its player and the master) so a reload finds it. Nothing is written while it waits: the initiative stays unset and the player can still be told "Esperando". The die adds to the total, not to the bonus, so a tie is still told by the same bonus. An NPC's and a creature's initiative, and the master's roll for them, wait for nobody.
+**Initiative.** Initiative is a Dexterity check (SRD 5.1), so `initiativeGate` asks a character that holds a Bardic Inspiration die, or a halfling whose d20 shows a 1, before the total is set. In SETUP the roller is the character alone (no combatant has a die yet) and the die is the one in `character_inspiration`; in a running fight it is the combatant's. The hold is the character's and names no combatant and no round, in SETUP and in a running fight, so it never goes stale with a round; the combat's read hands the question to the character's combatant (`openInitiatives`, for its player and the master) so a reload finds it. Nothing is written while it waits: the initiative stays unset and the player can still be told "Esperando". The die adds to the total, not to the bonus, so a tie is still told by the same bonus. An NPC's and a creature's initiative, and the master's roll for them, wait for nobody.
 
 **Not held, on purpose:**
 
@@ -53,7 +53,7 @@ Whichever path rolls the d20 asks the same gate.
 
 One exception: a spell's save against a creature with Legendary Resistance and a use left is held for the master, whether it passed or failed, d20s kept ([Creatures](creatures.md#legendary-resistance)). A kept d20 stands: its target does not fail with no die for what changed while the cast or the hit rider waited, and a target that would now fail by itself is counted with the dice as they were drawn (`replayState.asDrawn`): a single d20 as a normal roll, a pair with the die that counted.
 
-For the saves rolled inside someone else's call, a halfling's Lucky is applied automatically: `autoLucky` (`combat_lucky.go`) rolls the first die showing a 1 again in the app, and the reroll is kept in `saveRoll.Lucky` or `actionEvent.Lucky`, shown as `DiceRoll.rerolled`.
+For the saves rolled inside someone else's call, a halfling's Lucky is applied automatically: `lucky.Auto` (`play/lucky`) rolls the first die showing a 1 again in the app, and the reroll is kept in `saveRoll.Lucky` or `actionEvent.Lucky`, shown as `DiceRoll.rerolled`.
 `luckySaver` gives it to a player's character only, never to an NPC.
 
 ## The gate
@@ -95,6 +95,9 @@ flowchart TD
 
 ## The stores
 
+An attack that waits rolls the d20 of the [duplicates](attacks-and-damage.md#mirror-images-duplicates) first, and the pinned request keeps that face and who reads it (`DuplicatePin`), so no answer rolls it again or judges it again.
+An effect that the bearer's attack ends is still on while the roll waits.
+
 A held roll is a `heldRoll`: the faces, the die that counts, the modifier and total, the request to run again, the two answer keys and the Lucky columns.
 One store, `inspirationHoldStore` behind `heldStores`, keeps every roll in `inspiration_holds`, the weapon attack included. It is scoped by the campaign and owned by the combatant in a combat and by the character out of one (see below).
 A weapon attack's question moves the combat's revision (the combat view lists it); so does the question of any roll held in a combat. `roll_holds` is empty and unused: nothing reads or writes it, and the table stays.
@@ -108,7 +111,7 @@ A saving throw that fails with no die (a scene's, a group check's, an effect's, 
 While it waits, nothing says the save fails by itself: not the scene's action, the group check's option and row, or the effect's and the mount's save prompts (`auto_fail`, `stillFails`).
 A save rolled before the fall keeps all of its answers, "roll again" included: the roll was made.
 A weapon attack's Lucky answer keeps the new d20 on the row only when the die's question follows.
-A hold made in a combat records its `round`; one of an earlier round, or whose combatant no longer holds the die, is stale and forgotten by the next roll (`heldRoll.stale`).
+A hold made in a combat records its `round` (an initiative's does not); one of an earlier round, or whose combatant no longer holds the die, is stale and forgotten by the next roll (`heldRoll.stale`).
 
 A hold made out of a combat has no round, so it never goes stale.
 What a refused answer does to the question is in [A rerun that fails](#a-rerun-that-fails).
@@ -120,13 +123,14 @@ This is the one rule of which refusals close a question and which keep it.
 
 A refusal says the roll has nothing left to happen to (`heldClosed`) when it is one of these:
 
-- a final refusal (`rpcerr.IsFinal`);
+- a final refusal (`rpcerr.IsFinal`): an opportunity attack or a readied use that its own facts refuse (out of range, a weapon or spell no longer on the sheet, total cover);
 - a `not_found`;
 - a `failed_precondition` whose detail says it is closed (`heldmsg.ClosedBy`): the session ended; no scene is open or it has no attempt left; the group check closed, was answered already or does not ask the character; the puzzle was solved, stopped, archived or not shown, has no hint check, or has no hint left to try or was tried already.
 
 Out of a combat each of the three closes the question.
 In a combat (the hold has a `round`) a `not_found` that is not final keeps it, since what the roll was for may only be hidden.
 Every other failure (the roll's own rules, a bad answer, a database error) keeps it, in a combat and out of one.
+A readied use that is refused for good ends its question and leaves its window open, to be tried again or passed.
 
 A closed question's refusal goes to the caller and the hold is forgotten in a transaction of its own (`forgetClosedHold`), which gives back the Inspiration it spent, once, so the character's next roll is not refused. In a combat that moves the combat's revision.
 A kept question is answered again. In a combat it also ends with the settling that finds it waits for nothing any more (below), or with the master's end of the turn.
@@ -152,6 +156,9 @@ Every delete of `inspiration_holds` goes through `hold_forget.go`, before the ro
 A hold that spent the master's Inspiration (`favor_spent`) and has no answer gives it back there, once ([favor](favor.md#the-spend)); an answered one gives nothing.
 
 In a combat the rule is one: what each kind of roll waits for is `heldmsg.Waits` (a kind it does not know fails its test), and a question that waits for nothing any more ends, the Inspiration it spent coming back.
+A free reaction attack (no offer, no window) waits for nothing once its roller is on turn.
+A character marked dead owes no death save, so its question ends.
+Marking a character dead, a sheet save, a level-up or completed choices that raise the maximum hit points, and a consumable used in a combat all settle that combat.
 `pruneQuestions` applies it at the end of every settling: inside a combat's write, and for a change made outside that write by `settleAndTell` (run inside `SettlingSight`, see [fog](fog.md)).
 A window left to the master ends its player's question, though the window stays open (leaving a save to the master runs `pruneQuestions` itself), and the question of the master's own roll of that save, or of that contest's defense, stays.
 No delete of an `inspiration_holds` row is left to the foreign-key cascade from `combatants` and `encounters` (migration 00255): a path that deletes a combatant calls `deleteCombatant`, which forgets the holds first. An archtest fails for any other call of `DeleteCombatant`, for a query that deletes from `combatants` (other than `DeleteCombatant`) or from `encounters`, and for a `deleteCombatant` that deletes before it forgets.
@@ -313,7 +320,7 @@ The answer given again under the same key (a retry after a lost answer) finds th
 **A replay the roll refuses.** `releaseHold` replays the held request inside a savepoint (`guardReplay`: a nested transaction of the answer's own) and keeps a copy of the change's state in memory (`combatTx` and the hints gathered so far). `settleReplay` reads how the replay ended:
 
 - a replay that went through, or that asks (`ambientDoneError`, asking or not), releases the savepoint and keeps what it wrote;
-- a refusal (`clientError`: the target is gone, the slot was spent, a mode asked that the roll's sources do not allow) rolls the savepoint back and puts the copy back, then marks the hold `dropped` and writes the master's `held_dropped` line. Everything the replay wrote is gone with it: the Inspiração, a slot, a reason, a kept d20 or its question, the event, and what it had queued to tell (hints, log lines, pushed moves, vitals). The faces a roller typed for the replay (a table of physical dice) were only in the held request, never in a roll, so none is kept;
+- a refusal (`rpcerr.Refusal`: the target is gone, the slot was spent, a mode asked that the roll's sources do not allow) rolls the savepoint back and puts the copy back, then marks the hold `dropped` and writes the master's `held_dropped` line. Everything the replay wrote is gone with it: the Inspiração, a slot, a reason, a kept d20 or its question, the event, and what it had queued to tell (hints, log lines, pushed moves, vitals). The faces a roller typed for the replay (a table of physical dice) were only in the held request, never in a roll, so none is kept;
 - any other error (a serialization failure, a bug) is no refusal: it aborts the transaction and reaches the retry untouched, and the retry runs the whole answer again.
 
 What stays spent is exactly what the window's own answers wrote before the savepoint: the reactor's slot and reaction, as a reaction used against an action that then did not happen. The reactor's retry (the same answer under the same key) finds the answer stored and the hold dropped, and spends nothing a second time (`favor_replay_refusal_test.go`).
@@ -323,7 +330,7 @@ What stays spent is exactly what the window's own answers wrote before the savep
 **What a window can hold.** Only the weapon attack (`attackFlow.holdForWindow`), the spell attack (`holdSpellAttack`) and the checks of `gateCheck` (a contest's start and answer, a Hide) set `rollSpec.Window`, so only they keep a `window_hold` question. The actions a window holds are the cast, the attack, the damage roll, a hit rider and those checks (`replayHeld`, `replayHeldCheck`), and of the held rolls:
 
 - the spell attack: a window can hold the cast (`holdCast`), and its replay asks as the cast of any other turn does (`spellMayAsk` does not refuse a replay), keeping the question as the window's own under the cast's key. The answer runs `CastSpell` again through `registerRerun` under the answer's own key, `holdCast` does not open the windows again for an answer, a countered cast asks nothing and rolls nothing (`castFlow.holdForDie`: it is written as countered by the replay), and the roll settles on the bonus the hold kept (`spellAttackPre.toHit`), the die of a Cutting Words already off it (`TestASpellAttackCastThatAWindowHeldAsksForTheDieAndUsesIt`, `TestASpellAttackCutByAnEnemyBardAsksForTheDieOnTheCutRoll`);
-- the effect save, the concentration save (its own window is the question, `ResolveConcentrationSave`), the death save, the counterspell check (the answer to its own window), the initiative (the combat is in SETUP), the scene check, the trap search and the hint try (out of a combat), and the group check: no window holds their request (`holdAction` is called only for a cast, an attack, a damage roll, a hit rider and the checks of `holdCheck`), so none of them is kept with `window_hold`.
+- the effect save, the concentration save (its own window is the question, `ResolveConcentrationSave`), the death save, the counterspell check (the answer to its own window), the initiative (no window asks for it), the scene check, the trap search and the hint try (out of a combat), and the group check: no window holds their request (`holdAction` is called only for a cast, an attack, a damage roll, a hit rider and the checks of `holdCheck`), so none of them is kept with `window_hold`.
 
 In a combat only attack rolls wait on the weapon path; the saving throws the app rolls for a spell and a combatant's ability checks are resolved in the same call as the roll.
 For a player's own character in a combat, the leveled spell attack against one target, the effect's saving throw and the concentration save are also held (`inspiration_holds`): the cast is held before the slot or the action is spent, the answer runs the cast again with the held d20 in `spellModes.pre`, and the cast event keeps the used die in `actionEvent.Die` so the undo holds it again.

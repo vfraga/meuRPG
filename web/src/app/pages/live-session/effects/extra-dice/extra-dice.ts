@@ -16,7 +16,7 @@ let nextId = 0;
   template: `
     @if (fields().length > 0) {
       <fieldset class="dice">
-        <legend class="mr-visually-hidden">Dados que os efeitos somam a esta jogada</legend>
+        <legend class="mr-visually-hidden">{{ legend() }}</legend>
         @for (f of fields(); track $index; let i = $index) {
           <div class="die">
             <label class="die__label" [for]="id + '-' + i">{{ f.label }}</label>
@@ -28,7 +28,7 @@ let nextId = 0;
               [id]="id + '-' + i"
               [value]="texts()[i]"
               [attr.aria-invalid]="bad(i) ? 'true' : null"
-              [attr.aria-describedby]="id + '-h-' + i"
+              [attr.aria-describedby]="describedBy() ? describedBy() + ' ' + id + '-h-' + i : id + '-h-' + i"
               (input)="type(i, $event)"
             />
             <p class="die__hint" [class.die__hint--bad]="bad(i)" [id]="id + '-h-' + i">
@@ -42,6 +42,9 @@ let nextId = 0;
   styleUrl: './extra-dice.scss',
 })
 export class ExtraDice {
+  readonly legend = input('Dados que os efeitos somam a esta jogada');
+  /** The id of a notice the fields are about, read with their hint. */
+  readonly describedBy = input('');
   /** The dice to ask for. */
   readonly fields = input<readonly ExtraDieField[]>([]);
   /** The faces typed, aligned with the fields (`null` where a field is empty or out of range). */

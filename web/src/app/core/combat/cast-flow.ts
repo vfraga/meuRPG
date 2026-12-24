@@ -220,6 +220,14 @@ export interface TargetRule {
   readonly rays?: boolean;
 }
 
+/** Passos sem Pegadas: the caster picks creatures one by one with no count, and at least one. No other spell with no maximum is so. */
+const PASS_WITHOUT_TRACE_KEY = 'spell:pass-without-trace';
+
+/** Whether the spell takes creatures picked by hand with no count: a list (from 1 up to what a cast takes), never an area. */
+export function picksCreatures(spellKey: string | undefined): boolean {
+  return spellKey === PASS_WITHOUT_TRACE_KEY;
+}
+
 /** Raio Ardente: its rays go to the targets as the caster shares them out, all to one if they want. */
 const SCORCHING_RAY_KEY = 'spell:scorching-ray';
 
@@ -295,6 +303,10 @@ function slotRule(
       ...(st.spellKey === SCORCHING_RAY_KEY ? { rays: true } : {}),
     };
   }
+  // Several creatures with no count: from 1 up to what a cast takes, the caster among them by hand.
+  if (picksCreatures(st.spellKey) && st.maxTargets === 0) {
+    return { kind: 'multi', max: MAX_CAST_TARGETS, min: 1 };
+  }
   // A spell that stays on the caster lists only the caster.
   if (st.maxTargets === 0 && st.targets.every((t) => t.combatantId === casterId)) {
     return { kind: 'none', max: 0, min: 0 };
@@ -321,6 +333,7 @@ export interface CastTargetRow {
   /** The cover the target has against this caster ("Meia cobertura (do mapa)") and its pictogram. */
   readonly cover: string;
   readonly coverMark: 'half' | 'three' | null;
+  readonly duplicates?: number;
 }
 
 /** The rows of the target step. `reach` is "Longe demais: alcance de 36 m"
@@ -349,6 +362,7 @@ export function castTargetRows(
         ...(warn ? { warn } : {}),
         cover: cover.kind === 'listed' ? cover.text : '',
         coverMark: cover.kind === 'listed' ? cover.mark : null,
+        ...(t.duplicates > 0 ? { duplicates: t.duplicates } : {}),
       },
     ];
   });

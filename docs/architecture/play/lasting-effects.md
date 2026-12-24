@@ -19,7 +19,7 @@ In a running combat an effect is a `combatant_states` row of kind `effect` with 
 Taking a character into a combat (`effectsToCombat`, called by `addParticipants`) or ending the combat or removing the character (`effectsToCharacters`) moves the row, with the same id, inside the transaction.
 A monster's or a creature's effects have no outside home and end with the combat.
 A round is 6 seconds everywhere (`rules.SecondsPerRound`): seconds become `seconds / 6` rounds (rounded down, `roundsOfSeconds`) and rounds become `rounds * 6` seconds.
-`combatants` keeps what the effects leave on it, worked out again by `refreshCombatants` after every change: `conditions`, `effect_conditions`, `effect_ac_bonus`, `effect_speed_pct`, `effect_speed_add_ft`, `effect_no_action`, `effect_no_move`, `exhaustion_level`.
+`combatants` keeps what the effects leave on it, worked out again by `refreshCombatants` after every change: `conditions`, `effect_conditions`, `effect_ac_bonus`, `effect_ac_min`, `effect_climb`, `effect_speed_pct`, `effect_speed_add_ft`, `effect_no_action`, `effect_no_move`, `exhaustion_level`.
 The rolls and the speed read those, so the advantage rules see an effect's condition like any other.
 
 ## The order of a turn
@@ -34,17 +34,52 @@ Code in `lasting_effects_clock.go`.
   A target that went down, an effect the master ended and an undone cast leave nothing to land.
 - **Start of a turn.** `startTurn` first ends what ends at the start (`effectsBeforeTurn`), then rolls the damage of a turn trigger once for the creature (`effectsAfterTurnStart`) and opens the start saves.
 
-Acid Arrow's effect (`applies: hit`) is made only on a target the spell attack hit, with the catalogue's `turn_trigger` dice (2d4) plus `per_slot_level` (1d4) for each slot level above the spell's own (`effectmods.DefAtSlot`); the cast's undo takes the row back with the cast's other effects.
+An effect with `applies: hit` is made only on a target an attack hit, once the hit stands ([The effect an attack leaves](attacks-and-damage.md#the-effect-an-attack-leaves-on-whoever-it-hits)).
+Acid Arrow's has the catalogue's `turn_trigger` dice (2d4) plus `per_slot_level` (1d4) for each slot level above the spell's own (`effectmods.DefAtSlot`); the cast's undo takes the row back with the cast's other effects.
+A duration with `anchor: caster` ends at the caster's turn (Ray of Frost, −10 ft of speed); without it, at the target's (Shocking Grasp, no reactions).
 
 ## A rider spent by a roll
 
-The rider of an instantaneous spell has a clock of its own on its target's next turn: `EffectDef.Duration`, which the loader accepts on a spell's entry only when the spell is instantaneous and only as `until_start_of_turn_of` or `until_end_of_turn_of` (`lasting_effects_once.go`).
-`applyLastingSpell` gives it no anchor, so `endsOf` anchors it on each target and `nextTurnRound` picks the target's turn this round when it has not acted yet, the next round's when it has.
+The rider of an instantaneous spell, or of a spell of 1 round, has a clock of its own on a turn: `EffectDef.Duration`, which the loader accepts on a spell's entry only for those two and only as `until_start_of_turn_of` or `until_end_of_turn_of` (`checkRiderDuration`).
+`anchor: caster` names the caster's next turn; with no anchor it is the target's.
+A rider whose entry names no anchor gets none from `applyLastingSpell`, so `endsOf` anchors it on each target and `nextTurnRound` picks the target's turn this round when it has not acted yet, the next round's when it has.
 Vicious Mockery's rider is the modifier `attack_disadvantage` with `once`: `creatureFacts` fills `combat.Creature.AttackDisadvantage` with the key of the first such effect not spent (`effectAttackDisadvantage`), and `combat.AttackMode` lists it as `SourceEffectAttack` ("Zombaria Viciosa: desvantagem neste ataque"; "Outra fonte" when the master hides an effect).
 The next attack roll spends it, hit or miss: `spendAttackEffects` sets `combatant_states.spent_at`, called from `afterAttack` (every `RollAttack`) and from `spellAttack`.
 The row stays until its clock ends it, and its card adds "Já usada em um ataque".
 The attack's or cast's event keeps the ids (`EffectsSpent`), and the master's undo clears `spent_at` (`restoreContestState`, which also gives back the Help a spell attack used: `HelpUsed`).
+Guiding Bolt's modifier is `attacked_advantage` with `once`, on the target: `creatureFacts` fills `combat.Creature.AttackedAdvantage`, and `combat.AttackMode` lists it as `SourceTargetEffect` ("Raio Guiador: vantagem neste ataque") on every attack roll against the creature, in the previews and target lists too.
+The next attack roll against it spends it the same way, a spell attack and a trap's attack included (`trapCaughtEvent.EffectsSpent`; a trap's later attacks at the creature roll without it).
+A spent one is on no card (`groupsOf`), and the undo of the roll brings it back.
+A spell of 1 round may state the turn it lasts to, with `anchor: caster` (Guiding Bolt: the end of the caster's next turn; Chill Touch: its start).
 A Guidance or Resistance die instead ends its effect with the roll (`spendOnceEffects`).
+
+## A condition picked with the cast
+
+A row with `condition_choice` (Blindness/Deafness) takes `condition_key` on `CastSpell`, `CastSpellOutsideCombat` and `ReadyAction` (`conditionPickOf`): one of the choices, refused otherwise and on a spell without a choice, before anything is spent.
+`Content.PickedEffect` makes the cast's copy of the definition, with that condition and its audience.
+A readied spell keeps the pick in the event of its Ready (`heldPickOf`), and a held cast keeps it in its stored request.
+`AddLastingEffect` refuses such a spell: the master adds the condition.
+A `roll_bonus` with `save_abilities` counts only on a saving throw of those abilities (`combat.RollBonus`; every road that rolls or previews a save asks `withRollBonus` with the ability, and a table's spell may not write it), and `hit` rows of an attack that deals no damage (Ray of Enfeeblement) land at the cast.
+
+Slow, Fear and Ray of Enfeeblement are `public` rows with a `player_label_pt`: who does not play the creature reads that label alone (the card is the master's and the owner's), a hidden creature or effect gives them nothing, and the table screen shows no effect of anybody (`leaktest/holdrows_test.go`).
+Fear's `end_save.note_pt` is added to the save window's text: the app asks nothing about sight.
+The same note lets whoever rolls that save leave it unrolled (`effecttext.SkipByRule`, the prompt's `skip_by_rule` and `skippable`): the player of who saves too, not the start-of-turn save.
+The server judges a player's skip by the row and the caller (`refusePlayerSkip`): with no note, or on an effect the player may not read, it is refused as a window they may not answer; with a d20 of that save held for a question, the question is answered first.
+The master may skip any save.
+A skip keeps the effect, closes the window and writes the same event and log line whoever made it.
+
+Speed multipliers: the highest increase times the lowest reduction (`combat.SpeedPercent`), so Haste and Slow give 100.
+
+A `creatures` target with a `reach_ft` and no count (Pass without Trace, `SpellTarget.Picked`) is no area: it needs at least one target, cover counts, and a readied release names them.
+The other spells with no count (read from the text) are handled as areas.
+
+## Regaining no hit points
+
+The modifier `no_healing` (Chill Touch, until the start of the caster's next turn) makes a heal give 0: the use, slot or potion is spent all the same.
+It reads the healed creature's own combatant: an effect on a familiar or a summon leaves its owner's heals alone.
+`regainsNothing` is asked by `healCombatant` (healing spells, drain, Channel Divinity, class resources and features, Second Wind, a potion or a table action in a fight), by `healCharacter` (a potion used on a character outside the combat) and by the table's hooks (`planHook`: the hook heals nothing; a `drop_to_zero` one that would heal nothing spends nothing).
+A natural 20 on a death save counts as one success instead, at 0 hit points (`deathsave.Settle`); the character is stable only if it was the third.
+Temporary hit points, Aid's raise of the maximum, the master's correction and revive, and every undo are not healing.
 
 ## Outside a combat
 
@@ -54,6 +89,7 @@ A Guidance or Resistance die instead ends its effect with the roll (`spendOnceEf
 An asked check or save keeps them as notes of the roll instead (`checkMode.effectNotes`; see [Contests](contests.md#asking-for-a-roll-the-group-check)), and `spendOnceEffects` ends a Guidance or Resistance when the roll is written.
 Aid's bonus to the maximum is not a `character_effects` row: it is `character_vitals.hit_points_max_bonus`, raised when the cast takes effect and lowered by `closeCast` (`takeBackMaxHP`), with the arithmetic of `casting_aid.go` shared with the combat's `raiseMaxHP` and `endAid`.
 A rider that asks a saving throw is not cast outside a combat (`castCharacterEffects` takes no such spell).
+An NPC outside a combat has no effect record: the cast's line says the master applies the effect.
 
 ## A Wild Shape form's clock
 
@@ -65,6 +101,52 @@ When the row ends by its time or by the master, the form ends with it (`formCloc
 A combatant with the `spell:faerie-fire` effect is outlined.
 `combat_advantage.go` reads it for the attack's sources (`combat.Creature.Outlined`) and for the hostile beside a ranged attacker (`hostileNear`), and `combat_sight.go` for the reactions (see [Who sees whom](reactions.md#who-sees-whom)).
 An outlined creature gets nothing from being invisible, as attacker or target; a hide still counts.
+
+## The spells that change a roll or a number
+
+Their entries are in `combat_effects.json`; the slot and, for Magic Weapon, the chosen weapon are worked into the effect at the cast (`effectmods.DefAtCast`).
+
+| Spell | What the effect holds | How it is read |
+| --- | --- | --- |
+| Invisibility, Greater Invisibility | `condition:invisible`; Invisibility also `ends_on` `attack` and `cast` | Below; the rolls in [Attacks and damage](attacks-and-damage.md#roll-modes) |
+| Blur | `attacked_disadvantage` | [Attacks and damage](attacks-and-damage.md#roll-modes) |
+| Protection from Evil and Good | `attacked_disadvantage` with `creature_types` and `conditions` (a ward) | Below |
+| Mirror Image | `duplicates`, the number left | [Attacks and damage](attacks-and-damage.md#mirror-images-duplicates) |
+| Magic Weapon | `weapon_bonus` with the weapon's key and name | Below |
+| Barkskin | `min_ac` 16 | [Attacks and damage](attacks-and-damage.md#a-floor-under-the-armor-class) |
+| Spider Climb | `climb_as_walk` | [Movement](movement.md#how-movement-works) |
+
+- **Ending on the bearer's act** (`EffectDef.EndsOn`, `lasting_effects_ends.go`, `endOnAction`).
+  An attack is every attack roll, a grapple and a shove; a cast is every spell cast in the app, a reaction, a readied spell at Ready, a countered one and a long casting outside a combat when it starts.
+  The release of a readied spell casts nothing.
+  Every road on which the app casts a spell ends `cast`, through `endOnSpellCast` or `endOnAction`: `CastSpell`, `ReadyAction`, the reactions, `CastSpellOutsideCombat` and `ConfirmCastTimePassed`, `CastSummon` (slot or ritual), and Revivify in a combat or confirmed out of it (`ConfirmRevivifyTime`; a caster who fights by then loses the rows of the combat).
+  A feature's summon is no spell and ends nothing, on any of these roads.
+  A spell that is only narrated (a scroll, an item's charges, a text action) is no cast of the app and ends nothing.
+  A request for Revivify ends nothing, and neither does a refused cast or confirmation.
+  Only the bearer's row ends (in a combat with the reason `used`), and the caster stops concentrating when the casting holds nobody any more.
+  A cast ends the old effects before it puts its own; an attack ends them after its d20 is settled, so a held attack ends nothing and the attack keeps its advantage.
+  The master's undo puts back the row, its clock and the concentration (`concentrationBack`).
+  A condition the master marked is not an effect and stays.
+- **Wards** (`combat.Ward`).
+  The attacker's creature type comes from its stat block, and a creature with none matches no ward.
+  A ward gives the attack rolls of its types disadvantage and keeps their conditions off the bearer: a creature's action and rider ([Creatures](creatures.md#what-the-combat-does-with-a-creature)) and a spell's effect (`dropWarded`; the master reads the reason, a player only that nothing took hold).
+  A condition the master marks does not pass through the ward.
+  A new save against one of those conditions, given by one of them, has advantage when the effect knows its caster (`effectSaveExtras`).
+- **The weapon** (`play/enchant`).
+  The bonus is +1, +2 from a 4th-level slot and +3 from a 6th, on the attack and damage of the weapon's lines, whose damage is magical.
+  It takes a weapon line of the sheet with no magic on it (`link.Attack.Carried`, `Enchantable`); anything else is refused before anything is spent (`WEAPON_NOT_ELIGIBLE`).
+  Castings on different weapons of a creature stand side by side.
+  The effect stays on the creature it was cast on; a weapon that leaves the sheet leaves the effect waiting on it.
+  The target lists carry `weapon_choices`: a player reads those of the player characters in touch reach, the master an NPC's too.
+  The caster's player also reads the card of their visible spell on another player character's weapon (`casterReads`).
+
+## Charms and what limits a spell
+
+`target_type` (`humanoid`, `beast`) and `max_intelligence` limit whom an effect takes hold of (`beyondLimit`, `noEffectWhy`): the creature saves as any other, the hit reads "no effect" and only the master reads why.
+`ends_on_damage` is under [What damage ends](attacks-and-damage.md#what-damage-ends), and `fight_advantage` under [Roll modes](attacks-and-damage.md#roll-modes).
+A charm states no duration: it takes the spell's own time, as every effect does (rounds in a fight, seconds of game time once it goes with its character out of it).
+`per_target` gives each creature an effect of its own, so the master ends one alone.
+The save a damage asks again has advantage when the row says `damage_advantage` (Hideous Laughter).
 
 ## What a player may read
 
@@ -94,7 +176,7 @@ On a fog map, a player's copy of the line of an effect is the line as if its tar
 Those are the characters, and the NPCs the player saw when the line was written that the master has not hidden since.
 A line whose actor is an NPC the player did not see is not theirs.
 A player who may read no target has no line, no hint and no move of their revision.
-The audience of an effect is `all` or `owner` in the table; a value the server does not know (`chosenAudience`, `storedAudience`) is stored as `owner` with the effect hidden from the players, so it is the master's alone, and the card and the log line read any audience but `all` as owner-only.
+The audience of an effect is `all` or `owner` in the table; a value the server does not know (`effecttext.ChosenAudience`, `effecttext.StoredAudience`) is stored as `owner` with the effect hidden from the players, so it is the master's alone, and the card and the log line read any audience but `all` as owner-only.
 Tests: `TestRN10_AnOwnerOnlyConditionIsInNoReadOfAnotherPlayer`, `TestRN10_TheLabelOfAnEffectNamesOnlyTheConditionsTheViewerMayRead`, and the leak tests `TestAnOwnerOnlyConditionReachesNoOtherPlayer` and `TestAnEffectTheMasterHidesReachesNoPlayer` (which plants a canary label on a hidden effect and reads the combat, the log, the turn options and both lists of effects as every player).
 
 ## Table spells and the kinds a table may write
@@ -102,9 +184,10 @@ Tests: `TestRN10_AnOwnerOnlyConditionIsInNoReadOfAnotherPlayer`, `TestRN10_TheLa
 A table spell's effect ([Table content: rules](../rules-table-content.md#the-lasting-effect-of-a-spell)) is read through `Content.CombatSpellEffect`.
 The paths above apply it, end it and show it.
 Seven modifier kinds are read by the play module for SRD and table effects alike.
+A table spell writes none of `attacked_disadvantage`, `duplicates`, `weapon_bonus`, `min_ac` and `climb_as_walk`: the table's menu has no value for the first three, and the last two are refused (`spellModifierRefusal`).
 
 - **`roll_bonus`.**
-  A flat bonus on an attack roll, a saving throw or an ability check (`lasting_effects_bonus.go`: `rollBonusesOf`, `withRollBonus`, `bonusSources`).
+  A flat bonus on an attack roll, a saving throw or an ability check (`lasting_effects_bonus.go`: `rollBonusesOf`, `withRollBonus`; `play/rollbonus`: `Sources`, `Total`).
   It is listed in the sources of the roll like the dice.
   The riders, Turn Undead, Hellish Rebuke, the reaction view's save and the contests do not add it, as they do not add Bless's die.
 - **`attack_advantage`, `save_disadvantage`, `check_disadvantage`.**
@@ -134,12 +217,12 @@ The card carries `LastingEffect.radius_ft` and `affects`, read by the master and
 Code in `lasting_effects_aura.go`.
 
 - **No position is stored.** `effectModifiers` leaves an aura row out of the bearer's own readers; `withAuras(states, cs, viewer)` builds a copy of the states for one roll in which each creature the aura reaches has a view row (the aura mark removed, the same source key and id), once for each source.
-  `creatureFacts`, `rollBonusesOf` and `bonusSources`, `modifiersOf` and `effectResistancesOf` and `checkBonusesOf` then run unchanged on the copy, and `refreshCombatants` keeps reading the real rows.
+  `creatureFacts`, `rollBonusesOf` and `rollbonus.Sources`, `modifiersOf` and `effectResistancesOf` and `checkBonusesOf` then run unchanged on the copy, and `refreshCombatants` keeps reading the real rows.
   The sites that build a roll call it through `statesAtRoll` (attack, damage, saving throws, checks, concentration, traps, contests, the reaction view's save, the effect save).
 - **Who is reached.** The side is the bearer's (`Side`), the distance is `distanceFt` in squares of 5 feet, a creature with no place is not reached (the master judges, RN-25), `allies` is the bearer and the creatures on its side (SRD 5.1: "you and friendly creatures"; the bearer is reached once, whatever its square), `self` is the bearer alone and `enemies` the other side.
   A defeated or dismissed bearer gives nothing, and a dismissed creature receives nothing.
 - **What it can give.** Only the kinds a roll reads (`roll_die`, `roll_bonus`, `check_bonus`, the advantages and disadvantages, `resistance`).
-  `ac_bonus`, `speed_add`, `speed_multiplier`, `temp_hp` and conditions are written on the creature when an effect lands, so an aura cannot give them (`auraRefusedKinds`, refused at `effect.modifiers[i].kind`).
+  `ac_bonus`, `min_ac`, `speed_add`, `speed_multiplier`, `climb_as_walk`, `temp_hp` and conditions are written on the creature when an effect lands, so an aura cannot give them (`auraRefusedKinds`, refused at `effect.modifiers[i].kind`).
 - **Who reads what.** A player reads an aura's bonus on their own roll as the source's name, or "Outra fonte" when the bearer is hidden from them or the effect is for its owner only (`PlayerVisible` false on the view row).
   The radius is never sent to a player who does not own the aura.
   The leak rows plant a radius and a bonus and read them as every player, with the master and the bearer's owner as positive controls.
@@ -163,6 +246,7 @@ Who reads what:
   The row keeps only the seconds left, so the total is told only where the catalog gave the length: a potion drunk (`source_kind` `item`) and a spell cast by a character (`source_kind` `spell` with a caster).
   An effect the master put on is empty, as the master may have chosen another length.
   `effecttext` (`play/effecttext`) holds the words.
+  The card's `changes_pt` and tags say what the catalog says the effect changes, in a combat and out of one.
   A resistance potion's effect carries the chip "Resistência: fogo" in `tags_pt`.
 - An effect the master hides, or whose audience is `owner`, names itself to no one else in the sources of a roll ("Outra fonte"; `hasUnreadEffect`).
 - An effect from a caster the viewer does not see names no caster.
@@ -207,7 +291,7 @@ How the hit uses it is in [Attacks and damage](attacks-and-damage.md#a-spells-hi
   The marked creature is named from `LastingEffect.marked_combatant_id` through the viewer's combatant list; with the id empty or the creature not in the list, the card and the line say "no alvo marcado".
   After a miss, the attack sheet adds "<efeito> continua esperando o próximo golpe com arma que acertar." (or "... corpo a corpo ...") for each of the caster's pending `next_hit` and `next_melee_hit` rows (`waitingHitLines`); an `each_hit` or `marked_target` row has no such line.
 - **When the concentration ends it.**
-  The caster's own line is the conditions line with `concentration_ended_key` set to the spell.
+  The caster's own line is the conditions line with `concentration_ended`; its `concentration_ended_key` holds the spell for the master and the caster's player.
   The effect's line is an `EFFECT` entry with change `ENDED`, reason `concentration`, the effect's key and name and the caster as actor; it follows the effect's visibility (hidden or `owner`: no other player reads it).
   The effect's line carries `unused` (`CombatLogEffect.unused`): true when the ended casting held an on-hit effect (a `weapon_hit_damage` modifier of any trigger) that no hit used, so the line reads "acabou sem golpe". A `next_hit` and a `next_melee_hit` are used when they have a `spent_at`; an `each_hit` and a `marked_target` are never spent, so they count as used when a rolled or applied damage holds a roll of the row (`endedUnused`).
   False when a hit spent the row, or the effect is not an on-hit one.
@@ -238,6 +322,7 @@ A state a table feature defines (a stance, a form; [Table content](../rules-tabl
 
 ## Other details
 
+- A player's character keeps the two armor numbers of its effects in its vitals, `armor_class_base` (Mage Armor) and `armor_class_min` (Barkskin), written by `syncArmorBase` in the same transaction as every change (`SetEffectArmor`).
 - A base-AC effect (Mage Armor) is worked out per target (`modifiersForTarget`: the sheet for a character; 13 + the initiative bonus, the Dexterity modifier, for a summoned creature).
 - A base-AC effect takes no hold of a creature that wears armor (or an NPC with a basic sheet) in every path: a cast outside a combat is refused (`TARGET_WEARS_ARMOR`); a cast in a combat reads "no effect" on that hit (`dropWithoutHold`, the reason is the master's) and spends the slot like any other effect the target resists; `AddCharacterEffect` and `AddLastingEffect` leave that target out and answer `failed_precondition` ("the effect takes no hold of ...") when no target is left.
 - `AddCharacterEffect`, `EndLastingEffect` on a character outside a combat and `AdvanceGameTime` run in `Service.tx` ([Live session](live-session.md#the-hint-number)): each moves the session's number once, tells the casts to everyone and the vitals the write changed (master and the character's player). A retry of the key moves nothing and tells the casts and the vitals again (the effect's characters, or every character's when the stored result does not say whose).

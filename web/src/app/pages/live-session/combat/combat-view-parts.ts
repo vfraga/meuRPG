@@ -8,6 +8,8 @@ import {
 import { searchRoute } from '../../../core/traps/trap-search';
 import { acts } from '../../../core/combat/joint-turn';
 import { awaitsRoll, featureNote } from '../../../core/combat/combat-derived';
+import { sheetDamages } from '../../../core/combat/owed-damage';
+import { goneAttacker } from './attack-sheet/attack-sheet-data';
 import { CombatSheets } from './combat-sheets';
 import { pressedButton, revealMap } from './target-mode/reveal-map';
 import { TargetFlow } from './target-mode/target-flow';
@@ -38,6 +40,7 @@ import { actionName, takeWarned } from './combat-take';
  * actions and the attacks. */
 @Directive()
 export abstract class CombatViewPartsDirective extends CombatViewActingDirective {
+  // Declared by the items directive, which opens what it gives.
   /** Every sheet and dialog the screen opens (`CombatSheets`). */
   protected readonly sheets = new CombatSheets({
     dialog: this.dialog,
@@ -176,6 +179,7 @@ export abstract class CombatViewPartsDirective extends CombatViewActingDirective
         ? `${o.objectInteractionUsed}|${o.actionUsed}|${o.bonusActionUsed}|${o.armorClassBonus}`
         : '';
     },
+    armorClassMin: () => this.own()?.armorClassMin ?? 0,
   });
 
   /** The master's questions about the rolls that wait for their roller (kept in step with the combat's, in its effects). */
@@ -393,9 +397,9 @@ export abstract class CombatViewPartsDirective extends CombatViewActingDirective
     }
   }
 
-  /** "Rolar o dano" of a hit whose sheet was closed before the damage. */
-  protected rollPendingDamage(): void {
-    const p = this.ownPendingRoll();
+  /** "Rolar o dano" of a hit whose sheet was closed before the damage: `damage`, else the first one that waits. */
+  protected rollPendingDamage(damage?: PendingDamage): void {
+    const p = damage ?? this.ownPendingRoll();
     if (!p) {
       return;
     }
@@ -407,10 +411,7 @@ export abstract class CombatViewPartsDirective extends CombatViewActingDirective
       return;
     }
     // A spell's damage (Mísseis Mágicos, Mãos Flamejantes): the cast sheet, at the damage.
-    const own = this.own();
-    const owed = (this.options()?.pendingDamages ?? []).filter(
-      (x) => awaitsRoll(x) && x.attackerId === own?.id && x.attackKey === p.attackKey,
-    );
+    const owed = sheetDamages(this.options(), this.own()?.id, p.attackKey, damage);
     this.sheets.castSheet(p.attackKey, owed);
   }
 
@@ -438,9 +439,11 @@ export abstract class CombatViewPartsDirective extends CombatViewActingDirective
   }
 
   /** "Rolar o dano" of a creature's hit: the attack sheet again, at the damage. */
-  protected rollCreatureDamage(id: string): void {
-    const p = this.creaturePending(id);
-    const who = this.encounter()?.combatants.find((c) => c.id === id);
+  protected rollCreatureDamage(id: string, damage?: PendingDamage): void {
+    const p = damage ?? this.creaturePending(id);
+    const e = this.encounter();
+    // A creature that left the fight is in no order, but its damage still opens (the sheet reads it from the damage).
+    const who = e?.combatants.find((c) => c.id === id) ?? (damage && goneAttacker(id));
     if (p && who) {
       this.sheets.attack({
         key: p.attackKey,

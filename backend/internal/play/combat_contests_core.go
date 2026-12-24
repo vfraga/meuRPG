@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rollnote"
@@ -146,7 +147,7 @@ func (r contestRoll) proto(master bool) *playv1.CheckRoll {
 		Rerolled: strokeRerolls(r.Lucky, r.Stroke),
 	}
 	if r.CountedAs != 0 {
-		out.TreatedAs, out.TreatedAsSource = new(r.CountedAs), legacySource(r.CountedBy)
+		out.TreatedAs, out.TreatedAsSource = new(r.CountedAs), floors.LegacySource(r.CountedBy)
 	}
 	if r.Fail != nil {
 		out.AutoFailed, out.AutoFailReasonPt = true, r.Fail.For(master)
@@ -248,13 +249,13 @@ func (s *Service) rollCheck(in checkInput, mode combat.CheckMode, modifier int, 
 		return contestRoll{}, errFinal("the roll's mode changed: read the options again")
 	}
 	kept := mode.PickD20(faces)
-	counted := countedFace(kept, floor) // a low d20 counts as the floor (the pick is the mode's either way)
+	counted := floors.CountedFace(kept, floor) // a low d20 counts as the floor (the pick is the mode's either way)
 	out := contestRoll{
 		Skill: skill, Modifier: conv.Int32(modifier), Total: conv.Int32(counted + modifier),
 		Physical: physical, Mode: advantage.CheckKey(mode), Notes: notes, Unknown: unknown,
 	}
 	if counted != kept {
-		out.countedRoll = countedRoll{CountedAs: countedAs(kept, counted), CountedBy: floor.Source}
+		out.countedRoll = countedRoll{CountedAs: floors.CountedAs(kept, counted), CountedBy: floor.Source}
 	}
 	for _, f := range faces {
 		out.Faces = append(out.Faces, clamp32(f, 1, 20))
@@ -342,7 +343,7 @@ func checkAbilityOf(skill string) string {
 
 // stateNotes are the notes of the conditions and the effects that give a combatant's ability
 // check advantage or disadvantage now (SaveMode, for an ability check).
-func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, q *playdb.Queries, enc playdb.Encounter, who playdb.Combatant, skill string) ([]rollnote.Note, error) {
+func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, q *playdb.Queries, enc playdb.Encounter, who playdb.Combatant, skill string, cs []playdb.Combatant) ([]rollnote.Note, error) {
 	// The sheet's traits: heavy armor takes the Rage's benefits away, and some armor gives
 	// disadvantage on Dexterity (Stealth) (SRD 5.1, "Armor").
 	sheet, err := s.sheetOf(ctx, tx, campaignID, who)
@@ -353,7 +354,7 @@ func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, 
 	if err != nil {
 		return nil, err
 	}
-	sun, err := s.sunlightOf(ctx, q, enc)
+	sun, err := s.sunlightOf(ctx, q, enc, cs)
 	if err != nil {
 		return nil, err
 	}
@@ -362,7 +363,7 @@ func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, 
 		StealthArmor: skill == skillStealth && sheet.Traits.StealthDisadvantage, Perception: skill == skillPercept,
 	}
 	// What the roller may not read is told by the rule the other checks use (an effect the master hides, a condition it gives, the sun).
-	hide := hiddenToRoller(states, who)
+	hide := hiddenToRoller(states, who, nil)
 	var out []rollnote.Note
 	for _, src := range combat.SaveMode(scene) {
 		if note, ok := rollnote.CheckSources[src.Kind]; ok {
@@ -381,7 +382,7 @@ func (s *Service) stateNotes(ctx context.Context, tx pgx.Tx, campaignID string, 
 // Frightened, SRD 5.1 Conditions; a raging barbarian's Strength) and the Helps that hold for
 // the task (SRD 5.1, "Help").
 func (s *Service) checkSources(ctx context.Context, tx pgx.Tx, campaignID string, q *playdb.Queries, enc playdb.Encounter, who playdb.Combatant, skill string, cs []playdb.Combatant) ([]rollnote.Note, error) {
-	out, err := s.stateNotes(ctx, tx, campaignID, q, enc, who, skill)
+	out, err := s.stateNotes(ctx, tx, campaignID, q, enc, who, skill, cs)
 	if err != nil {
 		return nil, err
 	}

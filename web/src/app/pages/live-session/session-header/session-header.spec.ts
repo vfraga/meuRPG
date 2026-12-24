@@ -119,6 +119,52 @@ describe('SessionHeader ending the session', () => {
   });
 });
 
+describe('SessionHeader warning that ending the session ends a combat (#1626)', () => {
+  const running =
+    'O combate acaba com a sessão e não volta na próxima. Para dar o XP, encerre antes com "Encerrar combate".';
+  const settingUp = 'O combate que você está montando acaba com a sessão e não volta na próxima.';
+
+  async function ask(inputs: Record<string, unknown>) {
+    const made = make({ isMaster: true, ...inputs });
+    openSessionMenu(made.el);
+    made.fixture.detectChanges();
+    sessionMenuItem('Encerrar sessão')!.click();
+    made.fixture.detectChanges();
+    await made.fixture.whenStable();
+    const said = () => {
+      const group = made.el.querySelector('[role="group"][data-confirm]')!;
+      const label = made.el.querySelector(`#${group.getAttribute('aria-labelledby')}`)!;
+      return label.textContent!.replace(/\s+/g, ' ').trim();
+    };
+    const set = (fight: string) => {
+      made.fixture.componentRef.setInput('fight', fight);
+      made.fixture.detectChanges();
+    };
+    return { ...made, said, set };
+  }
+
+  const question = 'Encerrar a sessão 4? Ela não reabre depois.';
+
+  it.each([
+    ['a running fight', 'active', `${running} ${question}`],
+    ['a fight in setup', 'setup', `${settingUp} ${question}`],
+    ['no fight, or an ended one', 'none', question],
+  ])("says it first, in the group's name, with %s", async (_name, fight, words) => {
+    const { said } = await ask({ fight });
+    expect(said()).toBe(words);
+  });
+
+  it('follows a fight that begins or ends while the confirm is open', async () => {
+    const { said, set } = await ask({ fight: 'none' });
+    set('setup');
+    expect(said()).toBe(`${settingUp} ${question}`);
+    set('active');
+    expect(said()).toBe(`${running} ${question}`);
+    set('none');
+    expect(said()).toBe(question);
+  });
+});
+
 describe('SessionHeader the "Dados" button', () => {
   function setup(inputs: Record<string, unknown> = {}) {
     const made = make(inputs);

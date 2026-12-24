@@ -38,6 +38,8 @@ export interface StartCombatData {
   readonly encounterId?: string;
   /** How many combatants it already has (the limit is 40 in all). */
   readonly existing?: number;
+  /** Add mode: the character IDs of the fight's combatants; the group lists the others. */
+  readonly inFight?: readonly string[];
   /** "Começar este combate": the monsters of a saved encounter come in with the party. */
   readonly saved?: SavedStart;
 }

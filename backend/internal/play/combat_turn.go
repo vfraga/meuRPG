@@ -45,11 +45,13 @@ func groupRuns(cs []playdb.Combatant) [][]playdb.Combatant {
 }
 
 // livingIDs are the IDs of the group's members that can take the turn: not
-// defeated, and not skip (the one that is leaving).
+// defeated, not skip (the one that is leaving), and with an initiative. One that
+// came into a running fight and has not rolled waits, on every road that hands
+// on a turn (#1625).
 func livingIDs(group []playdb.Combatant, skip string) []string {
 	var ids []string
 	for _, c := range group {
-		if !c.Defeated && c.ID != skip {
+		if !c.Defeated && c.ID != skip && c.Initiative != nil {
 			ids = append(ids, c.ID)
 		}
 	}

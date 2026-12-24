@@ -61,6 +61,17 @@
   }
 }
 
+// The duplicates' row, in the place of a target's token.
+.ray__images {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  font-size: var(--mr-font-24);
+  line-height: 30px;
+  text-align: center;
+  color: var(--mr-ink-muted);
+}
+
 .ray__text {
   display: flex;
   flex: 1;

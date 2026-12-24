@@ -209,6 +209,31 @@ describe('the targets', () => {
     expect(JSON.stringify(rows)).not.toMatch(/ferid|PV de/i);
   });
 
+  it('warns the master of a reach and keeps off who the server refuses to him too', () => {
+    const NO_ARM = 'Sem arma que possa receber a magia';
+    const far = 'Fora do alcance do toque (1,5 m).';
+    const magicWeapon = spell({
+      rangeKind: 'touch',
+      reach: [
+        create(CastingReachSchema, { characterId: 'far', inRange: false, reasonPt: far }),
+        create(CastingReachSchema, { characterId: 'unarmed', inRange: false, reasonPt: NO_ARM }),
+      ],
+    });
+    const people = ['far', 'unarmed'].map((id) =>
+      create(CastingTargetSchema, { characterId: id, name: id }),
+    );
+    const rows = (master: boolean) =>
+      targetRows(magicWeapon, people, 'x', master).map((r) => [r.enabled, r.reason, r.warn]);
+    expect(rows(true)).toEqual([
+      [true, '', far],
+      [false, NO_ARM, undefined],
+    ]);
+    expect(rows(false)).toEqual([
+      [false, far, undefined],
+      [false, NO_ARM, undefined],
+    ]);
+  });
+
   it('asks for a target only when the server applies something to someone', () => {
     expect(needsTarget(cure)).toBe(true);
     expect(needsTarget(spell({ effect: CastingEffectKind.NARRATED }))).toBe(false);
@@ -275,11 +300,44 @@ describe('what a cast did', () => {
     expect(out[1]).toContain('O mestre aplica o efeito');
   });
 
+  it('says what a zone spell leaves to the master: a cast outside a fight lays no zone', () => {
+    const out = resultSentences(create(OutsideCastSchema, { spellKey: 'spell:darkness' }));
+    expect(out[1]).toContain('dissipada');
+  });
+
   it('does not repeat what a player may not read: a target with no amount has no number in its sentence', () => {
     const hidden = create(OutsideCastSchema, {
       targets: [create(OutsideCastTargetSchema, { name: 'Toren', effect: CastEffect.HEAL })],
     });
     expect(resultSentences(hidden)).toEqual(['Toren foi curado.']);
+  });
+
+  it("says the server's line of each target in place of the recorded sentence, naming each once", () => {
+    // The lines as the server writes them (backend/internal/play/effecttext/castline_test.go).
+    const invisible =
+      'Pensantus está invisível por até 1 hora. Acaba para quem atacar ou conjurar.';
+    const blur =
+      'Ataques contra Pensantus têm desvantagem por até 1 minuto. Não vale para quem não depende da visão.';
+    const npc = 'O mestre aplica o efeito em Goblin: fora de combate o app não o guarda.';
+    const of = (name: string, effectTextPt: string) =>
+      create(OutsideCastTargetSchema, { name, effectTextPt });
+    const cast = create(OutsideCastSchema, {
+      targets: [
+        of('Toren', 'CA mínima 16 por até 1 hora.'),
+        of('Pensantus', invisible),
+        of('Pensantus', blur),
+        of('Goblin', npc),
+        // A name that is only a piece of a word of the line is not in the line.
+        of('Ora', 'CA mínima 16 por até 1 hora.'),
+      ],
+    });
+    expect(resultSentences(cast)).toEqual([
+      'Toren: CA mínima 16 por até 1 hora.',
+      invisible,
+      blur,
+      npc,
+      'Ora: CA mínima 16 por até 1 hora.',
+    ]);
   });
 
   it('words Mage Armor', () => {

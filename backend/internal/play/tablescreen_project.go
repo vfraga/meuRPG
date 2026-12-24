@@ -8,14 +8,13 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
-
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/db"
+	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/tvline"
 	"github.com/PuraFome/meuRPG/backend/internal/play/tvstage"
@@ -167,6 +166,7 @@ func (s *Service) projectCombat(ctx context.Context, tv authz.Membership, sessio
 		out.Order = append(out.Order, &playv1.TvCombatant{
 			Name: c.GetLabel(), Initial: initialOf(c.GetLabel()), State: apiwords.TVState(c.GetState()),
 			OnTurn: onTurn[c.GetId()], IsPlayer: c.GetKind() == playv1.CombatantKind_COMBATANT_KIND_PLAYER,
+			AwaitsInitiative: tvstage.AwaitsInitiative(c),
 		})
 	}
 	if out.Log, err = s.tvLog(ctx, tv, d.enc.ID); err != nil {

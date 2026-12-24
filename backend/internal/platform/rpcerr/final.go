@@ -35,3 +35,22 @@ func IsFinal(err error) bool {
 	_, final := errors.AsType[finalRefusalError](err)
 	return final
 }
+
+// Refusal says an error is the caller's to fix, not a failure of the server: package play drops a held action only on
+// these, and anything else is retried with its transaction.
+func Refusal(err error) bool {
+	switch connect.CodeOf(err) {
+	case connect.CodeInvalidArgument, connect.CodeFailedPrecondition, connect.CodeNotFound, connect.CodePermissionDenied, connect.CodeOutOfRange, connect.CodeAlreadyExists:
+		return true
+	}
+	return IsFinal(err)
+}
+
+// FinalIf is Final of a refusal of the caller's when once says what waits for it gets no other try; any other error comes
+// back as it is.
+func FinalIf(once bool, err error) error {
+	if once && Refusal(err) {
+		return Final(err)
+	}
+	return err
+}

@@ -18,6 +18,7 @@ import (
 func mountLeaves(t *testing.T) (*cave, string) {
 	t.Helper()
 	c := riddenCave(t)
+	c.mustMove(t, c.master, "Pensantus", 2, 7) // off the mount's way
 	if _, err := c.move(t, c.caio, "Ogro", 5, 7); err != nil {
 		t.Fatalf("MoveCombatant(Ogro) error = %v", err)
 	}
@@ -67,6 +68,7 @@ func TestMountedCombat_TheTurnOptionsOfTheReactorListTheMountAndItsRider(t *test
 func TestMountedCombat_ThePairsOwnRowsDoNotProvokeEachOther(t *testing.T) {
 	t.Parallel()
 	c := riddenCave(t)
+	c.mustMove(t, c.master, "Pensantus", 2, 7) // off the mount's way
 	// The control: a foe in reach offers an attack when the mount walks away from it.
 	if _, err := c.move(t, c.caio, "Ogro", 5, 7); err != nil {
 		t.Fatalf("MoveCombatant(Ogro) error = %v", err)
@@ -86,6 +88,7 @@ func TestMountedCombat_AReactorThatDoesNotSeeTheMountSeesOnlyTheRider(t *testing
 	t.Parallel()
 	c := riddenCave(t)
 	c.execSQL(t, `UPDATE combatants SET label = $1 WHERE id = $2`, saveCanary, c.id(t, "Ogro"))
+	c.mustMove(t, c.master, "Pensantus", 2, 7) // off the mount's way
 	if _, err := c.move(t, c.caio, saveCanary, 5, 7); err != nil {
 		t.Fatalf("MoveCombatant(mount) error = %v", err)
 	}
@@ -106,7 +109,7 @@ func enemyPair(t *testing.T) *cave {
 	c := newCave(t)
 	e := c.fight(t)
 	c.mustMove(t, c.master, "Ogro", 7, 7)
-	c.mustMove(t, c.master, "Goblin 1", 8, 8)
+	c.mustMove(t, c.master, "Goblin 1", 9, 8)
 	c.sitOn(t, "Goblin 1", "Ogro")
 	c.passTo(t, e, "Ogro")
 	return c

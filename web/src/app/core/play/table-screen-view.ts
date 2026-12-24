@@ -3,6 +3,7 @@ import {
   type GetTableScreenResponse,
   TableScreenKind,
   TableScreenNotice,
+  type TvCombatant,
   type TvMap,
   TvState,
 } from '../../../gen/meurpg/play/v1/table_screen_pb';
@@ -27,7 +28,7 @@ export interface TvRollVm {
 export interface TvCombatantVm {
   readonly name: string;
   readonly initial: string;
-  /** "Ileso", "Ferido"…; `null` when the server tells nothing (a player character). */
+  /** "Ileso", "Ferido"…, or "Esperando a iniciativa"; `null` when the server tells nothing (a player character). */
   readonly stateWord: string | null;
   readonly onTurn: boolean;
   readonly isPlayer: boolean;
@@ -81,6 +82,12 @@ const STATE_WORDS: Partial<Record<TvState, string>> = {
   [TvState.FALLEN]: 'Caído',
 };
 
+/** The word of a combatant, by the rule of the players' order: who is down or out says so before saying it has not rolled. */
+function tvWord({ state, awaitsInitiative }: TvCombatant): string | null {
+  const out = state === TvState.DEFEATED || state === TvState.FALLEN;
+  return awaitsInitiative && !out ? 'Esperando a iniciativa' : (STATE_WORDS[state] ?? null);
+}
+
 function toMapVm(map: TvMap): TvMapVm {
   return {
     name: map.name,
@@ -120,7 +127,7 @@ function toStageVm(res: GetTableScreenResponse): TvStageVm {
         order: c.order.map((o) => ({
           name: o.name,
           initial: o.initial,
-          stateWord: STATE_WORDS[o.state] ?? null,
+          stateWord: tvWord(o),
           onTurn: o.onTurn,
           isPlayer: o.isPlayer,
         })),

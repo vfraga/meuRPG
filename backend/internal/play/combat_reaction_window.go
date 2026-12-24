@@ -53,6 +53,8 @@ type windowTrigger struct {
 	Total int32 `json:"total,omitempty"`
 	AC    int32 `json:"ac,omitempty"`
 	Crit  bool  `json:"crit,omitempty"`
+	// ACSum is AC without the floor an effect puts under it, which Escudo and Parry add to.
+	ACSum int32 `json:"ac_sum,omitempty"`
 	// Damage is what a damage waits to do (Uncanny Dodge, Deflect Missiles,
 	// Hellish Rebuke's aggressor damage). Taken is what a concentration was
 	// threatened with.
@@ -85,6 +87,7 @@ type windowTrigger struct {
 	// ByMaster says the master made the reactor's decision on the first step of an answer that
 	// asks a second one (the master rolls the aggressor's save, which is not the reactor's choice).
 	ByMaster bool `json:"by_master,omitempty"`
+	hitTerms      // of a spell attack's hit, for the effect it leaves when it goes on
 	// Rolling says the reactor's player is using the reaction and rolling its die
 	// (MarkReactionRolling): the master's clock waits longer before it passes the window.
 	Rolling bool `json:"rolling,omitempty"`
@@ -260,6 +263,7 @@ func (s *Service) closeWindow(ctx context.Context, c *combatTx, w playdb.Reactio
 	if err != nil {
 		return w, fmt.Errorf("close a reaction window: %w", err)
 	}
+	c.hits.keep(closed)
 	c.reactionNotes = append(c.reactionNotes, reactionNote{window: closed, byItself: status == windowClosed, reason: reason, spentOn: spentOn})
 	return closed, nil
 }
@@ -336,27 +340,35 @@ func (s *Service) reactionGate(ctx context.Context, c *combatTx, ignoring ...str
 func (s *Service) factsOf(ctx context.Context, c *combatTx, w playdb.ReactionWindow, byID map[string]playdb.Combatant) (reaction.Facts, error) {
 	var f reaction.Facts
 	if w.ReactorID != nil {
-		r, ok := byID[*w.ReactorID]
-		if !ok {
-			f.Incapacitated = true // gone from the combat
-		} else {
-			f.SecondStep = w.Step == stepSecond
-			f.ReactionUsed = r.ReactionUsed && !f.SecondStep // a second step comes after the reaction was spent
-			if slices.Contains(windowTriggerOf(w).Passed, playv1.MasterRule_MASTER_RULE_REACTION_USED) {
-				f.ReactionUsed = false // the master fired it knowing the reaction was spent
-			}
-			f.Incapacitated = r.Defeated || r.EffectNoReaction || slices.ContainsFunc(r.Conditions, func(k string) bool { return slices.Contains(incapacitating, k) })
-			if !f.Incapacitated && r.Kind == kindPlayer {
-				down, err := s.isDown(ctx, c.tx, c.session.CampaignID, r)
-				if err != nil {
-					return f, err
-				}
-				f.Incapacitated = down
-			}
+		var err error
+		if f, err = s.reactorFacts(ctx, c, w, byID); err != nil {
+			return f, err
 		}
 	}
 	gone, err := s.triggerGone(ctx, c, w, byID)
 	f.TriggerGone = gone
+	return f, err
+}
+
+// reactorFacts is what factsOf reads of the one who reacts.
+func (s *Service) reactorFacts(ctx context.Context, c *combatTx, w playdb.ReactionWindow, byID map[string]playdb.Combatant) (f reaction.Facts, err error) {
+	r, ok := byID[*w.ReactorID]
+	if !ok {
+		f.Incapacitated = true // gone from the combat
+		return f, nil
+	}
+	f.SecondStep = w.Step == stepSecond
+	// A second step comes after the reaction was spent, and the master may have fired it knowing it was.
+	f.ReactionUsed = r.ReactionUsed && !f.SecondStep && !slices.Contains(windowTriggerOf(w).Passed, playv1.MasterRule_MASTER_RULE_REACTION_USED)
+	f.Incapacitated = r.Defeated || r.EffectNoReaction || slices.ContainsFunc(r.Conditions, func(k string) bool { return slices.Contains(incapacitating, k) })
+	if r.Kind != kindPlayer {
+		return f, nil
+	}
+	down, err := s.isDown(ctx, c.tx, c.session.CampaignID, r)
+	if err == nil && down {
+		f.Incapacitated = true
+		f.Dead, err = s.isDead(ctx, c.tx, c.session.CampaignID, r)
+	}
 	return f, err
 }
 
@@ -685,10 +697,12 @@ func (s *Service) releaseOne(ctx context.Context, c *combatTx, p playdb.PendingD
 	if err != nil || cur.Status != pendingAwaitingReaction {
 		return false, nil //nolint:nilerr // a hit that cannot be read, or that moved on already, is left alone
 	}
-	if _, err := c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: p.ID, Status: pendingAwaitingRoll}); err != nil {
-		return false, fmt.Errorf("let the hit go on: %w", err)
+	rows, lines := len(c.endedEffects), len(c.endedLines)
+	err = s.hitGoesOn(ctx, c, cur, c.hits.closed[p.ID])
+	if c.kind != eventReactionDeclined { // only its undo takes the landed effect away: another keeps no row it replaced
+		c.endedEffects, c.endedLines = c.endedEffects[:rows], c.endedLines[:lines]
 	}
-	return true, nil
+	return true, err
 }
 
 // errWindowDenied is the refusal for a window the caller may not answer, the same

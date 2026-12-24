@@ -56,7 +56,7 @@ A new field there reaches the TV under the maps module's `masterOnly` rules, not
 | --- | --- |
 | Image | The name, the route and the size of the image shown to the whole table |
 | Scene | The name and description of a scene open to the whole table, and the name and "speaking" mark of the NPCs the table sees on the stage; no hooks, clues, actions or DCs |
-| Combat | The round, the combatants the table sees with name, initial, one word of state (RN-20) and whose turn it is, "Vez do mestre" when the turn is one the table does not see, up to 6 log lines every player reads, and the combat's map |
+| Combat | The round, the combatants the table sees with name, initial, one word of state (RN-20), whether its initiative is missing and whose turn it is, "Vez do mestre" when the turn is one the table does not see, up to 6 log lines every player reads, and the combat's map |
 | Map | The map as the maps module answers the TV's viewer, or `hidden_by_fog` and nothing else |
 | Rolls | With a scene, a combat or a map: at most 3 free rolls made for the whole table, newest first |
 
@@ -69,6 +69,7 @@ Any other kind of entry is not on the TV.
 A name of table content (RN-23) is not told, because the master may have hidden the entry.
 A spell or an action of the table reads "conjurou uma magia" or "agiu"; the name of a creature's own action is told as a player reads it.
 A table creature in the combat is named in the order, as every player reads it.
+`awaits_initiative` is true for a player's character or creature with no initiative (`tvstage.AwaitsInitiative`), the same ones the players' order says it of; for a master's NPC it is always false.
 The server sends the word FALLEN for a character that is down or stable, and DEFEATED for a dead one, as the player reads it.
 An up player character has no word.
 

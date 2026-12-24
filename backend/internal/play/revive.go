@@ -58,16 +58,28 @@ func (s *Service) reviveCombatant(ctx context.Context, c *combatTx, who playdb.C
 // master marked it dead from its page): then the combat only settles, and the caller writes
 // the line to the session.
 func (s *Service) ReviveInCombat(ctx context.Context, tx pgx.Tx, campaignID, characterID, actorUserID string, at time.Time, t sessiontell.Tell) (string, error) {
-	q := s.queries.WithTx(tx)
 	// Dying ended what was on the character; living again brings back none of it (RN-22).
-	gone, err := q.DeleteCharacterEffectsOfCharacter(ctx, characterID)
+	gone, err := s.queries.WithTx(tx).DeleteCharacterEffectsOfCharacter(ctx, characterID)
 	if err != nil {
 		return "", fmt.Errorf("clear the old effects of the revived character: %w", err)
 	}
 	tellOf(t).steps().effectsTold(characterEffects(gone)...)
-	if _, _, err := s.vitals.SetArmorBase(ctx, tx, campaignID, characterID, 0); err != nil && connect.CodeOf(err) != connect.CodeNotFound {
+	if _, _, err := s.vitals.SetEffectArmor(ctx, tx, campaignID, characterID, 0, 0); err != nil && connect.CodeOf(err) != connect.CodeNotFound {
 		return "", err
 	}
+	return s.settleCombatFor(ctx, tx, campaignID, characterID, actorUserID, at, t, true)
+}
+
+// SettleCombatOf implements characters.ReviewHost: a change on a character's page settles the open combat it fights in (none:
+// nothing happens), so nothing waits for an answer nobody can give. It needs SettlingSight; tx takes the session before the character.
+func (s *Service) SettleCombatOf(ctx context.Context, tx pgx.Tx, campaignID, characterID, actorUserID string, at time.Time, t sessiontell.Tell) error {
+	_, err := s.settleCombatFor(ctx, tx, campaignID, characterID, actorUserID, at, t, false)
+	return err
+}
+
+// settleCombatFor is both: with revive, a defeated combatant of the character comes back first and the combat's ID is returned.
+func (s *Service) settleCombatFor(ctx context.Context, tx pgx.Tx, campaignID, characterID, actorUserID string, at time.Time, t sessiontell.Tell, revive bool) (string, error) {
+	q := s.queries.WithTx(tx)
 	session, enc, found, err := openCombatOf(ctx, q, campaignID)
 	if err != nil || !found {
 		return "", err
@@ -76,7 +88,6 @@ func (s *Service) ReviveInCombat(ctx context.Context, tx pgx.Tx, campaignID, cha
 	if err != nil {
 		return "", fmt.Errorf("list the combatants: %w", err)
 	}
-	who := defeatedPlayerOf(cs, characterID)
 	if !slices.ContainsFunc(cs, func(x playdb.Combatant) bool { return x.Kind == kindPlayer && x.CharacterID == characterID }) {
 		return "", nil
 	}
@@ -84,11 +95,15 @@ func (s *Service) ReviveInCombat(ctx context.Context, tx pgx.Tx, campaignID, cha
 	if err != nil {
 		return "", err
 	}
-	if who == nil { // not defeated here: the combat writes no line, but what waited for the character may end
+	who := defeatedPlayerOf(cs, characterID)
+	if !revive || who == nil { // no line in the combat, but what waited for the character may end
 		if err := touch(ctx, c); err != nil {
 			return "", err
 		}
 		t.EncounterChanged(enc.ID)
+		if err := s.endWhatTheDeadHeld(ctx, c, cs, characterID); err != nil {
+			return "", err
+		}
 		return "", s.settleAndTell(ctx, c)
 	}
 	if err := s.reviveCombatant(ctx, c, *who); err != nil {
@@ -98,22 +113,44 @@ func (s *Service) ReviveInCombat(ctx context.Context, tx pgx.Tx, campaignID, cha
 	if err := insertEvent(ctx, c, eventCharacterRevived, &actorUserID, nil, actionEvent{Round: c.enc.Round, Actor: who.ID, Secret: who.Hidden}); err != nil {
 		return "", err
 	}
-	if err := s.settleAndTell(ctx, c); err != nil {
-		return "", err
+	return enc.ID, s.settleAndTell(ctx, c)
+}
+
+// endWhatTheDeadHeld ends, when the character's combatant is dead and still in the order (the master marked it dead from its
+// page), what a death ends (SRD 5.1): the concentration, as at 0 hit points, and the effects, as ConfirmDeath does. The settle
+// that follows closes its saving throws (reaction.Facts.Dead).
+func (s *Service) endWhatTheDeadHeld(ctx context.Context, c *combatTx, cs []playdb.Combatant, characterID string) error {
+	i := slices.IndexFunc(cs, func(x playdb.Combatant) bool {
+		return x.Kind == kindPlayer && x.CharacterID == characterID && !x.Defeated
+	})
+	if i < 0 {
+		return nil
 	}
-	return enc.ID, nil
+	who := cs[i]
+	if dead, err := s.isDead(ctx, c.tx, c.session.CampaignID, who); err != nil || !dead {
+		return err
+	}
+	if who.ConcentrationSpell != nil {
+		if err := s.endConcentrationAtZero(ctx, c, who, ""); err != nil {
+			return err
+		}
+	}
+	now, err := listCombatants(ctx, c)
+	if err != nil {
+		return err
+	}
+	return s.endEffectsOfTheDead(ctx, c, now, who)
 }
 
 // defeatedPlayerOf is the combatant of the character in cs when it is defeated, the last
 // one when several match; nil otherwise.
 func defeatedPlayerOf(cs []playdb.Combatant, characterID string) *playdb.Combatant {
-	var who *playdb.Combatant
-	for i := range cs {
-		if cs[i].Kind == kindPlayer && cs[i].CharacterID == characterID && cs[i].Defeated {
-			who = &cs[i]
+	for _, x := range slices.Backward(cs) {
+		if x.Kind == kindPlayer && x.CharacterID == characterID && x.Defeated {
+			return &x
 		}
 	}
-	return who
+	return nil
 }
 
 // PublishCharacterEvent implements characters.ReviewHost: the hint that a pending character's

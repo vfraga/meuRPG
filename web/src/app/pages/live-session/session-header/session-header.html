@@ -116,6 +116,7 @@
     <div class="bar__confirm" role="group" aria-labelledby="confirm-end-text" data-confirm>
       <mat-icon aria-hidden="true">warning</mat-icon>
       <p id="confirm-end-text" class="bar__ask">
+        <span class="bar__fight" aria-live="polite">{{ endWarning() }}</span>&ngsp;
         <b>Encerrar a sessão {{ session().sessionNumber }}?</b> Ela não reabre depois.
       </p>
       <button

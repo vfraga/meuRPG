@@ -35,4 +35,12 @@ var ModifierKind = map[string]playv1.EffectModifierKind{
 	rules.ModifierSaveDisadvantage:  playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_SAVE_DISADVANTAGE,
 	rules.ModifierCheckDisadvantage: playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE,
 	rules.ModifierWeaponHitDamage:   playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE,
+	rules.ModifierNoHealing:         playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_NO_HEALING,
+	rules.ModifierAttackedAdvantage: playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE,
+
+	rules.ModifierAttackedDisadvantage: playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_ATTACKED_DISADVANTAGE,
+	rules.ModifierDuplicates:           playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_DUPLICATES,
+	rules.ModifierWeaponBonus:          playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_WEAPON_BONUS,
+	rules.ModifierMinAC:                playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_MIN_AC,
+	rules.ModifierClimbAsWalk:          playv1.EffectModifierKind_EFFECT_MODIFIER_KIND_CLIMB_AS_WALK,
 }

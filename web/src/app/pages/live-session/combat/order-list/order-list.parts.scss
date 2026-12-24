@@ -17,12 +17,15 @@
   text-overflow: ellipsis;
 }
 
-// A row with the mark has a line to spare: the leading part wraps instead of ending in an ellipsis, so the initiative stays whole.
-.row__sub:has(.row__ready) {
+// A row with the mark has a line to spare, and one that waits for its initiative must be read whole: the leading part wraps instead of
+// ending in an ellipsis.
+.row__sub:has(.row__ready),
+.row__sub--wait {
   flex-wrap: wrap;
 }
 
-.row__sub:has(.row__ready) .row__lead {
+.row__sub:has(.row__ready) .row__lead,
+.row__sub--wait .row__lead {
   overflow: visible;
   text-overflow: clip;
   white-space: normal;
@@ -109,6 +112,15 @@
   color: var(--mr-ink-muted);
 }
 
+// A part with nothing to say takes no gap; a live region stays in the tree.
+.row__open > :empty:not([role]) {
+  display: none;
+}
+
+.row__open > [role]:empty {
+  position: absolute;
+}
+
 .row__facts {
   color: var(--mr-ink);
 }
@@ -128,20 +140,8 @@
   }
 }
 
-.row__conc {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  margin: 0;
-  color: var(--mr-ink-muted);
-
-  .mat-icon {
-    flex: none;
-    width: 16px;
-    height: 16px;
-    font-size: var(--mr-font-16);
-  }
+.row__holding {
+  margin-top: 6px;
 }
 
 .row__aid,

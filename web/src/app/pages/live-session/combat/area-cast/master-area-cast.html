@@ -97,8 +97,9 @@
       }
       @if (flow.step() === 'list' && spell.unread()) {
         <div class="unread">
-          <p role="status">Não deu para ler a magia.</p>
-          <button matButton="outlined" type="button" class="btn" [disabled]="spell.reading()" (click)="spell.retry()">
+          <!-- The words change while it reads, so a second failure is said again. -->
+          <p role="status">{{ spell.reading() ? 'Lendo a magia…' : 'Não deu para ler a magia.' }}</p>
+          <button matButton="outlined" type="button" class="btn" [disabled]="spell.reading()" disabledInteractive (click)="spell.retry()">
             Tentar de novo
           </button>
         </div>

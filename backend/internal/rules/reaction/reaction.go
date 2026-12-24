@@ -167,6 +167,8 @@ type Facts struct {
 	ReactionUsed bool
 	// Incapacitated: the reactor is incapacitated, unconscious, down or dead.
 	Incapacitated bool
+	// Dead: the reactor is a dead character.
+	Dead bool
 	// TriggerGone: what triggered the window is not there any more.
 	TriggerGone bool
 	// SecondStep: the window asks the further question of an answer already made and paid for, and its reactor is still in the
@@ -180,8 +182,11 @@ type Facts struct {
 // gone trigger: the reason a reactor reads is about itself first. A spell cast is cast (SRD 5.1): the saving throw that Hellish
 // Rebuke's second step asks is owed although its caster can no longer act.
 func Closure(kind Kind, f Facts) (Reason, bool) {
-	usesReaction := kind != Concentration && kind != MasterCheck && kind != Contest && kind != EffectSave && kind != LegendaryResistance && kind != MountSave
+	usesReaction := !slices.Contains([]Kind{Concentration, MasterCheck, Contest, EffectSave, LegendaryResistance, MountSave}, kind)
 	switch {
+	// The dead make no saving throw; one that is only down still owes these.
+	case f.Dead && slices.Contains([]Kind{Concentration, EffectSave, MountSave}, kind):
+		return ReasonReactorIncapacitated, true
 	case f.Incapacitated && usesReaction && (!f.SecondStep || kind != HellishRebukeKind):
 		return ReasonReactorIncapacitated, true
 	case f.ReactionUsed && usesReaction:

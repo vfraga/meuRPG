@@ -149,7 +149,8 @@ service CastingService {
   //     a slot, a slot that does not fit or is not free, `as_ritual` for a spell that is
   //     not a ritual or a caster that cannot cast it as one, a ritual with a slot, no
   //     roll for a spell that rolls dice, a player's cast at more targets than the
-  //     spell takes (the master's is warned instead, `TARGET_COUNT` in `MasterRuleWarning`) or a repeated one, more than 10 targets,
+  //     spell takes (the master's is warned instead, `TARGET_COUNT` in `MasterRuleWarning`) or a repeated one, more than 10 targets (so a
+  //     spell of creatures with no count, Pass without Trace, takes "até 10"), no target for such a spell,
   //     `summon` for a spell that does not summon, or not for one that does; a
   //     `beyond_reach_ids` id that is not among the `target_ids`.
   //   - `aborted`: the session's map kept changing while the cast was written: try again.
@@ -394,6 +395,10 @@ message CastingSpell {
   // spell attack). The cast sheet outside a fight reads it to hide the reach mark
   // (CastSpellOutsideCombatRequest.beyond_reach_ids) for a spell attack, whose range is #1165's.
   bool attack_roll = 24;
+  // A spell that is cast on a weapon (Arma Mágica): the bonus it gives at each slot level it can be
+  // cast at. Not empty means that the cast needs a `weapon_key`; a target with no weapon it may take,
+  // and for a player an NPC, is out in `reach` with its reason. Empty for any other spell.
+  repeated WeaponBonusAtSlot weapon_bonuses = 25;
 }
 
 // CastingDice is the dice a cast rolls at one level, "3d8".
@@ -463,6 +468,12 @@ message CastingTarget {
   // it (5 ft a square); distance_known is false without a map, a grid or a token.
   int32 distance_ft = 4;
   bool distance_known = 5;
+  // The weapons of this target, for the spells of the caster that are cast on a weapon
+  // (Arma Mágica); empty when the caster has no such spell. The list belongs to the
+  // target and is the same whatever spell is picked. A player reads the weapons of the
+  // player characters in touch reach; an NPC's
+  // weapons are the master's alone (RN-20).
+  repeated WeaponChoice weapon_choices = 6;
 }
 
 // GetCastOptionsRequest names the caster.
@@ -543,11 +554,19 @@ message CastSpellOutsideCombatRequest {
   // range ignores it unless the spell picks a creature at a reach (Eyebite); a Sight, unlimited or special range ignores it.
   // For a spell whose other targets hang off the first (Chain Lightning) only the first target's mark holds. An id that is not in `target_ids` is `invalid_argument`.
   repeated string beyond_reach_ids = 14;
+  // Blindness/Deafness only: the condition the caster picks for the cast, "condition:blinded" or "condition:deafened".
+  // Required for that spell; no pick, another key, or the field on a spell that asks none is invalid_argument, and nothing
+  // is spent.
+  string condition_key = 17;
 
   // The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
   // It covers only the rules it names: a call that breaks another is refused with the warning again.
   // The master's alone: a player's call that carries it is `permission_denied`.
   repeated MasterRule confirmed_rules = 15;
+
+  // Arma Mágica only: the weapon of the target the spell is cast on, a WeaponChoice.key. A weapon
+  // that cannot take it is refused with WEAPON_NOT_ELIGIBLE.
+  string weapon_key = 16;
 }
 
 // ConfirmCastTimePassedRequest ends the casting of a spell that takes time.
@@ -659,7 +678,8 @@ message OutsideCast {
   // The minutes the casting takes (the ritual's 10 included); 0 when it was cast at once.
   int32 casting_minutes = 11;
   // Whether the caster concentrates on it (while it is being cast, and while it lasts if
-  // the spell needs concentration).
+  // the spell needs concentration). While a combat carries the cast, unset for a reader
+  // who does not read the name of the caster's concentration (Combatant.concentration_spell).
   bool concentrating = 12;
   // Whether the spell lasts after the cast, and for how long (0: no time to count). The
   // app does not count the time: the spell ends by EndActiveSpell, the caster's concentration,
@@ -715,4 +735,8 @@ message OutsideCastTarget {
   // For ARMOR_CLASS, the master and the target's player only: the armor class the spell
   // gave (13 + Dexterity), which is the one in use when it is better than the sheet's.
   int32 armor_class = 8;
+  // What a spell that leaves an effect did to this target, one line in Portuguese written by the
+  // server, as SpellTargetResult.effect_text_pt. The whole line goes only to the master,
+  // the caster's player and the target's player (RN-20); empty for anyone else.
+  string effect_text_pt = 10;
 }

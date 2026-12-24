@@ -153,7 +153,8 @@ type ChargesServiceClient interface {
 	// user at 0 hit points (it may still receive), TARGET_DEAD for a receiver with three failed death saves, and for a
 	// potion in a running combat NOT_YOUR_TURN, ACTION_USED and the other reasons of an action, and TARGET_NOT_ADJACENT
 	// for a receiver beyond 5 feet or out of the combat. The response carries the receiver's vitals to the master and to
-	// the receiver's own player only.
+	// the receiver's own player only. When the combat keeps changing, the call changes nothing and
+	// fails with `aborted`: try again.
 	UseConsumable(context.Context, *connect.Request[v1.UseConsumableRequest]) (*connect.Response[v1.UseConsumableResponse], error)
 	// ListConsumableTargets lists who the character may give the consumable to, which is who the use would accept: for a
 	// potion (every one of them, one that is only text included) in a running combat, the player's characters of the combat
@@ -372,7 +373,8 @@ type ChargesServiceHandler interface {
 	// user at 0 hit points (it may still receive), TARGET_DEAD for a receiver with three failed death saves, and for a
 	// potion in a running combat NOT_YOUR_TURN, ACTION_USED and the other reasons of an action, and TARGET_NOT_ADJACENT
 	// for a receiver beyond 5 feet or out of the combat. The response carries the receiver's vitals to the master and to
-	// the receiver's own player only.
+	// the receiver's own player only. When the combat keeps changing, the call changes nothing and
+	// fails with `aborted`: try again.
 	UseConsumable(context.Context, *connect.Request[v1.UseConsumableRequest]) (*connect.Response[v1.UseConsumableResponse], error)
 	// ListConsumableTargets lists who the character may give the consumable to, which is who the use would accept: for a
 	// potion (every one of them, one that is only text included) in a running combat, the player's characters of the combat

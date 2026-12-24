@@ -184,11 +184,11 @@ func TestSilenceDeafensWhoIsInsideAndOnlyWhileInside(t *testing.T) {
 	if hasCondition(c.get(t, c.ana), t, "Ogro", conditionDeafened) {
 		t.Error("another player reads the ogre deafened: it has no outward sign")
 	}
-	c.mustMove(t, c.master, "Ogro", 12, 7)
+	c.mustMove(t, c.master, "Ogro", 13, 7)
 	if hasCondition(c.get(t, c.master), t, "Ogro", conditionDeafened) {
 		t.Error("the ogre outside is still deafened")
 	}
-	c.mustMove(t, c.master, "Ogro", 7, 8)
+	c.mustMove(t, c.master, "Ogro", 8, 7)
 	if !hasCondition(c.get(t, c.master), t, "Ogro", conditionDeafened) {
 		t.Error("the ogre back inside is not deafened")
 	}
@@ -203,7 +203,7 @@ func TestSilenceKeepsADeafnessFromAnotherSource(t *testing.T) {
 	c := silenceCave(t)
 	c.castSilence(t, 7, 7)
 	c.setConditions(t, c.get(t, c.master), "Goblin", conditionDeafened)
-	c.mustMove(t, c.master, "Goblin", 7, 8)
+	c.mustMove(t, c.master, "Goblin", 6, 8)
 	c.mustMove(t, c.master, "Goblin", 20, 7)
 	if !hasCondition(c.get(t, c.master), t, "Goblin", conditionDeafened) {
 		t.Error("the goblin lost the deafness the master gave it when it left the sphere")
@@ -233,7 +233,7 @@ func TestSilenceStaysWhileAnotherSphereCoversTheCreature(t *testing.T) {
 	if !hasCondition(c.get(t, c.master), t, "Ogro", conditionDeafened) {
 		t.Error("the ogre lost its deafness while the second sphere still covers it")
 	}
-	c.mustMove(t, c.master, "Ogro", 15, 8)
+	c.mustMove(t, c.master, "Ogro", 15, 7)
 	if hasCondition(c.get(t, c.master), t, "Ogro", conditionDeafened) {
 		t.Error("the ogre outside both spheres is still deafened")
 	}
@@ -276,7 +276,7 @@ func TestSilenceRefusesRevivifyToACasterInside(t *testing.T) {
 	a.dies(t, e, "Toren", a.toren)
 	_, err := playdb.New(a.h.pool).InsertSpellZone(t.Context(), playdb.InsertSpellZoneParams{
 		EncounterID: e.GetId(), OwnerID: a.id(t, "Goblin"), SpellKey: silenceKey, CastID: newKey(), SlotLevel: 2,
-		OriginCol: 3, OriginRow: 4, Squares: squaresToJSON([]grid.Square{{Col: 3, Row: 4}}), Concentration: true, StartedRound: 1, CreatedAt: time.Now(),
+		OriginCol: 3, OriginRow: 4, Squares: zonedef.SquaresToJSON([]grid.Square{{Col: 3, Row: 4}}), Concentration: true, StartedRound: 1, CreatedAt: time.Now(),
 	})
 	if err != nil {
 		t.Fatalf("InsertSpellZone() error = %v", err)
@@ -402,7 +402,7 @@ func TestTheMastersConditionListDoesNotStoreTheDeafnessOfASilence(t *testing.T) 
 		t.Fatal("the ogre inside the sphere is not deafened: the row proves nothing")
 	}
 	c.masterSets(t, "Ogro", conditionDeafened, "condition:prone")
-	c.mustMove(t, c.master, "Ogro", 20, 7)
+	c.mustMove(t, c.master, "Ogro", 17, 7)
 	e := c.get(t, c.master)
 	if hasCondition(e, t, "Ogro", conditionDeafened) {
 		t.Error("the ogre outside the sphere is still deafened: the master's list stored the Silence's deafness")
@@ -420,7 +420,7 @@ func TestADeafnessStoredFromAnotherSourceStaysOutsideTheSilence(t *testing.T) {
 	c.masterSets(t, "Ogro", conditionDeafened)
 	c.mustCastArea(t, c.caio, "Toren", silenceKey, slotOfLevel(2), at(7, 7), nil)
 	c.masterSets(t, "Ogro", conditionDeafened, "condition:prone")
-	c.mustMove(t, c.master, "Ogro", 20, 7)
+	c.mustMove(t, c.master, "Ogro", 17, 7)
 	if !hasCondition(c.get(t, c.master), t, "Ogro", conditionDeafened) {
 		t.Error("the ogre's own deafness is gone after it left the sphere")
 	}

@@ -46,3 +46,13 @@ describe('CastingClient.cast, the mark "beyond reach"', () => {
     expect(sent[1]['beyondReachIds']).toBeUndefined();
   });
 });
+
+describe('CastingClient.cast, the weapon of Magic Weapon (#971)', () => {
+  it('sends weaponKey, and none when there is none', async () => {
+    const { client, sent } = clientSending();
+    await client.cast({ ...base, weaponKey: 'longsword' }, 'k');
+    await client.cast(base, 'k2');
+    expect(sent[0]['weaponKey']).toBe('longsword');
+    expect(sent[1]['weaponKey']).toBeUndefined();
+  });
+});

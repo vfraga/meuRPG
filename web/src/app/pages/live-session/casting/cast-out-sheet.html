@@ -106,12 +106,14 @@
           (choose)="toggle($event)"
         />
       }
+      <app-weapon-picker [bearer]="weapon.bearerId()" [choices]="weapon.choices()" [chosen]="weapon.key()" (choose)="weapon.pick($event); error.set('')" />
       <ng-template #reachUnder let-id>
         <app-reach-marks [rows]="reachRows()" [only]="id" [beyond]="beyond()" (mark)="markBeyond($event)" />
       </ng-template>
       @if (asksAbility()) {
         <app-ability-picker [chosen]="ability()" (pick)="ability.set($event)" />
       }
+      <app-condition-picker [asks]="asksCondition()" [chosen]="condition()" (pick)="condition.set($event)" />
       @if (rollsDice()) {
         <app-roll-picker
           [compact]="true"
@@ -149,8 +151,9 @@
       </div>
     } @else if (spell()) {
       <app-over-limit [id]="overLineId" [text]="overTargets()" />
-      @if (missing()) {
-        <p class="missing" role="status"><mat-icon aria-hidden="true">block</mat-icon>{{ missing() }}</p>
+      <app-weapon-line [asks]="weapon.asks()" [missing]="missing()" [text]="weapon.line()" />
+      @if (blocked()) {
+        <p class="missing" role="status"><mat-icon aria-hidden="true">block</mat-icon>{{ blocked() }}</p>
       }
       <div class="actions">
         @if (!data.spellKey) {

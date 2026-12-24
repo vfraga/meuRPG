@@ -41,6 +41,15 @@ type Body struct {
 // zones, the pushes and the running start read it, with or without a map. "Does it fly at its best" is FliesBest, which only
 // the speeds answer: GetMoveOptions reports it as the flier of a combat without a map.
 
+// ClimbingAsWalk is the creature with a climbing speed equal to its walking speed when on says an effect gives it one
+// (Spider Climb): a better climbing speed of its own stays, and a walking speed of 0 gives none.
+func (b Body) ClimbingAsWalk(on bool) Body {
+	if on {
+		b.ClimbFt = max(b.ClimbFt, b.WalkFt)
+	}
+	return b
+}
+
 // InTheAir says the creature is in the air.
 func (b Body) InTheAir() bool { return b.Airborne }
 
@@ -71,9 +80,10 @@ func (b Body) CrawlFactor() int {
 
 // Mover says how the creature moves on the grid: one in the air is a flier (difficult terrain, water and
 // climbing cost it nothing); one with a swimming or a climbing speed swims or climbs for free (SRD 5.1: otherwise each foot costs
-// 1 extra); a prone one on foot crawls (1 extra foot per foot).
+// 1 extra); a prone one on foot crawls (1 extra foot per foot). Any creature squeezes; only one bigger than a square
+// (grid.Mover.Side) ever does.
 func (b Body) Mover() grid.Mover {
-	return grid.Mover{Flier: b.InTheAir(), Swims: b.SwimFt > 0, Climbs: b.ClimbFt > 0, Crawls: b.Crawls(), Size: b.Size}
+	return grid.Mover{Flier: b.InTheAir(), Swims: b.SwimFt > 0, Climbs: b.ClimbFt > 0, Crawls: b.Crawls(), Size: b.Size, Squeezes: true}
 }
 
 // floorFt is the floor's speed, in feet: the one of the way the creature moves now, else the other, else BestFt.
@@ -102,7 +112,7 @@ func (b Body) speedAtDFt(ft int32) int {
 	if b.Stopped {
 		return 0 // grappled, restrained and the like; the lethargy of a Velocidade that ended (RN-22)
 	}
-	speed := (int(ft) + int(b.SpeedAddFt)) * 10
+	speed := max(0, int(ft)+int(b.SpeedAddFt)) * 10
 	if b.Dashed {
 		speed *= 2
 	}
@@ -198,4 +208,12 @@ func (b Body) StandUpCostDFt(standing grid.Surface) int {
 		return 0
 	}
 	return b.HalfSpeedDFt(standing)
+}
+
+// NoSpeed are the conditions that leave a creature with no speed (SRD 5.1):
+// grappled and restrained set it to 0, and a paralyzed, petrified, stunned or
+// unconscious creature cannot move at all. (Prone does not set the speed to 0: standing
+// up costs half of it, see combat_standup.go.)
+var NoSpeed = []string{
+	"condition:grappled", "condition:restrained", "condition:paralyzed", "condition:petrified", "condition:stunned", "condition:unconscious",
 }

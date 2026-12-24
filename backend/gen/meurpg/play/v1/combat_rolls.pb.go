@@ -174,9 +174,31 @@ const (
 	AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_SUNLIGHT_SAVE       AdvantageSourceKind = 115
 	// The roller's own Inspiration, spent for advantage before the d20 (RN-43): the master and the roller read it, nobody else reads the roll.
 	AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_FAVOR AdvantageSourceKind = 116
+	// The advantage a spell gives the save of a creature fighting its caster or the caster's side (Charm Person). The players who
+	// read the save's sources read it.
+	AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_FIGHTING_CASTER AdvantageSourceKind = 117
 	// The advantage or disadvantage a spell gives a save because of the target's creature type (Blight: disadvantage for a plant). Only
 	// the master reads it: a player reads "Outra fonte" and never the type (RN-10).
 	AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_TARGET_CREATURE_TYPE AdvantageSourceKind = 118
+	// A squeezing creature (Combatant.squeezed): disadvantage on its own attack rolls and on its Dexterity saving throws.
+	// Read by who reads the roll and may read where it comes from: for a rider whose mount the master hides, or that the
+	// viewer does not see, a player reads OTHER_SOURCE (RN-10).
+	AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_SQUEEZED AdvantageSourceKind = 122
+	// The target squeezes: advantage for the attacks against it, for the same viewers.
+	AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_SQUEEZED_TARGET AdvantageSourceKind = 123
+	// An effect on the target that changes the attack rolls against it (Nublar: disadvantage). The
+	// text names the effect; a player reads "Outra fonte" when the master hides it.
+	AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_TARGET_EFFECT AdvantageSourceKind = 119
+	// A ward on the target against attackers of certain creature types (Proteção contra o Bem e Mal:
+	// disadvantage on its attack rolls, or advantage on the target's new save against a condition it
+	// gave). Only the master reads it: a player reads "Outra fonte" and never the type
+	// (RN-10).
+	AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_TARGET_WARD AdvantageSourceKind = 120
+	// A sense takes a circumstance away: a creature perceives the invisible one, so the invisibility
+	// gives and takes nothing against it, or an attacker does not rely on sight, so Nublar does not
+	// hold. The line changes no mode (`effect` NORMAL). Only the master reads it: a player never learns
+	// another creature's senses (RN-10, RN-20).
+	AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_PERCEIVES_INVISIBLE AdvantageSourceKind = 121
 )
 
 // Enum value maps for AdvantageSourceKind.
@@ -230,7 +252,13 @@ var (
 		114: "ADVANTAGE_SOURCE_KIND_SUNLIGHT_PERCEPTION",
 		115: "ADVANTAGE_SOURCE_KIND_SUNLIGHT_SAVE",
 		116: "ADVANTAGE_SOURCE_KIND_FAVOR",
+		117: "ADVANTAGE_SOURCE_KIND_FIGHTING_CASTER",
 		118: "ADVANTAGE_SOURCE_KIND_TARGET_CREATURE_TYPE",
+		122: "ADVANTAGE_SOURCE_KIND_SQUEEZED",
+		123: "ADVANTAGE_SOURCE_KIND_SQUEEZED_TARGET",
+		119: "ADVANTAGE_SOURCE_KIND_TARGET_EFFECT",
+		120: "ADVANTAGE_SOURCE_KIND_TARGET_WARD",
+		121: "ADVANTAGE_SOURCE_KIND_PERCEIVES_INVISIBLE",
 	}
 	AdvantageSourceKind_value = map[string]int32{
 		"ADVANTAGE_SOURCE_KIND_UNSPECIFIED":          0,
@@ -281,7 +309,13 @@ var (
 		"ADVANTAGE_SOURCE_KIND_SUNLIGHT_PERCEPTION":  114,
 		"ADVANTAGE_SOURCE_KIND_SUNLIGHT_SAVE":        115,
 		"ADVANTAGE_SOURCE_KIND_FAVOR":                116,
+		"ADVANTAGE_SOURCE_KIND_FIGHTING_CASTER":      117,
 		"ADVANTAGE_SOURCE_KIND_TARGET_CREATURE_TYPE": 118,
+		"ADVANTAGE_SOURCE_KIND_SQUEEZED":             122,
+		"ADVANTAGE_SOURCE_KIND_SQUEEZED_TARGET":      123,
+		"ADVANTAGE_SOURCE_KIND_TARGET_EFFECT":        119,
+		"ADVANTAGE_SOURCE_KIND_TARGET_WARD":          120,
+		"ADVANTAGE_SOURCE_KIND_PERCEIVES_INVISIBLE":  121,
 	}
 )
 
@@ -548,7 +582,7 @@ func (StatePhase) EnumDescriptor() ([]byte, []int) {
 type AdvantageSource struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Kind  AdvantageSourceKind    `protobuf:"varint,1,opt,name=kind,proto3,enum=meurpg.play.v1.AdvantageSourceKind" json:"kind,omitempty"`
-	// ADVANTAGE or DISADVANTAGE, never NORMAL.
+	// ADVANTAGE or DISADVANTAGE; NORMAL only for PERCEIVES_INVISIBLE, which says what does not count.
 	Effect RollMode `protobuf:"varint,2,opt,name=effect,proto3,enum=meurpg.play.v1.RollMode" json:"effect,omitempty"`
 	// The sentence the screen shows, in Portuguese: "Alvo Derrubado a 1,5 m: vantagem".
 	TextPt        string `protobuf:"bytes,3,opt,name=text_pt,json=textPt,proto3" json:"text_pt,omitempty"`
@@ -1813,6 +1847,100 @@ func (x *ConditionSource) GetTextPt() string {
 	return ""
 }
 
+// DuplicateRoll is the d20 rolled before an attack roll against a creature with illusory
+// duplicates (Reflexos), and what came of it. It is absent when no such d20 was rolled,
+// and for every reader who may not read the effect, the attacker's player included: they
+// read an ordinary miss (RN-10).
+type DuplicateRoll struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The face of the d20, and the lowest face that sends the attack to a duplicate (6, 8 or 11 by
+	// the duplicates left). Only the master and the attacker's player; 0 for anyone else.
+	Face   int32 `protobuf:"varint,1,opt,name=face,proto3" json:"face,omitempty"`
+	Needed int32 `protobuf:"varint,2,opt,name=needed,proto3" json:"needed,omitempty"`
+	// True: the attack went to a duplicate and not to the creature.
+	Struck bool `protobuf:"varint,3,opt,name=struck,proto3" json:"struck,omitempty"`
+	// True: the attack hit the duplicate, which is gone.
+	Destroyed bool `protobuf:"varint,4,opt,name=destroyed,proto3" json:"destroyed,omitempty"`
+	// The duplicates left after this attack. 0 after the last one: the spell ended.
+	Left int32 `protobuf:"varint,5,opt,name=left,proto3" json:"left,omitempty"`
+	// True: the face is from a physical die (RN-18).
+	Physical      bool `protobuf:"varint,6,opt,name=physical,proto3" json:"physical,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DuplicateRoll) Reset() {
+	*x = DuplicateRoll{}
+	mi := &file_meurpg_play_v1_combat_rolls_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DuplicateRoll) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DuplicateRoll) ProtoMessage() {}
+
+func (x *DuplicateRoll) ProtoReflect() protoreflect.Message {
+	mi := &file_meurpg_play_v1_combat_rolls_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DuplicateRoll.ProtoReflect.Descriptor instead.
+func (*DuplicateRoll) Descriptor() ([]byte, []int) {
+	return file_meurpg_play_v1_combat_rolls_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *DuplicateRoll) GetFace() int32 {
+	if x != nil {
+		return x.Face
+	}
+	return 0
+}
+
+func (x *DuplicateRoll) GetNeeded() int32 {
+	if x != nil {
+		return x.Needed
+	}
+	return 0
+}
+
+func (x *DuplicateRoll) GetStruck() bool {
+	if x != nil {
+		return x.Struck
+	}
+	return false
+}
+
+func (x *DuplicateRoll) GetDestroyed() bool {
+	if x != nil {
+		return x.Destroyed
+	}
+	return false
+}
+
+func (x *DuplicateRoll) GetLeft() int32 {
+	if x != nil {
+		return x.Left
+	}
+	return 0
+}
+
+func (x *DuplicateRoll) GetPhysical() bool {
+	if x != nil {
+		return x.Physical
+	}
+	return false
+}
+
 var File_meurpg_play_v1_combat_rolls_proto protoreflect.FileDescriptor
 
 const file_meurpg_play_v1_combat_rolls_proto_rawDesc = "" +
@@ -1949,12 +2077,19 @@ const file_meurpg_play_v1_combat_rolls_proto_rawDesc = "" +
 	"\x11ends_combatant_id\x18\x04 \x01(\tR\x0fendsCombatantId\x129\n" +
 	"\n" +
 	"ends_phase\x18\x05 \x01(\x0e2\x1a.meurpg.play.v1.StatePhaseR\tendsPhase\x12\x17\n" +
-	"\atext_pt\x18\x06 \x01(\tR\x06textPt*p\n" +
+	"\atext_pt\x18\x06 \x01(\tR\x06textPt\"\xa1\x01\n" +
+	"\rDuplicateRoll\x12\x12\n" +
+	"\x04face\x18\x01 \x01(\x05R\x04face\x12\x16\n" +
+	"\x06needed\x18\x02 \x01(\x05R\x06needed\x12\x16\n" +
+	"\x06struck\x18\x03 \x01(\bR\x06struck\x12\x1c\n" +
+	"\tdestroyed\x18\x04 \x01(\bR\tdestroyed\x12\x12\n" +
+	"\x04left\x18\x05 \x01(\x05R\x04left\x12\x1a\n" +
+	"\bphysical\x18\x06 \x01(\bR\bphysical*p\n" +
 	"\bRollMode\x12\x19\n" +
 	"\x15ROLL_MODE_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10ROLL_MODE_NORMAL\x10\x01\x12\x17\n" +
 	"\x13ROLL_MODE_ADVANTAGE\x10\x02\x12\x1a\n" +
-	"\x16ROLL_MODE_DISADVANTAGE\x10\x03*\xaa\x10\n" +
+	"\x16ROLL_MODE_DISADVANTAGE\x10\x03*\xa3\x12\n" +
 	"\x13AdvantageSourceKind\x12%\n" +
 	"!ADVANTAGE_SOURCE_KIND_UNSPECIFIED\x10\x00\x12&\n" +
 	"\"ADVANTAGE_SOURCE_KIND_PRONE_TARGET\x10\x01\x12(\n" +
@@ -2004,8 +2139,14 @@ const file_meurpg_play_v1_combat_rolls_proto_rawDesc = "" +
 	"%ADVANTAGE_SOURCE_KIND_SUNLIGHT_ATTACK\x10q\x12-\n" +
 	")ADVANTAGE_SOURCE_KIND_SUNLIGHT_PERCEPTION\x10r\x12'\n" +
 	"#ADVANTAGE_SOURCE_KIND_SUNLIGHT_SAVE\x10s\x12\x1f\n" +
-	"\x1bADVANTAGE_SOURCE_KIND_FAVOR\x10t\x12.\n" +
-	"*ADVANTAGE_SOURCE_KIND_TARGET_CREATURE_TYPE\x10v*\xb3\x01\n" +
+	"\x1bADVANTAGE_SOURCE_KIND_FAVOR\x10t\x12)\n" +
+	"%ADVANTAGE_SOURCE_KIND_FIGHTING_CASTER\x10u\x12.\n" +
+	"*ADVANTAGE_SOURCE_KIND_TARGET_CREATURE_TYPE\x10v\x12\"\n" +
+	"\x1eADVANTAGE_SOURCE_KIND_SQUEEZED\x10z\x12)\n" +
+	"%ADVANTAGE_SOURCE_KIND_SQUEEZED_TARGET\x10{\x12'\n" +
+	"#ADVANTAGE_SOURCE_KIND_TARGET_EFFECT\x10w\x12%\n" +
+	"!ADVANTAGE_SOURCE_KIND_TARGET_WARD\x10x\x12-\n" +
+	")ADVANTAGE_SOURCE_KIND_PERCEIVES_INVISIBLE\x10y*\xb3\x01\n" +
 	"\x15RollModeRequestStatus\x12(\n" +
 	"$ROLL_MODE_REQUEST_STATUS_UNSPECIFIED\x10\x00\x12$\n" +
 	" ROLL_MODE_REQUEST_STATUS_PENDING\x10\x01\x12%\n" +
@@ -2044,7 +2185,7 @@ func file_meurpg_play_v1_combat_rolls_proto_rawDescGZIP() []byte {
 }
 
 var file_meurpg_play_v1_combat_rolls_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_meurpg_play_v1_combat_rolls_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_meurpg_play_v1_combat_rolls_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_meurpg_play_v1_combat_rolls_proto_goTypes = []any{
 	(RollMode)(0),                 // 0: meurpg.play.v1.RollMode
 	(AdvantageSourceKind)(0),      // 1: meurpg.play.v1.AdvantageSourceKind
@@ -2064,7 +2205,8 @@ var file_meurpg_play_v1_combat_rolls_proto_goTypes = []any{
 	(*TypedPart)(nil),             // 15: meurpg.play.v1.TypedPart
 	(*CombatantEffect)(nil),       // 16: meurpg.play.v1.CombatantEffect
 	(*ConditionSource)(nil),       // 17: meurpg.play.v1.ConditionSource
-	(*timestamppb.Timestamp)(nil), // 18: google.protobuf.Timestamp
+	(*DuplicateRoll)(nil),         // 18: meurpg.play.v1.DuplicateRoll
+	(*timestamppb.Timestamp)(nil), // 19: google.protobuf.Timestamp
 }
 var file_meurpg_play_v1_combat_rolls_proto_depIdxs = []int32{
 	1,  // 0: meurpg.play.v1.AdvantageSource.kind:type_name -> meurpg.play.v1.AdvantageSourceKind
@@ -2073,7 +2215,7 @@ var file_meurpg_play_v1_combat_rolls_proto_depIdxs = []int32{
 	0,  // 3: meurpg.play.v1.RollModeRequest.requested_mode:type_name -> meurpg.play.v1.RollMode
 	0,  // 4: meurpg.play.v1.RollModeRequest.decided_mode:type_name -> meurpg.play.v1.RollMode
 	2,  // 5: meurpg.play.v1.RollModeRequest.status:type_name -> meurpg.play.v1.RollModeRequestStatus
-	18, // 6: meurpg.play.v1.RollModeRequest.created_at:type_name -> google.protobuf.Timestamp
+	19, // 6: meurpg.play.v1.RollModeRequest.created_at:type_name -> google.protobuf.Timestamp
 	3,  // 7: meurpg.play.v1.DamageStep.kind:type_name -> meurpg.play.v1.DamageStepKind
 	9,  // 8: meurpg.play.v1.DamagePart.slot_options:type_name -> meurpg.play.v1.SlotOption
 	11, // 9: meurpg.play.v1.DamagePartRoll.rerolled:type_name -> meurpg.play.v1.Reroll
@@ -2099,7 +2241,7 @@ func file_meurpg_play_v1_combat_rolls_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_meurpg_play_v1_combat_rolls_proto_rawDesc), len(file_meurpg_play_v1_combat_rolls_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   12,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

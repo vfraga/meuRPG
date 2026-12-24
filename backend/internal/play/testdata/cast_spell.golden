@@ -106,7 +106,7 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "die": {"expires_round": 101, "face": 7, "from_id": "Orla", "kind": "bardic_use", "sides": 8}, "hits": [{"bonus_face": 7, "bonus_sides": 8, "d20": 5, "modifier": 12, "outcome": "hit", "pending_id": "?", "physical": true, "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 12, "target_id": "Goblin", "total": 17}], "hp_kept": true, "key": "spell:guiding-bolt", "round": 1, "slot": {"level": 1}}
+event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "die": {"expires_round": 101, "face": 7, "from_id": "Orla", "kind": "bardic_use", "sides": 8}, "hits": [{"bonus_face": 7, "bonus_sides": 8, "d20": 5, "lasting": "applied", "modifier": 12, "outcome": "hit", "pending_id": "?", "physical": true, "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 12, "target_id": "Goblin", "total": 17}], "hp_kept": true, "key": "spell:guiding-bolt", "lasting": {"change": "added", "effects": ["?"], "key": "spell:guiding-bolt", "targets": ["Goblin"]}, "round": 1, "slot": {"level": 1}}
 combatant Brisa | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
@@ -115,6 +115,7 @@ combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | 
 damage Brisa | Goblin | spell:guiding-bolt | awaiting_roll | false | 4 | 6 | 0 | damage-type:radiant | false | false | 17 | 12 | false | 0 | 0
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
 vitals Orla | <nil> | 0 | {0,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:guiding-bolt | false | {} | until_end_of_turn_of | 13 | 0
 inspiration hold spell_attack | {5} | 5 | 10 | 0 | true | -1
 == a boss's cantrip that is an attack roll ==
 refused invalid_argument: this cantrip is an attack roll: use RollAttack
@@ -543,7 +544,7 @@ combatant Orla | false | false | false | false | false | -1 | -1 | 0 | false | {
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 inspiration hold spell_attack | {1} | 5 | 6 | 0 | false | 0
 == a halfling's other face ==
-cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[14],"modifier":5,"physical":true,"total":19},"combatantId":"Goblin","cover":"COVER_DEGREE_NONE","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
+cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[14],"modifier":5,"physical":true,"total":19},"combatantId":"Goblin","cover":"COVER_DEGREE_NONE","lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
 area 
 inspiration 
 lucky 
@@ -551,7 +552,7 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"d20": 14, "modifier": 5, "outcome": "hit", "pending_id": "?", "physical": true, "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 12, "target_id": "Goblin", "total": 19}], "hp_kept": true, "key": "spell:guiding-bolt", "round": 1, "slot": {"level": 1}}
+event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"d20": 14, "lasting": "applied", "modifier": 5, "outcome": "hit", "pending_id": "?", "physical": true, "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 12, "target_id": "Goblin", "total": 19}], "hp_kept": true, "key": "spell:guiding-bolt", "lasting": {"change": "added", "effects": ["?"], "key": "spell:guiding-bolt", "targets": ["Goblin"]}, "round": 1, "slot": {"level": 1}}
 combatant Brisa | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
@@ -559,6 +560,7 @@ combatant Orla | false | false | false | false | false | -1 | -1 | 0 | false | {
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 damage Brisa | Goblin | spell:guiding-bolt | awaiting_roll | false | 4 | 6 | 0 | damage-type:radiant | false | false | 19 | 12 | false | 0 | 0
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:guiding-bolt | false | {} | until_end_of_turn_of | 13 | 0
 == a halfling's reroll ==
 cast 
 area 
@@ -568,7 +570,7 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"d20": 15, "lucky": {"from": 1, "index": 0, "to": 15}, "modifier": 5, "outcome": "hit", "pending_id": "?", "physical": true, "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 12, "target_id": "Goblin", "total": 20}], "hp_kept": true, "key": "spell:guiding-bolt", "round": 1, "slot": {"level": 1}}
+event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"d20": 15, "lasting": "applied", "lucky": {"from": 1, "index": 0, "to": 15}, "modifier": 5, "outcome": "hit", "pending_id": "?", "physical": true, "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 12, "target_id": "Goblin", "total": 20}], "hp_kept": true, "key": "spell:guiding-bolt", "lasting": {"change": "added", "effects": ["?"], "key": "spell:guiding-bolt", "targets": ["Goblin"]}, "round": 1, "slot": {"level": 1}}
 combatant Brisa | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
@@ -576,6 +578,7 @@ combatant Orla | false | false | false | false | false | -1 | -1 | 0 | false | {
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 damage Brisa | Goblin | spell:guiding-bolt | awaiting_roll | false | 4 | 6 | 0 | damage-type:radiant | false | false | 20 | 12 | false | 0 | 0
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:guiding-bolt | false | {} | until_end_of_turn_of | 13 | 0
 inspiration hold spell_attack | {15} | 5 | 20 | 0 | true | 0
 == a healing pool spell ==
 cast {"effectKind":"SPELL_EFFECT_KIND_FLAT_HEAL","slot":{"level":6},"spellKey":"spell:heal","targets":[{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Toren","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"}}]}
@@ -898,7 +901,7 @@ combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {
 combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 == a spell attack in a combat without a map ==
-cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[16],"modifier":5,"physical":true,"total":21},"combatantId":"Goblin","cover":"COVER_DEGREE_NONE","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
+cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[16],"modifier":5,"physical":true,"total":21},"combatantId":"Goblin","cover":"COVER_DEGREE_NONE","lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
 area 
 inspiration 
 lucky 
@@ -908,7 +911,7 @@ pending reveal false
 held false
 event turn_ended {"discarded": 0, "from": "Pensantus", "round": 1, "to": "Toren"}
 event turn_ended {"discarded": 0, "from": "Toren", "round": 1, "to": "Brisa"}
-event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"d20": 16, "modifier": 5, "outcome": "hit", "pending_id": "?", "physical": true, "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 12, "target_id": "Goblin", "total": 21}], "hp_kept": true, "key": "spell:guiding-bolt", "round": 1, "slot": {"level": 1}}
+event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"d20": 16, "lasting": "applied", "modifier": 5, "outcome": "hit", "pending_id": "?", "physical": true, "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 12, "target_id": "Goblin", "total": 21}], "hp_kept": true, "key": "spell:guiding-bolt", "lasting": {"change": "added", "effects": ["?"], "key": "spell:guiding-bolt", "targets": ["Goblin"]}, "round": 1, "slot": {"level": 1}}
 combatant Brisa | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
@@ -916,6 +919,7 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 damage Brisa | Goblin | spell:guiding-bolt | awaiting_roll | false | 4 | 6 | 0 | damage-type:radiant | false | false | 21 | 12 | false | 0 | 0
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:guiding-bolt | false | {} | until_end_of_turn_of | 13 | 0
 == a spell cast in a combat without a map ==
 cast {"pendingDamages":[{"attackKey":"spell:burning-hands","attackerId":"Pensantus","castId":"?","damageTypeKey":"damage-type:fire","damageTypePt":"fogo","diceCount":3,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"},{"attackKey":"spell:burning-hands","attackerId":"Pensantus","castId":"?","damageTypeKey":"damage-type:fire","damageTypePt":"fogo","diceCount":3,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Capitão Goblin"}],"slot":{"level":1},"spellKey":"spell:burning-hands","targets":[{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin","cover":"COVER_DEGREE_NONE","pendingDamageId":"?","save":{"dc":14,"outcome":"SAVE_OUTCOME_FAILED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Capitão Goblin","cover":"COVER_DEGREE_NONE","pendingDamageId":"?","save":{"dc":14,"outcome":"SAVE_OUTCOME_FAILED"}}]}
 area 
@@ -1301,7 +1305,7 @@ damage Pensantus | Goblin | spell:burning-hands | awaiting_roll | false | 3 | 6 
 damage Pensantus | Toren | spell:burning-hands | awaiting_roll | false | 3 | 6 | 0 | damage-type:fire | false | false | 0 | 0 | true | 0 | 0
 vitals Pensantus | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
 == color spray ==
-cast {"effectConditionKey":"condition:blinded","effectKind":"SPELL_EFFECT_KIND_POOL","poolRoll":{"diceCount":6,"diceSides":10,"faces":[10,10,10,10,10,10],"total":60},"slot":{"level":1},"spellKey":"spell:color-spray","targets":[{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Toren","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"}}]}
+cast {"effectConditionKey":"condition:blinded","effectKind":"SPELL_EFFECT_KIND_POOL","poolRoll":{"diceCount":6,"diceSides":10,"faces":[10,10,10,10,10,10],"total":60},"slot":{"level":1},"spellKey":"spell:color-spray","targets":[{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Toren","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"}]}
 area {"origin":{"col":5,"row":5},"squares":[{"col":7,"row":4},{"col":8,"row":4},{"col":6,"row":5},{"col":7,"row":5},{"col":8,"row":5},{"col":7,"row":6},{"col":8,"row":6}]}
 inspiration 
 lucky 
@@ -1309,13 +1313,15 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"cast_id": "?", "combatant_id": "Pensantus", "dice_count": 6, "dice_sides": 10, "dx": 1, "faces": [10, 10, 10, 10, 10, 10], "fx_condition": "condition:blinded", "fx_kind": "hp_pool", "hits": [{"cond_set": true, "fx": "affected", "hp_before": 44, "left": 9, "order": 2, "target_id": "Toren"}, {"cond_set": true, "fx": "affected", "hp_before": 7, "left": 53, "order": 1, "target_id": "Goblin"}], "hp_kept": true, "key": "spell:color-spray", "placed": true, "round": 1, "slot": {"level": 1}, "total": 60}
+event spell_cast {"cast_id": "?", "combatant_id": "Pensantus", "dice_count": 6, "dice_sides": 10, "dx": 1, "faces": [10, 10, 10, 10, 10, 10], "fx_condition": "condition:blinded", "fx_kind": "hp_pool", "hits": [{"fx": "affected", "hp_before": 44, "lasting": "applied", "left": 9, "order": 2, "target_id": "Toren"}, {"fx": "affected", "hp_before": 7, "lasting": "applied", "left": 53, "order": 1, "target_id": "Goblin"}], "hp_kept": true, "key": "spell:color-spray", "lasting": {"change": "added", "effects": ["?", "?"], "key": "spell:color-spray", "targets": ["Toren", "Goblin"]}, "placed": true, "round": 1, "slot": {"level": 1}, "total": 60}
 combatant Brisa | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
-combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {condition:blinded} | {} | - | false | false | false | {} | false | false
+combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {condition:blinded} | {condition:blinded} | - | false | false | false | {} | false | false
 combatant Pensantus | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
-combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {condition:blinded} | {} | - | false | false | false | {} | false | false
+combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {condition:blinded} | {condition:blinded} | - | false | false | false | {} | false | false
 vitals Pensantus | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:color-spray | false | {condition:blinded} | rounds | 20 | 0
+state Toren | effect | spell:color-spray | false | {condition:blinded} | rounds | 20 | 0
 == conjure animals ==
 cast {"concentrating":true,"slot":{"level":3},"spellKey":"spell:conjure-animals"}
 area 
@@ -1582,7 +1588,7 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
 == guiding bolt as the master with a face ==
-cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[14],"modifier":5,"physical":true,"total":19},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
+cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[14],"modifier":5,"physical":true,"total":19},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
 area 
 inspiration 
 lucky 
@@ -1590,7 +1596,7 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 14, "modifier": 5, "outcome": "hit", "pending_id": "?", "physical": true, "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 19}], "hp_kept": true, "key": "spell:guiding-bolt", "round": 1, "slot": {"level": 1}}
+event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 14, "lasting": "applied", "modifier": 5, "outcome": "hit", "pending_id": "?", "physical": true, "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 19}], "hp_kept": true, "key": "spell:guiding-bolt", "lasting": {"change": "added", "effects": ["?"], "key": "spell:guiding-bolt", "targets": ["Goblin"]}, "round": 1, "slot": {"level": 1}}
 combatant Brisa | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
@@ -1598,8 +1604,9 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 damage Brisa | Goblin | spell:guiding-bolt | awaiting_roll | false | 4 | 6 | 0 | damage-type:radiant | false | false | 19 | 14 | false | 0 | 0
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:guiding-bolt | false | {} | until_end_of_turn_of | 13 | 0
 == guiding bolt at two targets as the master ==
-cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[14],"modifier":5,"total":19},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"},{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[9],"modifier":5,"total":14},"combatantId":"Capitão Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","outcome":"ATTACK_OUTCOME_MISS"}]}
+cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[14],"modifier":5,"total":19},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"},{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[9],"modifier":5,"total":14},"combatantId":"Capitão Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","outcome":"ATTACK_OUTCOME_MISS"}]}
 area 
 inspiration 
 lucky 
@@ -1607,7 +1614,7 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 14, "modifier": 5, "outcome": "hit", "pending_id": "?", "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 19}, {"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 9, "modifier": 5, "outcome": "miss", "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 20, "target_id": "Capitão Goblin", "total": 14}], "hp_kept": true, "key": "spell:guiding-bolt", "round": 1, "rule_breaker_id": "Brisa", "rules_passed": [11], "slot": {"level": 1}}
+event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 14, "lasting": "applied", "modifier": 5, "outcome": "hit", "pending_id": "?", "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 19}, {"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 9, "modifier": 5, "outcome": "miss", "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 20, "target_id": "Capitão Goblin", "total": 14}], "hp_kept": true, "key": "spell:guiding-bolt", "lasting": {"change": "added", "effects": ["?"], "key": "spell:guiding-bolt", "targets": ["Goblin"]}, "round": 1, "rule_breaker_id": "Brisa", "rules_passed": [11], "slot": {"level": 1}}
 combatant Brisa | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
@@ -1615,8 +1622,9 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 damage Brisa | Goblin | spell:guiding-bolt | awaiting_roll | false | 4 | 6 | 0 | damage-type:radiant | false | false | 19 | 14 | false | 0 | 0
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:guiding-bolt | false | {} | until_end_of_turn_of | 13 | 0
 == guiding bolt rolled in the app ==
-cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[14],"modifier":5,"total":19},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
+cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[14],"modifier":5,"total":19},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
 area 
 inspiration 
 lucky 
@@ -1624,7 +1632,7 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 14, "modifier": 5, "outcome": "hit", "pending_id": "?", "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 19}], "hp_kept": true, "key": "spell:guiding-bolt", "round": 1, "slot": {"level": 1}}
+event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 14, "lasting": "applied", "modifier": 5, "outcome": "hit", "pending_id": "?", "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 19}], "hp_kept": true, "key": "spell:guiding-bolt", "lasting": {"change": "added", "effects": ["?"], "key": "spell:guiding-bolt", "targets": ["Goblin"]}, "round": 1, "slot": {"level": 1}}
 combatant Brisa | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
@@ -1632,8 +1640,9 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 damage Brisa | Goblin | spell:guiding-bolt | awaiting_roll | false | 4 | 6 | 0 | damage-type:radiant | false | false | 19 | 14 | false | 0 | 0
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:guiding-bolt | false | {} | until_end_of_turn_of | 13 | 0
 == guiding bolt that hits ==
-cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[15],"modifier":5,"physical":true,"total":20},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
+cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[15],"modifier":5,"physical":true,"total":20},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
 area 
 inspiration 
 lucky 
@@ -1641,7 +1650,7 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 15, "modifier": 5, "outcome": "hit", "pending_id": "?", "physical": true, "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 20}], "hp_kept": true, "key": "spell:guiding-bolt", "round": 1, "slot": {"level": 1}}
+event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 15, "lasting": "applied", "modifier": 5, "outcome": "hit", "pending_id": "?", "physical": true, "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 20}], "hp_kept": true, "key": "spell:guiding-bolt", "lasting": {"change": "added", "effects": ["?"], "key": "spell:guiding-bolt", "targets": ["Goblin"]}, "round": 1, "slot": {"level": 1}}
 combatant Brisa | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
@@ -1649,6 +1658,7 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 damage Brisa | Goblin | spell:guiding-bolt | awaiting_roll | false | 4 | 6 | 0 | damage-type:radiant | false | false | 20 | 14 | false | 0 | 0
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:guiding-bolt | false | {} | until_end_of_turn_of | 13 | 0
 == guiding bolt that misses ==
 cast {"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[2],"modifier":5,"physical":true,"total":7},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","outcome":"ATTACK_OUTCOME_MISS"}]}
 area 
@@ -1682,7 +1692,7 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
 == guiding bolt with a natural 20 ==
-cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","critical":true,"criticalRule":"CRITICAL_DAMAGE_RULE_DOUBLED_DICE","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":8,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[20],"modifier":5,"physical":true,"total":25},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","outcome":"ATTACK_OUTCOME_CRITICAL_HIT","pendingDamageId":"?"}]}
+cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","critical":true,"criticalRule":"CRITICAL_DAMAGE_RULE_DOUBLED_DICE","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":8,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[20],"modifier":5,"physical":true,"total":25},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED","outcome":"ATTACK_OUTCOME_CRITICAL_HIT","pendingDamageId":"?"}]}
 area 
 inspiration 
 lucky 
@@ -1690,7 +1700,7 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 20, "modifier": 5, "outcome": "critical", "pending_id": "?", "physical": true, "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 25}], "hp_kept": true, "key": "spell:guiding-bolt", "round": 1, "slot": {"level": 1}}
+event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 20, "lasting": "applied", "modifier": 5, "outcome": "critical", "pending_id": "?", "physical": true, "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 25}], "hp_kept": true, "key": "spell:guiding-bolt", "lasting": {"change": "added", "effects": ["?"], "key": "spell:guiding-bolt", "targets": ["Goblin"]}, "round": 1, "slot": {"level": 1}}
 combatant Brisa | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
@@ -1698,11 +1708,12 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 damage Brisa | Goblin | spell:guiding-bolt | awaiting_roll | true | 8 | 6 | 0 | damage-type:radiant | false | false | 25 | 14 | false | 0 | 0
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:guiding-bolt | false | {} | until_end_of_turn_of | 13 | 0
 == guiding bolt with a pair of faces and no mode asked ==
 refused invalid_argument: the roll takes 1 d20: type 1 face(s) in d20_faces
 state unchanged
 == guiding bolt with advantage asked by the master and a pair of faces ==
-cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":5,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":2},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_ADVANTAGE","attackRoll":{"countedIndex":1,"diceCount":2,"diceSides":20,"faces":[3,17],"modifier":5,"physical":true,"total":22},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
+cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":5,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":2},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_ADVANTAGE","attackRoll":{"countedIndex":1,"diceCount":2,"diceSides":20,"faces":[3,17],"modifier":5,"physical":true,"total":22},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
 area 
 inspiration 
 lucky 
@@ -1710,7 +1721,7 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"counted": 1, "cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 17, "d20_b": 3, "modifier": 5, "outcome": "hit", "pending_id": "?", "physical": true, "reason_id": "?", "roll_mode": "advantage", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 22}], "hp_kept": true, "key": "spell:guiding-bolt", "round": 1, "slot": {"level": 2}}
+event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"counted": 1, "cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 17, "d20_b": 3, "lasting": "applied", "modifier": 5, "outcome": "hit", "pending_id": "?", "physical": true, "reason_id": "?", "roll_mode": "advantage", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 22}], "hp_kept": true, "key": "spell:guiding-bolt", "lasting": {"change": "added", "effects": ["?"], "key": "spell:guiding-bolt", "targets": ["Goblin"]}, "round": 1, "slot": {"level": 2}}
 combatant Brisa | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
@@ -1718,8 +1729,9 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 damage Brisa | Goblin | spell:guiding-bolt | awaiting_roll | false | 5 | 6 | 0 | damage-type:radiant | false | false | 22 | 14 | false | 0 | 0
 vitals Brisa | <nil> | 0 | {0,1,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:guiding-bolt | false | {} | until_end_of_turn_of | 13 | 0
 == guiding bolt with advantage rolled in the app ==
-cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_ADVANTAGE","attackRoll":{"countedIndex":1,"diceCount":2,"diceSides":20,"faces":[4,16],"modifier":5,"total":21},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
+cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_ADVANTAGE","attackRoll":{"countedIndex":1,"diceCount":2,"diceSides":20,"faces":[4,16],"modifier":5,"total":21},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
 area 
 inspiration 
 lucky 
@@ -1727,7 +1739,7 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"counted": 1, "cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 16, "d20_b": 4, "modifier": 5, "outcome": "hit", "pending_id": "?", "reason_id": "?", "roll_mode": "advantage", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 21}], "hp_kept": true, "key": "spell:guiding-bolt", "round": 1, "slot": {"level": 1}}
+event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"counted": 1, "cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 16, "d20_b": 4, "lasting": "applied", "modifier": 5, "outcome": "hit", "pending_id": "?", "reason_id": "?", "roll_mode": "advantage", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 21}], "hp_kept": true, "key": "spell:guiding-bolt", "lasting": {"change": "added", "effects": ["?"], "key": "spell:guiding-bolt", "targets": ["Goblin"]}, "round": 1, "slot": {"level": 1}}
 combatant Brisa | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
@@ -1735,6 +1747,7 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 damage Brisa | Goblin | spell:guiding-bolt | awaiting_roll | false | 4 | 6 | 0 | damage-type:radiant | false | false | 21 | 14 | false | 0 | 0
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:guiding-bolt | false | {} | until_end_of_turn_of | 13 | 0
 == guiding bolt with disadvantage asked and a reason ==
 cast {"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_DISADVANTAGE","attackRoll":{"countedIndex":1,"diceCount":2,"diceSides":20,"faces":[17,3],"modifier":5,"physical":true,"total":8},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","outcome":"ATTACK_OUTCOME_MISS"}]}
 area 
@@ -2048,7 +2061,7 @@ state unchanged
 refused invalid_argument: this spell takes at most 1 targets with this slot
 state unchanged
 == refused a spell attack in app for a player who rolls physical dice ==
-cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[10],"modifier":5,"total":15},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
+cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_NORMAL","attackRoll":{"diceCount":1,"diceSides":20,"faces":[10],"modifier":5,"total":15},"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
 area 
 inspiration 
 lucky 
@@ -2056,7 +2069,7 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 10, "modifier": 5, "outcome": "hit", "pending_id": "?", "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 15}], "hp_kept": true, "key": "spell:guiding-bolt", "round": 1, "slot": {"level": 1}}
+event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 10, "lasting": "applied", "modifier": 5, "outcome": "hit", "pending_id": "?", "roll_mode": "normal", "suggested_mode": "normal", "target_ac": 14, "target_id": "Goblin", "total": 15}], "hp_kept": true, "key": "spell:guiding-bolt", "lasting": {"change": "added", "effects": ["?"], "key": "spell:guiding-bolt", "targets": ["Goblin"]}, "round": 1, "slot": {"level": 1}}
 combatant Brisa | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
@@ -2064,6 +2077,7 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 damage Brisa | Goblin | spell:guiding-bolt | awaiting_roll | false | 4 | 6 | 0 | damage-type:radiant | false | false | 15 | 14 | false | 0 | 0
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:guiding-bolt | false | {} | until_end_of_turn_of | 13 | 0
 == refused a spell attack with a face for a player who rolls in the app ==
 refused failed_precondition: this is not how the campaign has you roll your dice
 state unchanged
@@ -2133,7 +2147,7 @@ state unchanged
 refused invalid_argument: the darts of the targets must add up to 3
 state unchanged
 == refused no free slot ==
-cast {"effectConditionKey":"condition:unconscious","effectKind":"SPELL_EFFECT_KIND_POOL","poolRoll":{"diceCount":5,"diceSides":8,"faces":[8,8,8,8,8],"total":40},"slot":{"level":1},"spellKey":"spell:sleep","targets":[{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Pensantus","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Toren","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Brisa","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Capitão Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}]}
+cast {"effectConditionKey":"condition:unconscious","effectKind":"SPELL_EFFECT_KIND_POOL","poolRoll":{"diceCount":5,"diceSides":8,"faces":[8,8,8,8,8],"total":40},"slot":{"level":1},"spellKey":"spell:sleep","targets":[{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Pensantus","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Toren","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Brisa","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Capitão Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}]}
 area {"origin":{"col":7,"row":5},"squares":[{"col":7,"row":1},{"col":5,"row":2},{"col":6,"row":2},{"col":7,"row":2},{"col":8,"row":2},{"col":9,"row":2},{"col":4,"row":3},{"col":5,"row":3},{"col":6,"row":3},{"col":7,"row":3},{"col":8,"row":3},{"col":9,"row":3},{"col":10,"row":3},{"col":4,"row":4},{"col":5,"row":4},{"col":6,"row":4},{"col":7,"row":4},{"col":8,"row":4},{"col":9,"row":4},{"col":10,"row":4},{"col":3,"row":5},{"col":4,"row":5},{"col":5,"row":5},{"col":6,"row":5},{"col":7,"row":5},{"col":8,"row":5},{"col":9,"row":5},{"col":10,"row":5},{"col":11,"row":5},{"col":4,"row":6},{"col":5,"row":6},{"col":6,"row":6},{"col":7,"row":6},{"col":8,"row":6},{"col":9,"row":6},{"col":10,"row":6},{"col":4,"row":7},{"col":5,"row":7},{"col":6,"row":7},{"col":7,"row":7},{"col":8,"row":7},{"col":9,"row":7},{"col":10,"row":7},{"col":5,"row":8},{"col":6,"row":8},{"col":7,"row":8},{"col":8,"row":8},{"col":9,"row":8},{"col":7,"row":9}]}
 inspiration 
 lucky 
@@ -2141,13 +2155,15 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"area_col": 7, "area_row": 5, "cast_id": "?", "combatant_id": "Pensantus", "dice_count": 5, "dice_sides": 8, "faces": [8, 8, 8, 8, 8], "fx_condition": "condition:unconscious", "fx_kind": "hp_pool", "hits": [{"cond_set": true, "fx": "affected", "hp_before": 17, "left": 16, "order": 2, "target_id": "Pensantus"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 44, "left": 16, "order": 5, "target_id": "Toren"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 24, "left": 16, "order": 3, "target_id": "Brisa"}, {"cond_set": true, "fx": "affected", "hp_before": 7, "left": 33, "order": 1, "target_id": "Goblin"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 27, "left": 16, "order": 4, "target_id": "Capitão Goblin"}], "hp_kept": true, "key": "spell:sleep", "placed": true, "round": 1, "slot": {"level": 1}, "total": 40}
+event spell_cast {"area_col": 7, "area_row": 5, "cast_id": "?", "combatant_id": "Pensantus", "dice_count": 5, "dice_sides": 8, "faces": [8, 8, 8, 8, 8], "fx_condition": "condition:unconscious", "fx_kind": "hp_pool", "hits": [{"fx": "affected", "hp_before": 17, "lasting": "applied", "left": 16, "order": 2, "target_id": "Pensantus"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 44, "left": 16, "order": 5, "target_id": "Toren"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 24, "left": 16, "order": 3, "target_id": "Brisa"}, {"fx": "affected", "hp_before": 7, "lasting": "applied", "left": 33, "order": 1, "target_id": "Goblin"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 27, "left": 16, "order": 4, "target_id": "Capitão Goblin"}], "hp_kept": true, "key": "spell:sleep", "lasting": {"change": "added", "effects": ["?", "?"], "key": "spell:sleep", "targets": ["Pensantus", "Goblin"]}, "placed": true, "round": 1, "slot": {"level": 1}, "total": 40}
 combatant Brisa | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
-combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {} | - | false | false | false | {} | false | false
-combatant Pensantus | true | false | false | false | false | -1 | -1 | 0 | false | {condition:unconscious} | {} | - | true | false | false | {} | false | false
+combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {condition:unconscious} | - | false | false | false | {} | false | false
+combatant Pensantus | true | false | false | false | false | -1 | -1 | 0 | false | {condition:unconscious} | {condition:unconscious} | - | true | false | false | {} | false | false
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 vitals Pensantus | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:sleep | false | {condition:unconscious} | rounds | 14 | 0
+state Pensantus | effect | spell:sleep | false | {condition:unconscious} | rounds | 14 | 0
 == refused out of turn ==
 refused failed_precondition: it is not this combatant's turn
 state unchanged
@@ -2356,7 +2372,7 @@ combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | 
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
 state Toren | effect | spell:shield-of-faith | true | {} | rounds | 13 | 0
 == sleep as the master ==
-cast {"effectConditionKey":"condition:unconscious","effectKind":"SPELL_EFFECT_KIND_POOL","poolRoll":{"diceCount":5,"diceSides":8,"faces":[8,8,8,8,8],"total":40},"slot":{"level":1},"spellKey":"spell:sleep","targets":[{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Pensantus","cover":"COVER_DEGREE_NONE","effect":{"hitPointsBefore":17,"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED","poolLeft":16,"poolOrder":2}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Toren","cover":"COVER_DEGREE_NONE","effect":{"hitPointsBefore":44,"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED","poolLeft":16,"poolOrder":5,"reason":"SPELL_EFFECT_REASON_ABOVE_POOL"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Brisa","cover":"COVER_DEGREE_NONE","effect":{"hitPointsBefore":24,"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED","poolLeft":16,"poolOrder":3,"reason":"SPELL_EFFECT_REASON_ABOVE_POOL"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin","cover":"COVER_DEGREE_NONE","effect":{"hitPointsBefore":7,"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED","poolLeft":33,"poolOrder":1}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Capitão Goblin","cover":"COVER_DEGREE_NONE","effect":{"hitPointsBefore":27,"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED","poolLeft":16,"poolOrder":4,"reason":"SPELL_EFFECT_REASON_ABOVE_POOL"}}]}
+cast {"effectConditionKey":"condition:unconscious","effectKind":"SPELL_EFFECT_KIND_POOL","poolRoll":{"diceCount":5,"diceSides":8,"faces":[8,8,8,8,8],"total":40},"slot":{"level":1},"spellKey":"spell:sleep","targets":[{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Pensantus","cover":"COVER_DEGREE_NONE","effect":{"hitPointsBefore":17,"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED","poolLeft":16,"poolOrder":2},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Toren","cover":"COVER_DEGREE_NONE","effect":{"hitPointsBefore":44,"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED","poolLeft":16,"poolOrder":5,"reason":"SPELL_EFFECT_REASON_ABOVE_POOL"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Brisa","cover":"COVER_DEGREE_NONE","effect":{"hitPointsBefore":24,"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED","poolLeft":16,"poolOrder":3,"reason":"SPELL_EFFECT_REASON_ABOVE_POOL"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin","cover":"COVER_DEGREE_NONE","effect":{"hitPointsBefore":7,"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED","poolLeft":33,"poolOrder":1},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Capitão Goblin","cover":"COVER_DEGREE_NONE","effect":{"hitPointsBefore":27,"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED","poolLeft":16,"poolOrder":4,"reason":"SPELL_EFFECT_REASON_ABOVE_POOL"}}]}
 area {"origin":{"col":4,"row":4},"squares":[{"col":4},{"col":2,"row":1},{"col":3,"row":1},{"col":4,"row":1},{"col":5,"row":1},{"col":6,"row":1},{"col":1,"row":2},{"col":2,"row":2},{"col":3,"row":2},{"col":4,"row":2},{"col":5,"row":2},{"col":6,"row":2},{"col":7,"row":2},{"col":1,"row":3},{"col":2,"row":3},{"col":3,"row":3},{"col":4,"row":3},{"col":5,"row":3},{"col":6,"row":3},{"col":7,"row":3},{"row":4},{"col":1,"row":4},{"col":2,"row":4},{"col":3,"row":4},{"col":4,"row":4},{"col":5,"row":4},{"col":6,"row":4},{"col":7,"row":4},{"col":8,"row":4},{"col":1,"row":5},{"col":2,"row":5},{"col":3,"row":5},{"col":4,"row":5},{"col":5,"row":5},{"col":6,"row":5},{"col":7,"row":5},{"col":1,"row":6},{"col":2,"row":6},{"col":3,"row":6},{"col":4,"row":6},{"col":5,"row":6},{"col":6,"row":6},{"col":7,"row":6},{"col":2,"row":7},{"col":3,"row":7},{"col":4,"row":7},{"col":5,"row":7},{"col":6,"row":7},{"col":4,"row":8}]}
 inspiration 
 lucky 
@@ -2364,15 +2380,17 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"area_col": 4, "area_row": 4, "cast_id": "?", "combatant_id": "Pensantus", "dice_count": 5, "dice_sides": 8, "faces": [8, 8, 8, 8, 8], "fx_condition": "condition:unconscious", "fx_kind": "hp_pool", "hits": [{"cond_set": true, "fx": "affected", "hp_before": 17, "left": 16, "order": 2, "target_id": "Pensantus"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 44, "left": 16, "order": 5, "target_id": "Toren"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 24, "left": 16, "order": 3, "target_id": "Brisa"}, {"cond_set": true, "fx": "affected", "hp_before": 7, "left": 33, "order": 1, "target_id": "Goblin"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 27, "left": 16, "order": 4, "target_id": "Capitão Goblin"}], "hp_kept": true, "key": "spell:sleep", "placed": true, "round": 1, "slot": {"level": 1}, "total": 40}
+event spell_cast {"area_col": 4, "area_row": 4, "cast_id": "?", "combatant_id": "Pensantus", "dice_count": 5, "dice_sides": 8, "faces": [8, 8, 8, 8, 8], "fx_condition": "condition:unconscious", "fx_kind": "hp_pool", "hits": [{"fx": "affected", "hp_before": 17, "lasting": "applied", "left": 16, "order": 2, "target_id": "Pensantus"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 44, "left": 16, "order": 5, "target_id": "Toren"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 24, "left": 16, "order": 3, "target_id": "Brisa"}, {"fx": "affected", "hp_before": 7, "lasting": "applied", "left": 33, "order": 1, "target_id": "Goblin"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 27, "left": 16, "order": 4, "target_id": "Capitão Goblin"}], "hp_kept": true, "key": "spell:sleep", "lasting": {"change": "added", "effects": ["?", "?"], "key": "spell:sleep", "targets": ["Pensantus", "Goblin"]}, "placed": true, "round": 1, "slot": {"level": 1}, "total": 40}
 combatant Brisa | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
-combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {} | - | false | false | false | {} | false | false
-combatant Pensantus | true | false | false | false | false | -1 | -1 | 0 | false | {condition:unconscious} | {} | - | true | false | false | {} | false | false
+combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {condition:unconscious} | - | false | false | false | {} | false | false
+combatant Pensantus | true | false | false | false | false | -1 | -1 | 0 | false | {condition:unconscious} | {condition:unconscious} | - | true | false | false | {} | false | false
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 vitals Pensantus | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:sleep | false | {condition:unconscious} | rounds | 14 | 0
+state Pensantus | effect | spell:sleep | false | {condition:unconscious} | rounds | 14 | 0
 == sleep rolled in the app ==
-cast {"effectConditionKey":"condition:unconscious","effectKind":"SPELL_EFFECT_KIND_POOL","poolRoll":{"diceCount":5,"diceSides":8,"faces":[8,8,8,8,8],"total":40},"slot":{"level":1},"spellKey":"spell:sleep","targets":[{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Pensantus","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Toren","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Brisa","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Capitão Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}]}
+cast {"effectConditionKey":"condition:unconscious","effectKind":"SPELL_EFFECT_KIND_POOL","poolRoll":{"diceCount":5,"diceSides":8,"faces":[8,8,8,8,8],"total":40},"slot":{"level":1},"spellKey":"spell:sleep","targets":[{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Pensantus","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Toren","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Brisa","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Capitão Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}]}
 area {"origin":{"col":7,"row":5},"squares":[{"col":7,"row":1},{"col":5,"row":2},{"col":6,"row":2},{"col":7,"row":2},{"col":8,"row":2},{"col":9,"row":2},{"col":4,"row":3},{"col":5,"row":3},{"col":6,"row":3},{"col":7,"row":3},{"col":8,"row":3},{"col":9,"row":3},{"col":10,"row":3},{"col":4,"row":4},{"col":5,"row":4},{"col":6,"row":4},{"col":7,"row":4},{"col":8,"row":4},{"col":9,"row":4},{"col":10,"row":4},{"col":3,"row":5},{"col":4,"row":5},{"col":5,"row":5},{"col":6,"row":5},{"col":7,"row":5},{"col":8,"row":5},{"col":9,"row":5},{"col":10,"row":5},{"col":11,"row":5},{"col":4,"row":6},{"col":5,"row":6},{"col":6,"row":6},{"col":7,"row":6},{"col":8,"row":6},{"col":9,"row":6},{"col":10,"row":6},{"col":4,"row":7},{"col":5,"row":7},{"col":6,"row":7},{"col":7,"row":7},{"col":8,"row":7},{"col":9,"row":7},{"col":10,"row":7},{"col":5,"row":8},{"col":6,"row":8},{"col":7,"row":8},{"col":8,"row":8},{"col":9,"row":8},{"col":7,"row":9}]}
 inspiration 
 lucky 
@@ -2380,15 +2398,17 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"area_col": 7, "area_row": 5, "cast_id": "?", "combatant_id": "Pensantus", "dice_count": 5, "dice_sides": 8, "faces": [8, 8, 8, 8, 8], "fx_condition": "condition:unconscious", "fx_kind": "hp_pool", "hits": [{"cond_set": true, "fx": "affected", "hp_before": 17, "left": 16, "order": 2, "target_id": "Pensantus"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 44, "left": 16, "order": 5, "target_id": "Toren"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 24, "left": 16, "order": 3, "target_id": "Brisa"}, {"cond_set": true, "fx": "affected", "hp_before": 7, "left": 33, "order": 1, "target_id": "Goblin"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 27, "left": 16, "order": 4, "target_id": "Capitão Goblin"}], "hp_kept": true, "key": "spell:sleep", "placed": true, "round": 1, "slot": {"level": 1}, "total": 40}
+event spell_cast {"area_col": 7, "area_row": 5, "cast_id": "?", "combatant_id": "Pensantus", "dice_count": 5, "dice_sides": 8, "faces": [8, 8, 8, 8, 8], "fx_condition": "condition:unconscious", "fx_kind": "hp_pool", "hits": [{"fx": "affected", "hp_before": 17, "lasting": "applied", "left": 16, "order": 2, "target_id": "Pensantus"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 44, "left": 16, "order": 5, "target_id": "Toren"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 24, "left": 16, "order": 3, "target_id": "Brisa"}, {"fx": "affected", "hp_before": 7, "lasting": "applied", "left": 33, "order": 1, "target_id": "Goblin"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 27, "left": 16, "order": 4, "target_id": "Capitão Goblin"}], "hp_kept": true, "key": "spell:sleep", "lasting": {"change": "added", "effects": ["?", "?"], "key": "spell:sleep", "targets": ["Pensantus", "Goblin"]}, "placed": true, "round": 1, "slot": {"level": 1}, "total": 40}
 combatant Brisa | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
-combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {} | - | false | false | false | {} | false | false
-combatant Pensantus | true | false | false | false | false | -1 | -1 | 0 | false | {condition:unconscious} | {} | - | true | false | false | {} | false | false
+combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {condition:unconscious} | - | false | false | false | {} | false | false
+combatant Pensantus | true | false | false | false | false | -1 | -1 | 0 | false | {condition:unconscious} | {condition:unconscious} | - | true | false | false | {} | false | false
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 vitals Pensantus | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:sleep | false | {condition:unconscious} | rounds | 14 | 0
+state Pensantus | effect | spell:sleep | false | {condition:unconscious} | rounds | 14 | 0
 == sleep with a typed pool from a second level slot ==
-cast {"effectConditionKey":"condition:unconscious","effectKind":"SPELL_EFFECT_KIND_POOL","poolRoll":{"diceCount":7,"diceSides":8,"physical":true,"total":30},"slot":{"level":2},"spellKey":"spell:sleep","targets":[{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Pensantus","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Toren","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Brisa","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Capitão Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}]}
+cast {"effectConditionKey":"condition:unconscious","effectKind":"SPELL_EFFECT_KIND_POOL","poolRoll":{"diceCount":7,"diceSides":8,"physical":true,"total":30},"slot":{"level":2},"spellKey":"spell:sleep","targets":[{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Pensantus","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Toren","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Brisa","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Capitão Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}]}
 area {"origin":{"col":7,"row":5},"squares":[{"col":7,"row":1},{"col":5,"row":2},{"col":6,"row":2},{"col":7,"row":2},{"col":8,"row":2},{"col":9,"row":2},{"col":4,"row":3},{"col":5,"row":3},{"col":6,"row":3},{"col":7,"row":3},{"col":8,"row":3},{"col":9,"row":3},{"col":10,"row":3},{"col":4,"row":4},{"col":5,"row":4},{"col":6,"row":4},{"col":7,"row":4},{"col":8,"row":4},{"col":9,"row":4},{"col":10,"row":4},{"col":3,"row":5},{"col":4,"row":5},{"col":5,"row":5},{"col":6,"row":5},{"col":7,"row":5},{"col":8,"row":5},{"col":9,"row":5},{"col":10,"row":5},{"col":11,"row":5},{"col":4,"row":6},{"col":5,"row":6},{"col":6,"row":6},{"col":7,"row":6},{"col":8,"row":6},{"col":9,"row":6},{"col":10,"row":6},{"col":4,"row":7},{"col":5,"row":7},{"col":6,"row":7},{"col":7,"row":7},{"col":8,"row":7},{"col":9,"row":7},{"col":10,"row":7},{"col":5,"row":8},{"col":6,"row":8},{"col":7,"row":8},{"col":8,"row":8},{"col":9,"row":8},{"col":7,"row":9}]}
 inspiration 
 lucky 
@@ -2396,13 +2416,15 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"area_col": 7, "area_row": 5, "cast_id": "?", "combatant_id": "Pensantus", "dice_count": 7, "dice_sides": 8, "fx_condition": "condition:unconscious", "fx_kind": "hp_pool", "hits": [{"cond_set": true, "fx": "affected", "hp_before": 17, "left": 6, "order": 2, "target_id": "Pensantus"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 44, "left": 6, "order": 5, "target_id": "Toren"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 24, "left": 6, "order": 3, "target_id": "Brisa"}, {"cond_set": true, "fx": "affected", "hp_before": 7, "left": 23, "order": 1, "target_id": "Goblin"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 27, "left": 6, "order": 4, "target_id": "Capitão Goblin"}], "hp_kept": true, "key": "spell:sleep", "physical": true, "placed": true, "round": 1, "slot": {"level": 2}, "total": 30}
+event spell_cast {"area_col": 7, "area_row": 5, "cast_id": "?", "combatant_id": "Pensantus", "dice_count": 7, "dice_sides": 8, "fx_condition": "condition:unconscious", "fx_kind": "hp_pool", "hits": [{"fx": "affected", "hp_before": 17, "lasting": "applied", "left": 6, "order": 2, "target_id": "Pensantus"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 44, "left": 6, "order": 5, "target_id": "Toren"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 24, "left": 6, "order": 3, "target_id": "Brisa"}, {"fx": "affected", "hp_before": 7, "lasting": "applied", "left": 23, "order": 1, "target_id": "Goblin"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 27, "left": 6, "order": 4, "target_id": "Capitão Goblin"}], "hp_kept": true, "key": "spell:sleep", "lasting": {"change": "added", "effects": ["?", "?"], "key": "spell:sleep", "targets": ["Pensantus", "Goblin"]}, "physical": true, "placed": true, "round": 1, "slot": {"level": 2}, "total": 30}
 combatant Brisa | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
-combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {} | - | false | false | false | {} | false | false
-combatant Pensantus | true | false | false | false | false | -1 | -1 | 0 | false | {condition:unconscious} | {} | - | true | false | false | {} | false | false
+combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {condition:unconscious} | - | false | false | false | {} | false | false
+combatant Pensantus | true | false | false | false | false | -1 | -1 | 0 | false | {condition:unconscious} | {condition:unconscious} | - | true | false | false | {} | false | false
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 vitals Pensantus | <nil> | 0 | {0,1,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:sleep | false | {condition:unconscious} | rounds | 14 | 0
+state Pensantus | effect | spell:sleep | false | {condition:unconscious} | rounds | 14 | 0
 == spells rest, a caster-only spell aimed at another creature ==
 refused invalid_argument: this spell reaches the caster alone: leave the targets out
 state unchanged
@@ -2423,7 +2445,7 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 damage Brisa | Goblin | spell:sacred-flame | awaiting_roll | false | 1 | 8 | 0 | damage-type:radiant | false | false | 0 | 0 | true | 0 | 0
 == spells rest, a spell attack hits a paralyzed target far from the caster ==
-cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_ADVANTAGE","attackRoll":{"diceCount":2,"diceSides":20,"faces":[16,3],"modifier":5,"physical":true,"total":21},"attackSources":[{"effect":"ROLL_MODE_ADVANTAGE","kind":"ADVANTAGE_SOURCE_KIND_PARALYZED_TARGET","textPt":"Alvo Paralisado: vantagem"}],"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
+cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_ADVANTAGE","attackRoll":{"diceCount":2,"diceSides":20,"faces":[16,3],"modifier":5,"physical":true,"total":21},"attackSources":[{"effect":"ROLL_MODE_ADVANTAGE","kind":"ADVANTAGE_SOURCE_KIND_PARALYZED_TARGET","textPt":"Alvo Paralisado: vantagem"}],"combatantId":"Goblin","cover":"COVER_DEGREE_HALF","coverSource":"COVER_SOURCE_MAP","lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED","outcome":"ATTACK_OUTCOME_HIT","pendingDamageId":"?"}]}
 area 
 inspiration 
 lucky 
@@ -2431,7 +2453,7 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 16, "d20_b": 3, "modifier": 5, "outcome": "hit", "pending_id": "?", "physical": true, "roll_mode": "advantage", "suggested_mode": "advantage", "target_ac": 14, "target_id": "Goblin", "total": 21}], "hp_kept": true, "key": "spell:guiding-bolt", "round": 1, "slot": {"level": 1}}
+event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"cover": "half", "cover_bonus": 2, "cover_source": "map", "d20": 16, "d20_b": 3, "lasting": "applied", "modifier": 5, "outcome": "hit", "pending_id": "?", "physical": true, "roll_mode": "advantage", "suggested_mode": "advantage", "target_ac": 14, "target_id": "Goblin", "total": 21}], "hp_kept": true, "key": "spell:guiding-bolt", "lasting": {"change": "added", "effects": ["?"], "key": "spell:guiding-bolt", "targets": ["Goblin"]}, "round": 1, "slot": {"level": 1}}
 combatant Brisa | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {condition:paralyzed} | {} | - | false | false | false | {} | false | false
@@ -2439,8 +2461,9 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 damage Brisa | Goblin | spell:guiding-bolt | awaiting_roll | false | 4 | 6 | 0 | damage-type:radiant | false | false | 21 | 14 | false | 0 | 0
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:guiding-bolt | false | {} | until_end_of_turn_of | 13 | 0
 == spells rest, a spell attack hits a paralyzed target next to the caster ==
-cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","critical":true,"criticalRule":"CRITICAL_DAMAGE_RULE_DOUBLED_DICE","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":8,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_ADVANTAGE","attackRoll":{"diceCount":2,"diceSides":20,"faces":[16,3],"modifier":5,"physical":true,"total":21},"attackSources":[{"effect":"ROLL_MODE_ADVANTAGE","kind":"ADVANTAGE_SOURCE_KIND_PARALYZED_TARGET","textPt":"Alvo Paralisado: vantagem"}],"combatantId":"Goblin","cover":"COVER_DEGREE_NONE","outcome":"ATTACK_OUTCOME_CRITICAL_HIT","pendingDamageId":"?"}]}
+cast {"pendingDamages":[{"attackKey":"spell:guiding-bolt","attackerId":"Brisa","critical":true,"criticalRule":"CRITICAL_DAMAGE_RULE_DOUBLED_DICE","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":8,"diceSides":6,"id":"?","status":"PENDING_DAMAGE_STATUS_AWAITING_ROLL","targetId":"Goblin"}],"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_ADVANTAGE","attackRoll":{"diceCount":2,"diceSides":20,"faces":[16,3],"modifier":5,"physical":true,"total":21},"attackSources":[{"effect":"ROLL_MODE_ADVANTAGE","kind":"ADVANTAGE_SOURCE_KIND_PARALYZED_TARGET","textPt":"Alvo Paralisado: vantagem"}],"combatantId":"Goblin","cover":"COVER_DEGREE_NONE","lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED","outcome":"ATTACK_OUTCOME_CRITICAL_HIT","pendingDamageId":"?"}]}
 area 
 inspiration 
 lucky 
@@ -2448,7 +2471,7 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"d20": 16, "d20_b": 3, "modifier": 5, "outcome": "critical", "pending_id": "?", "physical": true, "roll_mode": "advantage", "suggested_mode": "advantage", "target_ac": 12, "target_id": "Goblin", "total": 21}], "hp_kept": true, "key": "spell:guiding-bolt", "round": 1, "slot": {"level": 1}}
+event spell_cast {"cast_id": "?", "combatant_id": "Brisa", "hits": [{"d20": 16, "d20_b": 3, "lasting": "applied", "modifier": 5, "outcome": "critical", "pending_id": "?", "physical": true, "roll_mode": "advantage", "suggested_mode": "advantage", "target_ac": 12, "target_id": "Goblin", "total": 21}], "hp_kept": true, "key": "spell:guiding-bolt", "lasting": {"change": "added", "effects": ["?"], "key": "spell:guiding-bolt", "targets": ["Goblin"]}, "round": 1, "slot": {"level": 1}}
 combatant Brisa | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin | false | false | false | false | false | 7 | 0 | 0 | false | {condition:paralyzed} | {} | - | false | false | false | {} | false | false
@@ -2456,6 +2479,7 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 damage Brisa | Goblin | spell:guiding-bolt | awaiting_roll | true | 8 | 6 | 0 | damage-type:radiant | false | false | 21 | 12 | false | 0 | 0
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin | effect | spell:guiding-bolt | false | {} | until_end_of_turn_of | 13 | 0
 == spells rest, a spell attack misses a paralyzed target next to the caster ==
 cast {"slot":{"level":1},"spellKey":"spell:guiding-bolt","targets":[{"attackMode":"ROLL_MODE_ADVANTAGE","attackRoll":{"countedIndex":1,"diceCount":2,"diceSides":20,"faces":[2,3],"modifier":5,"physical":true,"total":8},"attackSources":[{"effect":"ROLL_MODE_ADVANTAGE","kind":"ADVANTAGE_SOURCE_KIND_PARALYZED_TARGET","textPt":"Alvo Paralisado: vantagem"}],"combatantId":"Goblin","cover":"COVER_DEGREE_NONE","outcome":"ATTACK_OUTCOME_MISS"}]}
 area 
@@ -2473,7 +2497,7 @@ combatant Pensantus | false | false | false | false | false | -1 | -1 | 0 | fals
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 vitals Brisa | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
 == ten goblins asleep ==
-cast {"effectConditionKey":"condition:unconscious","effectKind":"SPELL_EFFECT_KIND_POOL","poolRoll":{"diceCount":5,"diceSides":8,"faces":[8,8,8,8,8],"total":40},"slot":{"level":1},"spellKey":"spell:sleep","targets":[{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Pensantus","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Toren","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Brisa","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 1","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 2","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 3","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 4","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 5","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 6","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 7","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 8","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 9","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 10","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Capitão Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}]}
+cast {"effectConditionKey":"condition:unconscious","effectKind":"SPELL_EFFECT_KIND_POOL","poolRoll":{"diceCount":5,"diceSides":8,"faces":[8,8,8,8,8],"total":40},"slot":{"level":1},"spellKey":"spell:sleep","targets":[{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Pensantus","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Toren","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Brisa","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 1","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 2","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 3","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 4","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 5","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_AFFECTED"},"lastingEffect":"LASTING_EFFECT_OUTCOME_APPLIED"},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 6","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 7","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 8","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 9","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Goblin 10","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}},{"attackMode":"ROLL_MODE_NORMAL","combatantId":"Capitão Goblin","cover":"COVER_DEGREE_NONE","effect":{"outcome":"SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}]}
 area {"origin":{"col":7,"row":5},"squares":[{"col":7,"row":1},{"col":5,"row":2},{"col":6,"row":2},{"col":7,"row":2},{"col":8,"row":2},{"col":9,"row":2},{"col":4,"row":3},{"col":5,"row":3},{"col":6,"row":3},{"col":7,"row":3},{"col":8,"row":3},{"col":9,"row":3},{"col":10,"row":3},{"col":4,"row":4},{"col":5,"row":4},{"col":6,"row":4},{"col":7,"row":4},{"col":8,"row":4},{"col":9,"row":4},{"col":10,"row":4},{"col":3,"row":5},{"col":4,"row":5},{"col":5,"row":5},{"col":6,"row":5},{"col":7,"row":5},{"col":8,"row":5},{"col":9,"row":5},{"col":10,"row":5},{"col":11,"row":5},{"col":4,"row":6},{"col":5,"row":6},{"col":6,"row":6},{"col":7,"row":6},{"col":8,"row":6},{"col":9,"row":6},{"col":10,"row":6},{"col":4,"row":7},{"col":5,"row":7},{"col":6,"row":7},{"col":7,"row":7},{"col":8,"row":7},{"col":9,"row":7},{"col":10,"row":7},{"col":5,"row":8},{"col":6,"row":8},{"col":7,"row":8},{"col":8,"row":8},{"col":9,"row":8},{"col":7,"row":9}]}
 inspiration 
 lucky 
@@ -2481,15 +2505,15 @@ summoned 0
 hidden hits {}
 pending reveal false
 held false
-event spell_cast {"area_col": 7, "area_row": 5, "cast_id": "?", "combatant_id": "Pensantus", "dice_count": 5, "dice_sides": 8, "faces": [8, 8, 8, 8, 8], "fx_condition": "condition:unconscious", "fx_kind": "hp_pool", "hits": [{"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 17, "left": 5, "order": 11, "target_id": "Pensantus"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 44, "left": 5, "order": 14, "target_id": "Toren"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 24, "left": 5, "order": 12, "target_id": "Brisa"}, {"cond_set": true, "fx": "affected", "hp_before": 7, "left": 33, "order": 1, "target_id": "Goblin 1"}, {"cond_set": true, "fx": "affected", "hp_before": 7, "left": 26, "order": 2, "target_id": "Goblin 2"}, {"cond_set": true, "fx": "affected", "hp_before": 7, "left": 19, "order": 3, "target_id": "Goblin 3"}, {"cond_set": true, "fx": "affected", "hp_before": 7, "left": 12, "order": 4, "target_id": "Goblin 4"}, {"cond_set": true, "fx": "affected", "hp_before": 7, "left": 5, "order": 5, "target_id": "Goblin 5"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 7, "left": 5, "order": 6, "target_id": "Goblin 6"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 7, "left": 5, "order": 7, "target_id": "Goblin 7"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 7, "left": 5, "order": 8, "target_id": "Goblin 8"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 7, "left": 5, "order": 9, "target_id": "Goblin 9"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 7, "left": 5, "order": 10, "target_id": "Goblin 10"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 27, "left": 5, "order": 13, "target_id": "Capitão Goblin"}], "hp_kept": true, "key": "spell:sleep", "placed": true, "round": 1, "slot": {"level": 1}, "total": 40}
+event spell_cast {"area_col": 7, "area_row": 5, "cast_id": "?", "combatant_id": "Pensantus", "dice_count": 5, "dice_sides": 8, "faces": [8, 8, 8, 8, 8], "fx_condition": "condition:unconscious", "fx_kind": "hp_pool", "hits": [{"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 17, "left": 5, "order": 11, "target_id": "Pensantus"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 44, "left": 5, "order": 14, "target_id": "Toren"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 24, "left": 5, "order": 12, "target_id": "Brisa"}, {"fx": "affected", "hp_before": 7, "lasting": "applied", "left": 33, "order": 1, "target_id": "Goblin 1"}, {"fx": "affected", "hp_before": 7, "lasting": "applied", "left": 26, "order": 2, "target_id": "Goblin 2"}, {"fx": "affected", "hp_before": 7, "lasting": "applied", "left": 19, "order": 3, "target_id": "Goblin 3"}, {"fx": "affected", "hp_before": 7, "lasting": "applied", "left": 12, "order": 4, "target_id": "Goblin 4"}, {"fx": "affected", "hp_before": 7, "lasting": "applied", "left": 5, "order": 5, "target_id": "Goblin 5"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 7, "left": 5, "order": 6, "target_id": "Goblin 6"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 7, "left": 5, "order": 7, "target_id": "Goblin 7"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 7, "left": 5, "order": 8, "target_id": "Goblin 8"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 7, "left": 5, "order": 9, "target_id": "Goblin 9"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 7, "left": 5, "order": 10, "target_id": "Goblin 10"}, {"fx": "unaffected", "fx_reason": "above_pool", "hp_before": 27, "left": 5, "order": 13, "target_id": "Capitão Goblin"}], "hp_kept": true, "key": "spell:sleep", "lasting": {"change": "added", "effects": ["?", "?", "?", "?", "?"], "key": "spell:sleep", "targets": ["Goblin 1", "Goblin 2", "Goblin 3", "Goblin 4", "Goblin 5"]}, "placed": true, "round": 1, "slot": {"level": 1}, "total": 40}
 combatant Brisa | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Capitão Goblin | false | false | false | false | false | 27 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
-combatant Goblin 1 | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {} | - | false | false | false | {} | false | false
+combatant Goblin 1 | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {condition:unconscious} | - | false | false | false | {} | false | false
 combatant Goblin 10 | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
-combatant Goblin 2 | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {} | - | false | false | false | {} | false | false
-combatant Goblin 3 | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {} | - | false | false | false | {} | false | false
-combatant Goblin 4 | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {} | - | false | false | false | {} | false | false
-combatant Goblin 5 | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {} | - | false | false | false | {} | false | false
+combatant Goblin 2 | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {condition:unconscious} | - | false | false | false | {} | false | false
+combatant Goblin 3 | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {condition:unconscious} | - | false | false | false | {} | false | false
+combatant Goblin 4 | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {condition:unconscious} | - | false | false | false | {} | false | false
+combatant Goblin 5 | false | false | false | false | false | 7 | 0 | 0 | false | {condition:unconscious} | {condition:unconscious} | - | false | false | false | {} | false | false
 combatant Goblin 6 | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin 7 | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 combatant Goblin 8 | false | false | false | false | false | 7 | 0 | 0 | false | {} | {} | - | false | false | false | {} | false | false
@@ -2497,6 +2521,11 @@ combatant Goblin 9 | false | false | false | false | false | 7 | 0 | 0 | false |
 combatant Pensantus | true | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | true | false | false | {} | false | false
 combatant Toren | false | false | false | false | false | -1 | -1 | 0 | false | {} | {} | - | false | false | false | {} | false | false
 vitals Pensantus | <nil> | 0 | {1,0,0,0,0,0,0,0,0} | 0
+state Goblin 1 | effect | spell:sleep | false | {condition:unconscious} | rounds | 14 | 0
+state Goblin 2 | effect | spell:sleep | false | {condition:unconscious} | rounds | 14 | 0
+state Goblin 3 | effect | spell:sleep | false | {condition:unconscious} | rounds | 14 | 0
+state Goblin 4 | effect | spell:sleep | false | {condition:unconscious} | rounds | 14 | 0
+state Goblin 5 | effect | spell:sleep | false | {condition:unconscious} | rounds | 14 | 0
 == the master casts for a boss and a player counters ==
 cast 
 area 

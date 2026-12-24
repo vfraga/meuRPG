@@ -12,6 +12,8 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
+	"github.com/PuraFome/meuRPG/backend/internal/play/enchant"
+	"github.com/PuraFome/meuRPG/backend/internal/play/mirror"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -53,7 +55,7 @@ func (g effectGroup) first() playdb.CombatantState {
 func groupsOf(rows []playdb.CombatantState) []effectGroup {
 	var out []effectGroup
 	for _, st := range rows {
-		if !isEffect(st) {
+		if !isEffect(st) || (st.SpentAt != nil && combat.HasAttackedAdvantage(effectModifiers(st))) { // used up: on no card
 			continue
 		}
 		i := slices.IndexFunc(out, func(g effectGroup) bool {
@@ -89,13 +91,21 @@ func (s *Service) effectViewerFor(ctx context.Context, m authz.Membership, d *en
 	return ev, nil
 }
 
-// readsEffect is combatViewer.readsEffect for an effect on a combatant of this combat.
+// readsEffect is combatViewer.readsEffect for an effect on a combatant of this combat; the caster's player also reads a
+// visible spell on another player character's weapon (casterReads).
 func (ev *effectViewer) readsEffect(st playdb.CombatantState) bool {
 	if ev.v.master {
 		return true
 	}
 	target, ok := ev.byID[st.CombatantID]
-	return ok && ev.v.readsEffect(st, target)
+	return ok && (ev.v.readsEffect(st, target) || ev.casterReads(st))
+}
+
+// casterReads says the viewer plays the caster of a spell on another player character's weapon: they read it
+// while the master leaves it visible.
+func (ev *effectViewer) casterReads(st playdb.CombatantState) bool {
+	caster, ok := ev.byID[conv.OrZero(st.SourceID)]
+	return ok && st.PlayerVisible && ev.byID[st.CombatantID].Kind == kindPlayer && ev.v.owns(caster) && len(enchant.Bonuses(effectModifiers(st))) > 0
 }
 
 // conditionHidden says the viewer may not read a condition of a combatant: one with no outward
@@ -140,6 +150,9 @@ func (ev *effectViewer) decorate(p *playv1.Combatant, c playdb.Combatant) {
 		}
 		ev.decorateCard(p, c, own)
 	}
+	if p.Squeezed {
+		p.EffectLabels = append(p.EffectLabels, &playv1.EffectLabel{EffectId: squeezedLabelID, TextPt: squeezedLabelPt})
+	}
 }
 
 // decorateConditions leaves on the combatant only the conditions the viewer may read.
@@ -153,10 +166,9 @@ func (ev *effectViewer) decorateConditions(p *playv1.Combatant, c playdb.Combata
 	}
 }
 
-// decorateCard puts the card of an effect on its combatant, for the master and the combatant's
-// own player.
+// decorateCard puts the card of an effect on its combatant: for the master, its own player and casterReads.
 func (ev *effectViewer) decorateCard(p *playv1.Combatant, c playdb.Combatant, own playdb.CombatantState) {
-	if !ev.v.master && !ev.v.owns(c) {
+	if !ev.v.master && !ev.v.owns(c) && !ev.casterReads(own) {
 		return
 	}
 	if card := ev.card(effectGroup{rows: []playdb.CombatantState{own}}, c.ID); card != nil && ev.hasCard(own) {
@@ -177,7 +189,7 @@ func (ev *effectViewer) labelOf(st playdb.CombatantState) string {
 		return *st.PlayerLabel
 	}
 	if def, ok := ev.s.effectDef(ev.content, conv.OrZero(st.SourceKey)); ok && def.PlayerLabelPT != "" {
-		return def.PlayerLabelPT
+		return mirror.Label(def.PlayerLabelPT, storedModifiers(st))
 	}
 	return ev.conditionsLabel(st, func(string) bool { return false })
 }
@@ -201,7 +213,7 @@ func (ev *effectViewer) labelFor(st playdb.CombatantState) string {
 		return ev.labelOf(st)
 	}
 	if def, ok := ev.s.effectDef(ev.content, conv.OrZero(st.SourceKey)); ok && def.PlayerLabelPT != "" {
-		return def.PlayerLabelPT
+		return mirror.Label(def.PlayerLabelPT, storedModifiers(st))
 	}
 	target, ok := ev.byID[st.CombatantID]
 	if !ok {
@@ -216,7 +228,7 @@ func (ev *effectViewer) labelForOthers(st playdb.CombatantState) string {
 		return *st.PlayerLabel
 	}
 	if def, ok := ev.s.effectDef(ev.content, conv.OrZero(st.SourceKey)); ok && def.PlayerLabelPT != "" {
-		return def.PlayerLabelPT
+		return mirror.Label(def.PlayerLabelPT, storedModifiers(st))
 	}
 	return ev.conditionsLabel(st, func(k string) bool { return slices.Contains(ownerOnlyConditions, k) })
 }
@@ -264,7 +276,7 @@ func (ev *effectViewer) cardModifiers(out *playv1.LastingEffect, f playdb.Combat
 			}
 			continue
 		}
-		out.Modifiers = append(out.Modifiers, ev.modifierCard(m))
+		out.Modifiers = append(out.Modifiers, effecttext.Card(m, ev.names))
 	}
 }
 
@@ -346,7 +358,7 @@ func (ev *effectViewer) cardSaves(out *playv1.LastingEffect, f playdb.CombatantS
 func (ev *effectViewer) cardNotes(out *playv1.LastingEffect, f playdb.CombatantState, def *rules.EffectDef) {
 	if def != nil {
 		out.TagsPt = append(append(append([]string{}, effectmods.RowTags(def, effectModifiers(f))...), effecttext.ModifierTagsPT(conv.OrZero(f.SourceKey), effectModifiers(f))...), effecttext.SpentTagsPT(f.SpentAt != nil)...)
-		out.BreakFreeAbility = def.BreakFree
+		out.BreakFreeAbility, out.ChangesPt = def.BreakFree, append(out.ChangesPt, def.ChangesPT...)
 	}
 	for _, k := range f.ConditionKeys {
 		if info, ok := ev.content.ConditionInfo(k); ok {
@@ -354,6 +366,8 @@ func (ev *effectViewer) cardNotes(out *playv1.LastingEffect, f playdb.CombatantS
 		}
 	}
 	out.ChangesPt = append(out.ChangesPt, effecttext.NarratedNotesPT(conv.OrZero(f.SourceKey), effectModifiers(f))...)
+	out.TagsPt = append(out.TagsPt, enchant.TagsPT(effectModifiers(f))...)
+	out.ChangesPt = append(out.ChangesPt, enchant.NotesPT(effectModifiers(f), ev.byID[f.CombatantID].Label)...)
 }
 
 // originOf says whose it is, without naming a caster the viewer does not see.
@@ -376,62 +390,33 @@ func (ev *effectViewer) originOf(f playdb.CombatantState, caster playdb.Combatan
 	return unseenOrigin
 }
 
-// clockText is the clock as a card reads it: "Restam 8 rodadas: acaba no turno de Tavo, na
-// rodada 11." A player who does not see the caster reads the end without the name and the count.
+// clockText is the clock as a card reads it. A player who does not see the caster reads the end without the name
+// and the count.
 func (ev *effectViewer) clockText(f playdb.CombatantState, caster playdb.Combatant, casterSeen bool) string {
 	e := endsAtOf(f)
-	round := int(max(ev.d.enc.Round, 1))
+	left := e.RoundsLeft(int(max(ev.d.enc.Round, 1)))
 	if conv.OrZero(f.SourceKey) == wildShapeEffect {
-		return effecttext.TimeLeft(clamp32(e.RoundsLeft(round)*rules.SecondsPerRound, 0, 1<<30))
+		return effecttext.WildShapeLeft(left)
 	}
-	who := func() string {
-		if a, ok := ev.byID[e.CombatantID]; ok && ev.v.sees(a) {
-			return "o turno de " + a.Label
-		}
-		return "o turno de quem a conjurou"
+	clock := effecttext.Clock{Kind: conv.OrZero(f.DurationKind), Left: left, Round: e.Round, Turn: "o turno de quem a conjurou"}
+	if a, ok := ev.byID[e.CombatantID]; ok && ev.v.sees(a) {
+		clock.Turn = "o turno de " + a.Label
 	}
-	switch conv.OrZero(f.DurationKind) {
-	case rules.EffectDurationRounds:
-		if !casterSeen && !ev.v.master && f.SourceID != nil && conv.OrZero(f.SourceKind) != "master" {
-			return fmt.Sprintf("Resta o tempo da magia: acaba no turno de quem a conjurou, na rodada %d.", e.Round)
-		}
-		left := e.RoundsLeft(round)
-		return fmt.Sprintf("%s: acaba no %s, na rodada %d.", effecttext.RoundsLeft(left), strings.TrimPrefix(who(), "o "), e.Round)
-	case rules.EffectDurationUntilStartOfTurnOf:
-		return fmt.Sprintf("Até o começo d%s, na rodada %d.", who(), e.Round)
-	case rules.EffectDurationUntilEndOfTurnOf:
-		return fmt.Sprintf("Até o fim d%s, na rodada %d.", who(), e.Round)
-	case rules.EffectDurationConcentration:
-		if casterSeen || ev.v.master {
-			return "Dura enquanto " + caster.Label + " se concentrar."
-		}
-		return "Dura enquanto quem a conjurou se concentrar."
-	case rules.EffectDurationLongRest:
-		return "Dura até um descanso longo."
+	if casterSeen || ev.v.master {
+		clock.Caster = caster.Label
 	}
-	return "Dura até o mestre encerrar."
+	clock.Uncounted = !casterSeen && !ev.v.master && f.SourceID != nil && conv.OrZero(f.SourceKind) != "master"
+	return clock.TextPT()
 }
 
 // endText is the master's line of how an effect ends by itself.
 func (ev *effectViewer) endText(f playdb.CombatantState, caster playdb.Combatant) string {
 	e := endsAtOf(f)
-	a := ev.byID[e.CombatantID]
+	left := e.RoundsLeft(int(max(ev.d.enc.Round, 1)))
 	if conv.OrZero(f.SourceKey) == wildShapeEffect {
-		return effecttext.TimeLeft(clamp32(e.RoundsLeft(int(max(ev.d.enc.Round, 1)))*rules.SecondsPerRound, 0, 1<<30))
+		return effecttext.WildShapeLeft(left)
 	}
-	switch conv.OrZero(f.DurationKind) {
-	case rules.EffectDurationRounds:
-		return fmt.Sprintf("%s: acaba no turno de %s, rodada %d.", effecttext.RoundsLeft(e.RoundsLeft(int(max(ev.d.enc.Round, 1)))), a.Label, e.Round)
-	case rules.EffectDurationUntilStartOfTurnOf:
-		return fmt.Sprintf("Até o começo do turno de %s, rodada %d.", a.Label, e.Round)
-	case rules.EffectDurationUntilEndOfTurnOf:
-		return fmt.Sprintf("Até o fim do turno de %s, rodada %d.", a.Label, e.Round)
-	case rules.EffectDurationConcentration:
-		return "Enquanto " + caster.Label + " se concentrar."
-	case rules.EffectDurationLongRest:
-		return "Até um descanso longo."
-	}
-	return "Até o mestre encerrar."
+	return effecttext.Clock{Kind: conv.OrZero(f.DurationKind), Left: left, Round: e.Round, Caster: caster.Label}.EndTextPT(ev.byID[e.CombatantID].Label)
 }
 
 func (ev *effectViewer) saveProto(ability, phase string, dc *int32, ownCaster bool) *playv1.EffectSave {

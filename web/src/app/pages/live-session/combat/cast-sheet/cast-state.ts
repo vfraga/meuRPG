@@ -18,6 +18,8 @@ export class CastState {
   readonly freeCast = signal(true);
   readonly chosen = signal<string[]>([]);
   readonly dealt = signal<Dealt>(new Map());
+  /** The weapon picked for a spell cast on one (Magic Weapon); cleared when the bearer changes. */
+  readonly weapon = signal('');
   /** The targets the player marked as beyond the spell's reach, where no map says how far they are (#1475). */
   readonly beyond = signal<string[]>([]);
   readonly typing = signal(false);
@@ -32,6 +34,8 @@ export class CastState {
   readonly picks = signal<MetamagicPicks>(NO_PICKS);
   /** Aprimorar Habilidade names the ability it is cast for; empty until picked, and for every other spell. */
   readonly ability = signal('');
+  /** Cegueira/Surdez names Cego or Surdo; empty until picked, and for every other spell. */
+  readonly condition = signal('');
   /** The picked damage type; the first of the spell's choices until the caster picks another. */
   readonly pickedType = signal('');
   readonly sculpted = signal<string[]>([]);

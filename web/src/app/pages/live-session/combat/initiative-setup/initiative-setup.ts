@@ -1,14 +1,4 @@
-import {
-  Component,
-  ElementRef,
-  computed,
-  effect,
-  input,
-  output,
-  signal,
-  untracked,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, effect, input, output, signal, untracked } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -19,7 +9,6 @@ import {
   isPlayer,
   moveInGroup,
   pendingFormula,
-  signed,
   tieGroups,
   tieSentence,
 } from '../../../../core/combat/combat-view';
@@ -28,7 +17,10 @@ import { isCreature } from '../../../../core/combat/creature-names';
 import type { HeldQuestions } from '../../../../core/held-rolls/held-questions';
 import { CombatantToken } from '../../../../shared/combatant-token/combatant-token';
 import { HeldQuestion } from '../../held-questions/held-question';
+import { InitiativeButtons } from '../initiative-by-master/initiative-buttons';
+import { InitiativeFace } from '../initiative-by-master/initiative-face';
 import type { CombatantInfo } from '../combat-info';
+import { combatantArmorClass } from '../../../../core/combat/combat-effects';
 
 /** A row of the list: a combatant, or the sentence over a tie group. */
 type Item =
@@ -51,7 +43,14 @@ type Item =
  */
 @Component({
   selector: 'app-initiative-setup',
-  imports: [CombatantToken, HeldQuestion, MatButtonModule, MatIconModule],
+  imports: [
+    CombatantToken,
+    HeldQuestion,
+    InitiativeButtons,
+    InitiativeFace,
+    MatButtonModule,
+    MatIconModule,
+  ],
   templateUrl: './initiative-setup.html',
   styleUrl: './initiative-setup.scss',
 })
@@ -74,10 +73,8 @@ export class InitiativeSetup {
   readonly order = output<string[]>();
 
   protected readonly editing = signal<string | null>(null);
-  protected readonly typed = signal('');
   /** The face the combatant had when the field opened. */
   private readonly editedFace = signal<number | undefined>(undefined);
-  private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
 
   protected readonly groups = computed(() => tieGroups(this.encounter().combatants));
   protected readonly items = computed<Item[]>(() => {
@@ -94,15 +91,7 @@ export class InitiativeSetup {
     });
     return items;
   });
-  protected readonly face = computed(() => {
-    const value = this.typed().trim();
-    return /^\d{1,2}$/.test(value) && +value >= 1 && +value <= 20 ? +value : null;
-  });
-  protected readonly invalid = computed(() => this.typed().trim() !== '' && this.face() === null);
-
   constructor() {
-    // Opening the edit puts the cursor in the field.
-    effect(() => this.field()?.nativeElement.focus());
     // The roll the field was opened over changed (the player rolled meanwhile):
     // the field closes and the roll that stands is what the list shows.
     effect(() => {
@@ -120,10 +109,6 @@ export class InitiativeSetup {
 
   protected initial(c: Combatant): string {
     return combatantInitial(c.label);
-  }
-
-  protected isPlayerRow(c: Combatant): boolean {
-    return isPlayer(c);
   }
 
   protected npc(c: Combatant): boolean {
@@ -148,23 +133,14 @@ export class InitiativeSetup {
     return initiativeMark(c);
   }
 
-  protected bonus(c: Combatant): string {
-    return signed(c.initiativeBonus ?? 0);
-  }
-
-  /** The total the typed face would make: `2 + 7`. */
-  protected total(c: Combatant): string {
-    const face = this.face();
-    return face === null ? '—' : String(face + (c.initiativeBonus ?? 0));
-  }
-
   protected sub(c: Combatant): string {
     const info = this.info().get(c.characterId);
     if (!isPlayer(c)) {
       const parts = [info?.kindLabel ?? 'NPC'];
       // The master reads each monster's armor class and hit points before the first turn, as the order does.
-      if (c.armorClass !== undefined) {
-        parts.push(`CA ${c.armorClass}`);
+      const ac = combatantArmorClass(c);
+      if (ac !== undefined) {
+        parts.push(`CA ${ac}`);
       }
       if (c.hitPointsMax !== undefined) {
         parts.push(`PV ${c.hitPointsCurrent ?? c.hitPointsMax} de ${c.hitPointsMax}`);
@@ -185,22 +161,13 @@ export class InitiativeSetup {
   }
 
   protected edit(c: Combatant): void {
-    this.typed.set(c.initiativeFace === undefined ? '' : String(c.initiativeFace));
     this.editedFace.set(c.initiativeFace);
     this.editing.set(c.id);
   }
 
-  protected save(c: Combatant): void {
-    const face = this.face();
-    if (face === null || this.busy()) {
-      return;
-    }
+  protected save(c: Combatant, face: number): void {
     this.editing.set(null);
     this.submit.emit({ id: c.id, face });
-  }
-
-  protected onType(event: Event): void {
-    this.typed.set((event.target as HTMLInputElement).value);
   }
 
   protected canUp(group: string[], c: Combatant): boolean {

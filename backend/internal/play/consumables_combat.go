@@ -2,7 +2,6 @@ package play
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"connectrpc.com/connect"
@@ -41,15 +40,14 @@ func errItemGone() error {
 	return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ITEM_GONE, "the item is no longer on the sheet")
 }
 
-// giftReach is the distance to a receiver the giver may hand a potion to, and whether it may: within 5 feet (a combat with no
-// map has no distance). A receiver is a player's character, and a player's combatant is never hidden, so no creature hidden from
-// the giver can be one.
-func giftReach(enc playdb.Encounter, giver, recv playdb.Combatant) (int32, bool) {
+// giftReach is the distance to a receiver and whether the giver may hand it a potion: within 5 feet, or a combat with no map.
+// cs are the combatants the caller sees: a rider whose mount they do not is measured from its own square.
+func giftReach(cs []playdb.Combatant, enc playdb.Encounter, giver, recv playdb.Combatant) (int32, bool) {
 	switch {
 	case recv.ID == giver.ID, isTheatre(enc):
 		return 0, true
 	}
-	d, both := distanceFt(giver, recv)
+	d, both := distanceFt(cs, giver, recv)
 	return d, both && d <= combat.MeleeReachFt
 }
 
@@ -64,11 +62,14 @@ func (s *Service) openFight(ctx context.Context, tx pgx.Tx, q *playdb.Queries, h
 	if err != nil || !found {
 		return nil, err
 	}
-	c, err := s.openTx(ctx, combatTx{tx: tx, q: q, session: session, enc: enc, now: s.now(), hints: h, actorUserID: use.m.UserID, svc: s})
+	giver, recv := wearerIn(cs, use.charText), wearerIn(cs, use.target)
+	if giver == nil && recv == nil { // neither fights: the combat is not settled, so its sight is not asked for
+		return nil, nil
+	}
+	c, err := s.settlingTx(ctx, combatTx{tx: tx, q: q, session: session, enc: enc, now: s.now(), hints: h, actorUserID: use.m.UserID})
 	if err != nil {
 		return nil, err
 	}
-	giver, recv := wearerIn(cs, use.charText), wearerIn(cs, use.target)
 	if giver == nil && (recv == nil || !costs) { // the combat has no part in it: no effect on a combatant and no line of the user's, but a dead receiver is refused
 		return nil, s.refuseTheDeadReceiver(ctx, c, recv)
 	}
@@ -77,7 +78,7 @@ func (s *Service) openFight(ctx context.Context, tx pgx.Tx, q *playdb.Queries, h
 		return nil, errNotAdjacent()
 	}
 	f := &consumableFight{c: c, cs: cs, giver: giver, recv: recv}
-	if err := s.gateConsumable(ctx, f, acts); err != nil {
+	if err := s.gateConsumable(ctx, use.m, f, acts); err != nil {
 		return nil, err
 	}
 	return f, nil
@@ -85,20 +86,24 @@ func (s *Service) openFight(ctx context.Context, tx pgx.Tx, q *playdb.Queries, h
 
 // gateConsumable is what a use needs of the combat: for a potion in a running combat (acts) the user's turn, a receiver within reach
 // and the action; whatever the item, a receiver that is not dead.
-func (s *Service) gateConsumable(ctx context.Context, f *consumableFight, acts bool) error {
+func (s *Service) gateConsumable(ctx context.Context, m authz.Membership, f *consumableFight, acts bool) error {
 	if acts {
 		if err := s.mustActNow(ctx, f.c, *f.giver); err != nil {
 			return err
 		}
-		if _, ok := giftReach(f.c.enc, *f.giver, *f.recv); !ok {
-			return errNotAdjacent()
+		if err := f.mustReach(m); err != nil {
+			return err
 		}
 	}
-	if err := s.refuseTheDeadReceiver(ctx, f.c, f.recv); err != nil {
+	if err := s.refuseTheDeadReceiver(ctx, f.c, f.recv); err != nil || !acts {
 		return err
 	}
-	if acts {
-		return s.payConsumableAction(ctx, f.c, *f.giver)
+	return s.payConsumableAction(ctx, f.c, *f.giver)
+}
+
+func (f *consumableFight) mustReach(m authz.Membership) error {
+	if _, ok := giftReach(coverPool(f.cs, f.c.viewer(m, f.cs)), f.c.enc, *f.giver, *f.recv); !ok {
+		return errNotAdjacent()
 	}
 	return nil
 }
@@ -139,9 +144,12 @@ func (f *consumableFight) name(ev *consumableUsedEvent) {
 	}
 }
 
-// finish bumps the combat's revision and tells the streams of the combat and of its log once the transaction commits.
+// finish bumps the combat's revision, settles what the use changed and tells the streams of the combat and of its log once the transaction commits.
 func (f *consumableFight) finish(ctx context.Context, s *Service, h *hints) error {
 	if err := touch(ctx, f.c); err != nil {
+		return err
+	}
+	if err := s.settleAndTell(ctx, f.c); err != nil {
 		return err
 	}
 	campaignID, enc := f.c.session.CampaignID, f.c.enc
@@ -162,7 +170,7 @@ func (f *consumableFight) heal(ctx context.Context, s *Service, total int32) (in
 // ends the first and starts the hour again.
 func (f *consumableFight) resist(ctx context.Context, s *Service, potion rules.PotionEffect, key string) error {
 	group := uuid.New().String()
-	if err := s.dropSameSpell(ctx, f.c, f.cs, f.recv.ID, key, group); err != nil {
+	if err := s.dropSameSpell(ctx, f.c, f.cs, f.recv.ID, key, group, nil); err != nil {
 		return err
 	}
 	_, err := s.addEffects(ctx, f.c, f.cs, effectSpec{
@@ -190,7 +198,7 @@ func (s *Service) ListConsumableTargets(ctx context.Context, req *connect.Reques
 	if err != nil {
 		return nil, err
 	}
-	rows, inCombat, err := s.consumableTargets(ctx, m.CampaignID, charID, costs, m.Role == authz.RoleMaster)
+	rows, inCombat, err := s.consumableTargets(ctx, m, charID, costs, m.Role == authz.RoleMaster)
 	if err != nil {
 		return nil, s.dbError(ctx, "list the consumable's targets", err)
 	}
@@ -223,13 +231,9 @@ func (s *Service) entryCostsAction(ctx context.Context, campaignID, characterID,
 // potion in a running combat is an action within reach: from a combatant it goes to the player's characters it reaches, and from a
 // character that does not fight to none that does. Any other case has no distance and no turn: the party's characters not dead. It also says
 // whether the character fights in a running combat (ListConsumableTargetsResponse.in_combat).
-func (s *Service) consumableTargets(ctx context.Context, campaignID, characterID string, costs, master bool) (out []*playv1.ConsumableTarget, inCombat bool, err error) {
-	enc, cs, found := playdb.Encounter{}, []playdb.Combatant(nil), false
-	open, err := s.queries.GetOpenGameSession(ctx, campaignID)
-	if err == nil {
-		enc, cs, found, err = openCombatants(ctx, s.queries, open.ID)
-	}
-	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+func (s *Service) consumableTargets(ctx context.Context, m authz.Membership, characterID string, costs, master bool) (out []*playv1.ConsumableTarget, inCombat bool, err error) {
+	enc, cs, found, err := s.openCombat(ctx, m.CampaignID)
+	if err != nil {
 		return nil, false, err
 	}
 	running := found && enc.Status == statusActive
@@ -237,10 +241,10 @@ func (s *Service) consumableTargets(ctx context.Context, campaignID, characterID
 	inCombat = running && giver != nil
 	fight := costs && running // the potion is an action in a running combat
 	if fight && giver != nil {
-		out, err = s.fightTargets(ctx, campaignID, enc, cs, *giver, master)
+		out, err = s.fightTargets(ctx, m, enc, cs, *giver, master)
 		return out, inCombat, err
 	}
-	party, err := s.roster.CombatParty(ctx, nil, campaignID)
+	party, err := s.roster.CombatParty(ctx, nil, m.CampaignID)
 	if err != nil {
 		return nil, false, err
 	}
@@ -248,7 +252,7 @@ func (s *Service) consumableTargets(ctx context.Context, campaignID, characterID
 		if p.ID == characterID {
 			continue
 		}
-		if ok, err := s.partyMayReceive(ctx, campaignID, wearerIn(cs, p.ID), fight, master); err != nil {
+		if ok, err := s.partyMayReceive(ctx, m.CampaignID, wearerIn(cs, p.ID), fight, master); err != nil {
 			return nil, false, err
 		} else if ok {
 			out = append(out, consumable.Target(p.ID, p.Name, 0, playv1.ConsumableTargetState_CONSUMABLE_TARGET_STATE_UNSPECIFIED))
@@ -277,18 +281,23 @@ func (s *Service) receiverStanding(ctx context.Context, campaignID string, c pla
 	return listed, down, nil
 }
 
-// fightTargets are the player's characters of the combat that the giver reaches.
-func (s *Service) fightTargets(ctx context.Context, campaignID string, enc playdb.Encounter, cs []playdb.Combatant, giver playdb.Combatant, master bool) ([]*playv1.ConsumableTarget, error) {
+// fightTargets are the player's characters of the combat that the giver reaches, as the caller sees it (RN-10).
+func (s *Service) fightTargets(ctx context.Context, m authz.Membership, enc playdb.Encounter, cs []playdb.Combatant, giver playdb.Combatant, master bool) ([]*playv1.ConsumableTarget, error) {
+	v, err := s.viewerFor(ctx, m, enc, cs)
+	if err != nil {
+		return nil, err
+	}
+	cs = coverPool(cs, v)
 	var out []*playv1.ConsumableTarget
 	for _, c := range cs {
 		if c.ID == giver.ID || c.Kind != kindPlayer || c.Dismissed {
 			continue
 		}
-		d, ok := giftReach(enc, giver, c)
+		d, ok := giftReach(cs, enc, giver, c)
 		if !ok {
 			continue
 		}
-		listed, down, err := s.receiverStanding(ctx, campaignID, c, master)
+		listed, down, err := s.receiverStanding(ctx, m.CampaignID, c, master)
 		if err != nil {
 			return nil, err
 		}

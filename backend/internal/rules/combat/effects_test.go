@@ -324,11 +324,11 @@ func TestRollBonusSumsTheFlatBonusesOfTheRoll(t *testing.T) {
 	}{
 		{rules.RollAppliesAttack, 1}, {rules.RollAppliesSave, 2}, {rules.RollAppliesCheck, 0}, {"", 0},
 	} {
-		if got := RollBonus(mods, tt.appliesTo); got != tt.want {
+		if got := RollBonus(mods, tt.appliesTo, ""); got != tt.want {
 			t.Errorf("RollBonus(%q) = %d, want %d", tt.appliesTo, got, tt.want)
 		}
 	}
-	if RollBonus(nil, rules.RollAppliesAttack) != 0 {
+	if RollBonus(nil, rules.RollAppliesAttack, "") != 0 {
 		t.Error("no modifiers, no bonus")
 	}
 }
@@ -401,5 +401,40 @@ func TestAdvantageAndDisadvantageFromModifiers(t *testing.T) {
 	}
 	if !HasAttackAdvantage(attack) || HasAttackAdvantage(nil) || HasAttackAdvantage(wrong) {
 		t.Error("HasAttackAdvantage")
+	}
+}
+
+func TestOnlyNoHealingStopsHitPoints(t *testing.T) {
+	t.Parallel()
+	if !RegainsNoHitPoints([]rules.EffectModifier{{Kind: rules.ModifierNoHealing}}) || RegainsNoHitPoints([]rules.EffectModifier{{Kind: rules.ModifierTempHP}}) {
+		t.Error("only no_healing stops a creature from regaining hit points")
+	}
+}
+
+// SRD 5.1: Haste doubles the speed and Slow halves it, and both apply; of two increases the higher counts, of two
+// reductions the lower.
+func TestTheHighestSpeedIncreaseAndTheLowestReductionBothApply(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name string
+		pcts []int
+		want int
+	}{
+		{"none", nil, 100},
+		{"an increase alone", []int{200}, 200},
+		{"a reduction alone", []int{50}, 50},
+		{"no speed alone", []int{0}, 0},
+		{"Haste and Slow", []int{200, 50}, 100},
+		{"Slow and Haste", []int{50, 200}, 100},
+		{"two increases", []int{150, 200}, 200},
+		{"two reductions", []int{50, 25}, 25},
+	} {
+		var mods []rules.EffectModifier
+		for _, p := range tc.pcts {
+			mods = append(mods, rules.EffectModifier{Kind: rules.ModifierSpeedMultiplier, Value: p})
+		}
+		if got := SpeedPercent(mods); got != tc.want {
+			t.Errorf("%s: %d%%, want %d%%", tc.name, got, tc.want)
+		}
 	}
 }

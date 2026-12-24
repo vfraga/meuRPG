@@ -364,6 +364,35 @@ func checkQuietQuestion(t *testing.T, w *world, s quietScene) {
 	wantNamedQuestion(t, "Caio", mine, dc)
 }
 
+// Only the master and the player of who saves learn that a save may be left unrolled, and only of an
+// effect they may read: the other player and the table screen never do (RN-10).
+func TestRN10_TheSkipByRuleOfASaveFollowsWhoMayReadTheEffect(t *testing.T) {
+	const kind = playv1.ReactionKind_REACTION_KIND_EFFECT_SAVE
+	for _, visible := range []bool{false, true} {
+		t.Run("visible "+strconv.FormatBool(visible), func(t *testing.T) {
+			w, _ := quietFight(t, quietScene{key: "spell:fear", race: "race:human", dc: quietHighDC, visible: visible})
+			wantSkipFlags(t, "the master", windowOfKind(w.master, w, kind).GetEffectSave(), true)
+			wantSkipFlags(t, "Caio", windowOfKind(w.caio, w, kind).GetEffectSave(), visible)
+			wantSkipFlags(t, "Ana", windowOfKind(w.ana, w, kind).GetEffectSave(), false)
+			screen, err := protojson.Marshal(typed(t, w.tvAnswer().msg))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if text := string(screen); strings.Contains(text, "skippable") || strings.Contains(text, "skipByRule") {
+				t.Errorf("the table screen says who may skip a save: %s", text)
+			}
+		})
+	}
+}
+
+// wantSkipFlags checks both flags of the question of a save are want (a reader with no question has them false).
+func wantSkipFlags(t *testing.T, who string, p *playv1.EffectSavePrompt, want bool) {
+	t.Helper()
+	if p.GetSkippable() != want || p.GetSkipByRule() != want {
+		t.Errorf("%s: skippable %v, skip_by_rule %v, want both %v", who, p.GetSkippable(), p.GetSkipByRule(), want)
+	}
+}
+
 // wantNamedQuestion checks a question of a Hold Person that says all of it; dc 0 is no DC.
 func wantNamedQuestion(t *testing.T, who string, p *playv1.EffectSavePrompt, dc int32) {
 	t.Helper()

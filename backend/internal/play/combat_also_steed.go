@@ -79,7 +79,7 @@ func (f *castFlow) checkAlsoSteed(ctx context.Context) error {
 	}
 	f.steed = mount
 	f.steedTarget = false
-	if def, ok := content.CombatSpellEffect(f.call.spellKey); ok && !hitsOnly(def) {
+	if def, ok := content.CombatSpellEffect(f.call.spellKey); ok && !hitsOnly(def) && def.Applies != rules.EffectAppliesPool {
 		f.steedTarget = true
 	}
 	f.steedNote = steed.NoteFor(f.steedTarget)

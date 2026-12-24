@@ -17,9 +17,12 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/against"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
+	"github.com/PuraFome/meuRPG/backend/internal/play/mirror"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -218,9 +221,15 @@ func (s *Service) CastSpell(
 	ctx context.Context,
 	req *connect.Request[playv1.CastSpellRequest],
 ) (*connect.Response[playv1.CastSpellResponse], error) {
+	req.Msg.DuplicatePin = nil // only the server pins the duplicates' d20 (a held roll's rerun), never the caller
 	if err := refuseConfirmed(ctx, req.Msg); err != nil {
 		return nil, err
 	}
+	return s.castSpellAgain(ctx, req)
+}
+
+// castSpellAgain is CastSpell for a request the server keeps: a held roll's answer reruns it with its pinned d20.
+func (s *Service) castSpellAgain(ctx context.Context, req *connect.Request[playv1.CastSpellRequest]) (*connect.Response[playv1.CastSpellResponse], error) {
 	m, err := heldMember(ctx, req.Msg.GetCampaignId())
 	if err != nil {
 		return nil, err
@@ -248,7 +257,7 @@ func (s *Service) checkTargets(warn *rulewarn.Collector, v combatViewer, terrain
 		return err
 	}
 	if !v.mayGoPast() {
-		if err := checkTargetsClose(sp, targs, theatre); err != nil {
+		if err := checkTargetsClose(coverPool(cs, v), sp, targs, theatre); err != nil {
 			return err
 		}
 	}
@@ -260,7 +269,7 @@ func (s *Service) checkTargets(warn *rulewarn.Collector, v combatViewer, terrain
 		if t.ID == caster.ID || !limited || theatre || !sp.HoldsToRange(i) { // without a grid the master judges the range (RN-25)
 			continue
 		}
-		if err := checkTargetRange(warn, v, caster, t, limit, clamp32(sp.RangeExtraFt, 0, math.MaxInt32)); err != nil {
+		if err := checkTargetRange(warn, v, coverPool(cs, v), caster, t, limit, clamp32(sp.RangeExtraFt, 0, math.MaxInt32)); err != nil {
 			return err
 		}
 	}
@@ -278,17 +287,17 @@ func checkTargetCover(warn *rulewarn.Collector, v combatViewer, terrain grid.Ter
 
 // checkTargetRange is checkTargetReach for a listed target: the master's one beyond the range is noted in warn, and one with no
 // square is the master's to judge.
-func checkTargetRange(warn *rulewarn.Collector, v combatViewer, caster, t playdb.Combatant, limit, slack int32) error {
+func checkTargetRange(warn *rulewarn.Collector, v combatViewer, cs []playdb.Combatant, caster, t playdb.Combatant, limit, slack int32) error {
 	if v.mayGoPast() && (!placed(caster) || !placed(t)) {
 		return nil
 	}
-	dist, _ := distanceFt(caster, t)
+	dist, _ := distanceFt(cs, caster, t)
 	over := rulewarn.Break{Rule: playv1.MasterRule_MASTER_RULE_SPELL_RANGE, Breaker: caster.ID, Target: t.ID, MissingFt: dist - limit - slack}
-	return warn.Take(v.mayGoPast(), over, checkTargetReach(caster, t, limit, slack))
+	return warn.Take(v.mayGoPast(), over, checkTargetReach(cs, caster, t, limit, slack))
 }
 
 // checkTargetsClose checks, on a map, how close the targets are (link.Spell.ClosePairs).
-func checkTargetsClose(sp link.Spell, targs []playdb.Combatant, theatre bool) error {
+func checkTargetsClose(cs []playdb.Combatant, sp link.Spell, targs []playdb.Combatant, theatre bool) error {
 	if theatre {
 		return nil
 	}
@@ -298,7 +307,7 @@ func checkTargetsClose(sp link.Spell, targs []playdb.Combatant, theatre bool) er
 		if !placed(a) || !placed(b) {
 			return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOT_PLACED, "the targets must be on the map")
 		}
-		if dist, _ := distanceFt(a, b); dist > within {
+		if dist, _ := distanceFt(cs, a, b); dist > within {
 			return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH, "the targets are too far from each other", func(blocked *playv1.EncounterBlocked) { blocked.MissingFt = dist - within })
 		}
 	}
@@ -389,11 +398,11 @@ func checkDarts(targs []playdb.Combatant, darts []int, dartsTotal int) error {
 }
 
 // checkTargetReach checks that the caster and the target are on the map and that the target is in reach.
-func checkTargetReach(caster, t playdb.Combatant, limit, slack int32) error {
+func checkTargetReach(cs []playdb.Combatant, caster, t playdb.Combatant, limit, slack int32) error {
 	if !placed(caster) || !placed(t) {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOT_PLACED, "the caster and the target must be on the map")
 	}
-	if dist, _ := distanceFt(caster, t); reach.Beyond(dist, limit, slack) {
+	if dist, _ := distanceFt(cs, caster, t); reach.Beyond(dist, limit, slack) {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH, "the target is beyond the spell's range",
 			func(b *playv1.EncounterBlocked) { b.MissingFt = dist - limit - slack })
 	}
@@ -420,7 +429,7 @@ func (s *Service) resolveOnTarget(ctx context.Context, c *combatTx, m authz.Memb
 	case sp.SaveAbility != "":
 		return s.spellSave(ctx, c, m, sp, caster, target, cover, hit, modes)
 	case sp.DartsAt(slotLevel) > 0:
-		return s.openDarts(ctx, c, sp, caster, target, hit)
+		return s.openDarts(ctx, c, modes.in.cs, sp, caster, target, hit)
 	case sp.Heal != nil:
 		if why, err := s.noLifeMagic(ctx, c, sp.Key, target); err != nil || why != "" { // no effect on undead or constructs (SRD 5.1)
 			hit.Lasting, hit.NoEffectWhy = lastingNoEffect, why
@@ -473,7 +482,7 @@ func (s *Service) spellAttackD20(ctx context.Context, c *combatTx, sp link.Spell
 	}
 	// This roll waits for nobody (MayAsk is false): the gate rolls the d20 and settles it.
 	r.step, err = s.heldGate(ctx, combatGate(c), rollSpec{
-		Kind: heldSpellAttack, In: in, Modifier: sp.ToHit, Mode: r.choice.Mode, Floor: floorFor(modes.traits, rules.RollAppliesAttack, false),
+		Kind: heldSpellAttack, In: in, Modifier: sp.ToHit, Mode: r.choice.Mode, Floor: floors.For(modes.traits, rules.RollAppliesAttack, false),
 	})
 	return r, err
 }
@@ -482,7 +491,11 @@ func (s *Service) spellAttackD20(ctx context.Context, c *combatTx, sp link.Spell
 // that works it out for the two that need it, the cast that holds its d20 for a question and the one that rolls it. check only
 // validates the spend, for a cast a reaction window holds.
 func (s *Service) spellAttackTruth(ctx context.Context, c *combatTx, modes *spellModes, sp link.Spell, caster, target playdb.Combatant, check bool) (modeResult, error) {
-	truth := modes.in.facts(c.enc, c.sight).attackMode(caster, target, modes.traits, shapeOfSpell(sp), actsNow(c.enc, caster), modes.reader, modes.names)
+	facts, err := s.perceiving(ctx, c, modes.in.facts(c.enc, c.sight), caster, target, modes.senses)
+	if err != nil {
+		return modeResult{}, err
+	}
+	truth := facts.attackMode(caster, target, modes.traits, shapeOfSpell(sp), actsNow(c.enc, caster), modes.reader, modes.names)
 	fv, err := s.useFavor(ctx, s.inspirationGate(c), favorAsk{
 		Want: modes.spend, CampaignID: c.session.CampaignID, CharacterID: caster.CharacterID, Own: ownsCharacter(modes.v, caster),
 		Key: modes.key, Kind: heldSpellAttack, Sources: truth.Sources, Hide: truth.Hide, Rolls: true, Check: check,
@@ -498,18 +511,21 @@ func (s *Service) spellAttackTruth(ctx context.Context, c *combatTx, modes *spel
 	return truth.withFavor(fv, modes.names), nil
 }
 
-// spendSpellAttackRoll uses up what the roll used: the Help aimed at the target and Zombaria Viciosa's
-// disadvantage, which a second attack of the cast reads spent. made keeps both, for the cast's undo.
+// spendSpellAttackRoll uses up what the roll used: the Help aimed at the target and the effects the roll
+// spends (spendAttackEffects), which a second attack of the cast reads spent. made keeps both, for the cast's undo.
 func (s *Service) spendSpellAttackRoll(ctx context.Context, c *combatTx, caster, target playdb.Combatant, modes *spellModes, made *actionEvent) error {
 	used, err := s.consumeHelps(ctx, c, caster, target, modes.in.cs) // the Help aimed at the target is used (SRD 5.1, "Help")
 	if err != nil {
 		return err
 	}
 	made.HelpUsed = append(made.HelpUsed, used...)
-	if err := s.spendAttackEffects(ctx, c, caster, made); err != nil {
+	spent, err := s.spendAttackEffects(ctx, c, caster.ID, target.ID)
+	if err != nil {
 		return err
 	}
-	markSpent(modes.in.states, caster.ID, made.EffectsSpent, c.now)
+	made.EffectsSpent = append(made.EffectsSpent, spent...)
+	markSpent(modes.in.states, caster.ID, spent, c.now)
+	markSpent(modes.in.states, target.ID, spent, c.now)
 	return nil
 }
 
@@ -518,6 +534,10 @@ func (s *Service) spendSpellAttackRoll(ctx context.Context, c *combatTx, caster,
 // Help aimed at the target and spends the effect that gave the caster's next attack
 // roll disadvantage; made keeps both, for the cast's undo.
 func (s *Service) spellAttack(ctx context.Context, c *combatTx, m authz.Membership, sp link.Spell, caster, target playdb.Combatant, in rollInput, cover coverView, hit *castHit, modes *spellModes, made *actionEvent) error {
+	met, err := s.spellDuplicates(ctx, c, caster, target, in, modes) // their d20 comes before the attack's
+	if err != nil {
+		return err
+	}
 	rolled, err := s.spellAttackD20(ctx, c, sp, caster, target, in, modes)
 	if err != nil {
 		return err
@@ -531,18 +551,38 @@ func (s *Service) spellAttack(ctx context.Context, c *combatTx, m authz.Membersh
 		hit.BonusSides, hit.BonusFace = bonus.Sides, bonus.Face
 	}
 	d20 := step.Roll
-	modes.attack[target.ID] = rolled.truth.Shown
+	modes.attack[target.ID] = append(modes.attack[target.ID], rolled.truth.Shown)
 	made.Favor, made.FavorPrompt, made.FavorLost = modes.favor.Used, modes.favor.Prompt, modes.favor.Lost
 	if err := s.spendSpellAttackRoll(ctx, c, caster, target, modes, made); err != nil {
 		return err
 	}
 	choice := rolled.choice
 	hit.D20B, hit.Counted, hit.RollMode, hit.SuggestedMode, hit.ReasonID = clamp32(d20.otherFace(), 0, 20), clamp32(d20.Index, 0, 1), advantage.ModeKey(choice.Mode), advantage.ModeKey(choice.Suggested), choice.ReasonID
-	result, targetAC, err := s.resolveSpellAttack(ctx, c, m, sp, caster, target, cover, hit, modes, rolled, bonusFace)
+	result, acSum, err := s.resolveSpellAttack(ctx, c, m, sp, caster, target, cover, hit, modes, rolled, bonusFace)
 	if err != nil {
 		return err
 	}
-	return s.openSpellAttackHit(ctx, c, sp, caster, target, hit, result, targetAC)
+	if met != nil {
+		met.Settle(rolled.step.Roll.Value(), result.Total, rolled.step.Stroke != nil)
+		hit.Duplicate = met
+		if err := s.keepDuplicates(ctx, c, met); err != nil {
+			return err
+		}
+		if met.Struck { // no damage, and no half of it: the attack was not on the target
+			hit.Outcome = outcomeMiss
+			return nil
+		}
+	}
+	return s.openSpellAttackHit(ctx, c, modes.in.cs, sp, caster, target, hit, result, acSum)
+}
+
+// spellDuplicates is what a spell attack meets of the target's Mirror Image: what the held d20 was rolled with, else rolled now.
+func (s *Service) spellDuplicates(ctx context.Context, c *combatTx, caster, target playdb.Combatant, in rollInput, modes *spellModes) (*mirror.Roll, error) {
+	if pre := modes.pre; pre != nil && pre.target == target.ID {
+		return pre.duplicates, nil
+	}
+	met, _, err := s.rollDuplicates(ctx, c, modes.v, caster, target, modes.senses, in)
+	return met, err
 }
 
 // resolveSpellAttack works the armor class of the target out, rolls the dice that add to the attack and
@@ -554,7 +594,8 @@ func (s *Service) resolveSpellAttack(ctx context.Context, c *combatTx, m authz.M
 	if err != nil {
 		return combat.AttackResult{}, 0, err
 	}
-	targetAC := sheet.ArmorClass + int(target.AcBonus) + int(target.EffectAcBonus) + cover.bonus()
+	acSum := sheet.ArmorClass + int(target.AcBonus) + int(target.EffectAcBonus) + cover.bonus()
+	targetAC := combat.FinalArmorClass(int(target.EffectAcMin), acSum)
 	// Bênção and Perdição (SRD 5.1): the d4 the app rolls for the caster's spell attack.
 	extra, extraTotal, err := s.rollEffectDice(rollInput{inApp: true}, effectDiceFor(modes.in.states, caster.ID, rules.RollAppliesAttack), nil)
 	if err != nil {
@@ -568,14 +609,14 @@ func (s *Service) resolveSpellAttack(ctx context.Context, c *combatTx, m authz.M
 	if result.Hit && rolled.truth.CriticalOnHit { // a paralyzed or unconscious target within 5 ft (SRD 5.1)
 		result.Critical = true
 	}
-	hit.TargetAC = clamp32(targetAC, 0, math.MaxInt32)
+	hit.TargetAC, hit.CoverBonus = clamp32(targetAC, 0, math.MaxInt32), clamp32(combat.ShownCover(acSum, targetAC, int(hit.CoverBonus)), 0, 5)
 	hit.D20, hit.Modifier, hit.Total, hit.Physical = clamp32(d20.Face(), 1, 20), conv.Int32(rolled.toHit+bonusFace), conv.Int32(result.Total), d20.Physical
 	hit.countedRoll = countedOf(d20)
-	return result, targetAC, nil
+	return result, acSum, nil
 }
 
 // openSpellAttackHit says the outcome of a spell attack and opens its pending damage on a hit.
-func (s *Service) openSpellAttackHit(ctx context.Context, c *combatTx, sp link.Spell, caster, target playdb.Combatant, hit *castHit, result combat.AttackResult, targetAC int) error {
+func (s *Service) openSpellAttackHit(ctx context.Context, c *combatTx, cs []playdb.Combatant, sp link.Spell, caster, target playdb.Combatant, hit *castHit, result combat.AttackResult, acSum int) error {
 	hit.Outcome = outcomeMiss
 	if !result.Hit {
 		return s.openSplash(ctx, c, sp, caster, target, hit)
@@ -589,7 +630,7 @@ func (s *Service) openSpellAttackHit(ctx context.Context, c *combatTx, sp link.S
 	}
 	// A spell attack deals its first damage type: no spell of the SRD that rolls an
 	// attack lists a second one.
-	p, err := s.openHit(ctx, c, caster, target, sp.Key, sp.Damages[0], result.Critical, 0, 0, result.Total, targetAC)
+	p, err := s.openHit(ctx, c, cs, caster, target, sp.Key, sp.Damages[0], result.Critical, 0, 0, result.Total, acSum)
 	if err != nil {
 		return err
 	}
@@ -632,12 +673,17 @@ func (s *Service) spellSave(ctx context.Context, c *combatTx, m authz.Membership
 	if err != nil || rule.NoEffect { // no save and no damage: the master reads why (SRD 5.1)
 		return err
 	}
+	fighting, err := s.fightingCaster(ctx, c, sp, caster, target)
+	if err != nil {
+		return err
+	}
 	sources := combat.SaveMode(combat.SaveScene{
 		Creature: creature, Ability: sp.SaveAbility, EffectVisible: true, Against: against, TypeMode: rule.Mode, CreatureType: rule.CreatureType,
+		FightingCaster: fighting,
 	})
-	bonuses := rollBonusesOf(modes.in.states, target.ID, rules.RollAppliesSave)
-	save.Bonus += bonusTotal(bonuses)
-	modes.save[target.ID] = append(advantage.ShownSourcesHiding(sources, modes.names, modes.v.hidesSource(modes.in.states, target)), bonusSources(bonuses, modes.names, modes.v.master, modes.v.owns(target))...)
+	bonuses := rollBonusesOf(modes.in.states, target.ID, rules.RollAppliesSave, sp.SaveAbility)
+	save.Bonus += rollbonus.Total(bonuses)
+	modes.save[target.ID] = append(advantage.ShownSourcesHiding(sources, modes.names, modes.v.hidesSource(modes.in.states, target)), rollbonus.Sources(bonuses, modes.names, modes.v.master, modes.v.owns(target))...)
 	// Cover adds to a Dexterity save (SRD): half +2, three-quarters +5. The bonus
 	// the save shows already has it.
 	if sp.SaveAbility == "dex" && !cover.total() && !sp.IgnoresCover { // Chama Sagrada: no benefit from cover (SRD)
@@ -743,7 +789,7 @@ func (s *Service) rollSpellSave(ctx context.Context, c *combatTx, sp link.Spell,
 
 // openDarts opens Magic Missile's damage for a target: its darts, each one
 // 1d4 + 1 (the spell's damage at its own level divided by its three darts).
-func (s *Service) openDarts(ctx context.Context, c *combatTx, sp link.Spell, caster, target playdb.Combatant, hit *castHit) error {
+func (s *Service) openDarts(ctx context.Context, c *combatTx, cs []playdb.Combatant, sp link.Spell, caster, target playdb.Combatant, hit *castHit) error {
 	if len(sp.Damages) == 0 {
 		return nil
 	}
@@ -758,7 +804,7 @@ func (s *Service) openDarts(ctx context.Context, c *combatTx, sp link.Spell, cas
 	dmg := link.Dice{Count: perDart.Count * n, Sides: perDart.Sides, Bonus: perDart.Bonus * n, DamageType: perDart.DamageType}
 	// The darts hit by themselves: a target that can cast Escudo may stop all of them
 	// (SRD, Shield), and the master's check of "Sempre" waits for each target too.
-	specs, err := s.hitWindows(ctx, c, caster, target, sp.Key, false, true, 0, 0)
+	specs, err := s.hitWindows(ctx, c, cs, caster, target, sp.Key, false, true, 0, 0)
 	if err != nil {
 		return err
 	}
@@ -818,6 +864,17 @@ func (s *Service) spellSaveScene(ctx context.Context, c *combatTx, campaignID st
 	return targetSheet, creature, against, err
 }
 
+// fightingCaster says the spell gives advantage to a target fighting its caster, and this one is: on the other side,
+// in a combat under way (SRD 5.1, Charm Person).
+func (s *Service) fightingCaster(ctx context.Context, c *combatTx, sp link.Spell, caster, target playdb.Combatant) (bool, error) {
+	content, err := s.contentOf(ctx, c)
+	if err != nil {
+		return false, err
+	}
+	def, ok := content.CombatSpellEffect(sp.Key)
+	return ok && def.FightAdvantage && c.enc.Status == statusActive && oppositeSide(target, caster), nil
+}
+
 // spellSaveAgainst is what the saving throw against a spell is against: its own kinds (against.Spell) and the
 // conditions its lasting effect puts on a target that fails, which a roll mode against a condition reads.
 func (s *Service) spellSaveAgainst(ctx context.Context, c *combatTx, sp link.Spell) ([]string, error) {
@@ -827,7 +884,7 @@ func (s *Service) spellSaveAgainst(ctx context.Context, c *combatTx, sp link.Spe
 		return nil, err
 	}
 	if def, ok := content.CombatSpellEffect(sp.Key); ok {
-		kinds = against.WithConditions(kinds, def.Conditions)
+		kinds = against.WithConditions(kinds, content.PickedEffect(def, sp.PickedCondition).Conditions)
 	}
 	return kinds, nil
 }

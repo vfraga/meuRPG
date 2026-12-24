@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/vitalsdiff"
@@ -264,6 +265,7 @@ type trapSettle struct {
 	before, after *playv1.CharacterVitals
 	repeated      bool
 	shapeChanged  bool
+	damage        int32 // what the damage took, when it was applied
 	touched       *playdb.Encounter
 	visionMap     string
 }
@@ -288,6 +290,7 @@ func newTrapSettle(m authz.Membership, key, id string, apply bool, override *int
 // reset forgets what an attempt of the transaction left, for the next one.
 func (st *trapSettle) reset() {
 	st.before, st.after, st.repeated, st.shapeChanged, st.touched, st.visionMap = nil, nil, false, false, nil, ""
+	st.damage = 0
 }
 
 // settleTrapDamageTx is the settling inside its transaction, with the session lock held (the open session, or the damage's own when
@@ -320,6 +323,7 @@ func (s *Service) settleTrapDamageTx(ctx context.Context, tx pgx.Tx, h *hints, s
 		if applied, err = s.landTrapDamageOnVitals(ctx, tx, q, st, session, hasSession, &ev); err != nil {
 			return err
 		}
+		st.damage = ev.Amount
 	}
 	resolved := c.now
 	if st.row, err = q.SetTrapDamageStatus(ctx, playdb.SetTrapDamageStatusParams{ID: st.row.ID, Status: final, ResolvedAt: &resolved, AppliedAmount: applied, SettleKey: st.scopedKey, SettleHash: st.hash}); err != nil {
@@ -343,7 +347,7 @@ func (s *Service) followTrapInCombat(ctx context.Context, tx pgx.Tx, h *hints, q
 	if st.touched == nil {
 		return nil
 	}
-	change := vitalsChange{actorUserID: st.m.UserID, characterID: characterID, before: st.before, after: st.after}
+	change := vitalsChange{actorUserID: st.m.UserID, characterID: characterID, before: st.before, after: st.after, damage: st.damage}
 	zones, err := s.followVitalsInCombat(ctx, tx, h, q, session, change, st.touched)
 	st.shapeChanged = st.shapeChanged || zones // either one changes what the map shows
 	return err
@@ -506,9 +510,9 @@ func trapDamageVitalsRequest(now *playv1.CharacterVitals, amount int32, ev *acti
 	}
 	dmg := combat.ApplyDamage(int(now.GetHitPointsCurrent()), int(now.GetHitPointsTemporary()), int(amount))
 	req = &playv1.AdjustCharacterVitalsRequest{}
-	if relentlessEndurance(now, dmg) {
+	if damagesteps.RelentlessEndurance(now, dmg) {
 		dmg.HP, ev.Relentless = 1, true
-		req.ResourcesUsed = []*playv1.ResourceUsed{{Key: resRelentlessEndurance, Used: usesSpentOf(now, resRelentlessEndurance) + 1}}
+		req.ResourcesUsed = []*playv1.ResourceUsed{{Key: damagesteps.ResRelentlessEndurance, Used: damagesteps.UsesSpentOf(now, damagesteps.ResRelentlessEndurance) + 1}}
 	}
 	hp, temp := clamp32(dmg.HP, 0, maxHitPointChange), clamp32(dmg.TempHP, 0, maxHitPointChange)
 	req.HitPointsCurrent, req.HitPointsTemporary = &hp, &temp

@@ -12,9 +12,15 @@ describe('OrderColumn', () => {
       encounter({
         currentCombatantId: 'pen',
         combatants: [
-          combatant({ id: 'brisa', label: 'Brisa', kind: CombatantKind.PLAYER }),
+          combatant({ id: 'brisa', label: 'Brisa', kind: CombatantKind.PLAYER, initiative: 10 }),
           combatant({ id: 'cap', label: 'Capitão Goblin', state: CombatantState.HURT }),
-          combatant({ id: 'pen', label: 'Pensantus', kind: CombatantKind.PLAYER, mine: true }),
+          combatant({
+            id: 'pen',
+            label: 'Pensantus',
+            kind: CombatantKind.PLAYER,
+            initiative: 10,
+            mine: true,
+          }),
           combatant({
             id: 'g1',
             label: 'Goblin 1',
@@ -49,6 +55,7 @@ describe('OrderColumn', () => {
             id: 'pen',
             label: 'Pensantus',
             kind: CombatantKind.PLAYER,
+            initiative: 10,
             mine: true,
             hitPointsCurrent: 23,
             hitPointsMax: 23,
@@ -73,7 +80,13 @@ describe('OrderColumn', () => {
       encounter({
         currentCombatantId: 'pen',
         combatants: [
-          combatant({ id: 'pen', label: 'Pensantus', kind: CombatantKind.PLAYER, mine: true }),
+          combatant({
+            id: 'pen',
+            label: 'Pensantus',
+            kind: CombatantKind.PLAYER,
+            initiative: 10,
+            mine: true,
+          }),
         ],
       }),
     );
@@ -95,7 +108,9 @@ describe('OrderColumn', () => {
             id: 'sal',
             label: 'Sálvia',
             kind: CombatantKind.PLAYER,
+            initiative: 10,
             characterId: 'sc',
+            concentrating: true,
             concentrationSpell: 'spell:conjure-animals',
             concentrationSpellNamePt: 'Conjurar Animais',
           }),
@@ -103,11 +118,18 @@ describe('OrderColumn', () => {
             id: 'w1',
             label: 'Lobo atroz 1',
             kind: CombatantKind.CREATURE,
+            initiative: 10,
             characterId: '',
             ownerCharacterId: 'sc',
             state: CombatantState.HURT,
           }),
-          combatant({ id: 'tor', label: 'Toren', kind: CombatantKind.PLAYER, mine: true }),
+          combatant({
+            id: 'tor',
+            label: 'Toren',
+            kind: CombatantKind.PLAYER,
+            initiative: 10,
+            mine: true,
+          }),
         ],
       }),
     );
@@ -132,10 +154,17 @@ describe('OrderColumn', () => {
             id: 'sal',
             label: 'Sálvia',
             kind: CombatantKind.PLAYER,
+            initiative: 10,
             wildShapeBeastKey: 'monster:wolf',
             wildShapeBeastNamePt: 'Lobo',
           }),
-          combatant({ id: 'tor', label: 'Toren', kind: CombatantKind.PLAYER, mine: true }),
+          combatant({
+            id: 'tor',
+            label: 'Toren',
+            kind: CombatantKind.PLAYER,
+            initiative: 10,
+            mine: true,
+          }),
         ],
       }),
     );
@@ -159,6 +188,7 @@ describe('OrderColumn', () => {
             id: 'sal',
             label: 'Sálvia',
             kind: CombatantKind.PLAYER,
+            initiative: 10,
             mine: true,
             wildShapeBeastKey: 'monster:wolf',
             wildShapeBeastNamePt: 'Lobo',
@@ -169,6 +199,7 @@ describe('OrderColumn', () => {
             id: 'ana',
             label: 'Ana',
             kind: CombatantKind.PLAYER,
+            initiative: 10,
             wildShapeBeastKey: 'monster:wolf',
             wildShapeBeastNamePt: 'Lobo',
           }),
@@ -184,5 +215,40 @@ describe('OrderColumn', () => {
     expect(rows[0]).not.toContain('Na forma de');
     // Another player's druid says the form by name, and no number (RN-20).
     expect(rows[1]).toContain('Na forma de Lobo');
+  });
+
+  it('says the party member without initiative is awaited, and the joiner "Falta a iniciativa"', () => {
+    const fixture = TestBed.createComponent(OrderColumn);
+    fixture.componentRef.setInput(
+      'encounter',
+      encounter({
+        currentCombatantId: 'g',
+        combatants: [
+          combatant({ id: 'g', label: 'Goblin 2', initiative: 19 }),
+          combatant({ id: 'a', label: 'Brisa', kind: CombatantKind.PLAYER }),
+          combatant({ id: 'm', label: 'Brom', kind: CombatantKind.PLAYER, mine: true }),
+        ],
+      }),
+    );
+    fixture.detectChanges();
+    const words = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.row__word'),
+      (w) => w.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(words.slice(1)).toEqual(['Esperando a iniciativa', 'Você · Falta a iniciativa']);
+  });
+
+  it('says nothing different for an NPC with no number, which is only masked', () => {
+    const fixture = TestBed.createComponent(OrderColumn);
+    fixture.componentRef.setInput(
+      'encounter',
+      encounter({
+        currentCombatantId: 'g',
+        combatants: [combatant({ id: 'g', label: 'Goblin 2', state: CombatantState.UNHURT })],
+      }),
+    );
+    fixture.detectChanges();
+    const row = (fixture.nativeElement as HTMLElement).querySelector('.row__word');
+    expect(row?.textContent?.trim()).toBe('Ileso');
   });
 });

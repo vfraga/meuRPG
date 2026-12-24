@@ -1,11 +1,14 @@
 import { create } from '@bufbuild/protobuf';
 import { TestBed } from '@angular/core/testing';
+import { Code, ConnectError } from '@connectrpc/connect';
 
 import {
   AreaPlacement,
   AttackOutcome,
   AttackTargetsSchema,
   CombatantKind,
+  EncounterBlockedReason,
+  EncounterBlockedSchema,
   GetTurnOptionsResponseSchema,
   HeldRollOfferSchema,
   PendingDamageSchema,
@@ -71,6 +74,7 @@ describe("ReactionQueue, a readied action's window (#582, board 582-05)", () => 
     spellTargets: Record<string, unknown>[] = [],
     extra: {
       rollMode?: RollMode;
+      images?: object;
       warns?: boolean | 'cancel';
       optionsFail?: boolean;
     } = {},
@@ -101,6 +105,7 @@ describe("ReactionQueue, a readied action's window (#582, board 582-05)", () => 
                 label: 'Zumbi 1',
                 distanceFt: 5,
                 rollMode: extra.rollMode,
+                ...extra.images,
               }),
             ],
           }),
@@ -411,6 +416,7 @@ describe("ReactionQueue, a readied action's window (#582, board 582-05)", () => 
       spellTargets: Record<string, unknown>[] = [],
       extra: {
         rollMode?: RollMode;
+        images?: object;
         warns?: boolean | 'cancel';
         optionsFail?: boolean;
       } = {},
@@ -974,6 +980,58 @@ describe("ReactionQueue, a readied action's window (#582, board 582-05)", () => 
       stepButton(s.el, 'Confirmar').click();
       await settle(s.fixture);
       expect(sent()).toEqual({ use: true, creatureIds: ['z1'], die: { d20Faces: [19, 8] } });
+    });
+
+    it('types the d20 of the duplicates (Reflexos) for the player before the attack’s', async () => {
+      const s = await open({}, [], { images: { duplicates: 2, duplicateFrom: 8 } });
+      expect(plain(step(s.el).textContent)).toContain('Zumbi 1 tem 2 reflexos.');
+      stepButton(s.el, 'Digitar por Tor').click();
+      await settle(s.fixture);
+      expect(document.activeElement).toBe(step(s.el).querySelector('[data-duplicate] input'));
+      typeInto(s.el, 0, '9');
+      typeInto(s.el, 1, '14');
+      await settle(s.fixture);
+      stepButton(s.el, 'Confirmar 14').click();
+      await settle(s.fixture);
+      expect(sent()).toEqual({
+        use: true,
+        creatureIds: ['z1'],
+        duplicateD20Face: 9,
+        die: { typed: 14 },
+      });
+    });
+
+    it('brings the field of the duplicates after a refusal, and keeps the d20 in its own place', async () => {
+      const s = await open({}, [], {});
+      await typeD20(s, '14');
+      const { attackTargets, options } = await turnOptions();
+      turnOptions.mockResolvedValue({
+        spellTargets: [],
+        pendingDamages: [],
+        options,
+        attackTargets: [
+          {
+            ...attackTargets[0],
+            targets: [{ ...attackTargets[0].targets[0], duplicates: 1, duplicateFrom: 11 }],
+          },
+        ],
+      });
+      api.answerReaction.mockRejectedValueOnce(
+        new ConnectError('dup', Code.FailedPrecondition, undefined, [
+          {
+            desc: EncounterBlockedSchema,
+            value: { reason: EncounterBlockedReason.DUPLICATE_ROLL_NEEDED },
+          },
+        ]),
+      );
+      stepButton(s.el, 'Confirmar 14').click();
+      await settle(s.fixture);
+      await settle(s.fixture);
+      const values = () => [...step(s.el).querySelectorAll('input')].map((f) => f.value);
+      expect(plain(step(s.el).textContent)).toContain('digite também o d20 dos reflexos');
+      expect(values()).toEqual(['', '14']);
+      expect(TestBed.inject(MasterReleases).of('w1')!.drafts.get('roll')).toEqual(['', '14']);
+      expect(document.activeElement).toBe(step(s.el).querySelector('[data-duplicate] input'));
     });
 
     it('takes the sum of a held Sono', async () => {

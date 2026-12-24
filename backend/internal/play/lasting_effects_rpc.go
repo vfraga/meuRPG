@@ -682,7 +682,7 @@ func (s *Service) setVisibilityTx(ctx context.Context, c *combatTx, effID string
 	if in.label != "" {
 		lbl = &in.label
 	}
-	masterOnly, stored := storedAudience(in.audience)
+	masterOnly, stored := effecttext.StoredAudience(in.audience)
 	for _, st := range rows {
 		if _, err := c.q.SetLastingEffectVisibility(ctx, playdb.SetLastingEffectVisibilityParams{ID: st.ID, PlayerVisible: visible && !masterOnly, Audience: stored, PlayerLabel: lbl}); err != nil {
 			return nil, fmt.Errorf("set the visibility: %w", err)

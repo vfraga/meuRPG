@@ -1,6 +1,7 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"slices"
@@ -10,6 +11,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/cutting"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
+	"github.com/PuraFome/meuRPG/backend/internal/play/lucky"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
@@ -319,7 +321,7 @@ func (f *reactionFacts) hellishRebukeMaster() string {
 		result = "falhou"
 	}
 	// The d20 the app rolled again for a halfling player's save (combat_lucky.go), with the numbers.
-	return fmt.Sprintf("%s usou Repreensão Infernal (%s) %s: teste de Destreza 1d20 (%s) + %d = %d contra CD %d: %s; %d de fogo.%s%s", f.who, rebukeCost(re), agg[1:], f.e.ev.faceText(re.SaveD20), re.SaveBonus, f.e.ev.value(re.SaveD20)+re.SaveBonus, re.SaveDC, result, re.Fire, luckyNote(f.e.ev.Lucky), f.by)
+	return fmt.Sprintf("%s usou Repreensão Infernal (%s) %s: teste de Destreza 1d20 (%s) + %d = %d contra CD %d: %s; %d de fogo.%s%s", f.who, rebukeCost(re), agg[1:], f.e.ev.FaceText(re.SaveD20), re.SaveBonus, f.e.ev.Value(re.SaveD20)+re.SaveBonus, re.SaveDC, result, re.Fire, lucky.Note(f.e.ev.Lucky), f.by)
 }
 
 func (f *reactionFacts) featherFall() (string, bool) {
@@ -329,40 +331,43 @@ func (f *reactionFacts) featherFall() (string, bool) {
 	return fmt.Sprintf("%s usou Queda Suave%s.%s", f.who, fallText(f.e.ev, f.byID, f.v), f.by), true
 }
 
+// concentration is the line of a concentration save. The spell is named to the master and the reactor's own player
+// alone (RN-10), shown or not; anybody else reads only that the concentration was kept.
 func (f *reactionFacts) concentration() (string, bool) {
 	re := f.re
-	spell := f.spellName(re.Spell)
-	if re.Held != "" {
-		spell = f.spellName(re.Held)
-	}
-	if !f.seesReactor || (re.Spell == concentrationReadied && !f.v.master && !f.v.owns(f.reactor)) { // a held spell is the readier's secret (RN-10)
+	named := f.v.master || f.v.owns(f.reactor)
+	if !f.seesReactor || (re.Spell == concentrationReadied && !named) { // a held spell is the readier's secret
 		return "", false
 	}
-	if f.e.ev.Resisted {
-		return f.resistedConcentration(spell), true
+	on := "" // " em <spell>" for who reads the name
+	if named {
+		on = " em " + f.spellName(cmp.Or(re.Held, re.Spell))
 	}
-	lucky := luckyNote(f.e.ev.Lucky) + indomitableNote(f.e.ev.Indomitable) // the d20 Lucky or Indomitable rolled again, with the numbers
+	if f.e.ev.Resisted {
+		return f.resistedConcentration(on), true
+	}
+	lucky := lucky.Note(f.e.ev.Lucky) + indomitableNote(f.e.ev.Indomitable) // the d20 Lucky or Indomitable rolled again, with the numbers
 	if re.Kept {
 		if f.numbers && re.SaveD20 > 0 {
-			return fmt.Sprintf("%s manteve a concentração em %s: %s.%s%s", f.who, spell, f.concentrationRoll(), lucky, f.by), true
+			return fmt.Sprintf("%s manteve a concentração%s: %s.%s%s", f.who, on, f.concentrationRoll(), lucky, f.by), true
 		}
-		return fmt.Sprintf("%s manteve a concentração em %s.%s", f.who, spell, f.by), true
+		return fmt.Sprintf("%s manteve a concentração%s.%s", f.who, on, f.by), true
 	}
 	if f.numbers {
-		return fmt.Sprintf("%s falhou no teste de concentração em %s: %s.%s%s", f.who, spell, f.concentrationRoll(), lucky, f.by), true
+		return fmt.Sprintf("%s falhou no teste de concentração%s: %s.%s%s", f.who, on, f.concentrationRoll(), lucky, f.by), true
 	}
 	return "", false // the line that says the concentration ended is the conditions one
 }
 
 // resistedConcentration is the line of a concentration save the master made a success: the master reads the
-// roll that failed and the choice, a player the line of a save that was kept.
-func (f *reactionFacts) resistedConcentration(spell string) string {
+// roll that failed and the choice, a player the line of a save that was kept. on is concentration's.
+func (f *reactionFacts) resistedConcentration(on string) string {
 	re := f.re
 	if !f.v.master {
-		return fmt.Sprintf("%s manteve a concentração em %s.", f.who, spell)
+		return fmt.Sprintf("%s manteve a concentração%s.", f.who, on)
 	}
-	return fmt.Sprintf("%s falhou no teste de concentração em %s (rolou %d%s contra CD %d) e usou Resistência Lendária: sucesso (restam %d).%s",
-		f.who, spell, f.e.ev.value(re.SaveD20)+re.SaveBonus, f.e.ev.countedNote(re.SaveD20), re.SaveDC, f.e.ev.ResistLeft, f.by)
+	return fmt.Sprintf("%s falhou no teste de concentração%s (rolou %d%s contra CD %d) e usou Resistência Lendária: sucesso (restam %d).%s",
+		f.who, on, f.e.ev.Value(re.SaveD20)+re.SaveBonus, f.e.ev.CountedNote(re.SaveD20), re.SaveDC, f.e.ev.ResistLeft, f.by)
 }
 
 // concentrationRoll is the roller's save of a concentration as the line says it: the d20, the bonus and
@@ -371,7 +376,7 @@ func (f *reactionFacts) resistedConcentration(spell string) string {
 func (f *reactionFacts) concentrationRoll() string {
 	re := f.re
 	counted := f.e.ev.countedRoll
-	roll := fmt.Sprintf("1d20 (%s) + %d = %d", counted.faceText(re.SaveD20), re.SaveBonus, counted.value(re.SaveD20)+re.SaveBonus)
+	roll := fmt.Sprintf("1d20 (%s) + %d = %d", counted.FaceText(re.SaveD20), re.SaveBonus, counted.Value(re.SaveD20)+re.SaveBonus)
 	if f.v.saveDCFor(f.reactor) {
 		roll += fmt.Sprintf(" contra CD %d", re.SaveDC)
 	}

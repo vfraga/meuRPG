@@ -97,7 +97,7 @@
               <mat-icon aria-hidden="true">person</mat-icon>Você age por {{ actingFor() }}
             </span>
           }
-          @if (pendingNote(); as note) {
+          @if (pendingNote() ?? otherNote(); as note) {
             <span class="mr-tag mr-tag--pending bar__pending">
               <mat-icon aria-hidden="true">warning</mat-icon>{{ note }}
             </span>

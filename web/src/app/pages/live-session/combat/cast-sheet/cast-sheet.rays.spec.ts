@@ -92,6 +92,7 @@ async function open(opts: Opts = {}) {
     targets: {
       spellKey: key,
       targets,
+      weaponBonuses: [],
       maxTargets: opts.multi ? 2 : opts.twinned ? 1 : 0,
       extraTargetPerLevel: false,
       darts: several ? [] : [{ slotLevel: 2, darts: 3 }],

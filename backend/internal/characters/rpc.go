@@ -16,6 +16,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/db"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/logging"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/names"
+	"github.com/PuraFome/meuRPG/backend/internal/platform/sessiontell"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/uid"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
@@ -311,29 +312,15 @@ func (s *Service) MarkCharacterDead(
 		return nil, s.dbError(ctx, "read rules content", err)
 	}
 	var row charactersdb.Character
-	err = db.InTx(ctx, s.pool, func(tx pgx.Tx) error {
-		q := s.queries.WithTx(tx)
-		current, err := visibleForUpdate(ctx, q, m, id)
-		if err != nil {
-			return err
-		}
-		if current.Kind != kindPlayer {
-			return invalidArgument(fieldErr("character_id", "is an NPC: only player characters die"))
-		}
-		// A character waiting for approval is not in the campaign yet
-		// (RN-15): the master approves or rejects it instead.
-		if current.Status == statusPending {
-			return errBlocked(charactersv1.CharacterBlockedReason_CHARACTER_BLOCKED_REASON_AWAITING_APPROVAL, current.ID)
-		}
-		if current.Reserved {
-			return errBlocked(charactersv1.CharacterBlockedReason_CHARACTER_BLOCKED_REASON_RESERVED, current.ID)
-		}
-		// RN-03: the character changes status, never row.
-		row, err = q.MarkCharacterDead(ctx, charactersdb.MarkCharacterDeadParams{CampaignID: m.CampaignID, ID: id, Now: s.now()})
-		if err != nil {
-			return wrap("mark dead", err)
-		}
-		return nil
+	// Under the funnel: the session's row first, then the character's. The death settles the combat the character is in.
+	err = s.settlingSight(ctx, s.reviewHost, m.CampaignID, func(ctx context.Context) error {
+		return s.inSession(ctx, m.CampaignID, func(tx pgx.Tx, t sessiontell.Tell) error {
+			var err error
+			if row, err = s.markDeadIn(ctx, tx, m, id); err != nil {
+				return err
+			}
+			return s.settleCombatOf(ctx, tx, row, m.UserID, t)
+		})
 	})
 	if err != nil {
 		return nil, s.dbError(ctx, "mark a character dead", err)
@@ -343,6 +330,32 @@ func (s *Service) MarkCharacterDead(
 		return nil, s.dbError(ctx, "read a character", err)
 	}
 	return connect.NewResponse(&charactersv1.MarkCharacterDeadResponse{Character: c}), nil
+}
+
+// markDeadIn is MarkCharacterDead's write: the character locked and checked, then marked.
+func (s *Service) markDeadIn(ctx context.Context, tx pgx.Tx, m authz.Membership, id string) (charactersdb.Character, error) {
+	q := s.queries.WithTx(tx)
+	current, err := visibleForUpdate(ctx, q, m, id)
+	if err != nil {
+		return current, err
+	}
+	if current.Kind != kindPlayer {
+		return current, invalidArgument(fieldErr("character_id", "is an NPC: only player characters die"))
+	}
+	// A character waiting for approval is not in the campaign yet
+	// (RN-15): the master approves or rejects it instead.
+	if current.Status == statusPending {
+		return current, errBlocked(charactersv1.CharacterBlockedReason_CHARACTER_BLOCKED_REASON_AWAITING_APPROVAL, current.ID)
+	}
+	if current.Reserved {
+		return current, errBlocked(charactersv1.CharacterBlockedReason_CHARACTER_BLOCKED_REASON_RESERVED, current.ID)
+	}
+	// RN-03: the character changes status, never row.
+	row, err := q.MarkCharacterDead(ctx, charactersdb.MarkCharacterDeadParams{CampaignID: m.CampaignID, ID: id, Now: s.now()})
+	if err != nil {
+		return row, wrap("mark dead", err)
+	}
+	return row, nil
 }
 
 // GetMasterNotes implements charactersv1connect.CharacterServiceHandler.

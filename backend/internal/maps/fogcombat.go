@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 
 	"github.com/jackc/pgx/v5"
@@ -79,6 +80,22 @@ func (c *combatSight) Sees(userID string, sq grid.Square) bool {
 // viewer's senses, and one line.
 func (c *combatSight) CanSee(from grid.Square, senses vision.Senses, to grid.Square) bool {
 	return c.sg.entry.lit.CanSee(vision.Viewer{At: from, Senses: senses}, to)
+}
+
+var (
+	_ link.SpaceSight   = (*combatSight)(nil)
+	_ link.LookingSight = (*combatSight)(nil)
+)
+
+// Looking are the squares of the space that look out.
+func (c *combatSight) Looking(s grid.Space) []grid.Square { return c.sg.seeing(s) }
+
+// CanSeeSpace is CanSee from the squares of the space that look out to any square of the other.
+func (c *combatSight) CanSeeSpace(from grid.Space, senses vision.Senses, to grid.Space) bool {
+	targets := to.Squares()
+	return slices.ContainsFunc(c.sg.seeing(from), func(a grid.Square) bool {
+		return slices.ContainsFunc(targets, func(b grid.Square) bool { return c.CanSee(a, senses, b) })
+	})
 }
 
 // KnownTerrain is the terrain the player knows: the walls, the difficult terrain,

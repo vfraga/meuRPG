@@ -98,6 +98,9 @@ export interface ReadTicket {
 export class CombatState {
   /** `null` while the session has had no combat. */
   readonly encounter = signal<Encounter | null>(null);
+  /** Whether `encounter` is something the server said: `false` while no read was answered and after a read that failed, when
+   * `null` does not mean there is no combat. */
+  readonly known = signal(false);
   /** The player is on the "Mover" page (E6-10): the session page leaves its
    * header out, since the page has its own one-line one. */
   readonly moving = signal(false);
@@ -144,6 +147,9 @@ export class CombatState {
   private applied = 0;
   /** `turn_changed` and `combatant_moved` applied in place: a read that began before one of them may not show it. */
   private patched = 0;
+  /** The squeezes an in-place move let go, by combatant, with the square they held: the server has not spoken yet, and a
+   * creature put back there (a refused drop) is squeezed again. Any copy from the server forgets them. */
+  private readonly letGo = new Map<string, Pick<Combatant, 'col' | 'row' | 'squeezedSquares'>>();
 
   /** A fresh copy that is not a read: an answer to a call, or the combat
    * being started. Of two copies of the same combat the larger revision
@@ -158,6 +164,8 @@ export class CombatState {
       return;
     }
     this.applied++;
+    this.letGo.clear();
+    this.known.set(true);
     this.encounter.set(next);
   }
 
@@ -180,8 +188,17 @@ export class CombatState {
       return false;
     }
     this.lastReadApplied = ticket.seq;
+    this.letGo.clear();
+    this.known.set(true);
     this.encounter.set(next);
     return true;
+  }
+
+  /** A read failed: what is on screen may miss a combat begun meanwhile, unless something newer replaced it since. */
+  readFailed(ticket: ReadTicket): void {
+    if (ticket.seq >= this.lastReadApplied && ticket.applied === this.applied) {
+      this.known.set(false);
+    }
   }
 
   /** Whether an event was applied in place since the read began: the combat on screen is newer than what the read
@@ -255,8 +272,10 @@ export class CombatState {
 
   clear(): void {
     this.applied++;
+    this.letGo.clear();
     this.reactionNotice.set(null);
     this.passedAloneIds.set(new Set());
+    this.known.set(false);
     this.encounter.set(null);
     this.dismissedId.set(null);
     this.moving.set(false);
@@ -316,8 +335,9 @@ export class CombatState {
     return true;
   }
 
-  /** `combatant_moved`. `false` when the combatant is not known (a missed
-   * `encounter_changed`): read the combat again. */
+  /** A combatant's new square, ahead of the combat: the master's own drop, and `combatant_moved` for a creature of one
+   * square. The squeeze of the old square is not true of the new one, so it goes until the server says (see `letGo`).
+   * `false` when the combatant is not known (a missed `encounter_changed`): read the combat again. */
   applyMove(move: CombatantMove): boolean {
     const e = this.encounter();
     if (!e || e.id !== move.encounterId) {
@@ -333,10 +353,25 @@ export class CombatState {
     this.patched++;
     this.encounter.set({
       ...e,
-      combatants: e.combatants.map((c) =>
-        c.id === move.combatantId ? { ...c, placed: true, col: move.col, row: move.row } : c,
-      ),
+      combatants: e.combatants.map((c) => (c.id === move.combatantId ? this.movedTo(c, move) : c)),
     });
     return true;
+  }
+
+  private movedTo(c: Combatant, { col, row }: CombatantMove): Combatant {
+    const moved = { ...c, placed: true, col, row };
+    if (c.col === col && c.row === row) {
+      return moved;
+    }
+    const held = this.letGo.get(c.id);
+    if (held && held.col === col && held.row === row) {
+      this.letGo.delete(c.id);
+      return { ...moved, squeezed: true, squeezedSquares: held.squeezedSquares };
+    }
+    if (!c.squeezed) {
+      return moved;
+    }
+    this.letGo.set(c.id, { col: c.col, row: c.row, squeezedSquares: c.squeezedSquares });
+    return { ...moved, squeezed: false, squeezedSquares: [] };
   }
 }

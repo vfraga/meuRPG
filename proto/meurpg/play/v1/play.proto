@@ -333,7 +333,8 @@ service PlayService {
   //     outside 0 to its maximum. The message names the field, such as
   //     `spell_slots_used[0].used`.
   //   - `aborted`: expected_revision is absent or is not the revision of the
-  //     character's vitals now. Nothing is written.
+  //     character's vitals now. Nothing is written. Also when the combat keeps changing:
+  //     the call changes nothing and fails with `aborted`, so try again.
   rpc AdjustCharacterVitals(AdjustCharacterVitalsRequest) returns (AdjustCharacterVitalsResponse);
 
   // NudgePlayer is the master's "Chamar a atenção": it makes the player of one
@@ -836,7 +837,8 @@ service PlayService {
   // damage is not the session's, or the campaign), `permission_denied`,
   // `failed_precondition` (EncounterBlocked DAMAGE_RESOLVED when it was applied or
   // discarded already). It works with no session open (the damage outlives its session);
-  // a key reused for another damage is `invalid_argument`.
+  // a key reused for another damage is `invalid_argument`. When the combat keeps changing, the
+  // call changes nothing and fails with `aborted`: try again.
   rpc ApplyTrapDamage(ApplyTrapDamageRequest) returns (ApplyTrapDamageResponse);
 
   // DiscardTrapDamage drops a trap damage that is not in a combat, applying
@@ -1493,6 +1495,10 @@ message CharacterVitals {
   // attunement or ending by the owner spends it (SRD 5.1: attuning takes a short rest). The master
   // needs no window. Only the master and the character's player read it.
   bool attunement_open = 105;
+  // The floor an effect puts under the character's armor class while it lasts (Pele de Árvore:
+  // 16); 0 without one. The session's panels show the larger of it and the armor class. Only the
+  // master and the character's player read it, like the rest of the vitals.
+  int32 armor_class_min = 106;
 }
 
 // ActiveState is a temporary state that is on for a character. The numbers about the
@@ -2042,7 +2048,8 @@ message WatchGameSessionResponse {
     // turn is hidden from them: then master_turn is true.
     string current_combatant_id = 3;
     // True when the one on turn is a combatant the member may not see: the
-    // app shows "Vez do mestre". Always false for the master.
+    // app shows "Vez do mestre". It follows Encounter.master_turn. Always false
+    // for the master.
     bool master_turn = 4;
     // The combat's revision (Encounter.revision) with the turn changed, for the
     // master only: a screen that already holds a newer combat ignores this event

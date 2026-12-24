@@ -17,6 +17,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -625,8 +626,8 @@ func (s *Service) contestFacts(ctx context.Context, q *playdb.Queries, enc playd
 }
 
 // afterAttack is what an attack roll does to the contests' state: the Help aimed at the
-// target is used by the first attack roll against it, the effect that gave the attacker's
-// next attack roll disadvantage is spent (Zombaria Viciosa), and the hiding ends for every
+// target is used by the first attack roll against it, the effects the roll used are spent
+// (spendAttackEffects), and the hiding ends for every
 // creature, hit or miss. It keeps in made what it took, for the attack's undo.
 func (s *Service) afterAttack(ctx context.Context, c *combatTx, attacker, target playdb.Combatant, cs []playdb.Combatant, made *actionEvent) error {
 	used, err := s.consumeHelps(ctx, c, attacker, target, cs)
@@ -634,14 +635,18 @@ func (s *Service) afterAttack(ctx context.Context, c *combatTx, attacker, target
 		return err
 	}
 	made.HelpUsed = append(made.HelpUsed, used...)
-	if err := s.spendAttackEffects(ctx, c, attacker, made); err != nil {
+	spent, err := s.spendAttackEffects(ctx, c, attacker.ID, target.ID)
+	if err != nil {
 		return err
 	}
+	made.EffectsSpent = append(made.EffectsSpent, spent...)
 	if _, err := s.eyesOf(ctx, c); err != nil { // the reactions to this attack read the hide it was made from
 		return err
 	}
-	made.HidBefore, err = s.endHiding(ctx, c, attacker)
-	return err
+	if made.HidBefore, err = s.endHiding(ctx, c, attacker); err != nil {
+		return err
+	}
+	return s.endOnAction(ctx, c, attacker, rules.EndsOnAttack)
 }
 
 // consumeHelps uses the Help aimed at the target for the attacker's attack roll.
@@ -663,7 +668,7 @@ func (s *Service) consumeHelps(ctx context.Context, c *combatTx, attacker, targe
 }
 
 // restoreContestState gives back what an attack or a cast took from the contests' state:
-// the hiding it ended, the Help it used and the effect whose disadvantage it spent (the
+// the hiding it ended, the Help it used and the effects it spent (the
 // master's undo). An effect whose clock has ended it since is gone, and nothing comes back.
 func restoreContestState(ctx context.Context, c *combatTx, ev actionEvent) error {
 	if err := restoreHiding(ctx, c, ev.Actor, ev.HidBefore); err != nil {
@@ -674,10 +679,5 @@ func restoreContestState(ctx context.Context, c *combatTx, ev actionEvent) error
 			return fmt.Errorf("give the help back: %w", err)
 		}
 	}
-	for _, id := range ev.EffectsSpent {
-		if err := c.q.SetLastingEffectSpent(ctx, playdb.SetLastingEffectSpentParams{ID: id, SpentAt: nil}); err != nil {
-			return fmt.Errorf("give the effect back: %w", err)
-		}
-	}
-	return nil
+	return unspend(ctx, c, ev.EffectsSpent)
 }

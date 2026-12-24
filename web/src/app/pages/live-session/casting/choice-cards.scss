@@ -17,6 +17,7 @@
 }
 
 .row {
+  position: relative; // holds the hidden input: without it the input stretches the sheet, and a tap scrolls the title away
   display: flex;
   align-items: center;
   gap: 12px;

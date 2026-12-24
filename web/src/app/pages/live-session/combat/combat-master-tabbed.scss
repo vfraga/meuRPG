@@ -71,21 +71,24 @@
 }
 
 .phone__next {
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  max-width: 60%;
   margin-inline-start: auto;
 }
 
-// A long wait ("Caio rola o dado · passa sozinho em 2 min") breaks in lines: the button stays whole inside the screen.
+// A long wait ("Caio rola o dado · passa sozinho em 2 min") or a long name breaks in lines: the button stays whole inside the screen.
 .phone__bar > .mr-tag {
-  flex-shrink: 1;
+  flex: 0 1 auto;
   min-width: 0;
   height: auto;
   min-height: 26px;
   gap: 4px;
   // Tight, so "Você responde por X" takes one line beside the button, with 6px free at each side.
   padding: 4px 6px;
+  border-radius: 13px;
   line-height: 18px;
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 // On a phone the state is one line and the clock's part the next: the "·" between them is read, not drawn.

@@ -13,6 +13,7 @@ import (
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -57,18 +58,18 @@ func recordReaction(ctx context.Context, c *combatTx, id, kind string) error {
 
 // withinReaction says whether the two are within the 60 feet of the reactions (18 m), and how far they are: no distance in
 // a theatre, or for a combatant with no square, and both are in range.
-func withinReaction(enc playdb.Encounter, reactor, actor playdb.Combatant) (dist int32, ok bool) {
+func withinReaction(cs []playdb.Combatant, enc playdb.Encounter, reactor, actor playdb.Combatant) (dist int32, ok bool) {
 	if isTheatre(enc) {
 		return 0, true
 	}
-	dist, _ = distanceFt(reactor, actor)
+	dist, _ = distanceFt(cs, reactor, actor)
 	return dist, dist <= reaction.RangeFt
 }
 
 // reactorSees says whether a reactor sees the combatant that triggered a window and
 // is within the 60 feet of the reactions (18 m), as combat_sight.go answers it.
 func (s *Service) reactorSees(ctx context.Context, c *combatTx, cs []playdb.Combatant, reactor, actor playdb.Combatant) (dist int32, ok bool, err error) {
-	dist, ok = withinReaction(c.enc, reactor, actor)
+	dist, ok = withinReaction(c.controllerPool(cs, reactor), c.enc, reactor, actor)
 	if !ok {
 		return 0, false, nil
 	}
@@ -239,6 +240,9 @@ func (s *Service) answerCounterspell(ctx context.Context, c *combatTx, w playdb.
 	if err := s.spendReaction(ctx, c, reactor, reaction.CounterspellKind); err != nil {
 		return err
 	}
+	if err := s.endOnAction(ctx, c, reactor, rules.EndsOnCast); err != nil {
+		return err
+	}
 	re.Used, re.Slot, re.Countered = true, &slot, check.countered
 	got.ev.Slot, got.ev.ReactionBefore = &slot, reactor.ReactionUsed
 	if _, err := s.closeWindow(ctx, c, w, windowAnswered, reaction.ReasonNone, windowOutcome{ByMaster: c.master, Used: true, Slot: &slot, Countered: check.countered}, ""); err != nil {
@@ -318,7 +322,7 @@ func (s *Service) counterspellCheck(ctx context.Context, c *combatTx, req *playv
 	out.countered = total >= dc
 	re.Check, re.CheckDC = conv.Int32(total), clamp32(dc, 0, math.MaxInt32)
 	// The Bardic Inspiration die the player added is in the total: the line shows it as part of the modifier.
-	out.roll = countedOf(step.Roll).mark(diceRoll(1, 20, []int32{clamp32(face, 1, 20)}, conv.Int32(total-step.Roll.Value()), re.Check, step.Roll.Physical))
+	out.roll = countedOf(step.Roll).Mark(diceRoll(1, 20, []int32{clamp32(face, 1, 20)}, conv.Int32(total-step.Roll.Value()), re.Check, step.Roll.Physical))
 	out.roll.Rerolled = strokeRerolls(step.Lucky, step.Stroke)
 	re.Stroke = step.Stroke // the use of Stroke of Luck: the master's line says it and the undo gives it back
 	return out, nil
@@ -336,7 +340,7 @@ func (s *Service) counterspellD20(ctx context.Context, c *combatTx, req *playv1.
 	if err != nil {
 		return gateResult{}, err
 	}
-	floor := floorFor(sheet.Traits, rules.RollAppliesCheck, false)
+	floor := floors.For(sheet.Traits, rules.RollAppliesCheck, false)
 	if mayAsk := reactor.Kind == kindPlayer && backedByCharacter(reactor) && playedBy(reactor, m); mayAsk {
 		return s.heldGate(ctx, s.inspirationGate(c), rollSpec{
 			Kind: heldCounterspell, Key: req.GetIdempotencyKey(), Request: req, Roller: attackRoller(m, reactor, c.enc.Round),

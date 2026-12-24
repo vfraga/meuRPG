@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"math"
 	"slices"
-	"time"
 
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
@@ -16,6 +15,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/critdice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -43,14 +43,18 @@ func playerAgainstEnemy(actor, target playdb.Combatant) bool {
 // when it can cast it (the table keeps the prompt for the hits it can stop, so not
 // for a critical hit, which hits whatever the armor class), and, when the table
 // plays "Sempre", the master's check of a player's hit on an enemy that nobody
-// answers otherwise. total and ac are the attack's, for the master's card.
-func (s *Service) hitWindows(ctx context.Context, c *combatTx, attacker, target playdb.Combatant, key string, critical, magic bool, total, ac int32) ([]windowSpec, error) {
-	trigger := windowTrigger{Actor: attacker.ID, Target: target.ID, Key: key, Total: total, AC: ac, Crit: critical, Magic: magic}
-	if d, ok := distanceFt(attacker, target); ok {
+// answers otherwise. total is the attack's and acSum the armor class it met without the floor (0 for a
+// Magic Missile, which meets none), for the master's card.
+func (s *Service) hitWindows(ctx context.Context, c *combatTx, cs []playdb.Combatant, attacker, target playdb.Combatant, key string, critical, magic bool, total, acSum int32) ([]windowSpec, error) {
+	trigger := windowTrigger{Actor: attacker.ID, Target: target.ID, Key: key, Total: total, ACSum: acSum, Crit: critical, Magic: magic, hitTerms: c.hits.terms}
+	if !magic {
+		trigger.AC = clamp32(combat.FinalArmorClass(int(target.EffectAcMin), int(acSum)), 0, math.MaxInt32)
+	}
+	if d, ok := distanceFt(c.controllerPool(cs, target), attacker, target); ok {
 		trigger.Distance = d
 	}
 	if !critical || magic {
-		specs, err := s.targetReactionWindows(ctx, c, attacker, target, trigger, magic)
+		specs, err := s.targetReactionWindows(ctx, c, cs, attacker, target, trigger, magic)
 		if err != nil || len(specs) > 0 {
 			return specs, err
 		}
@@ -64,7 +68,7 @@ func (s *Service) hitWindows(ctx context.Context, c *combatTx, attacker, target 
 // targetReactionWindows is the window of the target's own reaction to a hit that is not a critical one (or is a
 // Magic Missile): its Shield when it can cast it, else, for a weapon attack, its stat block's Parry
 // (combat_reaction_parry.go). Magic Missile has no attack roll, so it is never parried.
-func (s *Service) targetReactionWindows(ctx context.Context, c *combatTx, attacker, target playdb.Combatant, trigger windowTrigger, magic bool) ([]windowSpec, error) {
+func (s *Service) targetReactionWindows(ctx context.Context, c *combatTx, cs []playdb.Combatant, attacker, target playdb.Combatant, trigger windowTrigger, magic bool) ([]windowSpec, error) {
 	k, ok, err := s.kitOf(ctx, c.tx, c.session.CampaignID, target)
 	if err != nil || !ok || !k.canReact() {
 		return nil, err
@@ -75,7 +79,7 @@ func (s *Service) targetReactionWindows(ctx context.Context, c *combatTx, attack
 	if magic {
 		return nil, nil
 	}
-	return s.parryWindows(ctx, c, k, attacker, trigger)
+	return s.parryWindows(ctx, c, cs, k, attacker, trigger)
 }
 
 // openPendingWindows opens the windows of a hit on the pending damage it holds.
@@ -90,10 +94,11 @@ func (s *Service) openPendingWindows(ctx context.Context, c *combatTx, p playdb.
 
 // openHit opens the pending damage of a hit, an attack's or a spell attack's:
 // to be rolled, or, when a reaction window waits on it (Escudo, or the master's
-// check), to wait for the answers first. attackTotal is kept for the new comparison.
-func (s *Service) openHit(ctx context.Context, c *combatTx, attacker, target playdb.Combatant, key string, dmg link.Dice, critical bool, extraDice, savageDice, attackTotal, attackAC int) (playdb.PendingDamage, error) {
+// check), to wait for the answers first. attackTotal and acSum (the armor class without the floor) are kept
+// for the new comparison.
+func (s *Service) openHit(ctx context.Context, c *combatTx, cs []playdb.Combatant, attacker, target playdb.Combatant, key string, dmg link.Dice, critical bool, extraDice, savageDice, attackTotal, acSum int) (playdb.PendingDamage, error) {
 	total := conv.Int32(attackTotal)
-	specs, err := s.hitWindows(ctx, c, attacker, target, key, critical, false, total, clamp32(attackAC, 0, math.MaxInt32))
+	specs, err := s.hitWindows(ctx, c, cs, attacker, target, key, critical, false, total, clamp32(acSum, 0, math.MaxInt32))
 	if err != nil {
 		return playdb.PendingDamage{}, err
 	}
@@ -109,14 +114,17 @@ func (s *Service) openHit(ctx context.Context, c *combatTx, attacker, target pla
 		EncounterID: c.enc.ID, AttackerID: &attacker.ID, TargetID: target.ID, AttackKey: key, Status: status, Critical: critical,
 		DiceCount: clamp32(count, 0, 100), CriticalMax: clamp32(fixed, 0, 10000), CriticalMaxRule: critical && c.rules.CriticalMaxPlusRoll,
 		DiceSides: clamp32(dmg.Sides, 0, 100), DiceBonus: clamp32(dmg.Bonus, -1000, 1000),
-		DamageType: dmg.DamageType, CreatedAt: c.now, AttackTotal: &total, AttackArmorClass: new(clamp32(attackAC, 0, math.MaxInt32)),
-		ExtraDice: clamp32(extraDice, 0, maxExtraDice), SavageDice: clamp32(savageDice, 0, 1),
+		DamageType: dmg.DamageType, CreatedAt: c.now, AttackTotal: &total, AttackArmorClass: new(clamp32(acSum, 0, math.MaxInt32)),
+		ExtraDice: clamp32(extraDice, 0, critdice.MaxExtraDice), SavageDice: clamp32(savageDice, 0, 1),
 	})
 	if err != nil {
 		return playdb.PendingDamage{}, fmt.Errorf("open the pending damage: %w", err)
 	}
 	if err := s.openPendingWindows(ctx, c, p, specs); err != nil {
 		return playdb.PendingDamage{}, err
+	}
+	if len(specs) == 0 { // the hit stands already
+		return p, s.landHitEffect(ctx, c, p, c.hits.terms)
 	}
 	return p, nil
 }
@@ -168,19 +176,23 @@ func (s *Service) legacyShieldPrompt(ctx context.Context, m authz.Membership, d 
 	if v.master {
 		prompt.AttackerId = t.Actor
 	}
-	s.legacyShieldAttacker(ctx, m, d, v, t, prompt)
+	named, err := withActors(ctx, s.queries, d.enc.ID, d.cs, []playdb.ReactionWindow{w})
+	if err != nil {
+		return nil, false, s.dbError(ctx, "list who opened the reaction", err)
+	}
+	s.legacyShieldAttacker(ctx, m, named, v, t, prompt)
 	return prompt, true, nil
 }
 
 // legacyShieldAttacker says who attacked, and with what, only when the viewer sees the attacker
 // (RN-20): the screen says "Capitão Goblin · Cimitarra", and a hidden attacker stays hidden.
-func (s *Service) legacyShieldAttacker(ctx context.Context, m authz.Membership, d *encounterData, v combatViewer, t windowTrigger, prompt *playv1.ReactionPrompt) {
-	j := slices.IndexFunc(d.cs, func(c playdb.Combatant) bool { return c.ID == t.Actor })
-	if j < 0 || !v.sees(d.cs[j]) {
+func (s *Service) legacyShieldAttacker(ctx context.Context, m authz.Membership, cs []playdb.Combatant, v combatViewer, t windowTrigger, prompt *playv1.ReactionPrompt) {
+	j := slices.IndexFunc(cs, func(c playdb.Combatant) bool { return c.ID == t.Actor })
+	if j < 0 || !v.sees(cs[j]) {
 		return
 	}
-	prompt.AttackerLabel = d.cs[j].Label
-	sheet, err := s.sheetOf(ctx, nil, m.CampaignID, d.cs[j])
+	prompt.AttackerLabel = cs[j].Label
+	sheet, err := s.sheetOf(ctx, nil, m.CampaignID, cs[j])
 	if err != nil {
 		return
 	}
@@ -213,7 +225,9 @@ func (s *Service) reactionTarget(ctx context.Context, c *combatTx, v combatViewe
 	if err = v.mayAct(target); err != nil {
 		return w, p, attacker, target, err
 	}
-	attacker, _ = findCombatant(cs, conv.OrZero(p.AttackerID), combatViewer{master: true})
+	if attacker, err = attackerOf(ctx, c, cs, p); err != nil {
+		return w, p, attacker, target, err
+	}
 	open, err := openWindowsOf(ctx, c)
 	if err != nil {
 		return w, p, attacker, target, err
@@ -252,6 +266,9 @@ func (s *Service) useShield(ctx context.Context, c *combatTx, w playdb.ReactionW
 	if err := spendReactionAs(ctx, c, target, string(reaction.Shield)); err != nil {
 		return none, nil, err
 	}
+	if err := s.endOnAction(ctx, c, target, rules.EndsOnCast); err != nil {
+		return none, nil, err
+	}
 	if err := c.q.SetCombatantAcBonus(ctx, playdb.SetCombatantAcBonusParams{ID: target.ID, AcBonus: combat.ShieldACBonus}); err != nil {
 		return none, nil, fmt.Errorf("give the armor class bonus: %w", err)
 	}
@@ -259,12 +276,8 @@ func (s *Service) useShield(ctx context.Context, c *combatTx, w playdb.ReactionW
 	if err != nil {
 		return none, nil, err
 	}
-	next := pendingAwaitingRoll
-	if stopped {
-		next = pendingDiscarded
-	}
-	if _, err := c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: p.ID, Status: next, ResolvedAt: resolvedWhen(next, c)}); err != nil {
-		return none, nil, fmt.Errorf("answer the pending damage: %w", err)
+	if err := s.answerHit(ctx, c, p, windowTriggerOf(w).hitTerms, stopped); err != nil {
+		return none, nil, err
 	}
 	// The bonus holds for every attack on the target until its next turn, so the
 	// other hits already made, still waiting for the reaction or for their damage,
@@ -306,7 +319,8 @@ func (s *Service) shieldSlots(ctx context.Context, c *combatTx, target playdb.Co
 }
 
 // shieldStops says Escudo stops the hit. Escudo replaces the bonus the target had: the hit is
-// compared again with the armor class it was compared with (cover included), plus the Escudo's 5. A
+// compared again with the armor class it was compared with (cover included), plus the Escudo's 5, the
+// floor applied last. A
 // damage opened before the column existed falls back to the sheet's. A Magic Missile has no
 // comparison: Shield takes all its damage away.
 func (s *Service) shieldStops(ctx context.Context, c *combatTx, w playdb.ReactionWindow, p playdb.PendingDamage, target playdb.Combatant) (bool, error) {
@@ -318,7 +332,7 @@ func (s *Service) shieldStops(ctx context.Context, c *combatTx, w playdb.Reactio
 	if p.AttackArmorClass != nil {
 		base = int(*p.AttackArmorClass) - int(target.AcBonus)
 	}
-	return windowTriggerOf(w).Magic || int(conv.OrZero(p.AttackTotal)) < base+combat.ShieldACBonus, nil
+	return windowTriggerOf(w).Magic || int(conv.OrZero(p.AttackTotal)) < combat.FinalArmorClass(int(target.EffectAcMin), base, combat.ShieldACBonus), nil
 }
 
 // passShield lets the hit go on ("Não usar"): the window is answered and, when it was
@@ -434,24 +448,18 @@ func (s *Service) stopOtherHits(ctx context.Context, c *combatTx, answered playd
 			(o.Status != pendingAwaitingReaction && o.Status != pendingAwaitingRoll) {
 			continue
 		}
-		if int(*o.AttackTotal) >= int(*o.AttackArmorClass)-int(target.AcBonus)+combat.ShieldACBonus {
+		if int(*o.AttackTotal) >= combat.FinalArmorClass(int(target.EffectAcMin), int(*o.AttackArmorClass), -int(target.AcBonus), combat.ShieldACBonus) {
 			continue
 		}
 		if _, err := c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: o.ID, Status: pendingDiscarded, ResolvedAt: &c.now}); err != nil {
 			return nil, fmt.Errorf("stop the other hit: %w", err)
 		}
+		if err := s.endHitEffect(ctx, c, o.ID); err != nil {
+			return nil, err
+		}
 		out = append(out, stoppedHit{Pending: o.ID, PrevStatus: o.Status})
 	}
 	return out, nil
-}
-
-// resolvedWhen is when a pending damage was settled by a reaction: now for one
-// that was stopped, not yet for one that goes on.
-func resolvedWhen(status string, c *combatTx) *time.Time {
-	if status == pendingDiscarded {
-		return &c.now
-	}
-	return nil
 }
 
 // DeclineReaction implements playv1connect.CombatServiceHandler.

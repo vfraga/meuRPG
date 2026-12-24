@@ -1,0 +1,62 @@
+@use 'formula' as initiative;
+
+:host {
+  display: contents;
+}
+
+.row__formula {
+  @include initiative.formula;
+}
+
+.row__field {
+  box-sizing: border-box;
+  width: 64px;
+  height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--mr-control-line);
+  border-radius: var(--mr-radius-sm);
+  background: var(--mr-surface);
+  color: var(--mr-ink);
+  font: inherit;
+  text-align: center;
+
+  &[aria-invalid='true'] {
+    border: 2px solid var(--mr-danger-ink);
+    background: var(--mr-danger-surface);
+  }
+}
+
+.row__actions {
+  @include initiative.actions;
+}
+
+.row__cancel {
+  --mat-button-text-label-text-color: var(--mr-accent-text);
+}
+
+.row__error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--mr-danger-ink);
+  font-weight: 700;
+}
+
+// In the order of a running fight: the formula on one line, the two buttons under it.
+:host(.stacked) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mr-space-2);
+  margin-left: -40px;
+
+  .row__formula {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    color: var(--mr-ink);
+  }
+
+  .row__actions {
+    justify-content: flex-end;
+  }
+}

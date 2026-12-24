@@ -598,7 +598,7 @@ describe('the log of spells, reactions, the fallen and conditions', () => {
           spell: {
             slot: { level: 1, pact: false },
             concentrating: false,
-            concentrationEndedKey: '',
+            concentrationEnded: false,
             targets: [
               {
                 targetId: 'g',
@@ -635,7 +635,7 @@ describe('the log of spells, reactions, the fallen and conditions', () => {
       spell: {
         slot: { level: 1, pact: false },
         concentrating: false,
-        concentrationEndedKey: '',
+        concentrationEnded: false,
         targets: [
           {
             targetId: 'c',
@@ -664,7 +664,7 @@ describe('the log of spells, reactions, the fallen and conditions', () => {
       keyNamePt: 'Mãos Flamejantes',
       spell: {
         slot: { level: 1, pact: false },
-        concentrationEndedKey: 'spell:web',
+        concentrationEnded: true,
         targets: [
           {
             targetId: 'g',
@@ -1044,7 +1044,7 @@ describe('the log of spells, reactions, the fallen and conditions', () => {
     const ended = entry({
       kind: CombatLogKind.CONDITIONS_CHANGED,
       targetLabel: 'Toren',
-      concentrationEndedKey: 'spell:bless',
+      concentrationEnded: true,
     } as never);
     expect(logLine(ended)?.text).toBe(' deixou de se concentrar');
     const cleared = entry({
@@ -1313,6 +1313,16 @@ describe("the swaps of gear in the combat: the master's and the owner's line, wi
       1,
     )[0].lines;
     expect(grouped.text).toBe(' guardou Adaga (pelo mestre)');
+  });
+});
+
+describe('a character that came into the running fight', () => {
+  it('reads "<Nome> entrou no combate"', () => {
+    const line = logLine(
+      entry({ kind: CombatLogKind.COMBATANT_JOINED, actorLabel: 'Brisa', targetLabel: '' }),
+    );
+    expect(line?.actor).toBe('Brisa');
+    expect(line?.text).toBe(' entrou no combate');
   });
 });
 
@@ -1799,5 +1809,27 @@ describe('the heal a spell gives its caster', () => {
       )?.text,
     ).toBe(' recupera 4 PV (Toque Vampírico)');
     expect(logLine(entry(heal))?.text).toBe(' usa Toque Vampírico');
+  });
+});
+
+describe('a creature a charm passed over', () => {
+  const charm = (noEffectReason: string) =>
+    entry({
+      kind: CombatLogKind.SPELL_CAST,
+      actorLabel: 'Ilaria',
+      key: 'spell:charm-person',
+      keyNamePt: 'Enfeitiçar Pessoa',
+      spell: { targets: [{ targetLabel: 'Goblin 1', noEffectReason }] },
+    } as never);
+
+  it('says why to whoever got the reason', () => {
+    expect(
+      logLine(charm('O alvo não é um humanoide.'), '', { master: true, players: new Set<string>() })
+        ?.text,
+    ).toBe(' conjura Enfeitiçar Pessoa: no Goblin 1: sem efeito (O alvo não é um humanoide)');
+  });
+
+  it('only names the target to whoever got none', () => {
+    expect(logLine(charm(''))?.text).toBe(' conjura Enfeitiçar Pessoa no Goblin 1');
   });
 });

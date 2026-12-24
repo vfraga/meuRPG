@@ -339,7 +339,7 @@ A correction during a combat with that character raises the encounter's revision
 `NudgePlayer` ("Chamar a atenção") is stream-only: it writes nothing, no `session_events` row and no log line.
 After the master and the open session are checked, and the character is found among the campaign's living player characters with a player, it publishes `calling_you` (an empty message) to that player's streams alone (`live.Audience{UserID}`); not even the master's stream hears it (RN-10).
 A player who is not connected misses it.
-One nudge per character every 10 seconds (`nudgeCooldown`, kept in memory in `nudgeBook`); a second is `resource_exhausted`.
+One nudge per character every 10 seconds (`nudge.Cooldown`, kept in memory in `nudge.Book`, `play/nudge`); a second is `resource_exhausted`.
 
 ## The conversation of the scene
 
@@ -396,7 +396,7 @@ Narrator and NPC lines can be heard; players' lines are text only.
 `GET /session-messages/{id}/audio` serves the voice to the readers of the line: the same session, membership and readers rule as the line (`404` for everything else, no oracle), then:
 
 1. The stored file `campaigns/<campaign>/voice/<line>` is served (`Cache-Control: private, no-cache`, `Vary: Cookie`, the line's id as ETag; ranges work).
-2. If none exists, one voice is made at a time per line (`voiceFlights`; a second request waits for the first and does not pay again). The making is detached from the request that asked, since the others who wait still want it, but it is bounded: it has its own timeout (3 minutes) and it is canceled when the last reader leaves, so a voice nobody waits for does not hold the gate or call the model; the next request starts it again, under a server-wide gate that counts the day's voices (`audio_made_at`, Brasília days) against `TTS_DAILY_LIMIT` (`429`, reason `DAILY_LIMIT_REACHED`).
+2. If none exists, one voice is made at a time per line (`voice.Flights`; a second request waits for the first and does not pay again). The making is detached from the request that asked, since the others who wait still want it, but it is bounded: it has its own timeout (3 minutes) and it is canceled when the last reader leaves, so a voice nobody waits for does not hold the gate or call the model; the next request starts it again, under a server-wide gate that counts the day's voices (`audio_made_at`, Brasília days) against `TTS_DAILY_LIMIT` (`429`, reason `DAILY_LIMIT_REACHED`).
 3. `voice.Generator.Speak` calls Gemini (`GEMINI_TTS_MODEL`) with the narrator's voice or the NPC's (`voice.ForNPC`: a hash of the NPC's id over a short list of voices that speak Portuguese well) and answers a WAV; it is stored like an image and served from then on. The older models answer raw 16-bit PCM (`audio/L16;codec=pcm;rate=…`), which gets a WAV header; the newer ones answer a WAV file (`audio/wav`, or bytes that start with `RIFF`), which is kept byte for byte, never wrapped twice. Either is refused above 10 MiB.
 
 Without a key and a model (and without `TTS_GENERATOR=fake`) the route answers `412` with `failed_precondition`, reason `OFF`, after the readers check, and `ListSessionMessages.voice_enabled` is false.

@@ -19,6 +19,8 @@ export interface ReadyArgs {
   readonly actionKey: string;
   /** SPELL: the spell and the slot level (0 for a cantrip); empty and 0 otherwise. */
   readonly spellKey: string;
+  /** Cegueira/Surdez only: `condition:blinded` or `condition:deafened`. */
+  readonly conditionKey?: string;
   readonly slotLevel: number;
   /** The creature the trigger names, or empty. */
   readonly targetCombatantId: string;

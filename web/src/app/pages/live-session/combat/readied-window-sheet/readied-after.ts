@@ -15,10 +15,8 @@ import {
   type Encounter,
   type HeldRollOffer,
   type PendingDamage,
-  PendingDamageStatus,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import type { AnswerHeldRollResponse } from '../../../../../gen/meurpg/play/v1/resources_pb';
-import { openPendingDamages } from '../../../../core/combat/attack-flow';
 import type { CombatClient } from '../../../../core/combat/combat-client';
 import { attackResult } from '../../../../core/combat/combat-client-wire';
 import { HeldFollow } from '../../../../core/held-rolls/held-follow';
@@ -35,7 +33,7 @@ import { watchGroupSum } from '../attack-sheet/group-sum-follow';
 import { waitingNow } from '../reaction-queue/master-release-reads';
 import type { ReadiedWindowSheetData } from './readied-window-data';
 import type { ReadiedWindowWait } from './readied-window-wait';
-import { ReleaseResult, type ReleaseRolled } from './release-result';
+import { ReleaseResult, type ReleaseRolled, stillToRoll } from './release-result';
 
 export type ReadiedStage = 'ask' | 'roll' | 'held' | 'question' | 'result';
 
@@ -176,7 +174,12 @@ export class ReadiedAfter {
         this.h.stage.set('held');
       }
       this.useHeld.set(true);
-    } else if (sent.use && (res.attackRoll || (res.cast && sent.rolls))) {
+    } else if (
+      sent.use &&
+      (res.attackRoll ||
+        (res.cast && (sent.rolls || stillToRoll(res.cast.pendingDamages).length > 0)))
+    ) {
+      // Darts and a saving throw roll nothing to answer, yet leave a damage: it is asked here too.
       this.show(res);
     } else {
       this.h.sheet.close();
@@ -279,10 +282,6 @@ export class ReadiedAfter {
       return;
     }
     const asked = this.h.stage() === 'question';
-    if (this.sent && !this.sent.rolls && !asked) {
-      this.h.sheet.close();
-      return;
-    }
     this.recovering = true;
     const made = await this.damagesMade(this.sent?.owed ?? []);
     this.recovering = false;
@@ -295,7 +294,9 @@ export class ReadiedAfter {
       }
       return;
     }
-    const one = this.h.rays() || made.length > 1 ? undefined : made[0];
+    // Without dice of its own (darts, a saving throw) there is no attack to head the damage with: it is listed, as the rays are.
+    const listed = this.h.rays() || made.length > 1 || this.sent?.rolls === false;
+    const one = listed ? undefined : made[0];
     this.show(
       { attackRoll: undefined, pendingDamage: one, cast: undefined, castResume: one ? [] : made },
       this.namedBy(made),
@@ -317,9 +318,8 @@ export class ReadiedAfter {
         data.encounterId,
         data.window.reactorId,
       );
-      return openPendingDamages(res.pendingDamages).filter(
+      return stillToRoll(res.pendingDamages).filter(
         (p) =>
-          p.status !== PendingDamageStatus.ROLLED &&
           p.attackerId === data.window.reactorId &&
           p.attackKey === data.readied?.actionKey &&
           !owed.includes(p.id),

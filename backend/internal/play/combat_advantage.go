@@ -3,6 +3,7 @@ package play
 import (
 	"context"
 	"fmt"
+	"maps"
 	"slices"
 
 	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
@@ -16,8 +17,11 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
+	"github.com/PuraFome/meuRPG/backend/internal/play/mirror"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
+	"github.com/PuraFome/meuRPG/backend/internal/play/sight"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -58,6 +62,7 @@ func creatureFacts(c playdb.Combatant, states map[string][]playdb.CombatantState
 	attackDisadvantage, spares := effectAttackDisadvantage(states, c.ID)
 	return combat.Creature{
 		ID:              c.ID,
+		Squeezed:        squeezes(c),
 		Conditions:      c.Conditions,
 		Dodging:         hasState(states, c.ID, stateDodging),
 		Reckless:        hasState(states, c.ID, stateReckless),
@@ -72,10 +77,14 @@ func creatureFacts(c playdb.Combatant, states map[string][]playdb.CombatantState
 		// throws an effect gives and the disadvantage one gives the creature's attack rolls.
 		Exhaustion: int(c.ExhaustionLevel), Outlined: hasEffect(states, c.ID, "spell:faerie-fire"), SaveAdvantage: effectSaveAdvantage(states, c.ID), CheckAdvantage: effectCheckAdvantage(states, c.ID),
 		AttackDisadvantage: attackDisadvantage, AttackDisadvantageSpares: spares, AttackAdvantage: effectAttackAdvantage(states, c.ID),
-		SaveDisadvantage:  abilitiesOfKind(states, c.ID, rules.ModifierSaveDisadvantage),
-		CheckDisadvantage: abilitiesOfKind(states, c.ID, rules.ModifierCheckDisadvantage),
-		ArmorUntrained:    traits.ArmorUntrained,
-		TaggedSaves:       taggedSavesOf(traits.TaggedSaves),
+		AttackedDisadvantage: effectAttackedDisadvantage(states, c.ID),
+		AttackedAdvantage:    effectAttackedAdvantage(states, c.ID),
+		Type:                 traits.CreatureType,
+		Wards:                effectWards(states, c.ID),
+		SaveDisadvantage:     abilitiesOfKind(states, c.ID, rules.ModifierSaveDisadvantage),
+		CheckDisadvantage:    abilitiesOfKind(states, c.ID, rules.ModifierCheckDisadvantage),
+		ArmorUntrained:       traits.ArmorUntrained,
+		TaggedSaves:          advantage.TaggedSaves(traits.TaggedSaves),
 	}
 }
 
@@ -91,15 +100,6 @@ func (s *Service) saveCreature(ctx context.Context, tx pgx.Tx, campaignID string
 		return combat.Creature{}, false, err
 	}
 	return advantage.Down(sun.facts(creatureFacts(c, states, traits), c), down), down, nil
-}
-
-// taggedSavesOf are the racial advantages on saves against a kind of source the sheet has.
-func taggedSavesOf(saves []link.TaggedSave) []combat.TaggedSave {
-	out := make([]combat.TaggedSave, 0, len(saves))
-	for _, t := range saves {
-		out = append(out, combat.TaggedSave{Source: t.Source, Against: t.Against, Abilities: t.Abilities, Disadvantage: t.Disadvantage})
-	}
-	return out
 }
 
 // incapacitatedKeys are the conditions that make a creature unable to act or to
@@ -185,6 +185,8 @@ type modeFacts struct {
 	surprised []string
 	// down are the player's characters at 0 hit points: unconscious for an attack against them.
 	down []string
+	// seen is what the attacker and the target of one attack perceive of each other (perceiving).
+	seen sight.Pair
 	// sun is the combat's sunlight, off by default (Sunlight Sensitivity and Weakness).
 	sun sunlight
 }
@@ -201,6 +203,18 @@ type modeResult struct {
 	CriticalOnHit bool
 	// Hide says which of Sources the viewer reads as "Outra fonte" (RN-10); nil when they read them all.
 	Hide func(combat.Source) bool
+	// read and notes write Shown: the circumstances, then the bonus lines.
+	read  advantage.Reading
+	notes []*playv1.AdvantageSource
+}
+
+// add is the mode with one more circumstance, which the viewer knows: the list is written again.
+func (m modeResult) add(src combat.Source) modeResult {
+	m.Sources = append(slices.Clone(m.Sources), src)
+	m.Mode = combat.Resolve(m.Sources)
+	m.read = m.read.With(src)
+	m.Shown = append(m.read.List(), m.notes...)
+	return m
 }
 
 // attackMode works out the mode of an attack roll. v is the viewer who reads the
@@ -209,7 +223,12 @@ func (f modeFacts) attackMode(attacker, target playdb.Combatant, attackerTraits 
 	truth := f.scene(attacker, target, attackerTraits, shape, ownTurn, nil)
 	out := modeResult{Mode: combat.Resolve(combat.AttackMode(truth).Sources), Sources: combat.AttackMode(truth).Sources, CriticalOnHit: combat.AttackMode(truth).CriticalOnHit}
 	seen := f.scene(attacker, target, attackerTraits, shape, ownTurn, &v)
-	shown := combat.AttackMode(seen)
+	known := combat.AttackMode(seen).Sources
+	// As the viewer would expect it, with nobody's senses and no creature's type known.
+	f.seen = sight.Pair{}
+	untyped := attackerTraits
+	untyped.CreatureType = ""
+	expected := combat.AttackMode(f.scene(attacker, target, untyped, shape, ownTurn, &v)).Sources
 	// The viewer reads their own side's facts and the public ones; the critical hit
 	// of a paralyzed or unconscious target is a condition they see on a target they
 	// picked.
@@ -221,10 +240,9 @@ func (f modeFacts) attackMode(attacker, target playdb.Combatant, attackerTraits 
 	// What an effect the master hides gives is "Outra fonte" to a player (RN-10).
 	hide := v.hidesSource(f.states, attacker, target)
 	out.Hide = hide
-	for _, src := range shown.Sources {
-		out.Shown = append(out.Shown, advantage.SourceProto(src, ctx, hide))
-	}
-	out.Shown = append(out.Shown, bonusSources(rollBonusesOf(f.states, attacker.ID, rules.RollAppliesAttack), names, v.master, true)...)
+	out.read = advantage.Reading{Expected: expected, Known: known, Master: v.readsSenses(), Ctx: ctx, Hide: hide}
+	out.notes = rollbonus.Sources(rollBonusesOf(f.states, attacker.ID, rules.RollAppliesAttack, ""), names, v.master, true)
+	out.Shown = append(out.read.List(), out.notes...)
 	return out
 }
 
@@ -232,7 +250,11 @@ func (f modeFacts) attackMode(attacker, target playdb.Combatant, attackerTraits 
 // facts that rest on other creatures (an enemy near the attacker, an ally near the
 // target); nil is the whole truth.
 func (f modeFacts) scene(attacker, target playdb.Combatant, traits link.Traits, shape attackShape, ownTurn bool, view *combatViewer) combat.AttackScene {
-	dist, known := distanceFt(attacker, target)
+	pool := f.cs
+	if view != nil {
+		pool = coverPool(f.cs, *view)
+	}
+	dist, known := distanceFt(pool, attacker, target)
 	known = known && !f.theatre
 	ranged := shape.rangedAt(dist, known)
 	reach, long := shape.RangeFt, shape.LongRangeFt
@@ -241,12 +263,14 @@ func (f modeFacts) scene(attacker, target playdb.Combatant, traits link.Traits, 
 	}
 	s := combat.AttackScene{
 		Attacker: f.sun.facts(creatureFacts(attacker, f.states, traits), attacker), Target: f.sun.facts(creatureFacts(target, f.states, link.Traits{}), target),
-		Ranged: ranged, StrengthMelee: shape.Weapon && shape.Melee && !ranged && shape.UsesStrength, OwnTurn: ownTurn,
+		AttackerNeedsNoSight: f.seen.AttackerNeedsNoSight,
+		Ranged:               ranged, StrengthMelee: shape.Weapon && shape.Melee && !ranged && shape.UsesStrength, OwnTurn: ownTurn,
 		DistanceKnown: known, DistanceFt: int(dist), ReachFt: reach, LongRangeFt: long,
 		// A table feat's ranged_attack effect: the weapon keeps its aim at long range.
 		NoLongRangeDisadvantage:   shape.Weapon && traits.RangedWeaponNoLongRangeDisadvantage,
 		StrengthOrDexterityWeapon: shape.Weapon && shape.physical(),
 	}
+	s.Attacker.Perceived, s.Target.Perceived = f.seen.AttackerPerceived, f.seen.TargetPerceived
 	s.Target = advantage.Down(s.Target, slices.Contains(f.down, target.ID))
 	s.Helped = f.helperOf(attacker, target) != nil
 	s.AttackerUnseen = f.unseen(target, attacker)
@@ -286,7 +310,7 @@ func (f modeFacts) unseen(observer, subject playdb.Combatant) bool {
 		return false
 	}
 	if f.sight != nil && observer.UserID != nil && observer.Kind == kindPlayer {
-		return !f.sight.seesNPC(*observer.UserID, subject)
+		return !f.sight.seesNPC(*observer.UserID, f.cs, subject)
 	}
 	return false
 }
@@ -308,12 +332,16 @@ func (f modeFacts) helperOf(attacker, target playdb.Combatant) *playdb.Combatant
 // allyOf is an ally of the attacker, not incapacitated, within 5 ft of the target
 // (Pack Tactics). With a view, only an ally the viewer sees counts.
 func (f modeFacts) allyOf(attacker, target playdb.Combatant, view *combatViewer) *playdb.Combatant {
+	pool := f.cs
+	if view != nil {
+		pool = coverPool(f.cs, *view)
+	}
 	for i := range f.cs {
 		c := f.cs[i]
 		if c.ID == attacker.ID || c.ID == target.ID || c.Side != attacker.Side || !fighting(c) || (view != nil && !view.sees(c)) {
 			continue
 		}
-		if d, ok := distanceFt(c, target); ok && d <= meleeReachFt {
+		if d, ok := distanceFt(pool, c, target); ok && d <= meleeReachFt {
 			return &f.cs[i]
 		}
 	}
@@ -335,11 +363,15 @@ func (f modeFacts) hostileNear(attacker playdb.Combatant, view *combatViewer) bo
 	if slices.Contains(attacker.Conditions, "condition:invisible") && !hasEffect(f.states, attacker.ID, "spell:faerie-fire") {
 		return false
 	}
+	pool := f.cs
+	if view != nil {
+		pool = coverPool(f.cs, *view)
+	}
 	for _, c := range f.cs {
 		if c.ID == attacker.ID || c.Side == attacker.Side || !fighting(c) || slices.Contains(c.Conditions, "condition:blinded") || (view != nil && !view.sees(c)) {
 			continue
 		}
-		if d, ok := distanceFt(c, attacker); ok && d <= meleeReachFt {
+		if d, ok := distanceFt(pool, c, attacker); ok && d <= meleeReachFt {
 			return true
 		}
 	}
@@ -454,7 +486,7 @@ func d20Proto(ev actionEvent) *playv1.DiceRoll {
 	roll := diceRoll(clamp32(len(ev.d20Faces()), 1, 2), 20, ev.d20Faces(), ev.Modifier, ev.Total, ev.Physical)
 	roll.CountedIndex = ev.Counted
 	roll.Rerolled = strokeRerolls(ev.Lucky, ev.Stroke)
-	return ev.mark(roll)
+	return ev.Mark(roll)
 }
 
 // turnModes is what GetTurnOptions needs to write the mode of each attack against
@@ -466,6 +498,8 @@ type turnModes struct {
 	viewer  combatViewer
 	names   func(string) string
 	ownTurn bool
+	// pairs are what the combatant and each listed target perceive of each other.
+	pairs *sight.Book[playdb.Combatant, sight.Pair]
 }
 
 // turnModes reads the combat for the modes of a combatant's attacks.
@@ -490,12 +524,13 @@ func (s *Service) turnModes(ctx context.Context, campaignID string, d *encounter
 	if err != nil {
 		return turnModes{}, err
 	}
-	sun, err := s.sunlightOf(ctx, s.queries, d.enc)
+	sun, err := s.sunlightOf(ctx, s.queries, d.enc, d.cs)
 	if err != nil {
 		return turnModes{}, err
 	}
+	see := eyes{hiding: hiding, states: statesOf(d.states), zones: d.zones, theatre: isTheatre(d.enc), fog: sight, all: d.cs}
 	return turnModes{
-		who: who, sheet: sheet, viewer: v, names: s.namesFor(ctx, campaignID), ownTurn: actsNow(d.enc, who),
+		pairs: s.pairsOf(ctx, campaignID, see, who, sheet.Senses), who: who, sheet: sheet, viewer: v, names: s.namesFor(ctx, campaignID), ownTurn: actsNow(d.enc, who),
 		facts: modeFacts{cs: d.cs, states: states, theatre: isTheatre(d.enc), sight: sight, hiding: hiding, helps: helps, enc: d.enc, surprised: surprised, down: down, sun: sun},
 	}, nil
 }
@@ -543,8 +578,10 @@ func (t turnModes) annotateShape(shape *attackShape, targets []*playv1.TargetInR
 		if j < 0 {
 			continue
 		}
+		t.facts.seen = t.pairs.Of(tg.GetCombatantId(), t.facts.cs[j])
 		r := t.facts.attackMode(t.who, t.facts.cs[j], t.sheet.Traits, *shape, t.ownTurn, t.viewer, t.names)
 		tg.RollMode, tg.Sources, tg.CriticalOnHit = advantage.ModeToProto[r.Mode], r.Shown, r.CriticalOnHit
+		t.annotateDuplicates(tg, t.facts.cs[j])
 	}
 }
 
@@ -558,8 +595,11 @@ type spellModes struct {
 	ask    modeAsk
 	names  func(string) string
 	traits link.Traits
-	// attack and save are the circumstances by target, as the caller may read them.
-	attack, save map[string][]*playv1.AdvantageSource
+	// senses are the caster's, for who perceives whom in a spell attack.
+	senses link.Senses
+	// attack (one for each attack roll at the target, in order) and save are the circumstances by target, as the caller may read them.
+	attack map[string][][]*playv1.AdvantageSource
+	save   map[string][]*playv1.AdvantageSource
 	// pre is the d20 of a spell attack settled before the cast spent anything, when the caster's
 	// player held a Bardic Inspiration die (inspiration_held.go); nil otherwise.
 	pre *spellAttackPre
@@ -589,9 +629,9 @@ func (s *Service) spellModes(ctx context.Context, c *combatTx, m authz.Membershi
 		reader = c.viewer(who, cs)
 	}
 	return &spellModes{
-		in: in, v: v, reader: reader, names: names, traits: sheet.Traits, ask: modeAsk{want: req.GetRollMode(), reason: req.GetModeReason()},
+		in: in, v: v, reader: reader, names: names, traits: sheet.Traits, senses: sheet.Senses, ask: modeAsk{want: req.GetRollMode(), reason: req.GetModeReason()},
 		spend: req.GetSpendFavor(), key: key,
-		attack: map[string][]*playv1.AdvantageSource{}, save: map[string][]*playv1.AdvantageSource{},
+		attack: map[string][][]*playv1.AdvantageSource{}, save: map[string][]*playv1.AdvantageSource{},
 	}, nil
 }
 
@@ -601,9 +641,10 @@ func (m *spellModes) attach(cast *playv1.SpellCast) {
 	if m == nil || cast == nil {
 		return
 	}
+	rays := maps.Clone(m.attack) // each ray takes the sources of its own roll, in the order they were made
 	for _, t := range cast.GetTargets() {
-		if sources := m.attack[t.GetCombatantId()]; len(sources) > 0 && t.GetAttackRoll() != nil {
-			t.AttackSources = sources
+		if of := rays[t.GetCombatantId()]; len(of) > 0 && t.GetAttackRoll() != nil {
+			t.AttackSources, rays[t.GetCombatantId()] = of[0], of[1:]
 		}
 		if sources := m.save[t.GetCombatantId()]; len(sources) > 0 && t.GetSave().GetRoll() != nil {
 			t.Save.Sources = sources
@@ -613,3 +654,12 @@ func (m *spellModes) attach(cast *playv1.SpellCast) {
 
 // The d20 and the pair of them a roll with advantage or disadvantage takes.
 const pairDice = 2
+
+// annotateDuplicates says, on a target of an attack, how many duplicates its Mirror Image has and from which d20 the attack
+// goes to one, to a viewer who reads the effect and an attacker they can fool.
+func (t turnModes) annotateDuplicates(tg *playv1.TargetInReach, target playdb.Combatant) {
+	row, left := duplicatesRow(effectsOn(t.facts.states, target.ID))
+	if left > 0 && t.viewer.readsEffect(row, target) && !sparedDuplicates(t.who, t.pairs.Of(target.ID, target)) {
+		tg.Duplicates, tg.DuplicateFrom = conv.Int32(left), conv.Int32(mirror.Needed(left))
+	}
+}

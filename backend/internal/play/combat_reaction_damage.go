@@ -130,7 +130,7 @@ func isAttackHit(p playdb.PendingDamage) bool {
 
 // damageWindows lists the windows a rolled damage opens before it lands.
 func (s *Service) damageWindows(ctx context.Context, c *combatTx, cs []playdb.Combatant, p playdb.PendingDamage, attacker, target playdb.Combatant, total int32) ([]windowSpec, error) {
-	if p.Healing {
+	if p.Healing || attacker.Dismissed { // a window goes with the creature that opened it (actorGone)
 		return nil, nil
 	}
 	base := windowTrigger{Actor: attacker.ID, Target: target.ID, Key: p.AttackKey, Damage: total, Pending: p.ID}

@@ -1,7 +1,9 @@
+import type { OpenFightVm } from './session-end-warning';
+
 /**
  * The view-model and port `GameSessionCard` needs. Phase 2 maps
  * `play.v1.PlayService`'s `GameSession` messages onto `GameSessionVm` —
- * nothing below imports from `../../../../gen/...`.
+ * nothing below imports from `../../../../gen/...` but through `session-end-warning`.
  */
 export interface GameSessionVm {
   /** `GameSession.id` — `EndGameSession` needs it (integrator amendment,
@@ -50,6 +52,8 @@ export abstract class GameSessionSource {
     idempotencyKey: string,
   ): Promise<StartGameSessionResultVm>;
   abstract endGameSession(campaignId: string, gameSessionId: string): Promise<GameSessionVm>;
+  /** The fight that ending the open session would take with it (`GetEncounter`). Rejects when it could not be read. */
+  abstract openFight(campaignId: string): Promise<OpenFightVm>;
   /** The characters that starting a session would lock with skills or spells still to choose
    * (`ListCharacters`' `open_choices`, which only the master gets). */
   abstract listOpenChoices(campaignId: string): Promise<readonly OpenChoicesVm[]>;

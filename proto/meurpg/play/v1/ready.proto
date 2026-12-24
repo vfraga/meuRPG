@@ -97,6 +97,9 @@ message ReadyActionRequest {
   // SPELL: the spell and the level of the slot to cast it with (0 for a cantrip).
   string spell_key = 9;
   int32 slot_level = 10;
+  // SPELL, Blindness/Deafness only: the condition picked for the held cast ("condition:blinded" or "condition:deafened"),
+  // required for that spell and refused for any other as CastSpellRequest.condition_key is. The release casts with it.
+  string condition_key = 12;
 }
 
 message ReadyActionResponse {

@@ -141,7 +141,7 @@ describe('range and outline', () => {
   });
 
   it('lists the squares beyond the range', () => {
-    const out = beyondRange({ col: 0, row: 0 }, 5, 3, 3);
+    const out = beyondRange([{ col: 0, row: 0 }], 5, 3, 3);
     expect(sorted(out)).toBe(
       list([
         [2, 0],

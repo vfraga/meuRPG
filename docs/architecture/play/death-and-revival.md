@@ -54,6 +54,11 @@ stateDiagram-v2
   For the players the word stays "Caído", with the counts (public, unless the table hides them from everyone but the owner and the master: see [Table rules in combat](table-rules.md#hidden-death-saves)).
   The app never says someone died before the master confirms.
   `ConfirmDeath` cannot be undone: the character is already dead in `characters`.
+- **Marked dead from its page.** The combat it is in settles: its combatant keeps its place for the master to confirm the death, owes no save and holds nothing.
+  Its concentration ends as at 0 HP, with the log's line of the concentration that ended, and the effects on it and those its concentration held end as `ConfirmDeath` ends them, each casting with its line.
+  Its open concentration, effect and mount saving throws close (`reaction.Facts.Dead`), and a question held on one ends.
+  A living character's saving throws stay.
+  A save of the sheet, a level-up or completed choices that raise the maximum hit points, a character at 0 included, settle the combat too.
 - **Kept counts.** The counts stay on the combatant's row, and the ended combat keeps them for the summary ("Caída: 1 sucesso, 1 falha").
   A player's character keeps them with its vitals too (`character_vitals.death_successes`, `death_failures`) while it is at 0 HP, so they last from one fight to the next.
   `writeDeathSaves` writes both when a save, a blow or a stabilising changes them at 0 HP, and `followKeptCounts` copies the kept ones to the combatant when the HP reach or leave 0.
@@ -99,7 +104,7 @@ The cast event is a `spell_cast` with `fx_kind = revive`, `material` and the hit
 ### Revivify out of combat
 
 The app does not record when a creature died outside a combat (the game clock only runs down effects), so `RequestRevivify` (the same checks minus the range and the window) writes a `revivify_requests` row in `pending` and spends nothing; the master and the caster's player get `revivify_changed`.
-`ConfirmRevivifyTime` (master only; any other caller gets `not_found` for every `pending_id`) answers in one transaction: `within_minute` spends the slot (`spendSlot`), calls `ReviveDead`, appends `character_revived` to the session and marks the request `confirmed`; otherwise it marks it `denied` and spends nothing.
+`ConfirmRevivifyTime` (master only; any other caller gets `not_found` for every `pending_id`) answers in one transaction: `within_minute` spends the slot (`spendSlot`), ends what a cast ends on the caster (see [Lasting effects](lasting-effects.md#the-spells-that-change-a-roll-or-a-number)), calls `ReviveDead`, appends `character_revived` to the session and marks the request `confirmed`; otherwise it marks it `denied` and spends nothing.
 RN-03 failing rolls the whole answer back and the request keeps waiting.
 The master's switch `SetRevivifyBlocked` writes `combatants.revivify_blocked` and `characters.revivify_blocked`; a blocked character is `not_found` to a player's request.
 `ListRevivifyRequests` lists them.

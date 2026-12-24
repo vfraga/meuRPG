@@ -10,6 +10,7 @@ import (
 	mapsv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/maps/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
 // What a rider's save owes the rules of the table and of the viewer (RN-10, RN-20, RN-24), and the paths that open it that the first
@@ -145,8 +146,9 @@ func TestMountedCombat_AMountTheFogHidesIsNotNamed(t *testing.T) {
 func TestMountedCombat_NoRoomNextToTheMountIsTheMastersNote(t *testing.T) {
 	t.Parallel()
 	c := riddenCave(t)
+	c.terrain.addWalls(grid.Square{Col: 9, Row: 9}) // the last square of the ring: six creatures fill the rest
 	blockers := []string{"Goblin 2", "Goblin 3", "Capitão Goblin", "Escudeiro", "Pensantus", "Brisa"}
-	for i, sq := range [][2]int32{{6, 6}, {8, 6}, {6, 7}, {6, 8}, {7, 8}, {8, 8}} {
+	for i, sq := range [][2]int32{{6, 6}, {6, 7}, {6, 8}, {6, 9}, {9, 8}, {8, 9}} {
 		c.execSQL(t, `UPDATE combatants SET grid_col = $1, grid_row = $2 WHERE id = $3`, sq[0], sq[1], c.id(t, blockers[i]))
 	}
 	c.execSQL(t, `UPDATE combatants SET hidden = true WHERE id = $1`, c.id(t, "Goblin 2"))

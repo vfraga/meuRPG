@@ -154,3 +154,25 @@ describe('PartyPanel: the "No escuro" badge (B3)', () => {
     expect(render(undefined).querySelector('.js-dark')).toBeNull();
   });
 });
+
+describe('PartyPanel: a floor on the armor class (Pele de Árvore)', () => {
+  function tag(over: Parameters<typeof pensantusVitals>[0]) {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({}).overrideComponent(PartyPanel, {
+      remove: { imports: [SessionXp] },
+      add: { imports: [SessionXpStub] },
+    });
+    const fixture = TestBed.createComponent(PartyPanel);
+    fixture.componentRef.setInput('campaignId', 'camp');
+    fixture.componentRef.setInput('party', [pensantusVitals(over)]);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    return el.querySelector('.js-armor-base')?.textContent?.trim();
+  }
+
+  it('says the floor, or the base an effect gives when that is higher', () => {
+    expect(tag({ armorClassMin: 16 })).toBe('CA mínima 16 (efeito)');
+    expect(tag({ armorClassMin: 16, armorClassBase: 15 })).toBe('CA mínima 16 (efeito)');
+    expect(tag({ armorClassMin: 16, armorClassBase: 17 })).toBe('CA 17 (efeito)');
+  });
+});

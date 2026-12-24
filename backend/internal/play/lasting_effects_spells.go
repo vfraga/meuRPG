@@ -1,10 +1,12 @@
 package play
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 
 	"connectrpc.com/connect"
 
@@ -36,8 +38,11 @@ const (
 const (
 	whyNotHumanoid = "alvo não é humanoide"
 	whyImmune      = "o alvo é imune à condição"
+	whyWarded      = "o alvo está protegido contra este tipo de criatura"
 	whyTooSimple   = "a Inteligência do alvo é 4 ou menos"
 	whyWearsArmor  = "o alvo veste armadura"
+	whyNotBeast    = "alvo não é uma fera"
+	whyTooClever   = "a Inteligência do alvo é %d ou mais"
 )
 
 // applyLastingSpell puts the effect of a spell on the targets it took hold of. targs and
@@ -51,6 +56,11 @@ func (s *Service) applyLastingSpell(
 	}
 	def, ok := content.CombatSpellEffect(sp.Key)
 	if !ok || len(targs) == 0 || len(made.Hits) != len(targs) {
+		return nil
+	}
+	def = content.PickedEffect(def, sp.PickedCondition)
+	if _, onHit := hitEffectOf(content, sp.Key); onHit && len(sp.Damages) > 0 { // the hits put it where they stand (attack_hit_effect.go)
+		reportHitEffects(c, sp.Key, made)
 		return nil
 	}
 	if _, hits := effectmods.HitModifier(def.Modifiers); hits { // the damage it adds to the caster's weapon hits (lasting_effects_hit.go)
@@ -72,7 +82,7 @@ func (s *Service) putLastingOnTargets(
 	if err != nil || len(taken) == 0 {
 		return nil, err
 	}
-	def = effectmods.DefAtSlot(def, slotLevel-sp.Level)
+	def = effectmods.DefAtCast(def, sp, slotLevel)
 	dur := spellEffectDuration(content, def, sp.Key, caster)
 	if taken = c.stillRunning(cs, dur, &caster, taken, made); len(taken) == 0 {
 		return nil, nil
@@ -99,7 +109,7 @@ func (s *Service) putLastingOnTargets(
 	var rows []playdb.CombatantState
 	for i, g := range groups {
 		made1, err := s.addEffects(ctx, c, cs, effectSpec{
-			key: sp.Key, sourceKind: "spell", def: def, caster: &caster, group: made.CastID, targets: g, dur: dur,
+			key: sp.Key, sourceKind: "spell", def: def, caster: &caster, group: groupOf(def, made.CastID), targets: g, dur: dur,
 			concentration: def.Concentration, dc: dc, modifiers: mods[i],
 		})
 		if err != nil {
@@ -247,6 +257,9 @@ func (s *Service) spellHolds(ctx context.Context, c *combatTx, content *rules.Co
 		return nil, err
 	}
 	taken := s.markSpellHits(content, def, states, kinds, sheets, targs, made)
+	if taken, err = s.dropWarded(ctx, c, def, caster, targs, taken, made); err != nil {
+		return nil, err
+	}
 	return s.dropWithoutHold(ctx, c, def, ability, caster, targs, taken, made)
 }
 
@@ -256,18 +269,11 @@ func (s *Service) markSpellHits(content *rules.Content, def *rules.EffectDef, st
 	var taken []playdb.Combatant
 	for i, t := range targs {
 		hit := &made.Hits[i]
-		key := conv.OrZero(t.MonsterKey)
-		if key == "" {
-			key = kinds[t.CharacterID]
+		if def.Applies == rules.EffectAppliesPool && hit.Fx != fxAffected {
+			continue // the pool did not reach it, or passed it over
 		}
-		if why := s.noEffectWhy(content, def, key, sheets[t.ID].Intelligence); why != "" {
+		if why := s.whyNoHold(content, def, states, kinds, sheets, t); why != "" {
 			hit.Lasting, hit.NoEffectWhy = lastingNoEffect, why
-			continue
-		}
-		if slices.ContainsFunc(def.Conditions, func(k string) bool {
-			return combat.ImmuneTo(effectModsOf(states, t.ID), k) || sheetImmuneTo(sheets[t.ID], k)
-		}) {
-			hit.Lasting, hit.NoEffectWhy = lastingNoEffect, whyImmune
 			continue
 		}
 		// The spell asks a saving throw and holds the ones that failed it.
@@ -282,6 +288,41 @@ func (s *Service) markSpellHits(content *rules.Content, def *rules.EffectDef, st
 		taken = append(taken, t)
 	}
 	return taken
+}
+
+// whyNoHold says why the effect takes no hold of the target by what it is: its stat block (noEffectWhy) or an
+// immunity of its sheet or of an effect it holds. "" when it may.
+func (s *Service) whyNoHold(content *rules.Content, def *rules.EffectDef, states map[string][]playdb.CombatantState, kinds map[string]string, sheets map[string]link.Traits, t playdb.Combatant) string {
+	key := conv.OrZero(t.MonsterKey)
+	if key == "" {
+		key = kinds[t.CharacterID]
+	}
+	if why := beyondLimit(content, def, key, sheets[t.ID]); why != "" {
+		return why
+	}
+	if why := s.noEffectWhy(content, def, key, sheets[t.ID].Intelligence); why != "" {
+		return why
+	}
+	if i := slices.IndexFunc(def.Conditions, func(k string) bool {
+		return combat.ImmuneTo(effectModsOf(states, t.ID), k) || sheetImmuneTo(sheets[t.ID], k)
+	}); i >= 0 {
+		return whyImmuneTo(def.Conditions[i])
+	}
+	return ""
+}
+
+// beyondLimit says why the target is outside the effect's own limits (Animal Friendship: a beast of Intelligence 3 or
+// less), "" when it is not. A character with no stat block and no creature type is not a beast.
+func beyondLimit(content *rules.Content, def *rules.EffectDef, monsterKey string, traits link.Traits) string {
+	creature, _ := content.CreatureByKey(monsterKey)
+	kind := cmp.Or(creature.Type, traits.CreatureType)
+	switch {
+	case def.TargetType == rules.TargetTypeBeast && !strings.EqualFold(kind, rules.TargetTypeBeast):
+		return whyNotBeast
+	case def.MaxIntelligence > 0 && steed.Intelligence(traits.Intelligence, creature.Abilities) > def.MaxIntelligence:
+		return fmt.Sprintf(whyTooClever, def.MaxIntelligence+1)
+	}
+	return ""
 }
 
 // dropWithoutHold takes out of the targets an effect that sets a base armor class cannot take hold
@@ -310,15 +351,38 @@ func (s *Service) dropWithoutHold(ctx context.Context, c *combatTx, def *rules.E
 	return kept, nil
 }
 
+// dropWarded takes out of the targets those whose ward keeps off a condition of the spell that the caster gives, and
+// marks their hits "no effect".
+func (s *Service) dropWarded(ctx context.Context, c *combatTx, def *rules.EffectDef, caster playdb.Combatant, targs, taken []playdb.Combatant, made *actionEvent) ([]playdb.Combatant, error) {
+	var kept []playdb.Combatant
+	for _, t := range taken {
+		warded, err := s.wardKeeps(ctx, c, caster, t, def.Conditions...)
+		if err != nil {
+			return nil, err
+		}
+		if !warded {
+			kept = append(kept, t)
+			continue
+		}
+		i := slices.IndexFunc(targs, func(o playdb.Combatant) bool { return o.ID == t.ID })
+		made.Hits[i].Lasting, made.Hits[i].NoEffectWhy = lastingNoEffect, whyWarded
+	}
+	return kept, nil
+}
+
 // spellEffectDuration is how long the effect of a spell lasts.
 func spellEffectDuration(content *rules.Content, def *rules.EffectDef, spellKey string, caster playdb.Combatant) durationSpec {
 	rounds := content.SpellEffectRounds(spellKey)
 	switch {
 	case def.Duration != nil:
 		// The rider of an instantaneous spell keeps its own clock (Zombaria Viciosa: until the end
-		// of the target's next turn). With no anchor, endsOf anchors it on each target, at the
-		// target's next turn: this round when it has not acted yet, the next when it has.
-		return durationSpec{Kind: def.Duration.Kind}
+		// of the target's next turn). With no anchor (Ray of Frost anchors on the caster), endsOf
+		// anchors it on each target, at the target's next turn: this round when it has not acted yet, the next when it has.
+		d := durationSpec{Kind: def.Duration.Kind}
+		if def.Duration.Anchor == rules.EffectAnchorCaster {
+			d.Anchor = caster.ID
+		}
+		return d
 	case rounds > 0:
 		return durationSpec{Kind: rules.EffectDurationRounds, Rounds: int32(rounds), Anchor: caster.ID} //nolint:gosec // 10 rounds a minute
 	case def.Concentration:
@@ -327,12 +391,28 @@ func spellEffectDuration(content *rules.Content, def *rules.EffectDef, spellKey 
 	return durationSpec{Kind: rules.EffectDurationUntilDismissed}
 }
 
+// groupOf is the group of an effect of a cast: the cast's, or one of its own for each creature (per_target).
+func groupOf(def *rules.EffectDef, castID string) string {
+	if def.PerTarget {
+		return "" // addEffects makes one
+	}
+	return castID
+}
+
 // spellEffectGroups are the targets that get the effect together, each group with the modifiers
 // it gets: all of them, or one by one for an effect that sets a base armor class.
 func (s *Service) spellEffectGroups(ctx context.Context, c *combatTx, def *rules.EffectDef, taken []playdb.Combatant, opts castOpts) ([][]playdb.Combatant, [][]rules.EffectModifier, error) {
 	common, _, err := s.modifiersFor(ctx, c, def, "", opts)
 	if err != nil {
 		return nil, nil, err
+	}
+	if def.PerTarget {
+		var groups [][]playdb.Combatant
+		var mods [][]rules.EffectModifier
+		for _, t := range taken {
+			groups, mods = append(groups, []playdb.Combatant{t}), append(mods, common)
+		}
+		return groups, mods, nil
 	}
 	if !hasBaseAC(def) {
 		return [][]playdb.Combatant{taken}, [][]rules.EffectModifier{common}, nil
@@ -363,16 +443,24 @@ func (s *Service) noEffectWhy(content *rules.Content, def *rules.EffectDef, mons
 	if !known {
 		return ""
 	}
-	if def.TargetType == "humanoid" && !combat.IsHumanoid(creature.Type) {
+	if def.TargetType == rules.TargetTypeHumanoid && !combat.IsHumanoid(creature.Type) {
 		return whyNotHumanoid
 	}
-	if slices.ContainsFunc(def.Conditions, func(k string) bool { return immuneCreature(creature, k) }) {
-		return whyImmune
+	if i := slices.IndexFunc(def.Conditions, func(k string) bool { return immuneCreature(creature, k) }); i >= 0 {
+		return whyImmuneTo(def.Conditions[i])
 	}
 	if def.Key == "spell:hideous-laughter" && steed.TooSimple(score, creature.Abilities) {
 		return whyTooSimple
 	}
 	return ""
+}
+
+// whyImmuneTo is the reason of a creature immune to the condition; being charmed has its own words.
+func whyImmuneTo(condition string) string {
+	if condition == "condition:charmed" {
+		return combat.PoolWhyCharmImmune
+	}
+	return whyImmune
 }
 
 // immuneCreature says the creature is immune to the condition.

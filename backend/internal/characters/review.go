@@ -379,6 +379,11 @@ type ReviewHost interface {
 	// the combat's log ("O mestre reviveu <name>") and returns the combat's ID, empty when
 	// the character is in none (the caller then writes the line to the session).
 	ReviveInCombat(ctx context.Context, tx pgx.Tx, campaignID, characterID, actorUserID string, at time.Time, t sessiontell.Tell) (encounterID string, err error)
+	// SettleCombatOf settles the campaign's combat that is not ended, inside tx, if the character is one of its combatants:
+	// call it when the character is marked dead or its hit points are raised from its page, so that nothing in the combat
+	// waits for an answer nobody can give. With no combat, or the character not in it, nothing happens. Call it inside
+	// SettlingSight, in a transaction that took the session's row before the character's (InSession).
+	SettleCombatOf(ctx context.Context, tx pgx.Tx, campaignID, characterID, actorUserID string, at time.Time, t sessiontell.Tell) error
 	// ArmorWorn tells play that the character's sheet wears armor now, inside tx: the effects
 	// that need none (Mage Armor, SRD 5.1: "the spell ends if the target dons armor") end. What the
 	// streams are told goes through t, once the transaction committed.
@@ -422,6 +427,14 @@ const (
 
 // SetReviewHost connects the play module.
 func (s *Service) SetReviewHost(h ReviewHost) { s.reviewHost = h }
+
+// settleCombatOf settles the combat a player character fights in, after a change of it made on its page.
+func (s *Service) settleCombatOf(ctx context.Context, tx pgx.Tx, row charactersdb.Character, actorUserID string, t sessiontell.Tell) error {
+	if s.reviewHost == nil || row.Kind != kindPlayer {
+		return nil
+	}
+	return s.reviewHost.SettleCombatOf(ctx, tx, conv.OrZero(row.CampaignID), row.ID, actorUserID, s.now(), t)
+}
 
 // publishCharacterEvent tells the master and the owner of row, after the commit.
 func (s *Service) publishCharacterEvent(ctx context.Context, campaignID string, row charactersdb.Character, event string) {

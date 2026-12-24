@@ -1,0 +1,99 @@
+// No box of its own: the frame takes its place among the map's layers.
+:host {
+  display: contents;
+}
+
+.cm__frame {
+  position: absolute;
+  box-sizing: border-box;
+  width: calc(100% / var(--cols));
+  height: calc(100% / var(--rows));
+  pointer-events: none;
+}
+
+// A pill under or over the chosen square is centred on it and shifts inward where the map's edge is nearer than half the pill (it never leaves the
+// map): -50% of its own width, less what the right edge is short of, plus what the left edge is short of.
+.cm__frame {
+  --cm-pill-shift: calc(
+    -50% - max(0px, 50% + 4px - var(--cm-room-right, 100vw)) +
+      max(0px, 50% + 4px - var(--cm-room-left, 100vw))
+  );
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--mr-map-accent);
+  background: color-mix(in srgb, var(--mr-map-token-surface) 45%, transparent);
+  color: var(--mr-map-token-ink);
+
+  .mat-icon {
+    width: calc(var(--cm-sq) * 0.5);
+    height: calc(var(--cm-sq) * 0.5);
+    font-size: calc(var(--cm-sq) * 0.5);
+  }
+}
+
+// The cost beside the chosen square ("2,1 m"): a label, not a colour. White with garnet
+// words in the light theme, as the artboard draws it; dark with white words in the dark one.
+.cm__cost {
+  pointer-events: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 3;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 9px;
+  border: 1.5px solid light-dark(var(--mr-map-accent), var(--mr-map-token-ink));
+  border-radius: var(--mr-radius-pill);
+  background: light-dark(var(--mr-map-token-surface), var(--mr-map-token-ink));
+  color: light-dark(var(--mr-map-accent), var(--mr-map-token-surface));
+  font-size: var(--mr-font-13);
+  font-weight: 700;
+  line-height: 19px;
+  white-space: nowrap;
+  transform: translateX(var(--cm-pill-shift));
+}
+
+.cm__cost--above {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+// What the chosen square says about itself ("Cai fora do alcance"): a filled label under it, in the map's own garnet.
+.cm__note {
+  pointer-events: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 3;
+  box-sizing: border-box;
+  height: 22px;
+  padding: 0 9px;
+  border: 1.5px solid var(--mr-map-token-surface);
+  border-radius: var(--mr-radius-pill);
+  background: var(--mr-map-accent);
+  color: var(--mr-map-token-surface);
+  font-size: var(--mr-font-13);
+  font-weight: 700;
+  line-height: 19px;
+  white-space: nowrap;
+  transform: translateX(var(--cm-pill-shift));
+}
+
+// A refused square: dashed, and clear, so the wall hatch under it stays in sight.
+.cm__frame--refused {
+  border-style: dashed;
+  background: transparent;
+}
+
+// A big creature's space has its own outline: the frame only carries the words, which clear the whole space.
+.cm__frame--space {
+  border: 0;
+  background: transparent;
+
+  .cm__cost:not(.cm__cost--above),
+  .cm__note {
+    top: calc(var(--cm-side) * 100% + 6px);
+  }
+}

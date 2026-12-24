@@ -60,7 +60,7 @@ func (c *cave) druidFightOf(t *testing.T, level int32, more []string, reveal ...
 		npcRolls: []int{20, 2, 1},
 		players:  map[string]int32{"Toren": 1, "Pensantus": 1, "Brisa": 1},
 		reveal:   append([]string{"Ogro"}, reveal...),
-		at:       map[string][2]int32{"Druida": {5, 7}, "Toren": {3, 7}, "Brisa": {3, 8}, "Pensantus": {12, 7}, "Ogro": {7, 7}, "Goblin": {7, 8}},
+		at:       map[string][2]int32{"Druida": {5, 7}, "Toren": {3, 7}, "Brisa": {3, 8}, "Pensantus": {12, 7}, "Ogro": {7, 7}, "Goblin": {6, 8}},
 	})
 }
 

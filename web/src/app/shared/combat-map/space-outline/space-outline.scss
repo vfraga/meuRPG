@@ -1,0 +1,46 @@
+:host,
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.under {
+  stroke: var(--mr-map-token-surface);
+  stroke-width: 6;
+  stroke-linecap: square;
+}
+
+.line {
+  stroke: var(--mr-map-accent);
+  stroke-width: 3;
+  stroke-linecap: butt;
+}
+
+.hatch.under {
+  stroke-width: 4;
+}
+
+.hatch.line {
+  stroke-width: 2;
+}
+
+.dashed {
+  stroke-dasharray: 7 5;
+  stroke-linecap: butt;
+}
+
+.plate {
+  fill: var(--mr-map-token-surface);
+  fill-opacity: 0.6;
+}
+
+.plate-edge {
+  stroke: var(--mr-map-token-ink);
+  stroke-width: 1.5;
+}
