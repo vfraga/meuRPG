@@ -1,4 +1,5 @@
 import { create } from '@bufbuild/protobuf';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { Code, ConnectError } from '@connectrpc/connect';
@@ -16,6 +17,7 @@ import { CombatOnMap } from '../../../core/maps/combat-on-map';
 import { MapsClient } from '../../../core/maps/maps-client';
 import { OpenSessionLookup } from '../../../core/play/open-session';
 import { fakeSession, stubAssign } from '../../../shared/leave-question/sign-out-testing';
+import { MapManage } from '../map-manage/map-manage';
 import { MapLiveClient } from './map-live';
 import { MapPage } from './map-page';
 
@@ -112,4 +114,68 @@ describe('MapPage, leaving (#1641)', () => {
       expect(session.calls.includes('SignOut')).toBe(leave);
     });
   }
+});
+
+describe('MapPage, the name typed in "Renomear" on a phone (#1641)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('asks before leaving', async () => {
+    const none = () => undefined;
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('max-width'),
+      media: query,
+      addListener: none,
+      removeListener: none,
+      addEventListener: none,
+      removeEventListener: none,
+    }));
+    TestBed.configureTestingModule({
+      providers: [
+        fakeSession().provider,
+        { provide: MapsClient, useValue: {} },
+        { provide: CampaignsService, useValue: {} },
+        { provide: CombatOnMap, useValue: {} },
+        { provide: OpenSessionLookup, useValue: {} },
+        { provide: MapLiveClient, useValue: {} },
+        { provide: Router, useValue: {} },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            paramMap: new BehaviorSubject(convertToParamMap({})),
+            queryParamMap: new BehaviorSubject(convertToParamMap({})),
+          },
+        },
+      ],
+    });
+    // The head alone: the lists under it read the server.
+    TestBed.overrideComponent(MapPage, {
+      remove: { imports: [MapManage] },
+      add: { schemas: [NO_ERRORS_SCHEMA] },
+    });
+    const fixture = TestBed.createComponent(MapPage);
+    const page = fixture.componentInstance as unknown as {
+      state: { setMap(m: unknown): void };
+      campaignId: { set(v: string): void };
+      phase: { set(v: string): void };
+      isMaster: { set(v: boolean): void };
+      confirmLeave(): boolean | Promise<boolean>;
+    };
+    page.campaignId.set('c1');
+    page.state.setMap(create(MapSchema, { id: 'm1', name: 'Cripta' }));
+    page.isMaster.set(true);
+    page.phase.set('ready');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('.title__rename')!.click();
+    fixture.detectChanges();
+    const field = el.querySelector('input')!;
+    field.value = 'Cripta funda';
+    field.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    void page.confirmLeave();
+    fixture.detectChanges();
+    expect(el.querySelector('app-leave-question')?.textContent).toContain(
+      'O que você escreveu no nome do mapa ainda não foi salvo.',
+    );
+  });
 });

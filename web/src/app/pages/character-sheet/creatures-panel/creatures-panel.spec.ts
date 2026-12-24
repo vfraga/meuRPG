@@ -194,6 +194,8 @@ describe('CreaturesPanel (E9-10, MR-037, RN-20)', () => {
     const { el } = await setup({ access: FAMILIAR(), creatures: [creature('cr-1', 'Nanquim')] });
     el.querySelector<HTMLButtonElement>('.cast__btn')!.click();
     expect(dialogOpen).toHaveBeenCalledTimes(1);
+    // The sheet closes itself, after its own question (#1641).
+    expect(dialogOpen.mock.calls[0][1].closeOnNavigation).toBe(false);
     const data = dialogOpen.mock.calls[0][1].data;
     expect(data).toMatchObject({
       campaignId: 'camp-1',

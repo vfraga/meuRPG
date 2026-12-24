@@ -42,6 +42,8 @@ import {
   unreadSheetRefusal,
 } from '../../core/play/charges-errors';
 import { EconomyMark } from '../economy-shapes/economy-shapes';
+import { LeaveDialog } from '../leave-question/leave-dialog';
+import { asksInSheet } from '../leave-question/sheet-leave';
 import { SheetFrame } from '../sheet/sheet-frame/sheet-frame';
 import { injectSheet, openSheet } from '../sheet/sheet-host';
 
@@ -138,6 +140,8 @@ export function openUseConsumable(
       width: '500px',
       // The page puts the focus back on the item's row (with the focus ring) once it has drawn it again.
       restoreFocus: false,
+      // It closes itself after a navigation, so typed faces can ask first (`asksInSheet`).
+      closeOnNavigation: false,
     },
   );
 }
@@ -151,7 +155,7 @@ export function openUseConsumable(
 @Component({
   selector: 'app-use-consumable-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EconomyMark, MatButtonModule, MatIconModule, SheetFrame],
+  imports: [EconomyMark, LeaveDialog, MatButtonModule, MatIconModule, SheetFrame],
   templateUrl: './use-consumable-sheet.html',
   styleUrl: './use-consumable-sheet.scss',
 })
@@ -256,6 +260,12 @@ export class UseConsumableSheet {
     this.data.canType && (!this.data.canApp || !this.data.preferApp),
   );
   protected readonly faces = signal<readonly string[]>(this.numbers.map(() => ''));
+  /** Faces typed and not sent: a way out of the page asks first (#1641). */
+  protected readonly leave = asksInSheet(
+    () =>
+      this.typing() && this.faces().some((f) => f.trim() !== '') ? `em “${this.title}”` : null,
+    () => this.sheet.close(),
+  );
   private readonly parsed = computed(() =>
     this.faces().map((text) => parseSum(text, 1, this.dice?.sides ?? 1)),
   );

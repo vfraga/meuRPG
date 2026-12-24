@@ -1,6 +1,8 @@
 import type { CombatClient } from '../../core/combat/combat-client';
-import type { CastResult, SlotRef } from '../../core/combat/combat-client-types';
-import { combatSubject, type RuleCancelled } from '../../core/combat/rule-warning';
+import type { SlotRef } from '../../core/combat/combat-client-types';
+import { combatSubject, RULE_CANCELLED } from '../../core/combat/rule-warning';
+import { summonResult } from '../../core/combat/summon-result';
+import { resultTitleOf } from './summon-views';
 import type { SummonSpellOptions } from '../../../gen/meurpg/characters/v1/characters_pb';
 import type { CombatState } from '../../core/combat/combat-state';
 import type { MasterWarning } from '../rule-warning/master-warning';
@@ -25,14 +27,17 @@ export interface SummonCombatCast {
   readonly key: string;
 }
 
-/** `CastSpell` of a summoning spell; a cast of the master's past a rule asks first. */
-export function castSummonInCombat(
+/**
+ * `CastSpell` of a summoning spell; a cast of the master's past a rule asks first. The page's combat takes the answer's,
+ * and what entered comes back; `null` when the master gave up at the warning.
+ */
+export async function castSummonInCombat(
   warning: MasterWarning,
   casts: CombatClient['casts'],
   cast: SummonCombatCast,
-): Promise<CastResult | RuleCancelled> {
+): Promise<(ReturnType<typeof summonResult> & { readonly title: string }) | null> {
   const { spell, combat, face, slot } = cast;
-  return warning.send(
+  const res = await warning.send(
     () => combatSubject(combat.state.encounter(), combat.casterId, spell.namePt),
     cast.key,
     (confirmedRules, key) =>
@@ -55,4 +60,10 @@ export function castSummonInCombat(
         },
       ),
   );
+  if (res === RULE_CANCELLED) {
+    return null;
+  }
+  combat.state.apply(res.encounter);
+  const made = summonResult(res.encounter, res.summoned);
+  return { ...made, title: resultTitleOf(made.creatures) };
 }

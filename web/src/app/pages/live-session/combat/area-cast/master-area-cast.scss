@@ -19,6 +19,16 @@
   min-width: 0;
 }
 
+.unread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mr-space-2);
+
+  p {
+    margin: 0;
+  }
+}
+
 .wait {
   margin: 0;
   font-size: var(--mr-font-15);

@@ -6,7 +6,7 @@ import { reloadAndStay } from './leave-support';
 import { clickStartCombat, endOpenSessionRPC, openSessionPage, startSessionRPC } from './live-session-support';
 import { canvasPng, createMapRPC, createPointRPC, setCurrentMapRPC, tableForMaps, uploadImageRPC } from './maps-support';
 import { createCapitaoRPC } from './stage-support';
-import { callRPC, newSignedInContext } from './support';
+import { callRPC, newSignedInContext, signIn } from './support';
 
 // "Sair sem salvar?" (#1641) and "Mudar a grade?" on the grid page (#1639): what was typed, or painted, is not thrown
 // away without a question.
@@ -257,6 +257,96 @@ test('"Mudar a grade", pelo link de "Iniciar combate", pergunta antes de apagar 
     expect((await layersOf(master, campaignId, s.mapId)).wall).toBe(0);
   } finally {
     await endOpenSessionRPC(master, campaignId);
+    await masterContext.close();
+    await playerContext.close();
+  }
+});
+
+test('"Sair" pergunta antes de encerrar a sessão, no mapa, na ficha, no editor e no documento', { tag: ['@MR-001', '@MR-008'] }, async ({ browser }) => {
+  const playerContext = await newSignedInContext(browser, 'Jogador Teste');
+  const setupContext = await newSignedInContext(browser, 'Mestre Teste');
+  try {
+    const setup = await setupContext.newPage();
+    const s = await withMap(setup, await playerContext.newPage(), 'Sair da conta');
+    await createPointRPC(setup, s.table.campaignId, s.mapId, { kind: 'BATTLE', name: 'Fosso escondido', xBp: 4000, yBp: 6000 });
+    const captain = await createCapitaoRPC(setup, s.table.campaignId);
+
+    const pages: { address: string; type: (page: Page) => Promise<Locator> }[] = [
+      {
+        address: s.map,
+        type: async (page) => {
+          await page.getByRole('button', { name: /^Fosso escondido, Batalha/ }).click();
+          return page.getByRole('textbox', { name: 'Nome', exact: true });
+        },
+      },
+      { address: `${s.campaign}/characters/${captain}`, type: async (page) => page.getByRole('textbox', { name: 'Notas' }) },
+      { address: `${s.campaign}/npcs/new/minion`, type: async (page) => page.getByLabel('Nome do personagem') },
+      {
+        address: `${s.campaign}/document`,
+        type: async (page) => {
+          await page.getByRole('button', { name: 'Editar documento' }).click();
+          return page.getByRole('textbox').first();
+        },
+      },
+    ];
+
+    for (const target of pages) {
+      // A real sign-in for each page, never the saved state: "Sair e descartar" ends the session on the server.
+      const context = await browser.newContext();
+      try {
+        const page = await context.newPage();
+        await signIn(page, 'Mestre Teste');
+        await page.goto(target.address);
+        const field = await target.type(page);
+        await field.fill('Texto ainda não salvo');
+        const ask = question(page);
+
+        await page.getByRole('button', { name: 'Sair', exact: true }).click();
+        await ask.getByRole('button', { name: 'Continuar editando' }).click();
+        await expect(field).toHaveValue('Texto ainda não salvo');
+        await expect(page).toHaveURL(new RegExp(`${target.address}$`));
+        await expect(page.getByRole('button', { name: 'Sair', exact: true })).toBeVisible();
+
+        // A second question, the browser's included, would hold the page where it is.
+        await page.getByRole('button', { name: 'Sair', exact: true }).click();
+        await ask.getByRole('button', { name: 'Sair e descartar' }).click();
+        await expect(page.getByRole('button', { name: 'Entrar', exact: true }).first()).toBeVisible();
+        await expect(page).toHaveURL(/\/$/);
+      } finally {
+        await context.close();
+      }
+    }
+  } finally {
+    await setupContext.close();
+    await playerContext.close();
+  }
+});
+
+test('o texto de "Gerar imagem" sobre o mapa pergunta no voltar do navegador', { tag: ['@MR-008', '@MR-039'] }, async ({ browser }) => {
+  const masterContext = await newSignedInContext(browser, 'Mestre Teste');
+  const playerContext = await newSignedInContext(browser, 'Jogador Teste');
+  try {
+    const master = await masterContext.newPage();
+    const s = await withMap(master, await playerContext.newPage(), 'Sair do pedido de imagem');
+    await master.goto(`${s.campaign}/prep`);
+    await master.getByRole('link', { name: /^Vale Seco/ }).click();
+    await master.getByRole('button', { name: 'Gerar imagem com IA' }).click();
+    const sheet = master.getByRole('dialog', { name: 'Gerar imagem' });
+    const prompt = sheet.getByRole('textbox', { name: /^Descreva (o lugar|a cena)$/ });
+    await prompt.fill('Uma ponte de corda sobre o poço');
+    const ask = question(master);
+
+    await master.goBack();
+    await expect(ask).toContainText('O que você escreveu no pedido de imagem ainda não foi salvo.');
+    await ask.getByRole('button', { name: 'Continuar editando' }).click();
+    await expect(master).toHaveURL(new RegExp(`/maps/${s.mapId}$`));
+    await expect(prompt).toHaveValue('Uma ponte de corda sobre o poço');
+
+    await master.goBack();
+    await ask.getByRole('button', { name: 'Sair e descartar' }).click();
+    await expect(master).toHaveURL(new RegExp(`${s.campaign}/prep$`));
+    await expect(sheet).toBeHidden();
+  } finally {
     await masterContext.close();
     await playerContext.close();
   }

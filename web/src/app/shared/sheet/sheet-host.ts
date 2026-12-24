@@ -27,6 +27,8 @@ export interface SheetConfig<D> {
   /** `false`: the sheet does not put the focus back on its opener when it closes (the opener does it,
    * with the focus ring: the browser draws none for a focus a dialog restores). */
   restoreFocus?: boolean;
+  /** `false`: the sheet closes itself after a navigation, so it can ask first (`asksInSheet`). */
+  closeOnNavigation?: boolean;
 }
 
 /**
@@ -47,6 +49,7 @@ export function openBottomSheet<C, D, R>(
     panelClass: config.panelClass ?? (config.tall ? 'mr-sheet-tall' : 'mr-sheet'),
     disableClose: config.alert,
     restoreFocus: config.restoreFocus ?? true,
+    closeOnNavigation: config.closeOnNavigation ?? true,
     // MatBottomSheet hands its whole config to the CDK dialog, which knows `role` and `ariaLabelledBy`;
     // the sheet's own type does not list them.
     ...(config.labelledBy ? { ariaLabelledBy: config.labelledBy } : {}),
@@ -86,6 +89,7 @@ export function openSheet<C, D, R>(
       autoFocus: config.alert ? '[data-initial-focus]' : (config.focus ?? 'first-heading'),
       disableClose: config.alert,
       restoreFocus: config.restoreFocus ?? true,
+      closeOnNavigation: config.closeOnNavigation ?? true,
       role: config.alert ? 'alertdialog' : 'dialog',
     })
     .afterClosed();

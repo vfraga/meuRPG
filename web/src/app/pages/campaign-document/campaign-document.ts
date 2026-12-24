@@ -49,9 +49,9 @@ type PageState =
  * da campanha."; a non-member and a campaign that does not exist both get
  * `not_found` and the same "Campanha não encontrada" (ADR-0011).
  *
- * The page owns the document and the mode. Leaving edit mode with unsaved
- * text asks first (the route's `canDeactivate` calls `confirmLeave`): never a
- * `beforeunload` dialog. The links in the text resolve through the
+ * The page owns the document and the mode. Leaving with unsaved text asks
+ * first: the route's `canDeactivate` and "Sair" call `confirmLeave`, and a
+ * reload or a closed tab gets the browser's own question. The links in the text resolve through the
  * ordinary maps, characters and gallery calls (`refs`), so a link to
  * something deleted shows "(mapa apagado)" and an image "Imagem apagada".
  */

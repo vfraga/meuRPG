@@ -9,7 +9,6 @@ import {
   input,
   model,
   output,
-  signal,
   viewChild,
   TemplateRef,
 } from '@angular/core';
@@ -108,7 +107,8 @@ export class RollPicker {
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly id = `roll-picker-${nextId++}`;
-  protected readonly text = signal('');
+  /** What is in the field; two-way where a step keeps it while the field is closed. */
+  readonly text = model('');
   protected readonly value = computed(() => parseSum(this.text(), this.min(), this.max()));
   /** The number on the button: the typed one, or the total when `confirmTotal` is on. */
   protected readonly confirmNumber = computed(() => {

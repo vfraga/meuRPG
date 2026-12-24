@@ -89,9 +89,18 @@
             [master]="release!.reactorLabel"
             [ownBack]="false"
             [(typing)]="poolStep.typing"
+            [(draft)]="poolStep.draft"
             (app)="cast({ inApp: true })"
             (typed)="cast({ poolSum: $event[0] })"
           />
+        </div>
+      }
+      @if (flow.step() === 'list' && spell.unread()) {
+        <div class="unread">
+          <p role="status">Não deu para ler a magia.</p>
+          <button matButton="outlined" type="button" class="btn" [disabled]="spell.reading()" (click)="spell.retry()">
+            Tentar de novo
+          </button>
         </div>
       }
       @if (flow.error() || error()) {
@@ -129,7 +138,7 @@
         </button>
       }
       @if (!poolStep.pool() || nobody()) {
-        <button matButton="filled" type="button" class="btn" [disabled]="busy()" (click)="confirmCast()">
+        <button #send matButton="filled" type="button" class="btn" [disabled]="busy() || spell.waits()" (click)="confirmCast()">
           <mat-icon aria-hidden="true">auto_awesome</mat-icon>{{ nobody() ? 'Conjurar mesmo assim' : 'Conjurar ' + data.name }}
         </button>
       }

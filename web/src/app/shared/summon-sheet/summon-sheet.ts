@@ -29,8 +29,9 @@ import { combatErrorMessage } from '../../core/combat/combat-errors';
 import type { CombatState } from '../../core/combat/combat-state';
 import { parseSum } from '../../core/combat/combat-dice';
 import { stateWord } from '../../core/combat/combat-view';
-import { summonResult } from '../../core/combat/summon-result';
 import { CreatureArt } from '../creatures/creature-art';
+import { LeaveDialog } from '../leave-question/leave-dialog';
+import { asksInSheet } from '../leave-question/sheet-leave';
 import { newKey } from '../../core/connect/idempotency';
 import { CreaturesClient } from '../../core/creatures/creatures-client';
 import { creatureErrorMessage } from '../../core/creatures/creature-errors';
@@ -51,15 +52,14 @@ import {
   optionLabel,
   replacesNoteOf,
   resultLineOf,
-  resultTitleOf,
   rowsOf,
   setupLineOf,
   slotId,
   slotRowsOf,
   subtitleOf,
+  typedInSummon,
   type SummonSheetResult,
 } from './summon-views';
-import { RULE_CANCELLED } from '../../core/combat/rule-warning';
 import { MasterWarning } from '../rule-warning/master-warning';
 import { castSummonInCombat } from './summon-combat-cast';
 
@@ -106,6 +106,7 @@ export interface SummonSheetData {
     CreatureArt,
     CreatureChoiceList,
     FormsModule,
+    LeaveDialog,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,
@@ -158,6 +159,16 @@ export class SummonSheet {
   protected readonly error = signal('');
   private readonly frame = viewChild.required(SheetFrame);
   private key = newKey();
+  protected readonly leave = asksInSheet(
+    () =>
+      typedInSummon(this.title(), {
+        done: this.result() !== null,
+        name: this.familiar() ? this.name() : '',
+        had: this.spell()?.replaces[0]?.name,
+        face: this.needsFace() ? this.typed() : '',
+      }),
+    () => this.sheet.close(),
+  );
   private readonly lists = new SummonLists(this.client, this.data.campaignId, (message) =>
     this.error.set(message),
   );
@@ -440,7 +451,7 @@ export class SummonSheet {
     if (!combat || (!slot && !spell.grantedBy)) {
       return;
     }
-    const res = await castSummonInCombat(this.warning, this.combatApi.casts, {
+    const made = await castSummonInCombat(this.warning, this.combatApi.casts, {
       campaignId: this.data.campaignId,
       combat,
       spell,
@@ -449,18 +460,11 @@ export class SummonSheet {
       summon: { option: this.option(), creatureKeys: keys, names },
       key: this.key,
     });
-    if (res === RULE_CANCELLED) {
-      return;
+    if (made) {
+      this.result.set(made);
+      this.lists.readArmorClasses(made.creatures.map((c) => c.monsterKey));
+      queueMicrotask(() => this.frame().scrollToTop());
     }
-    combat.state.apply(res.encounter);
-    const made = summonResult(res.encounter, res.summoned);
-    this.result.set({
-      text: made.text,
-      creatures: made.creatures,
-      title: resultTitleOf(made.creatures),
-    });
-    this.lists.readArmorClasses(made.creatures.map((c) => c.monsterKey));
-    queueMicrotask(() => this.frame().scrollToTop());
   }
 
   protected line(c: Combatant): string {

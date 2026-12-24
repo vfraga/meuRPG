@@ -120,7 +120,7 @@ export class ReadiedRollStep {
    * the typed field, outlined buttons only and no box repeating the number. Empty on the player's own window.
    */
   readonly master = input('');
-  /** A screen whose own footer already has "Voltar" (the master's map) takes the step without one. */
+  /** A screen whose own footer already has "Voltar" (the master's map) takes the pool's step without one. */
   readonly ownBack = input(true);
 
   /** "Rolar no app". */
@@ -172,6 +172,8 @@ export class ReadiedRollStep {
 
   /** The typed fields are open: the master's step keeps it, so it is still open when drawn again. */
   readonly typing = model(false);
+  /** The pool's sum as typed: the master's map keeps it through "Rolar no app". */
+  readonly draft = model('');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 

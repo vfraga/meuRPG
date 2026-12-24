@@ -9,6 +9,8 @@ import type { LeaveQuestion } from './leave-question';
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-leave-question',
   imports: [DocDialog, MatButtonModule],
+  // In a sheet, Esc answers the question and goes no further: it would close the sheet under it too.
+  host: { '(keydown.escape)': '$event.stopPropagation()' },
   template: `
     @if (leave().question(); as words) {
       <app-doc-dialog

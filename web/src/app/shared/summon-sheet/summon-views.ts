@@ -340,3 +340,22 @@ export interface SummonSheetResult {
   readonly count: number;
   readonly dismissed: number;
 }
+
+/** "em “<title>”" while a familiar's name or an initiative face is written and not sent; the taps are not typing. */
+export function typedInSummon(
+  title: string,
+  i: {
+    /** The casting is made: nothing is left to send. */
+    readonly done: boolean;
+    /** The familiar's name field; `''` for a spell with none. */
+    readonly name: string;
+    /** The name the field opened with, the familiar the character has. */
+    readonly had: string | undefined;
+    /** The initiative face field; `''` while there is none. */
+    readonly face: string;
+  },
+): string | null {
+  const name = i.name.trim();
+  const typed = !i.done && ((name !== '' && name !== (i.had ?? '')) || i.face.trim() !== '');
+  return typed ? `em “${title}”` : null;
+}

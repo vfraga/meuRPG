@@ -106,6 +106,14 @@ const releaseOf = (npc: boolean | undefined, reactorLabel: string, slotLevel: nu
         },
       };
 
+/** What `GetSpellDetails` answers: the spell's own, unless the test says otherwise. */
+function readerOf(pool: Pool | undefined, read: (() => Promise<unknown>) | undefined) {
+  const details = pool
+    ? poolDetails(pool)
+    : create(SpellDetailsSchema, { spell: { key: 'spell:fireball', level: 3 } } as never);
+  return read ?? (() => Promise.resolve(details));
+}
+
 async function open(
   over: {
     refuse?: boolean;
@@ -115,6 +123,8 @@ async function open(
     warns?: 'confirm' | 'cancel';
     npc?: boolean;
     diceMode?: DiceMode;
+    /** What `GetSpellDetails` answers, in place of the spell's own. */
+    details?: () => Promise<unknown>;
   } = {},
 ) {
   TestBed.resetTestingModule();
@@ -168,14 +178,14 @@ async function open(
     // The dialog takes no dice mode: the master types at every table.
     ...(over.diceMode === undefined ? {} : { diceMode: over.diceMode }),
   };
-  const details = pool ? poolDetails(pool) : null;
+  const readDetails = readerOf(pool, over.details);
   TestBed.configureTestingModule({
     providers: [
       {
         provide: CombatClient,
         useValue: fakeCombatClient({ castSpell, previewSpellArea, markReactionRolling }),
       },
-      { provide: SpellCatalog, useValue: { details: () => Promise.resolve(details) } },
+      { provide: SpellCatalog, useValue: { details: readDetails } },
       ...warningStandIn(over.warns),
       {
         provide: TableRulesClient,
@@ -582,5 +592,91 @@ describe('MasterAreaCast: the master types the dice of a released pool spell (#9
     expect(s.button('Digitar por')).toBeUndefined();
     await press(s, 'Conjurar Sono');
     expect(sentDie(s)).toEqual([{ inApp: true }]);
+  });
+
+  it('brings the typed sum back after "Rolar no app" closed the field', async () => {
+    const s = await open({ pool: sono });
+    await toList(s);
+    await type(s, '23');
+    await press(s, 'Rolar no app');
+    expect(field(s)).toBeNull();
+    await press(s, 'Digitar por Duda');
+    expect(field(s).value).toBe('23');
+    expect(s.castSpell).not.toHaveBeenCalled();
+  });
+
+  it('brings the typed sum back after a refusal that arrived with the field closed', async () => {
+    const s = await open({ pool: sono });
+    let refuse: (err: unknown) => void = () => undefined;
+    s.castSpell.mockReturnValue(new Promise((_, reject) => (refuse = reject)));
+    await toList(s);
+    await type(s, '23');
+    s.button('Confirmar 23')!.click();
+    s.fixture.detectChanges();
+    s.button('Rolar no app')!.click();
+    s.fixture.detectChanges();
+    refuse(new ConnectError('no', Code.Internal));
+    await s.settle();
+    await press(s, 'Digitar por Duda');
+    expect(field(s).value).toBe('23');
+  });
+
+  const sendButton = (s: Screen, label: string) => s.button(label) as HTMLButtonElement | undefined;
+
+  it('sends nothing while the spell is still being read', async () => {
+    const s = await open({ pool: sono, details: () => new Promise(() => undefined) });
+    await toList(s);
+    expect(sendButton(s, 'Conjurar Sono')?.disabled).toBe(true);
+    sendButton(s, 'Conjurar Sono')!.click();
+    await s.settle();
+    expect(s.castSpell).not.toHaveBeenCalled();
+    expect(plain(s.el.textContent)).not.toContain('Não deu para ler a magia.');
+  });
+
+  it('says the spell could not be read, sends nothing, and asks the dice after "Tentar de novo"', async () => {
+    const details = vi.fn().mockResolvedValueOnce(null).mockResolvedValue(poolDetails(sono));
+    const s = await open({ pool: sono, details });
+    await toList(s);
+    expect(plain(s.el.textContent)).toContain('Não deu para ler a magia.');
+    expect(sendButton(s, 'Conjurar Sono')?.disabled).toBe(true);
+    sendButton(s, 'Conjurar Sono')!.click();
+    await s.settle();
+    expect(s.castSpell).not.toHaveBeenCalled();
+    await press(s, 'Tentar de novo');
+    expect(details).toHaveBeenCalledTimes(2);
+    expect(plain(s.el.textContent)).not.toContain('Não deu para ler a magia.');
+    expect(s.button('Rolar no app')).toBeDefined();
+    expect(s.button('Digitar por Duda')).toBeDefined();
+  });
+
+  it('keeps "Conjurar mesmo assim" off while the spell could not be read', async () => {
+    const s = await open({ pool: sono, nobody: true, details: () => Promise.resolve(null) });
+    await toList(s);
+    expect(sendButton(s, 'Conjurar mesmo assim')?.disabled).toBe(true);
+    sendButton(s, 'Conjurar mesmo assim')!.click();
+    await s.settle();
+    expect(s.castSpell).not.toHaveBeenCalled();
+  });
+
+  it('puts the focus on the open field after "Conjurar mesmo assim"', async () => {
+    const s = await open({ pool: sono });
+    await toList(s);
+    await type(s, '23');
+    await press(s, 'Mudar o local');
+    s.previewSpellArea.mockResolvedValue(
+      create(PreviewSpellAreaResponseSchema, {
+        origin: { col: 6, row: 4 },
+        coverCounts: true,
+        targets: [],
+      }),
+    );
+    await toList(s);
+    const spy = focused();
+    try {
+      await press(s, 'Conjurar mesmo assim');
+      expect(spy.mock.contexts).toContain(field(s));
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

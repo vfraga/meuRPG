@@ -22,11 +22,7 @@ import {
   type SpellTargets,
   TargetInReachSchema,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
-import {
-  type ActionEconomy,
-  SpellAreaShape,
-  type SpellDetails,
-} from '../../../../../gen/meurpg/rules/v1/rules_pb';
+import { type ActionEconomy, SpellAreaShape } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { TableRulesClient } from '../../../../core/campaigns/table-rules';
 import { AreaFlow } from '../../../../core/combat/area-flow';
 import {
@@ -35,6 +31,7 @@ import {
   countText,
   masterAllyWarning,
   nobodyText,
+  revealHint,
   shapeText,
   stepOneTitle,
 } from '../../../../core/combat/area-text';
@@ -80,6 +77,7 @@ import { ReleaseWatch, windowClosedRefusal } from '../../../../core/combat/relea
 import { focusSafeWhenGone } from '../release-focus';
 import type { CastMapData, CastRelease } from '../cast-sheet/cast-sheet';
 import { masterPoolStep } from './master-pool-step';
+import { masterSpellRead } from './master-spell-read';
 import { ReadiedRollStep } from '../readied-window-sheet/readied-roll-step';
 import { ReleaseBandView } from '../release-band/release-band';
 import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
@@ -206,7 +204,14 @@ export class MasterAreaCast {
       : this.api.casts.previewSpellArea(...args, area, data.grantedBy ?? '');
   }
 
-  protected readonly details = signal<SpellDetails | null>(null);
+  protected readonly spell = masterSpellRead({
+    release: !!this.release,
+    read: () => this.catalog.details(this.data.campaignId, this.data.spellKey),
+    injector: this.injector,
+    next: () =>
+      this.firstWay()?.nativeElement.querySelector('button') ?? this.sendButton()?.nativeElement,
+  });
+  protected readonly details = this.spell.details;
   protected readonly poolStep = masterPoolStep({
     release: this.release,
     spellKey: this.data.spellKey,
@@ -228,6 +233,7 @@ export class MasterAreaCast {
   private readonly listTitle = viewChild<AreaStep>('listTitle');
   private readonly frame = viewChild(SheetFrame);
   private readonly firstWay = viewChild('dice', { read: ElementRef<HTMLElement> });
+  private readonly sendButton = viewChild('send', { read: ElementRef<HTMLButtonElement> });
   private readonly doneButton = viewChild('doneButton', { read: ElementRef<HTMLButtonElement> });
   /** The window going away takes the focus to "Voltar à sessão", so it does not fall to the page behind. */
   protected readonly focusDone = focusSafeWhenGone(this.doneButton);
@@ -297,22 +303,9 @@ export class MasterAreaCast {
   protected readonly reveal = computed(
     () => this.chosen() ?? this.rule() !== HiddenAreaHitRule.KEEP_HIDDEN,
   );
-  protected readonly switchHint = computed(() => {
-    const names = this.hidden();
-    const who =
-      names.length === 1
-        ? `${names[0]} aparece`
-        : `${names.slice(0, -1).join(', ')} e ${names.at(-1)} aparecem`;
-    const rule =
-      this.rule() === HiddenAreaHitRule.KEEP_HIDDEN
-        ? '“Manter escondidas”'
-        : this.rule() === HiddenAreaHitRule.ASK
-          ? '“Perguntar a cada vez”'
-          : '“Revelar”';
-    return this.reveal()
-      ? `${who} para os jogadores depois da magia. Começa na regra da mesa (${rule}).`
-      : `Continua${names.length === 1 ? '' : 'm'} escondida${names.length === 1 ? '' : 's'} para os jogadores. Começa na regra da mesa (${rule}).`;
-  });
+  protected readonly switchHint = computed(() =>
+    revealHint(this.hidden(), this.rule(), this.reveal()),
+  );
   protected readonly nobody = computed(() =>
     this.flow.nobody() && !this.flow.nobodyAccepted()
       ? nobodyText(true, this.data.slot?.level ?? 0, false, !!this.release)
@@ -320,9 +313,7 @@ export class MasterAreaCast {
   );
 
   constructor() {
-    void this.catalog
-      .details(this.data.campaignId, this.data.spellKey)
-      .then((d) => this.details.set(d));
+    void this.spell.read();
     void this.rules.get(this.data.campaignId).then(
       (vm) => this.rule.set(vm.saved.hiddenAreaHits),
       () => this.rule.set(HiddenAreaHitRule.REVEAL),
@@ -361,9 +352,13 @@ export class MasterAreaCast {
   protected confirmCast(): void {
     if (this.nobody() && this.poolStep.pool()) {
       this.flow.nobodyAccepted.set(true);
-      afterNextRender(() => this.firstWay()?.nativeElement.querySelector('button')?.focus(), {
-        injector: this.injector,
-      });
+      afterNextRender(
+        () => {
+          const step = this.firstWay()?.nativeElement;
+          (step?.querySelector('input') ?? step?.querySelector('button'))?.focus();
+        },
+        { injector: this.injector },
+      );
       return;
     }
     void this.cast();
@@ -371,7 +366,7 @@ export class MasterAreaCast {
 
   /** `die` is the master's: the sum he typed or the app's roll; without one the app rolls a pool. */
   protected async cast(die?: PoolDie): Promise<void> {
-    if (this.busy() || this.flow.step() !== 'list') {
+    if (this.busy() || this.flow.step() !== 'list' || this.spell.waits()) {
       return;
     }
     if (this.nobody()) {

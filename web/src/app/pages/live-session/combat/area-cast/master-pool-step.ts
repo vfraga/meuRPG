@@ -24,6 +24,8 @@ export function masterPoolStep(of: {
     pool,
     /** The fields are open ("Digitar por X"). */
     typing: signal(false),
+    /** The sum as typed: a draft of the dialog. */
+    draft: signal(''),
     /** No effect adds a die to a pool. */
     noExtra: new ExtraDiceState(),
     /** Drawn from the first time it is asked, and only hidden on the map: what was typed stays through "Mudar o local". */

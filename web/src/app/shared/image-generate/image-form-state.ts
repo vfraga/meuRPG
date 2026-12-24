@@ -12,6 +12,7 @@ export class ImageFormState {
   readonly references = signal<readonly GalleryImage[]>([]);
   readonly issue = signal<GenerateIssue | null>(null);
   private nameTouched = false;
+  private readonly opened: string;
 
   constructor(private readonly origin: GenerateOrigin) {
     this.form = signal<ImageForm>({
@@ -23,6 +24,18 @@ export class ImageFormState {
       objectImageIds: [],
       npcIds: [],
     });
+    this.opened = this.form().prompt;
+  }
+
+  /** A text or a name the master wrote himself: what the form opened with, or follows the way, is not typing. */
+  typed(): boolean {
+    const { prompt, name, kind } = this.form();
+    const text = prompt.trim();
+    const own = name.trim();
+    return (
+      (text !== '' && prompt !== this.opened) ||
+      (this.nameTouched && own !== '' && name !== defaultImageName(this.origin, kind))
+    );
   }
 
   patch(patch: Partial<ImageForm>): void {

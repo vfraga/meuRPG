@@ -1,3 +1,4 @@
+import { HiddenAreaHitRule } from '../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import { type AreaTarget, AreaPlacement, CoverDegree } from '../../../gen/meurpg/play/v1/combat_pb';
 import { SpellAreaShape } from '../../../gen/meurpg/rules/v1/rules_pb';
 import { tieNumbers, tight } from '../format/text';
@@ -286,4 +287,25 @@ export function mapLabelOf(
   return placement === AreaPlacement.DIRECTION
     ? `Mapa: escolha a direção da ${spell}`
     : `Mapa: escolha o ponto da ${spell}`;
+}
+
+/** Under "Revelar as escondidas atingidas": what the switch does now, and the table's rule it starts on. */
+export function revealHint(
+  names: readonly string[],
+  rule: HiddenAreaHitRule | null,
+  reveal: boolean,
+): string {
+  const who =
+    names.length === 1
+      ? `${names[0]} aparece`
+      : `${names.slice(0, -1).join(', ')} e ${names.at(-1)} aparecem`;
+  const table =
+    rule === HiddenAreaHitRule.KEEP_HIDDEN
+      ? '“Manter escondidas”'
+      : rule === HiddenAreaHitRule.ASK
+        ? '“Perguntar a cada vez”'
+        : '“Revelar”';
+  return reveal
+    ? `${who} para os jogadores depois da magia. Começa na regra da mesa (${table}).`
+    : `Continua${names.length === 1 ? '' : 'm'} escondida${names.length === 1 ? '' : 's'} para os jogadores. Começa na regra da mesa (${table}).`;
 }

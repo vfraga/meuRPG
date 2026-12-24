@@ -1,5 +1,6 @@
 import { create } from '@bufbuild/protobuf';
 
+import type { Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -18,6 +19,7 @@ import { Code, ConnectError } from '@connectrpc/connect';
 import type { GetDungeonRoomsResponse } from '../../../../gen/meurpg/maps/v1/dungeons_pb';
 import { DungeonsClient } from '../../../core/maps/dungeons-client';
 import { FakeDungeonsClient, roomsResponse } from '../../../core/maps/dungeons-testing';
+import { AuthService } from '../../../core/auth/auth.service';
 import { LightPresets } from '../../../core/maps/light-presets';
 import { MapState } from '../../../core/maps/map-state';
 import { MapsClient } from '../../../core/maps/maps-client';
@@ -31,6 +33,8 @@ import {
 import { RosterClient } from '../../../core/maps/roster-client';
 import { visionResponse } from '../../../core/maps/vision-testing';
 import { TrapPresets } from '../../../core/traps/trap-presets';
+import { askOnSignOut } from '../../../shared/leave-question/ask-on-sign-out';
+import { fakeSession, stubAssign } from '../../../shared/leave-question/sign-out-testing';
 import { UnsavedForms } from '../../../shared/leave-question/unsaved-forms';
 import { MapView } from '../../../shared/map-view/map-view';
 import { EditorBar } from '../editor-bar/editor-bar';
@@ -100,6 +104,8 @@ describe('MapEditor', () => {
   let api: FakeMapsClient;
   let dungeons: FakeDungeonsClient;
   let state: MapState;
+  /** What a spec needs beyond the editor's own fakes (the session, for "Sair"). */
+  let extraProviders: Provider[] = [];
 
   async function setup(
     mapPartial: Parameters<typeof mapMessage>[2] = {
@@ -142,6 +148,7 @@ describe('MapEditor', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
+        ...extraProviders,
         UnsavedForms,
         { provide: MapsClient, useValue: api },
         { provide: DungeonsClient, useValue: dungeons },
@@ -998,6 +1005,105 @@ describe('MapEditor', () => {
       window.dispatchEvent(quiet);
       expect(quiet.defaultPrevented).toBe(false);
     });
+  });
+
+  describe('"Sair" and a link ask one question, whichever comes first (#1641)', () => {
+    let location: ReturnType<typeof stubAssign>;
+    let session: ReturnType<typeof fakeSession>;
+    let settled: string[];
+    let auth: AuthService;
+    beforeEach(() => {
+      location = stubAssign();
+      session = fakeSession();
+      extraProviders = [session.provider];
+      settled = [];
+    });
+    afterEach(() => {
+      location.restore();
+      extraProviders = [];
+    });
+
+    /** The editor as the page hands it to "Sair". */
+    async function onTheEditor(): Promise<void> {
+      await setup();
+      auth = TestBed.inject(AuthService);
+      await auth.refresh();
+      TestBed.runInInjectionContext(() =>
+        askOnSignOut(() => fixture.componentInstance.confirmLeave()),
+      );
+    }
+    async function strokesNotTaken(): Promise<void> {
+      await onTheEditor();
+      radio('Pintar').click();
+      await settle();
+      button('Parede').click();
+      api.failWith = new ConnectError('down', Code.Unavailable);
+      surface()!.stroke.emit({ centers: [{ col: 3, row: 4 }], erase: false });
+      await flush();
+    }
+    async function pointTyped(): Promise<void> {
+      await onTheEditor();
+      Array.from(el.querySelectorAll<HTMLElement>('button.pl__row'))
+        .find((r) => r.textContent?.includes('Fosso escondido'))!
+        .click();
+      await settle();
+      const field = Array.from(el.querySelectorAll('mat-form-field'))
+        .find(
+          (f) =>
+            f.querySelector('mat-label')?.textContent?.trim() === 'CD para achar (Investigação)',
+        )!
+        .querySelector('input')!;
+      field.value = '12';
+      field.dispatchEvent(new Event('input'));
+      await settle();
+    }
+    const sair = async () => {
+      void auth.signOut().then(() => settled.push('sair'));
+      await flush();
+    };
+    const link = async () => {
+      void Promise.resolve(fixture.componentInstance.confirmLeave()).then((go) =>
+        settled.push(`link ${go}`),
+      );
+      await flush();
+    };
+    const press = async (label: string) => {
+      button(label).click();
+      await flush();
+    };
+    const signedOut = () => session.calls.includes('SignOut');
+
+    for (const [ways, first, second] of [
+      ['"Sair" then a link', sair, link],
+      ['a link then "Sair"', link, sair],
+    ] as const) {
+      for (const [what, ask, keep, discard] of [
+        ['strokes', strokesNotTaken, 'Voltar', 'Sair e perder os traços'],
+        ['a typed point', pointTyped, 'Continuar editando', 'Sair e descartar'],
+      ] as const) {
+        it(`${what}, ${ways}: an accepted answer settles both and signs out`, async () => {
+          await ask();
+          await first();
+          await second();
+          await press(discard);
+          expect(settled.sort()).toEqual(['link true', 'sair']);
+          expect(signedOut()).toBe(true);
+          expect(location.assign).toHaveBeenCalledWith('/');
+        });
+
+        it(`${what}, ${ways}: "${keep}" settles both, and "Sair" asks again`, async () => {
+          await ask();
+          await first();
+          await second();
+          await press(keep);
+          expect(settled.sort()).toEqual(['link false', 'sair']);
+          expect(signedOut()).toBe(false);
+          await sair();
+          await press(discard);
+          expect(signedOut()).toBe(true);
+        });
+      }
+    }
   });
 
   describe('leaving with something typed on a point (#1641)', () => {

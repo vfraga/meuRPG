@@ -135,6 +135,7 @@
       [hideTotal]="!!master()"
       [backLabel]="ownBack() ? 'Voltar' : ''"
       [(typing)]="typing"
+      [(text)]="draft"
       (app)="app.emit()"
       (typed)="typed.emit([$event])"
       (back)="back.emit()"

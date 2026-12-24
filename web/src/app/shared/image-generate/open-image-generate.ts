@@ -22,6 +22,7 @@ export function openImageGenerate(
       labelledBy: 'gen-t',
       width: '580px',
       panelClass: 'mr-sheet-image',
+      closeOnNavigation: false,
     },
   );
 }

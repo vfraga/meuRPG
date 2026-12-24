@@ -364,8 +364,16 @@ export class EditorPainting {
     }
   }
 
-  /** For the route guard: true when it is fine to leave. What waits is sent first; if the server does not take it, the editor asks. */
-  async confirmLeave(): Promise<boolean> {
+  private leavingNow: Promise<boolean> | null = null;
+
+  /** For the route guard and "Sair": true when it is fine to leave. What waits is sent first; if the server does not take it, the editor
+   * asks. A second way out while that goes on gets the same answer. */
+  confirmLeave(): Promise<boolean> {
+    this.leavingNow ??= this.sendThenAsk().finally(() => (this.leavingNow = null));
+    return this.leavingNow;
+  }
+
+  private async sendThenAsk(): Promise<boolean> {
     if (!this.queue.busy && this.queue.status() !== 'error') {
       return true;
     }

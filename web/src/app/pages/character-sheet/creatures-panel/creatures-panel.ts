@@ -26,7 +26,7 @@ import { creaturesHidden } from '../../../core/creatures/creature-errors';
 import { castNotice, creaturesText } from '../../../core/creatures/summon-labels';
 import { tight } from '../../../core/format/text';
 import { OpenSessions } from '../../../core/play/open-sessions';
-import { openSheet } from '../../../shared/sheet/sheet-host';
+import { openSummonSheet } from '../../../shared/summon-sheet/open-summon-sheet';
 import { openWildShape } from '../../../shared/wild-shape/wild-shape-sheet';
 import { combatErrorMessage } from '../../../core/combat/combat-errors';
 import { isUnlimited } from '../../../core/combat/unlimited-uses';
@@ -34,11 +34,7 @@ import { ActionKey } from '../../../core/connect/idempotency';
 import { CreatureCard } from './creature-card';
 import { readWild, stayBeast } from './wild-read';
 import type { EditMode } from '../../../shared/creatures/creature-edit';
-import {
-  SummonSheet,
-  type SummonSheetData,
-  type SummonSheetResult,
-} from '../../../shared/summon-sheet/summon-sheet';
+import { type SummonSheetResult } from '../../../shared/summon-sheet/summon-sheet';
 import { RelayEvents } from '../../../shared/relay-events/relay-events';
 
 type ListState = 'loading' | 'hidden' | 'ready' | 'failed';
@@ -385,20 +381,11 @@ export class CreaturesPanel {
     this.notice.set('');
     this.heldGift = '';
     this.castInFlight = true;
-    openSheet<SummonSheet, SummonSheetData, SummonSheetResult>(
+    openSummonSheet(
       this.dialog,
       this.bottomSheet,
-      SummonSheet,
-      {
-        data: {
-          campaignId: this.campaignId(),
-          characterId: this.characterId(),
-          spellKey: spell.spellKey,
-        },
-        ariaLabel: spell.namePt,
-        labelledBy: 'summon-t',
-        width: '520px',
-      },
+      { campaignId: this.campaignId(), characterId: this.characterId(), spellKey: spell.spellKey },
+      spell.namePt,
     ).subscribe((result) => {
       if (!result) {
         this.castInFlight = false;

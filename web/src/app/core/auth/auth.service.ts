@@ -187,12 +187,13 @@ export class AuthService {
   }
 
   /**
-   * Ends the session on the server, then always returns to the home page
-   * with a full navigation, so the next `AuthService` starts clean and
-   * `GetMe` reports the real state. The navigation still happens even if
-   * `SignOut` itself fails (e.g. the server is `unavailable`): the user
-   * asked to leave, and a failed revoke on the server is not something a
-   * client-side error message would let them fix anyway.
+   * Asks the page on screen first (`mayLeave`); if it keeps the person there,
+   * nothing happens. Otherwise ends the session on the server, then returns to
+   * the home page with a full navigation, so the next `AuthService` starts clean
+   * and `GetMe` reports the real state. The navigation still happens even if
+   * `SignOut` itself fails (e.g. the server is `unavailable`): the user asked to
+   * leave, and a failed revoke on the server is not something a client-side
+   * error message would let them fix anyway.
    */
   async signOut(): Promise<void> {
     if ((await this.mayLeave?.()) === false) {
