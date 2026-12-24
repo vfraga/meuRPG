@@ -74,5 +74,133 @@
   "evidence": "sweep/evidence/A04-split-party.txt, sweep/evidence/A04-split-J4-map-390.jpg",
   "by_hand": "The master removes each one from the first map in its editor; the players open 'Andar 2' from the list.",
   "sure": "yes"
+ },
+ {
+  "id": "p4-A04-5",
+  "area": "A04",
+  "situation": "S4",
+  "title": "The bestiary lists the master's own monster, but opening it says 'Criatura não encontrada. Essa criatura não existe no bestiário.'",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Create the table creature 'Zorvak das Cinzas' (base Wyvern)",
+   "Open 'Bestiário' and search 'Zorvak': it is listed",
+   "Click it"
+  ],
+  "got": "'Criatura não encontrada · Essa criatura não existe no bestiário.' The page asks the server for the key 'monster:creature:zorvak-das-cinzas@mesa'.",
+  "should": "The page of the creature, with its stat block, as for the 334 others.",
+  "source": "how a table plays; the list itself offers it",
+  "evidence": "sweep/evidence/A04-own-monster-list.jpg, sweep/evidence/A04-own-monster-page.jpg",
+  "by_hand": "Read the numbers in the content editor ('Conteúdo da mesa' > 'Criaturas'), which only sums up the base's actions.",
+  "sure": "yes"
+ },
+ {
+  "id": "p4-A04-6",
+  "area": "A04",
+  "situation": "S3",
+  "title": "A longbow that the master adds to an NPC is a melee attack that reaches 1,5 m: the form has no field for range or reach.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "Open an NPC > 'Editar ficha' > 'Adicionar ataque'",
+   "Name 'Arco longo', +5, 1d8, +3, Perfurante; save",
+   "Start a fight with the NPC 12 m from Rocha and attack with it"
+  ],
+  "got": "The form asks for name, bonus, dice and type only. In the fight the bow is marked 'melee' and everybody beyond 1,5 m is too far (MASTER_RULE_REACH, 35 ft missing).",
+  "should": "A ranged attack with its range, as the bestiary's own attacks have.",
+  "source": "SRD 5.1, 'Customizing NPCs' (switch weapons) and 'Ranged Attacks'",
+  "evidence": "sweep/evidence/A04-npc-edit.jpg, sweep/evidence/A04-npc-bow.txt",
+  "by_hand": "Two more taps at every shot ('Isso quebra uma regra' > 'Fazer mesmo assim'), and the master works out the range and the disadvantage alone.",
+  "sure": "yes"
+ },
+ {
+  "id": "p4-A04-7",
+  "area": "A04",
+  "situation": "S18",
+  "title": "An NPC made by mistake or twice can never be deleted or archived.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Create an NPC from the bestiary",
+   "Look for a way to remove it on its page, in 'Editar ficha' and in 'Preparação' > 'NPCs'"
+  ],
+  "got": "The page has 'Editar ficha', 'Editar história' and 'Salvar notas'; the list has 'Novo NPC' only. It also stays in every 'Iniciar combate' dialog, under 'NPCs da campanha'.",
+  "should": "The master can take an NPC of their own out of the lists.",
+  "source": "how a table plays; no sentence found that an NPC must stay (RN-03 speaks of player characters)",
+  "evidence": "sweep/evidence/A04-npc-page.jpg, sweep/evidence/A04-start-prepared.jpg",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p4-A04-8",
+  "area": "A04",
+  "situation": "S1",
+  "title": "The 'Encontros' panel of the preparation and the encounters page never list the encounters that were kept: the master must remember on which point of which map each one is.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Keep two encounters on battle points of 'Andar 1'",
+   "Open 'Preparação' and then 'Encontros'"
+  ],
+  "got": "The panel still reads 'Monte um encontro com as criaturas do bestiário…' and the page opens an empty builder; the kept ones open only through the map's battle point or the session's map tab.",
+  "should": "The kept encounters listed, as maps, puzzles and NPCs are on the same tab.",
+  "source": "how a table plays; stories.md:1510 describes the panel with 'Montar encontro' and says nothing of a list",
+  "evidence": "sweep/evidence/A04-prep-tab.jpg, sweep/evidence/A04-encounters.jpg",
+  "by_hand": "Open each map, choose the battle point, 'Montar o encontro deste ponto' (4 taps each).",
+  "sure": "yes"
+ },
+ {
+  "id": "p4-A04-9",
+  "area": "A04",
+  "situation": "S12",
+  "title": "A treasure marked as found by all five characters is read by none of the players on a fog map, while the master reads 'Todos os jogadores veem o tesouro, o valor e o que tem dentro.'",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "On a map with fog, put a treasure in the monsters' room",
+   "In the session, 'Mapa' > 'Tesouro' > 'Marcar como encontrado', all five characters",
+   "Each player opens the map and its list 'Pontos deste mapa'"
+  ],
+  "got": "The master's card says that every player sees the treasure; the five players' lists hold only 'Fosso falso'.",
+  "should": "The five who found it read it.",
+  "source": "rules.md:434: 'Once found, everyone who sees the map reads both and who found it.'",
+  "evidence": "sweep/evidence/A04-treasure-found-unread.txt, sweep/evidence/A04-treasure-tab.jpg, sweep/evidence/A04-treasure-J1-390.jpg",
+  "by_hand": "The master moves a token next to the treasure so that somebody sees the square, or reads the list aloud.",
+  "sure": "yes"
+ },
+ {
+  "id": "p4-A04-10",
+  "area": "A04",
+  "situation": "S3",
+  "title": "The master reads the English word 'Minion' as the kind of an NPC, beside 'NPC de história'.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Create an NPC of the kind minion",
+   "Read 'Preparação' > 'NPCs' and the dialog 'Iniciar combate'"
+  ],
+  "got": "'Zorvak · Minion'.",
+  "should": "A Portuguese word, as the other kinds have.",
+  "source": "the app's own language; glossary.md:65 names the kinds in English and gives this one no Portuguese name",
+  "evidence": "sweep/evidence/A04-prep-tab.jpg, sweep/evidence/A04-start-prepared.jpg",
+  "sure": "yes",
+  "by_hand": "none"
+ },
+ {
+  "id": "p4-A04-11",
+  "area": "A04",
+  "situation": "S4",
+  "title": "The search of the encounter builder writes '1 criaturas encontradas'.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "'Montar encontro' > 'Adicionar criatura', search 'Zorvak'"
+  ],
+  "got": "'1 criaturas encontradas'",
+  "should": "'1 criatura encontrada'",
+  "source": "Portuguese grammar",
+  "evidence": "sweep/evidence/A04-encounters-own-beast.jpg",
+  "sure": "yes",
+  "by_hand": "none"
  }
 ]

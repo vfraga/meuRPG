@@ -1,0 +1,40 @@
+[M] POST /uploads/images Carta do corvo.png 983 bytes -> 201 {"id":"9eeb159c-ea14-42f0-a956-bd5f3a60580d","campaignId":"ec794b60-a82e-413e-8596-8a7937b296d8","name":"Carta do corvo","contentType":"image/png","width":240,"height":320,"byteSize":1717,"createdAt":"2026-12-24T23:52:18.032274Z","url":"/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d","thumbnailUrl":"/
+[M] CloseScene {}
+  -> 200 {}
+close scene ok
+[M] SetShownImage {"imageId": "9eeb159c-ea14-42f0-a956-bd5f3a60580d", "audience": {"kind": "IMAGE_AUDIENCE_KIND_CHOSEN_PLAYERS", "userIds": ["98edab6a-2a87-4405-8a64-a1dd668c1bbf"]}, "keep": true}
+  -> 200 {"shownImage": {"id": "9eeb159c-ea14-42f0-a956-bd5f3a60580d", "name": "Carta do corvo", "width": 240, "height": 320, "url": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d", "thumbnailUrl": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d/thumb", "audience": {"kind": "IMAGE_AUDIENCE_KIND_CHOSEN_PLAYERS", "userIds": ["98edab6a-2a87-4405-8a64-a1dd668c1bbf"]}}, "keep": true}
+ok
+[J1] ListLeftImages {}
+  -> 200 {}
+J1 shown null left null
+[J2] ListLeftImages {}
+  -> 200 {}
+J2 shown {"id": "9eeb159c-ea14-42f0-a956-bd5f3a60580d", "name": "Carta do corvo", "width": 240, "height": 320, "url": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d", "thumbnailUrl": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d/thumb"} left null
+[J3] ListLeftImages {}
+  -> 200 {}
+J3 shown null left null
+[M] SetShownImageAudience {"audience": {"kind": "IMAGE_AUDIENCE_KIND_WHOLE_TABLE"}}
+  -> 200 {"shownImage": {"id": "9eeb159c-ea14-42f0-a956-bd5f3a60580d", "name": "Carta do corvo", "width": 240, "height": 320, "url": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d", "thumbnailUrl": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d/thumb", "audience": {"kind": "IMAGE_AUDIENCE_KIND_WHOLE_TABLE"}}}
+now all ok
+[J1] ListLeftImages {}
+  -> 200 {}
+J1 shown {"id": "9eeb159c-ea14-42f0-a956-bd5f3a60580d", "name": "Carta do corvo", "width": 240, "height": 320, "url": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d", "thumbnailUrl": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d/thumb"} left null
+[J2] ListLeftImages {}
+  -> 200 {}
+J2 shown {"id": "9eeb159c-ea14-42f0-a956-bd5f3a60580d", "name": "Carta do corvo", "width": 240, "height": 320, "url": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d", "thumbnailUrl": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d/thumb"} left null
+[J3] ListLeftImages {}
+  -> 200 {}
+J3 shown {"id": "9eeb159c-ea14-42f0-a956-bd5f3a60580d", "name": "Carta do corvo", "width": 240, "height": 320, "url": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d", "thumbnailUrl": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d/thumb"} left null
+[M] SetShownImage {}
+  -> 200 {}
+stop ok
+[J1] ListLeftImages {}
+  -> 200 {"images": [{"id": "9eeb159c-ea14-42f0-a956-bd5f3a60580d", "name": "Carta do corvo", "width": 240, "height": 320, "url": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d", "thumbnailUrl": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d/thumb"}]}
+J1 shown null left [{"id": "9eeb159c-ea14-42f0-a956-bd5f3a60580d", "name": "Carta do corvo", "width": 240, "height": 320, "url": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d", "thumbnailUrl": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d/thumb"}]
+[J2] ListLeftImages {}
+  -> 200 {"images": [{"id": "9eeb159c-ea14-42f0-a956-bd5f3a60580d", "name": "Carta do corvo", "width": 240, "height": 320, "url": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d", "thumbnailUrl": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d/thumb"}]}
+J2 shown null left [{"id": "9eeb159c-ea14-42f0-a956-bd5f3a60580d", "name": "Carta do corvo", "width": 240, "height": 320, "url": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d", "thumbnailUrl": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d/thumb"}]
+[J3] ListLeftImages {}
+  -> 200 {"images": [{"id": "9eeb159c-ea14-42f0-a956-bd5f3a60580d", "name": "Carta do corvo", "width": 240, "height": 320, "url": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d", "thumbnailUrl": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d/thumb"}]}
+J3 shown null left [{"id": "9eeb159c-ea14-42f0-a956-bd5f3a60580d", "name": "Carta do corvo", "width": 240, "height": 320, "url": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d", "thumbnailUrl": "/images/9eeb159c-ea14-42f0-a956-bd5f3a60580d/thumb"}]

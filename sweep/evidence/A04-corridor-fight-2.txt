@@ -1,0 +1,60 @@
+Ogro
+[M] RollAttack {"encounterId": "dc22cbeb-3dc9-420f-9f78-18076a7e94e5", "attackerId": "52ba8c1a-74e3-4c3b-8355-02e351da5c9e", "attackKey": "basic:0", "targetId": "5c80be13-b7d8-48b3-af08-e118d689f9b1", "rollInApp": true, "confirmedRules": ["MASTER_RULE_REACH"]}
+  -> 200 {"encounter": {"id": "dc22cbeb-3dc9-420f-9f78-18076a7e94e5", "name": "Corredor do ogro", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "mapPointId": "17f7f31b-4d49-4b32-93a9-d9c8b7751de2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "52ba8c1a-74e3-4c3b-8355-02e351da5c9e", "combatants": [{"id": "7782051f-33b0-44b8-afff-fa7a2ca1b05c", "label": "Batedor 3", "kind": "COMBATANT_KIND_NPC", "characterId": "38f014aa-0fa9-4766-823c-32ac66e6920b", "hidden": true, "initiative": 22, "initiativeBonus": 2, "initiativeFace": 20, "tieUnresolved": true, "placed": true, "col": 5, "row": 3, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT
+confirmed ok
+{"kind": "COMBAT_LOG_KIND_MOVED", "actorLabel": "Ogro", "distanceFt": 33, "hidden": true}
+{"kind": "COMBAT_LOG_KIND_MOVED", "actorLabel": "Ogro", "distanceFt": 10, "hidden": true}
+{"kind": "COMBAT_LOG_KIND_ATTACK", "actorLabel": "Ogro", "targetLabel": "Sálvia", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [5, 9], "modifier": 6, "total": 11}, "hidden": true, "undoable": true}
+ogre hidden after attacking true
+J1 ACTIVE r 1 cur mestre
+   Urze  (10,10) PV None/None tNone CA None+0 ini 22  []     mov 0 
+   Sálvia  (10,9) PV None/None tNone CA None+0 ini 17  []     mov 30 
+   Breu  (9,11) PV None/None tNone CA None+0 ini 9  []     mov 0 
+   Rocha  (10,11) PV None/None tNone CA None+0 ini 4  []     mov 0 
+   Pavio  (9,12) PV None/None tNone CA None+0 ini 2  []     mov 0 
+J1 log
+   log COMBAT_BEGUN  >  {} {}
+[M] UndoLastAction {"encounterId": "dc22cbeb-3dc9-420f-9f78-18076a7e94e5", "expectedEventId": "dd034f82-1e54-4057-983b-f4c54d9b8acb"}
+  -> 200 {"encounter": {"id": "dc22cbeb-3dc9-420f-9f78-18076a7e94e5", "name": "Corredor do ogro", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "mapPointId": "17f7f31b-4d49-4b32-93a9-d9c8b7751de2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "52ba8c1a-74e3-4c3b-8355-02e351da5c9e", "combatants": [{"id": "7782051f-33b0-44b8-afff-fa7a2ca1b05c", "label": "Batedor 3", "kind": "COMBATANT_KIND_NPC", "characterId": "38f014aa-0fa9-4766-823c-32ac66e6920b", "hidden": true, "initiative": 22, "initiativeBonus": 2, "initiativeFace": 20, "tieUnresolved": true, "placed": true, "col": 5, "row": 3, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT
+UNDO ok
+{"kind": "COMBAT_LOG_KIND_MOVED", "actorLabel": "Ogro", "distanceFt": 33, "hidden": true}
+{"kind": "COMBAT_LOG_KIND_MOVED", "actorLabel": "Ogro", "distanceFt": 10, "hidden": true, "undoable": true}
+hidden after undo true
+J1 after undo ["Urze", "Sálvia", "Breu", "Rocha", "Pavio"]
+[M] UndoLastAction {"encounterId": "dc22cbeb-3dc9-420f-9f78-18076a7e94e5", "expectedEventId": "bd484937-8b0f-45d0-aaf8-b3f69f93a1d0"}
+  -> 200 {"encounter": {"id": "dc22cbeb-3dc9-420f-9f78-18076a7e94e5", "name": "Corredor do ogro", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "mapPointId": "17f7f31b-4d49-4b32-93a9-d9c8b7751de2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "52ba8c1a-74e3-4c3b-8355-02e351da5c9e", "combatants": [{"id": "7782051f-33b0-44b8-afff-fa7a2ca1b05c", "label": "Batedor 3", "kind": "COMBATANT_KIND_NPC", "characterId": "38f014aa-0fa9-4766-823c-32ac66e6920b", "hidden": true, "initiative": 22, "initiativeBonus": 2, "initiativeFace": 20, "tieUnresolved": true, "placed": true, "col": 5, "row": 3, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT
+UNDO ok
+after 2nd undo 10 4 40 null
+## the party flees
+[M] EndEncounter {"encounterId": "dc22cbeb-3dc9-420f-9f78-18076a7e94e5"}
+  -> 200 {"encounter": {"id": "dc22cbeb-3dc9-420f-9f78-18076a7e94e5", "name": "Corredor do ogro", "status": "ENCOUNTER_STATUS_ENDED", "round": 1, "mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "mapPointId": "17f7f31b-4d49-4b32-93a9-d9c8b7751de2", "gridColumns": 20, "gridRows": 14, "combatants": [{"id": "7782051f-33b0-44b8-afff-fa7a2ca1b05c", "label": "Batedor 3", "kind": "COMBATANT_KIND_NPC", "characterId": "38f014aa-0fa9-4766-823c-32ac66e6920b", "hidden": true, "initiative": 22, "initiativeBonus": 2, "initiativeFace": 20, "tieUnresolved": true, "placed": true, "col": 5, "row": 3, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 7, "hitP
+ok
+[M] GetBattleEncounter {"mapPointId": "17f7f31b-4d49-4b32-93a9-d9c8b7751de2"}
+  -> 200 {"encounter": {"monsters": [{"creatureKey": "monster:ogre", "count": 1}, {"creatureKey": "monster:goblin", "count": 4, "name": "Batedor"}], "hitPoints": "MONSTER_HIT_POINTS_AVERAGE", "hidden": true}, "evaluation": {"party": [{"characterId": "23a79660-ca84-459f-8ec6-6fb706dc2397", "name": "Sálvia", "level": 5}, {"characterId": "4b109449-25fc-4e9c-b7c3-174185d2250c", "name": "Urze", "level": 4}, {"characterId": "06b3b474-0340-41fd-ada3-3d3c7988e80a", "name": "Breu", "level": 5}, {"characterId": "e7f0c0ec-2bde-4865-9071-b10972ab5d18", "name": "Rocha", "level": 4}, {"characterId": "727fddaf-b609-4e92-ba3f-438db1228b66", "name": "Pavio", "level": 3}], "budget": {"low": 1650, "moderate": 2475, "hi
+kept {"monsters": [{"creatureKey": "monster:ogre", "count": 1}, {"creatureKey": "monster:goblin", "count": 4, "name": "Batedor"}], "hitPoints": "MONSTER_HIT_POINTS_AVERAGE", "hidden": true}
+[M] StartEncounter {"name": "Corredor do ogro", "mode": "ENCOUNTER_MODE_GRID", "participants": [{"characterId": "23a79660-ca84-459f-8ec6-6fb706dc2397"}, {"characterId": "4b109449-25fc-4e9c-b7c3-174185d2250c"}, {"characterId": "06b3b474-0340-41fd-ada3-3d3c7988e80a"}, {"characterId": "e7f0c0ec-2bde-4865-9071-b10972ab5d18"}, {"characterId": "727fddaf-b609-4e92-ba3f-438db1228b66"}], "monsters": [], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE", "mapPointId": "17f7f31b-4d49-4b32-93a9-d9c8b7751de2"}
+  -> 200 {"encounter": {"id": "2e1f7000-7693-4b29-8432-ff08db0996d6", "name": "Corredor do ogro", "status": "ENCOUNTER_STATUS_SETUP", "mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "mapPointId": "17f7f31b-4d49-4b32-93a9-d9c8b7751de2", "gridColumns": 20, "gridRows": 14, "combatants": [{"id": "f68615af-e2bd-47b9-92a5-ad1f97eb6d44", "label": "Sálvia", "kind": "COMBATANT_KIND_PLAYER", "characterId": "23a79660-ca84-459f-8ec6-6fb706dc2397", "initiativeBonus": 3, "placed": true, "col": 10, "row": 9, "speedFt": 30, "movementLeftFt": 30, "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "side": "COMBATANT_SIDE_PARTY", "size": "CREATURE_SIZE_MEDIUM", "speedDft": 300, "mov
+M SETUP r null cur null
+   Sálvia  (10,9) PV 32/32 t0 CA 13+0 ini None  []     mov 30 
+   Urze  (10,10) PV 31/31 t0 CA 13+0 ini None  []     mov 30 
+   Breu  (9,11) PV 38/38 t0 CA 13+0 ini None  []     mov 30 
+   Rocha  (10,11) PV 36/36 t0 CA 18+0 ini None  []     mov 30 
+   Pavio  (9,12) PV 30/30 t0 CA 18+0 ini None  []     mov 25 
+[M] EndEncounter {"encounterId": "2e1f7000-7693-4b29-8432-ff08db0996d6"}
+  -> 200 {"encounter": {"id": "2e1f7000-7693-4b29-8432-ff08db0996d6", "name": "Corredor do ogro", "status": "ENCOUNTER_STATUS_ENDED", "mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "mapPointId": "17f7f31b-4d49-4b32-93a9-d9c8b7751de2", "gridColumns": 20, "gridRows": 14, "combatants": [{"id": "f68615af-e2bd-47b9-92a5-ad1f97eb6d44", "label": "Sálvia", "kind": "COMBATANT_KIND_PLAYER", "characterId": "23a79660-ca84-459f-8ec6-6fb706dc2397", "initiativeBonus": 3, "placed": true, "col": 10, "row": 9, "speedFt": 30, "movementLeftFt": 30, "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "side": "COMBATANT_SIDE_PARTY", "size": "CREATURE_SIZE_MEDIUM", "speedDft": 300, "mov
+ok
+[M] StartEncounter {"name": "Corredor do ogro 2", "mode": "ENCOUNTER_MODE_GRID", "participants": [{"characterId": "23a79660-ca84-459f-8ec6-6fb706dc2397"}, {"characterId": "4b109449-25fc-4e9c-b7c3-174185d2250c"}, {"characterId": "06b3b474-0340-41fd-ada3-3d3c7988e80a"}, {"characterId": "e7f0c0ec-2bde-4865-9071-b10972ab5d18"}, {"characterId": "727fddaf-b609-4e92-ba3f-438db1228b66"}], "monsters": [{"creatureKey": "monster:ogre", "count": 1}, {"creatureKey": "monster:goblin", "count": 2, "name": "Batedor"}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE", "mapPointId": "17f7f31b-4d49-4b32-93a9-d9c8b7751de2", "monst
+  -> 200 {"encounter": {"id": "79523698-4443-430d-9ee6-1b89f7dbaded", "name": "Corredor do ogro 2", "status": "ENCOUNTER_STATUS_SETUP", "mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "mapPointId": "17f7f31b-4d49-4b32-93a9-d9c8b7751de2", "gridColumns": 20, "gridRows": 14, "combatants": [{"id": "6e6f0dfc-6a9e-4b9a-a460-933141a7b3d6", "label": "Batedor 1", "kind": "COMBATANT_KIND_NPC", "characterId": "38f014aa-0fa9-4766-823c-32ac66e6920b", "hidden": true, "initiative": 16, "initiativeBonus": 2, "initiativeFace": 14, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 7, "hitPointsTemporary": 0, "armorClass": 15, "xpValue": 50, "side": "COMBATA
+M SETUP r null cur null
+   Batedor 1 HID unplaced PV 7/7 t0 CA 15+0 ini 16 UNHURT []     mov 30 
+   Ogro HID unplaced PV 59/59 t0 CA 11+0 ini 9 UNHURT []     mov 40 
+   Batedor 2 HID unplaced PV 7/7 t0 CA 15+0 ini 5 UNHURT []     mov 30 
+   Sálvia  (10,9) PV 32/32 t0 CA 13+0 ini None  []     mov 30 
+   Urze  (10,10) PV 31/31 t0 CA 13+0 ini None  []     mov 30 
+   Breu  (9,11) PV 38/38 t0 CA 13+0 ini None  []     mov 30 
+   Rocha  (10,11) PV 36/36 t0 CA 18+0 ini None  []     mov 30 
+   Pavio  (9,12) PV 30/30 t0 CA 18+0 ini None  []     mov 25 
+[M] AdjustCombatantHitPoints {"encounterId": "79523698-4443-430d-9ee6-1b89f7dbaded", "combatantId": "65c0340a-b04e-4339-80e3-229c53143bb9", "hitPoints": 20}
+  -> 200 {"encounter": {"id": "79523698-4443-430d-9ee6-1b89f7dbaded", "name": "Corredor do ogro 2", "status": "ENCOUNTER_STATUS_SETUP", "mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "mapPointId": "17f7f31b-4d49-4b32-93a9-d9c8b7751de2", "gridColumns": 20, "gridRows": 14, "combatants": [{"id": "6e6f0dfc-6a9e-4b9a-a460-933141a7b3d6", "label": "Batedor 1", "kind": "COMBATANT_KIND_NPC", "characterId": "38f014aa-0fa9-4766-823c-32ac66e6920b", "hidden": true, "initiative": 16, "initiativeBonus": 2, "initiativeFace": 14, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 7, "hitPointsTemporary": 0, "armorClass": 15, "xpValue": 50, "side": "COMBATA
+hurt from last time: 20 HP ok 20
+[["Dona Ismália", "CHARACTER_KIND_STORY"], ["Zorvak", "CHARACTER_KIND_MINION"]]

@@ -1,0 +1,6 @@
+master: [["Baú trancado", "MAP_POINT_KIND_TREASURE", 4, 2, null, null], ["Tesouro de covil", "MAP_POINT_KIND_TREASURE", 3, 2, true, "2026-12-24T23:41:43.694598Z"]]
+J1 reads treasures []
+J2 reads treasures []
+J3 reads treasures []
+J4 reads treasures []
+J5 reads treasures []
