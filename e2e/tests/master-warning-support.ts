@@ -66,7 +66,7 @@ const npcTurn: Layout = {
 const gripTurn: Layout = {
   monsters: ['monster:ankheg', 'monster:frost-giant'],
   faces: { Ankheg: 20, Brisa: 10, 'Capitão Goblin': 5, 'Goblin 1': 4, 'Goblin 2': 3, 'Gigante do gelo': 1 },
-  at: { Ankheg: [10, 5], 'Gigante do gelo': [10, 4], Brisa: [9, 5], 'Goblin 1': [6, 7], 'Goblin 2': [4, 7], 'Capitão Goblin': [19, 1] },
+  at: { 'Capitão Goblin': [19, 1], Ankheg: [10, 5], 'Gigante do gelo': [10, 2], Brisa: [9, 5], 'Goblin 1': [6, 7], 'Goblin 2': [4, 7] },
 };
 
 async function tableFor(browser: Browser, name: string, look: Look, layout: Layout): Promise<WarningTable> {

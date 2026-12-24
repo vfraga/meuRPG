@@ -2986,7 +2986,7 @@ async function scanStandardActions(browser: Browser, colorScheme: 'light' | 'dar
     await help.getByRole('button', { name: 'Continuar' }).click();
     const farTarget = help.getByRole('radiogroup', { name: 'Alvo' }).getByRole('radio', { name: /Pensantus/ });
     await expect(farTarget).toBeEnabled();
-    await expect(farTarget).toHaveAccessibleDescription(/Longe demais: no máximo 1,5 m\./);
+    await expect(farTarget).toHaveAccessibleDescription(/Longe demais: no máximo 1,5\sm\./);
     await expect(help).toContainText('Fora da regra:');
     await pickRadio(help, /Pensantus/);
     await expect(help.getByRole('button', { name: 'Ajudar Bruto' })).toBeEnabled();
@@ -3080,7 +3080,7 @@ async function scanStandardActions(browser: Browser, colorScheme: 'light' | 'dar
     await expect(ruleWarning(m)).toHaveCount(0);
     await expect(orcHelp).toContainText('Bruto ajudou Batedor.');
     await expectScreenPasses(m, `Ajudar pelo NPC, feito ${where}`);
-    await orcHelp.getByRole('button', { name: 'Fechar', exact: true }).click();
+    await orcHelp.getByRole('button', { name: 'Fechar', exact: true }).last().click();
     await expect(orcHelp).toHaveCount(0);
 
     // A creature that cannot act: the server's reason, the buttons off and still in the tab order.
