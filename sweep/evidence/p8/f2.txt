@@ -1,0 +1,62 @@
+{"spells": [{"spellKey": "spell:conjure-animals", "namePt": "Conjurar Animais", "level": 3, "castingTimePt": "1 ação", "concentration": true, "canCastWithSlot": true, "circles": [{"circle": 3, "options": [{"count": 1, "type": "beast", "maxCr": "2", "attack": 3}, {"count": 2, "type": "beast", "maxCr": "1", "attack": 3}, {"count": 4, "type": "beast", "maxCr": "1/2", "attack": 3}, {"count": 8, "type": "beast", "maxCr": "1/4", "attack": 3}]}]}], "slots": [{"level": 1, "total": 4, "free": 4}, {"level": 2, "total": 3, "free": 3}, {"level": 3, "total": 2, "free": 2}]}
+  REFUSED failed_precondition: that is not a choice the spell allows [{"reason": "ENCOUNTER_BLOCKED_REASON_SUMMON_CHOICE_INVALID"}]
+
+## 24/S47 conjure animals
+  M log | SPELL_CAST Dara -> Conjurar Animais {"slot": {"level": 3}, "concentrating": true}
+  M ord | Dara (4,10) hp 38 CONC:spell:conjure-animals A
+  M ord | Lobo 1 (3,9) hp 11 UNHURT
+  M ord | Lobo 2 (4,9) hp 11 UNHURT
+  M ord | Lobo 3 (3,10) hp 11 UNHURT
+  M ord | Lobo 4 (5,10) hp 11 UNHURT
+  M ord | Lobo 5 (3,11) hp 11 UNHURT
+  M ord | Lobo 6 (4,11) hp 11 UNHURT
+  M ord | Lobo 7 (5,11) hp 11 UNHURT
+  M ord | Lobo 8 (2,8) hp 11 UNHURT
+  D log | SPELL_CAST Dara -> Conjurar Animais {"slot": {"level": 3}, "concentrating": true}
+  D ord | Dara (4,10) CONC:spell:conjure-animals A
+  D ord | Lobo 1 (3,9) hp 11 UNHURT
+  D ord | Lobo 2 (4,9) hp 11 UNHURT
+  D ord | Lobo 3 (3,10) hp 11 UNHURT
+  D ord | Lobo 4 (5,10) hp 11 UNHURT
+  D ord | Lobo 5 (3,11) hp 11 UNHURT
+  D ord | Lobo 6 (4,11) hp 11 UNHURT
+  D ord | Lobo 7 (5,11) hp 11 UNHURT
+  D ord | Lobo 8 (2,8) hp 11 UNHURT
+  B log | SPELL_CAST Dara -> Conjurar Animais {"slot": {"level": 3}, "concentrating": true}
+  B ord | Dara (4,10) CONC:spell:conjure-animals
+  B ord | Lobo 1 (3,9) UNHURT
+  B ord | Lobo 2 (4,9) UNHURT
+  B ord | Lobo 3 (3,10) UNHURT
+  B ord | Lobo 4 (5,10) UNHURT
+  B ord | Lobo 5 (3,11) UNHURT
+  B ord | Lobo 6 (4,11) UNHURT
+  B ord | Lobo 7 (5,11) UNHURT
+  B ord | Lobo 8 (2,8) UNHURT
+[{'label': 'Lobo 1', 'initiative': 20, 'placed': True, 'col': 3, 'row': 9, 'ownerCharacterId': '79292e5b-7d55-4937-a5e6-53467cb95efb'}, {'label': 'Lobo 2', 'initiative': 20, 'placed': True, 'col': 4, 'row': 9, 'ownerCharacterId': '79292e5b-7d55-4937-a5e6-53467cb95efb'}, {'label': 'Lobo 3', 'initiative': 20, 'placed': True, 'col': 3, 'row': 10, 'ownerCharacterId': '79292e5b-7d55-4937-a5e6-53467cb95efb'}, {'label': 'Lobo 4', 'initiative': 20, 'placed': True, 'col': 5, 'row': 10, 'ownerCharacterId': '79292e5b-7d55-4937-a5e6-53467cb95efb'}, {'label': 'Lobo 5', 'initiative': 20, 'placed': True, 'col': 3, 'row': 11, 'ownerCharacterId': '79292e5b-7d55-4937-a5e6-53467cb95efb'}, {'label': 'Lobo 6', 'initiative': 20, 'placed': True, 'col': 4, 'row': 11, 'ownerCharacterId': '79292e5b-7d55-4937-a5e6-53467cb95efb'}, {'label': 'Lobo 7', 'initiative': 20, 'placed': True, 'col': 5, 'row': 11, 'ownerCharacterId': '79292e5b-7d55-4937-a5e6-53467cb95efb'}, {'label': 'Lobo 8', 'initiative': 20, 'placed': True, 'col': 2, 'row': 8, 'ownerCharacterId': '79292e5b-7d55-4937-a5e6-53467cb95efb'}]
+dict_keys(['id', 'name', 'status', 'round', 'mapId', 'gridColumns', 'gridRows', 'currentCombatantId', 'revision', 'startedAt', 'turnGroupIds', 'npcOnlyGroups', 'mode']) ['df0cbdc2-79d9-4ede-b92d-cbf8cb738205']
+f17391d4-e6c1-4a4c-9286-98563a53ed60 1
+64bcdcd2-faa8-4f68-9d5c-2ce182aaa99d 9
+
+## the wolves have the turn
+  REFUSED failed_precondition: that is beyond your movement [{"reason": "ENCOUNTER_BLOCKED_REASON_TOO_FAR", "missingFt": 2, "missingDft": 19}]
+  REFUSED failed_precondition: that is beyond your movement [{"reason": "ENCOUNTER_BLOCKED_REASON_TOO_FAR", "missingFt": 11, "missingDft": 104}]
+{"options": {"economy": {"action": {"available": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 40, "leftFt": 40, "speedDft": 400, "leftDft": 400}, "attacksPerAction": 1, "attacksLeft": 1}, "attacks": [{"attack": {"key": "monster:wolf#bite", "name": "Bite", "namePt": "Mordida", "attackBonus": 4, "damage": "2d4+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 5, "damageDice": {"count": 2, "sides": 4, "bonus": 2}, "damageTypeKey": "damage-type:piercing", "melee": true, "notes": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) piercing damage. If the target is a creature, it must succeed on 
+[('Dara', 4, 10), ('Pensa', 6, 8), ('Brasa', 9, 14), ('Lobo 1', 3, 9), ('Lobo 2', 9, 11), ('Lobo 3', 3, 10), ('Lobo 4', 5, 10), ('Lobo 5', 3, 11), ('Lobo 6', 4, 11), ('Lobo 7', 5, 11), ('Lobo 8', 2, 8), ('Kael', 5, 9), ('Orc', 17, 10), ('Cavaleiro', 9, 10)]
+  REFUSED failed_precondition: the target is beyond the attack's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 25}]
+  REFUSED failed_precondition: the target is beyond the attack's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 25}]
+
+## three wolves bite the knight
+  M log | MOVED Lobo 2 ->
+  M log | ATTACK Lobo 2 -> Cavaleiro Mordida HIT [17+4=21] ?  AWAITING_ROLL {"targetArmorClass": 18}
+  M ord | Lobo 2 (9,11) hp 11 UNHURT A
+  D log | MOVED Lobo 2 ->
+  D log | ATTACK Lobo 2 -> Cavaleiro Mordida HIT [17+4=21] ?  AWAITING_ROLL
+  D ord | Lobo 2 (9,11) hp 11 UNHURT A
+  B log | MOVED Lobo 2 ->
+  B log | ATTACK Lobo 2 -> Cavaleiro Mordida HIT ?  AWAITING_ROLL
+  B ord | Lobo 2 (9,11) UNHURT A
+Traceback (most recent call last):
+  File "/home/user/meuRPG/sweep/scripts/p8/f2.py", line 19, in <module>
+    show(t,'three wolves bite the knight','DB'); print('player rolls', tr(t.do,'D','RollDamage',pendingDamageId=tr(t.P['D'],C,'GetTurnOptions',campaignId=t.camp,encounterId=t.enc,combatantId=ids[0])['pendingDamages'][0]['id'],rollInApp=True) and 1); [tr(t.do,'M','RollDamage',pendingDamageId=p['id'],rollInApp=True) for p in tr(t.M,C,'GetTurnOptions',campaignId=t.camp,encounterId=t.enc,combatantId=ids[1])['pendingDamages']]; show(t,'dmg','DB'); win(t); t.settle()
+                                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+KeyError: 'pendingDamages'

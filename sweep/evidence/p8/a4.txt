@@ -1,0 +1,73 @@
+
+## 19 orc 11+5=16 hits W (AC 12)
+  M log | ATTACK Orc -> Pensa Machado grande HIT [11+5=16] ?  AWAITING_ROLL {"targetArmorClass": 12}
+  M ord | Orc (3,4) hp 15 UNHURT A
+  W log | ATTACK Orc -> Pensa Machado grande HIT ?  AWAITING_ROLL
+  B log | ATTACK Orc -> Pensa Machado grande HIT ?  AWAITING_ROLL
+  M window | SHIELD for Pensa forYou=True {"actorId": "69918547-fcd9-4544-9b8c-06560b6e6126", "actorLabel": "Orc", "targetId": "5187d7a9-24a7-4f08-84c8-c07ce5d99bef", "targetLabel": "Pensa", "actionKey": "basic:0", "actionNamePt": "Machado grande", "distanceFt": 5, "attackTotal": 16, "targetArmorClass": 12, "armorClassWithShield": 17} {"pendingDamageId": "6a82030d-6772-48ab-8bc2-eeab596ee8dd", "attackerLabel": "Orc", "attackNamePt": "Machado grande", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 2}], "spellNamePt": "Escudo Arcano"}
+  M wait | {'titlePt': 'Esperando a reação de Pensa'}
+  W window | SHIELD for Pensa forYou=True {} {"pendingDamageId": "6a82030d-6772-48ab-8bc2-eeab596ee8dd", "attackerLabel": "Orc", "attackNamePt": "Machado grande", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 2}], "spellNamePt": "Escudo Arcano"}
+  K wait | {'titlePt': 'Esperando a reação de Pensa', 'detailPt': 'O turno continua quando responder.'}
+  D wait | {'titlePt': 'Esperando a reação de Pensa', 'detailPt': 'O turno continua quando responder.'}
+  B wait | {'titlePt': 'Esperando a reação de Pensa', 'detailPt': 'O turno continua quando responder.'}
+{"result": {"kind": "REACTION_KIND_SHIELD", "used": true, "shield": {"stopped": true}}}
+
+## 19 shield used
+  M log | REACTION Pensa -> Escudo Arcano {"slot": {"level": 1}}
+  M log | ATTACK Orc -> Pensa Machado grande MISS [11+5=16] {"stoppedByReaction": true, "targetArmorClass": 12}
+  M ord | Pensa (2,4) hp 32 R
+  W log | ATTACK Orc -> Pensa Machado grande MISS {"stoppedByReaction": true}
+  W log | REACTION Pensa -> Escudo Arcano {"slot": {"level": 1}}
+  W ord | Pensa (2,4) R
+  B log | ATTACK Orc -> Pensa Machado grande MISS {"stoppedByReaction": true}
+  B log | REACTION Pensa -> Escudo Arcano {"slot": {"level": 1}}
+W AC None 5 spent {'level': 1, 'total': 4, 'used': 1}
+[]
+  REFUSED failed_precondition: the call breaks rules that the master has not confirmed [{"rules": ["MASTER_RULE_REACH"], "breaks": [{"rule": "MASTER_RULE_REACH", "missingFt": 5, "targetId": "4bdcc0c4-bdfa-4c8f-b760-738183505278"}]}]
+
+## 20 ogre hits K
+  M log | EFFECT_ENDED Pensa -> {"effectEnd": {"effect": "COMBAT_EFFECT_SHIELD"}}
+  M ord | Pensa (2,4) hp 32
+  K log | ATTACK Orc -> Pensa Machado grande MISS {"stoppedByReaction": true}
+  K log | REACTION Pensa -> Escudo Arcano {"slot": {"level": 1}}
+
+## 20 rebuke damage
+{'slotLevel': 3, 'total': 2}
+[('spell:light', True), ('spell:mage-hand', True), ('spell:prestidigitation', True), ('spell:fire-bolt', True), ('spell:mage-armor', True), ('spell:detect-magic', True), ('spell:magic-missile', True), ('spell:misty-step', True), ('spell:suggestion', True), ('spell:fireball', True), ('spell:fly', True), ('spell:greater-invisibility', True), ('spell:ice-storm', True), ('spell:cone-of-cold', True), ('spell:shield', None), ('spell:counterspell', None)]
+
+## 18 mage casts fireball
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | TURN_PART_ENDED Kael -> {"byMaster": true}
+  M log | SPELL_CAST Mago -> Bola de Fogo <Orc: SAVED [18+1=19] dc14 ?  AWAITING_ROLL  {}> <Pensa: FAILED [2+2=4] dc14 ?  AWAITING_ROLL  {}> <Dara: SAVED [12+5=17] dc14 ?  AWAITING_ROLL  {}> <Kael: FAILED [10+2=12] dc14 ?  AWAITING_ROLL  {}> <Ogro: SAVED [15-1=14] dc14 ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  M ord | Orc (3,4) hp 15 UNHURT
+  M ord | Mago (15,8) hp 40 UNHURT A
+  W log | EFFECT_ENDED Pensa -> {"effectEnd": {"effect": "COMBAT_EFFECT_SHIELD"}}
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | TURN_PART_ENDED Kael -> {"byMaster": true}
+  W log | SPELL_CAST Mago -> Bola de Fogo <Orc: SAVED  dc- ?  AWAITING_ROLL  {}> <Pensa: FAILED [2+2=4] dc- ?  AWAITING_ROLL  {}> <Dara: SAVED  dc- ?  AWAITING_ROLL  {}> <Kael: FAILED  dc- ?  AWAITING_ROLL  {}> <Ogro: SAVED  dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  W ord | Pensa (2,4)
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | TURN_PART_ENDED Kael -> {"byMaster": true}
+  B log | SPELL_CAST Mago -> Bola de Fogo <Orc: SAVED  dc- ?  AWAITING_ROLL  {}> <Pensa: FAILED  dc- ?  AWAITING_ROLL  {}> <Dara: SAVED  dc- ?  AWAITING_ROLL  {}> <Kael: FAILED  dc- ?  AWAITING_ROLL  {}> <Ogro: SAVED  dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+
+## Shield ends
+  M log | SPELL_CAST Mago -> Bola de Fogo <Orc: SAVED [18+1=19] dc14 20 fogo[4+5+5+5+4+6+5+6+0=40] APPLIED half DOWN  {}> <Pensa: FAILED [2+2=4] dc14 40 fogo[4+5+5+5+4+6+5+6+0=40] APPLIED  {}> <Dara: SAVED [12+5=17] dc14 20 fogo[4+5+5+5+4+6+5+6+0=40] APPLIED half  {}> <Kael: FAILED [10+2=12] dc14 20 fogo[4+5+5+5+4+6+5+6+0=40] APPLIED  {}> <Ogro: SAVED [15-1=14] dc14 20 fogo[4+5+5+5+4+6+5+6+0=40] APPLIED half  {}> {"fell": ["Pensa"], "slot": {"level": 3}}
+  M ord | Orc (3,4) hp 0 DEFEATED
+  M ord | Pensa (2,4) hp 0 DOWN ['condition:prone']
+  M ord | Dara (2,8) hp 18
+  M ord | Kael (2,6) hp 18
+  M ord | Ogro (4,6) hp 39 HURT
+  W log | SPELL_CAST Mago -> Bola de Fogo <Orc: SAVED  dc- 20 fogo APPLIED half DOWN  {}> <Pensa: FAILED [2+2=4] dc- 40 fogo APPLIED  {}> <Dara: SAVED  dc- 20 fogo APPLIED half  {}> <Kael: FAILED  dc- 40 fogo APPLIED  {}> <Ogro: SAVED  dc- 20 fogo APPLIED half  {}> {"fell": ["Pensa"], "slot": {"level": 3}}
+  W ord | Orc (3,4) DEFEATED
+  W ord | Pensa (2,4) DOWN ['condition:prone']
+  W ord | Ogro (4,6) HURT
+  REFUSED failed_precondition: the character is down [{"reason": "ENCOUNTER_BLOCKED_REASON_COMBATANT_DOWN"}]
+
+## 5 magic missile lvl 2
+  B log | SPELL_CAST Mago -> Bola de Fogo <Orc: SAVED  dc- 20 fogo APPLIED half DOWN  {}> <Pensa: FAILED  dc- 40 fogo APPLIED  {}> <Dara: SAVED  dc- 20 fogo APPLIED half  {}> <Kael: FAILED  dc- 40 fogo APPLIED  {}> <Ogro: SAVED  dc- 20 fogo APPLIED half  {}> {"fell": ["Pensa"], "slot": {"level": 3}}
+  B ord | Orc (3,4) DEFEATED
+  B ord | Pensa (2,4) DOWN ['condition:prone']
+  B ord | Ogro (4,6) HURT
+
+## 5 damage
+[{'level': 1, 'total': 4, 'used': 1}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}]

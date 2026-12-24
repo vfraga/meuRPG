@@ -1,0 +1,81 @@
+  REFUSED invalid_argument: spell_key is not one of the caster's spells []
+
+## S48 warlock casts fly
+  REFUSED failed_precondition: the target is beyond the spell's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 20}]
+
+## S48 fly
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+{'speedFt': 30, 'speedDft': 300, 'speedsNow': {'walkDft': 300}} {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}
+  REFUSED invalid_argument: the creature cannot move that way []
+
+## B flies
+{'movementLeftFt': 30}
+
+## S48 fly ends in the air
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+[]
+fire bolt on the webbed ogre ('ROLL_MODE_NORMAL', 'ATTACK_OUTCOME_HIT', {'diceCount': 1, 'diceSides': 20, 'faces': [12], 'modifier': 7, 'total': 19, 'physical': True})
+
+## fire bolt
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | SPELL_CAST Pensa -> Teia <Brasa:   dc-   {}> <Ogro:   dc-   {}> {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M log | EFFECT Brasa -> spell:web {"effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Brasa"], "ability": "dex", "d20": 15, "total": 17, "dc": 15}}
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro"]}}
+  M log | EFFECT Ogro -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "d20": 13, "total": 12, "dc": 15}}
+  M log | ATTACK Pensa -> Ogro Raio de Fogo HIT [12+7=19] 20 fogo[10+10+0=20] APPLIED {"hitPointsAfter": 39, "targetArmorClass": 11}
+  M ord | Pensa (5,9) hp 32 CONC:spell:web A
+  M ord | Ogro (8,11) hp 39 HURT ['condition:restrained'] ['Preso numa teia']
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | SPELL_CAST Pensa -> Teia <Brasa:   dc-   {}> <Ogro:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro"]}}
+  W log | ATTACK Pensa -> Ogro Raio de Fogo HIT [12+7=19] 20 fogo[10+10+0=20] APPLIED
+  W ord | Pensa (5,9) CONC:spell:web A
+  W ord | Ogro (8,11) HURT ['condition:restrained'] ['Preso numa teia']
+  REFUSED failed_precondition: that square is farther than the spell reaches [{"reason": "ENCOUNTER_BLOCKED_REASON_TELEPORT_TOO_FAR"}]
+
+## 34 misty step
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | SPELL_CAST Pensa -> Teia <Brasa:   dc-   {}> <Ogro:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  B log | EFFECT Brasa -> spell:web {"effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Brasa"], "ability": "dex", "d20": 15, "total": 17}}
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro"]}}
+  B log | ATTACK Pensa -> Ogro Raio de Fogo HIT 20 fogo APPLIED
+  B ord | Pensa (5,9) CONC:spell:web
+  B ord | Ogro (8,11) HURT ['condition:restrained'] ['Preso numa teia']
+ogre in web ['condition:restrained'] ['options', 'yourTurn', 'attackTargets', 'criticalRule', 'contestAttackOptions', 'contestState', 'effectNotes'] null
+
+## web gone
+  M log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Brasa"]}}
+  M log | EFFECT Brasa -> spell:web {"effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Brasa"], "ability": "dex", "d20": 11, "total": 13, "dc": 15}}
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro"]}}
+  M log | EFFECT Ogro -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "d20": 5, "total": 4, "dc": 15}}
+  M log | EFFECT Pensa -> spell:web {"effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Pensa"], "reason": "concentration_replaced"}}
+  M log | EFFECT Pensa -> Ogro {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro", "Brasa"], "reason": "concentration"}}
+  M log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro", "Brasa", "Ogro"], "reason": "concentration"}}
+  M log | SPELL_CAST Pensa -> Nublar <Pensa:   dc-   {}> {"slot": {"level": 2}, "concentrating": true, "concentrationEndedKey": "spell:web", "concentrationEnded": true}
+  M ord | Pensa (5,9) hp 32 CONC:spell:blur ['Nublado'] A
+  M ord | Ogro (8,11) hp 39 HURT
+  W log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Brasa"]}}
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro"]}}
+  W log | EFFECT Pensa -> spell:web {"effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Pensa"], "reason": "concentration_replaced"}}
+  W log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro", "Brasa", "Ogro"], "reason": "concentration"}}
+  W log | SPELL_CAST Pensa -> Nublar <Pensa:   dc-   {}> {"slot": {"level": 2}, "concentrating": true, "concentrationEndedKey": "spell:web", "concentrationEnded": true}
+  W ord | Pensa (5,9) CONC:spell:blur ['Nublado'] A
+  W ord | Ogro (8,11) HURT
+  B log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Brasa"]}}
+  B log | EFFECT Brasa -> spell:web {"effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Brasa"], "ability": "dex", "d20": 11, "total": 13}}
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro"]}}
+  B log | EFFECT Pensa -> spell:web {"effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Pensa"], "reason": "concentration_replaced"}}
+  B log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro", "Brasa", "Ogro"], "reason": "concentration"}}
+  B log | SPELL_CAST Pensa -> Nublar <Pensa:   dc-   {}> {"slot": {"level": 2}, "concentrating": true, "concentrationEnded": true}
+  B ord | Pensa (5,9) CONC:spell:blur ['Nublado']
+  B ord | Ogro (8,11) HURT

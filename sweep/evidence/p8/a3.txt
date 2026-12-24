@@ -1,0 +1,60 @@
+
+## 17 hold person two
+  M log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido 2: FAILED [12+0=12] dc15   {}> <Bandido 1: FAILED [14+0=14] dc15   {}> {"slot": {"level": 3}, "concentrating": true}
+  M ord | Pensa (2,4) hp 32 CONC:spell:hold-person A
+  M ord | Bandido 2 (7,5) hp 11 UNHURT ['condition:paralyzed'] ['Paralisado']
+  M ord | Bandido 1 (8,5) hp 11 UNHURT ['condition:paralyzed'] ['Paralisado']
+  W log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido 2: FAILED  dc15   {}> <Bandido 1: FAILED  dc15   {}> {"slot": {"level": 3}, "concentrating": true}
+  W ord | Pensa (2,4) CONC:spell:hold-person A
+  W ord | Bandido 2 (7,5) UNHURT ['condition:paralyzed'] ['Paralisado']
+  W ord | Bandido 1 (8,5) UNHURT ['condition:paralyzed'] ['Paralisado']
+  B log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido 2: FAILED  dc-   {}> <Bandido 1: FAILED  dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  B ord | Pensa (2,4) CONC:spell:hold-person
+  B ord | Bandido 2 (7,5) UNHURT ['condition:paralyzed'] ['Paralisado']
+  B ord | Bandido 1 (8,5) UNHURT ['condition:paralyzed'] ['Paralisado']
+  (two d20)
+{"attackerId": "95b1fe86-fe26-4f37-864a-5f38b3ca19f0", "targetId": "bf50ecff-f3ce-4d38-9ca5-c1c201cd519d", "attackKey": "equipment:longsword", "d20": {"diceCount": 2, "diceSides": 20, "faces": [12, 12], "modifier": 6, "total": 18, "physical": true}, "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_ADVANTAGE", "suggestedMode": "ROLL_MODE_ADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_PARALYZED_TARGET", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Alvo Paralisado: vantagem"}], "criticalOnHit": true}
+
+## 15 hit on the paralysed
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | ATTACK Brasa -> Bandido 2 Espada longa CRITICAL_HIT [12+12+6=18] 16 cortante[7+6+3=16] APPLIED DOWN {"hitPointsAfter": 0, "targetArmorClass": 12}
+  M ord | Brasa (6,5) hp 49 A
+  M ord | Bandido 2 (7,5) hp 0 DEFEATED ['condition:paralyzed'] ['Paralisado']
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | ATTACK Brasa -> Bandido 2 Espada longa CRITICAL_HIT 16 cortante APPLIED DOWN
+  W ord | Bandido 2 (7,5) DEFEATED ['condition:paralyzed'] ['Paralisado']
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | ATTACK Brasa -> Bandido 2 Espada longa CRITICAL_HIT [12+12+6=18] 16 cortante[7+6+3=16] APPLIED DOWN
+  B ord | Brasa (6,5) A
+  B ord | Bandido 2 (7,5) DEFEATED ['condition:paralyzed'] ['Paralisado']
+  M window | EFFECT_SAVE for Bandido 1 forYou=True {"actorId": "bf41c495-a7a2-4b75-8914-80c8dfc5d99d", "actorLabel": "Pensa", "targetId": "f232753f-af21-4092-a855-ae0cc6d3b451", "targetLabel": "Bandido 1", "actionKey": "spell:hold-person", "actionNamePt": "Imobilizar Pessoa"} {"effectId": "da09083d-3960-42f9-85ad-7465ea8746f3", "sourceNamePt": "Imobilizar Pessoa", "ability": "wis", "abilityNamePt": "Sabedoria", "phase": "EFFECT_PHASE_END", "dc": 15, "bonusKnown": true, "mode": "normal", "textPt": "Teste de resistência de Sabedoria. Se passar, o efeito acaba sobre você. Se falhar, ele continua.", "skippable": true}
+  M wait | {'titlePt': 'Esperando a sua reação'}
+  W wait | {'titlePt': 'Esperando o mestre', 'detailPt': 'O turno continua quando ele responder.'}
+  B wait | {'titlePt': 'Esperando o mestre', 'detailPt': 'O turno continua quando ele responder.'}
+
+## 15 a 20 on the save at the end of the turn
+  M log | TURN_PART_ENDED Lobo -> {"hidden": true}
+  M log | TURN_PART_ENDED Bandido 1 -> {"hidden": true}
+  M log | EFFECT Pensa -> Bandido 1 {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Bandido 1"], "reason": "saved"}}
+  M log | EFFECT Bandido 1 -> spell:hold-person {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Bandido 1"], "ability": "wis", "d20": 20, "total": 20, "dc": 15}}
+  M ord | Bandido 1 (8,5) hp 11 UNHURT
+  W log | EFFECT Pensa -> Bandido 1 {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Bandido 1"], "reason": "saved"}}
+  W log | EFFECT Bandido 1 -> spell:hold-person {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Bandido 1"], "ability": "wis"}}
+  W ord | Bandido 1 (8,5) UNHURT
+  B log | EFFECT Pensa -> Bandido 1 {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Bandido 1"], "reason": "saved"}}
+  B log | EFFECT Bandido 1 -> spell:hold-person {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Bandido 1"], "ability": "wis"}}
+  B ord | Bandido 1 (8,5) UNHURT
+conc True
+  (undone in 1 steps)
+  (undone in 1 steps)
+  (undone in 1 steps)
+  (undone in 1 steps)
+  (undone in 1 steps)
+  (undone in 1 steps)
+  (undone in 1 steps)
+  (undone in 1 steps)
+
+## hold person, the only target saves: concentration?
+  M ord | Pensa (2,4) hp 32 CONC:spell:hold-person
+  W ord | Pensa (2,4) CONC:spell:hold-person
+conc True

@@ -1,0 +1,44 @@
+{"result": {"kind": "REACTION_KIND_HELLISH_REBUKE", "used": true, "nextWindowId": "c038553b-f66b-4696-831d-41a3aff87136"}}
+  REFUSED invalid_argument: answer must be USE or PASS []
+null
+  M window | HELLISH_REBUKE for Kael forYou=True {"actorId": "a26812b6-207e-4173-a342-6826b76ec50d", "actorLabel": "Ogro", "targetId": "6121a6a9-2773-4174-a8db-5d7af51d6ea0", "targetLabel": "Kael", "actionKey": "basic:0", "actionNamePt": "Clava grande", "distanceFt": 5, "damage": 7} {"aggressorLabel": "Ogro", "saveDc": 15, "saveBonus": -1, "bonusKnown": true, "diceCount": 4}
+  M wait | {'titlePt': 'Esperando a reação de Kael'}
+  W wait | {'titlePt': 'Esperando a reação de Kael', 'detailPt': 'O turno continua quando responder.'}
+  K window | HELLISH_REBUKE for Kael forYou=True {} {"aggressorLabel": "Ogro", "saveDc": 15, "diceCount": 4}
+  D wait | {'titlePt': 'Esperando a reação de Kael', 'detailPt': 'O turno continua quando responder.'}
+  B wait | {'titlePt': 'Esperando a reação de Kael', 'detailPt': 'O turno continua quando responder.'}
+[]
+
+## 20 rebuke damage
+  M log | DEATH_SAVE Pensa -> {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "total": 11, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 3, "stable": true, "mode": "ROLL_MODE_NORMAL"}, "byMaster": true}
+  M log | ATTACK Ogro -> Kael Clava grande HIT [14+6=20] 7 concussão[1+2+4=7] APPLIED {"hitPointsAfter": 31, "targetArmorClass": 13}
+  M ord | Pensa (2,4) hp 0 STABLE ['condition:prone']
+  M ord | Kael (3,6) hp 31 R
+  M ord | Ogro (4,6) hp 59 UNHURT A
+  K log | DEATH_SAVE Pensa -> {"deathSave": {"outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 3, "stable": true}, "byMaster": true}
+  K log | ATTACK Ogro -> Kael Clava grande HIT 7 concussão APPLIED
+  K ord | Pensa (2,4) STABLE ['condition:prone']
+  K ord | Kael (3,6) R
+  B log | DEATH_SAVE Pensa -> {"deathSave": {"outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 3, "stable": true}, "byMaster": true}
+  B log | ATTACK Ogro -> Kael Clava grande HIT 7 concussão APPLIED
+  B ord | Pensa (2,4) STABLE ['condition:prone']
+{'slotLevel': 3, 'total': 2, 'used': 1}
+Traceback (most recent call last):
+  File "/home/user/meuRPG/sweep/scripts/p8/d1.py", line 8, in <module>
+    t.to('Ma'); r=c('Ma','fireball',lvl=3,at=(2,5),by='M',pact=False); show(t,'18 mage casts fireball','WB'); win(t)
+    ~~~~^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 172, in to
+    t.settle()
+    ~~~~~~~~^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 184, in settle
+    for x in w: t.answer(x, choice)
+                ~~~~~~~~^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 189, in answer
+    if 'hellishRebuke' in x and 'options' not in x['hellishRebuke'] and choice.endswith('PASS') or 'hellishRebukeSave' in x: return t.do(by, 'AnswerReaction', **b, rollInApp=True)
+                                                                                                                                    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 119, in do
+    return (t.by(person) if isinstance(person, str) else person)(svc, m, campaignId=t.camp, encounterId=t.enc, **kw)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/lib.py", line 34, in __call__
+    raise Err(j.get('code'), j.get('message'), [d.get('debug', d.get('type')) for d in j.get('details', [])])
+lib.Err: invalid_argument: answer must be USE or PASS []

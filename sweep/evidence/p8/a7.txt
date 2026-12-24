@@ -1,0 +1,100 @@
+
+## 23 haste
+  M log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  M ord | Pensa (2,4) hp 32 CONC:spell:haste A
+  W log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  W ord | Pensa (2,4) CONC:spell:haste A
+  B log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  B ord | Pensa (2,4) CONC:spell:haste
+{'speedFt': 30, 'armorClassBonus': 2, 'speedDft': 600, 'speedsNow': {'walkDft': 600}}
+extra {"available": true, "labelPt": "Ação extra (Velocidade)", "allowedActions": ["attack", "dash", "disengage", "hide", "use-an-object"], "allowedTextPt": "Só: Atacar (uma arma), Disparada, Desengajar, Esconder, Usar um objeto"}
+{"attackerId": "e697548d-bdea-4c45-800e-c3ccd0a22320", "targetId": "6b34fdd6-14ea-4781-8bf5-633876695d0a", "attackKey": "equipment:longsword", "d20": {"diceCount": 1, "diceSides": 20, "faces": [2], "m
+{"attackerId": "e697548d-bdea-4c45-800e-c3ccd0a22320", "targetId": "6b34fdd6-14ea-4781-8bf5-63387669
+extra attack ok True
+  REFUSED failed_precondition: the extra action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_EXTRA_ACTION_UNAVAILABLE"}]
+second extra False
+
+## 23 haste ends by W
+  M log | MOVED Brasa -> {"byMaster": true}
+  M log | ATTACK Brasa -> Orc 2 Espada longa MISS [2+6=8] {"targetArmorClass": 13}
+  M log | ATTACK Brasa -> Orc 2 Espada longa MISS [2+6=8] {"targetArmorClass": 13}
+  M log | ATTACK Brasa -> Orc 2 Espada longa MISS [2+6=8] {"targetArmorClass": 13}
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | TURN_PART_ENDED Orc 1 -> {"hidden": true}
+  M log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Brasa"]}}
+  M log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "spell:haste", "sourceNamePt": "Velocidade", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "concentration"}}
+  M log | CONDITIONS_CHANGED -> Pensa {"concentrationEndedKey": "spell:haste", "concentrationEnded": true}
+  M ord | Pensa (2,4) hp 32
+  M ord | Brasa (7,10) hp 49 A
+  W log | MOVED Brasa -> {"byMaster": true}
+  W log | ATTACK Brasa -> Orc 2 Espada longa MISS
+  W log | ATTACK Brasa -> Orc 2 Espada longa MISS
+  W log | ATTACK Brasa -> Orc 2 Espada longa MISS
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Brasa"]}}
+  W log | CONDITIONS_CHANGED -> Pensa {"concentrationEndedKey": "spell:haste", "concentrationEnded": true}
+  W ord | Pensa (2,4)
+  W ord | Brasa (7,10)
+  B log | MOVED Brasa -> {"byMaster": true}
+  B log | ATTACK Brasa -> Orc 2 Espada longa MISS [2+6=8]
+  B log | ATTACK Brasa -> Orc 2 Espada longa MISS [2+6=8]
+  B log | ATTACK Brasa -> Orc 2 Espada longa MISS [2+6=8]
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Brasa"]}}
+  B log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "spell:haste", "sourceNamePt": "Velocidade", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "concentration"}}
+  B log | CONDITIONS_CHANGED -> Pensa {"concentrationEnded": true}
+  B ord | Pensa (2,4)
+  B ord | Brasa (7,10) A
+B econ after haste {"action": {"available": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {}, "attacksPerAction": 2, "attacksLeft": 2}
+  REFUSED failed_precondition: the combatant cannot act now [{"reason": "ENCOUNTER_BLOCKED_REASON_CANNOT_ACT"}]
+  REFUSED failed_precondition: that is beyond your movement [{"reason": "ENCOUNTER_BLOCKED_REASON_TOO_FAR", "missingFt": 5, "missingDft": 50}]
+
+## after lethargic turn
+  M log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "duration"}}
+  M ord | Brasa (7,10) hp 49
+  W log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "duration"}}
+  B log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "duration"}}
+  B ord | Brasa (7,10)
+  REFUSED failed_precondition: the target is beyond the spell's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 5}]
+
+## 24 invisibility
+  K log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  K log | MOVED Brasa -> {"byMaster": true}
+  K log | ATTACK Brasa -> Orc 2 Espada longa MISS
+  K log | ATTACK Brasa -> Orc 2 Espada longa MISS
+  K log | ATTACK Brasa -> Orc 2 Espada longa MISS
+  K log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  K log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Brasa"]}}
+  K log | CONDITIONS_CHANGED -> Pensa {"concentrationEnded": true}
+  K log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "duration"}}
+  K ord | Brasa (7,10)
+B reads W null None K reads None
+
+## 29 scorching ray by the invisible W: 3 orc 1 goblin
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | TURN_PART_ENDED Orc 1 -> {"hidden": true}
+  M log | SPELL_CAST Pensa -> Raio Ardente <Orc 1:   dc- ?  AWAITING_ROLL  {"outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 7, "total": 27}, "targetArmorClass": 15, "coverBonus": 2}> <Orc 1:   dc-   {"outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [7], "modifier": 7, "total": 14}, "targetArmorClass": 15, "coverBonus": 2}> <Orc 1:   dc- ?  AWAITING_ROLL  {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 7, "total": 20}, "targetArmorClass": 15, "coverBonus": 2}> <Goblin:   dc- ?  AWAITING_ROLL  {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [16], "modifier": 7, "total": 23}, "targetArmorClass": 15}> {"slot": {"level": 3}}
+  M ord | Pensa (2,4) hp 32 A
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | SPELL_CAST Pensa -> Raio Ardente <Orc 1:   dc- ?  AWAITING_ROLL  {"outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 7, "total": 27}}> <Orc 1:   dc-   {"outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [7], "modifier": 7, "total": 14}}> <Orc 1:   dc- ?  AWAITING_ROLL  {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 7, "total": 20}}> <Goblin:   dc- ?  AWAITING_ROLL  {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [16], "modifier": 7, "total": 23}}> {"slot": {"level": 3}}
+  W ord | Pensa (2,4) A
+  K log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  K log | SPELL_CAST Pensa -> Raio Ardente <Orc 1:   dc- ?  AWAITING_ROLL  {"outcome": "ATTACK_OUTCOME_CRITICAL_HIT"}> <Orc 1:   dc-   {"outcome": "ATTACK_OUTCOME_MISS"}> <Orc 1:   dc- ?  AWAITING_ROLL  {"outcome": "ATTACK_OUTCOME_HIT"}> <Goblin:   dc- ?  AWAITING_ROLL  {"outcome": "ATTACK_OUTCOME_HIT"}> {"slot": {"level": 3}}
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | SPELL_CAST Pensa -> Raio Ardente <Orc 1:   dc- ?  AWAITING_ROLL  {"outcome": "ATTACK_OUTCOME_CRITICAL_HIT"}> <Orc 1:   dc-   {"outcome": "ATTACK_OUTCOME_MISS"}> <Orc 1:   dc- ?  AWAITING_ROLL  {"outcome": "ATTACK_OUTCOME_HIT"}> <Goblin:   dc- ?  AWAITING_ROLL  {"outcome": "ATTACK_OUTCOME_HIT"}> {"slot": {"level": 3}}
+{"cast": {"castId": "60210475-4136-4cb9-87b5-33efda7bfb3e", "spellKey": "spell:scorching-ray", "slot": {"level": 3}, "targets": [{"combatantId": "d5fc645b-48cf-4e52-b24c-54e042fbe611", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 7, "total": 27}, "pendingDamageId": "f1c0d3b4-896e-43d0-9032-a646cc89baf1", "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "attackMode": "ROLL_MODE_NORMAL"}, {"combatantId": "d5fc645b-48cf-4e52-b24c-54e042fbe611", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [7], "modifier": 7, "total": 14}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "attackMode": "ROLL_MODE_NORMAL"}, {"combatantId": "d5fc645b-48cf-4e52-b24c-54e042fbe611", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 7, "total": 20}, "pendingDamageId": "50ef29cb-b551-47e2-865f-45c23156e4ef", "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "attackMode": "ROLL_MODE_NORMAL"}, {"combatantId": "404ae9db-fd09-4e33-965b-5d0f92f4e17a", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [16], "modifier": 7, "total": 23}, "pendingDamageId": "5b752578-e3b8-4e47-8608-dab0f6a7a5a5", "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}], "pendingDamages": [{"id": "f1c0d3b4-896e-43d0-9032-a646cc89baf1", "attackerId": "0725d2c0-6d74-4446-8fdc-8363fc91fc39", "targetId": "d5fc645b-48cf-4e52-b24c-54e042fbe611", "attackKey": "spell:scorching-ray", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "critical": true, "diceCount": 4, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}, {"id": "50ef29cb-b551-47e2-865f-45c23156e4ef", "attackerId": "0725d2c0-6d74-4446-8fdc-8363fc91fc39", "targetId": "d5fc645b-48cf-4e52-b24c-54e042fbe611", "attackKey": "spell:scorching-ray", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 2, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo"}, {"id": "5b752578-e3b8-4e47-8608-dab0f6a7a5a5", "attackerId": "0725d2c0-6d74-4446-8fdc-8363fc91fc39", "targetId": "404ae9db-fd09-4e33-965b-5d0f92f4e17a", "attackKey": "spell:scorching-ray", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 2, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo"}]}}
+
+## 29 damage
+  M log | SPELL_CAST Pensa -> Raio Ardente <Orc 1:   dc- 23 fogo[6+5+6+6+0=23] APPLIED DOWN  {"outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 7, "total": 27}, "targetArmorClass": 15, "coverBonus": 2}> <Orc 1:   dc-   {"outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [7], "modifier": 7, "total": 14}, "targetArmorClass": 15, "coverBonus": 2}> <Orc 1:   dc- 9 fogo[5+4+0=9] APPLIED  {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 7, "total": 20}, "targetArmorClass": 15, "coverBonus": 2}> <Goblin:   dc- 6 fogo[5+1+0=6] APPLIED  {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [16], "modifier": 7, "total": 23}, "targetArmorClass": 15}> {"slot": {"level": 3}}
+  M ord | Goblin (6,4) hp 1 BADLY_HURT
+  M ord | Orc 1 (14,4) hp 0 DEFEATED
+  W log | SPELL_CAST Pensa -> Raio Ardente <Orc 1:   dc- 23 fogo[6+5+6+6+0=23] APPLIED DOWN  {"outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 7, "total": 27}}> <Orc 1:   dc-   {"outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [7], "modifier": 7, "total": 14}}> <Orc 1:   dc- 9 fogo[5+4+0=9] APPLIED  {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 7, "total": 20}}> <Goblin:   dc- 6 fogo[5+1+0=6] APPLIED  {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [16], "modifier": 7, "total": 23}}> {"slot": {"level": 3}}
+  W ord | Goblin (6,4) BADLY_HURT
+  W ord | Orc 1 (14,4) DEFEATED
+  K log | SPELL_CAST Pensa -> Raio Ardente <Orc 1:   dc- 23 fogo APPLIED DOWN  {"outcome": "ATTACK_OUTCOME_CRITICAL_HIT"}> <Orc 1:   dc-   {"outcome": "ATTACK_OUTCOME_MISS"}> <Orc 1:   dc- 9 fogo APPLIED  {"outcome": "ATTACK_OUTCOME_HIT"}> <Goblin:   dc- 6 fogo APPLIED  {"outcome": "ATTACK_OUTCOME_HIT"}> {"slot": {"level": 3}}
+  K ord | Goblin (6,4) BADLY_HURT
+  K ord | Orc 1 (14,4) DEFEATED
+  B log | SPELL_CAST Pensa -> Raio Ardente <Orc 1:   dc- 23 fogo APPLIED DOWN  {"outcome": "ATTACK_OUTCOME_CRITICAL_HIT"}> <Orc 1:   dc-   {"outcome": "ATTACK_OUTCOME_MISS"}> <Orc 1:   dc- 9 fogo APPLIED  {"outcome": "ATTACK_OUTCOME_HIT"}> <Goblin:   dc- 6 fogo APPLIED  {"outcome": "ATTACK_OUTCOME_HIT"}> {"slot": {"level": 3}}
+  B ord | Goblin (6,4) BADLY_HURT
+  B ord | Orc 1 (14,4) DEFEATED
+K conc None

@@ -1,0 +1,113 @@
+{"result": {"kind": "REACTION_KIND_HELLISH_REBUKE", "used": true, "nextWindowId": "87c864aa-8888-4a20-8aa7-f681bd7695a3"}}
+{"result": {"kind": "REACTION_KIND_HELLISH_REBUKE", "used": true, "hellishRebuke": {"save": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": -1, "total": 11}, "saveDc": 15, "damage": 24, "level": 3}}}
+[]
+
+## 20 rebuke damage
+  M log | ATTACK Ogro -> Kael Clava grande HIT [14+6=20] 12 concussão[7+1+4=12] APPLIED {"hitPointsAfter": 26, "targetArmorClass": 13}
+  M log | REACTION_WINDOW Kael -> {"reactionTextPt": "Kael usou Repreensão Infernal (espaço de 3º nível) contra Ogro: teste de Destreza 1d20 (12) + -1 = 11 contra CD 15: falhou; 24 de fogo."}
+  M ord | Pensa (2,4) hp 32 ['condition:prone']
+  M ord | Kael (3,6) hp 26 R
+  M ord | Ogro (4,6) hp 35 HURT A
+  K log | ATTACK Ogro -> Kael Clava grande HIT 12 concussão APPLIED
+  K log | REACTION_WINDOW Kael -> {"reactionTextPt": "Kael usou Repreensão Infernal contra Ogro: Ogro falhou no teste de resistência e sofreu fogo."}
+  K ord | Pensa (2,4) ['condition:prone']
+  K ord | Kael (3,6) R
+  K ord | Ogro (4,6) HURT
+  B log | ATTACK Ogro -> Kael Clava grande HIT 12 concussão APPLIED
+  B log | REACTION_WINDOW Kael -> {"reactionTextPt": "Kael usou Repreensão Infernal contra Ogro: Ogro falhou no teste de resistência e sofreu fogo."}
+  B ord | Pensa (2,4) ['condition:prone']
+  B ord | Ogro (4,6) HURT
+{'slotLevel': 3, 'total': 2, 'used': 1}
+
+## 18 mage casts fireball
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | TURN_PART_ENDED Kael -> {"byMaster": true}
+  W log | ATTACK Ogro -> Kael Clava grande HIT 12 concussão APPLIED
+  W log | REACTION_WINDOW Kael -> {"reactionTextPt": "Kael usou Repreensão Infernal contra Ogro: Ogro falhou no teste de resistência e sofreu fogo."}
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | TURN_PART_ENDED Kael -> {"byMaster": true}
+  W ord | Pensa (2,4) ['condition:prone']
+  W ord | Ogro (4,6) HURT
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | TURN_PART_ENDED Kael -> {"byMaster": true}
+  M window | COUNTERSPELL for Pensa forYou=True {"actorId": "cdeb2d9a-7e82-4d87-bd15-5f9808d5bfda", "actorLabel": "Mago", "actionKey": "spell:fireball", "actionNamePt": "Bola de Fogo", "distanceFt": 45, "spellKey": "spell:fireball", "spellLevel": 3, "slotEffects": [{"slot": {"level": 3, "free": 2, "total": 2}, "noCheck": true, "checkBonus": 4}]} {"casterLabel": "Mago", "distanceFt": 45, "slotOptions": [{"level": 3, "free": 2, "total": 2}]}
+  M wait | {'titlePt': 'Esperando a reação de Pensa'}
+  W window | COUNTERSPELL for Pensa forYou=True {} {"casterLabel": "Mago", "distanceFt": 45, "slotOptions": [{"level": 3, "free": 2, "total": 2}]}
+  K wait | {'titlePt': 'Esperando a reação de Pensa', 'detailPt': 'O turno continua quando responder.'}
+  D wait | {'titlePt': 'Esperando a reação de Pensa', 'detailPt': 'O turno continua quando responder.'}
+  B wait | {'titlePt': 'Esperando a reação de Pensa', 'detailPt': 'O turno continua quando responder.'}
+  REFUSED invalid_argument: slot is not one of the free slots the window offers []
+level 1: null
+{"result": {"kind": "REACTION_KIND_COUNTERSPELL", "used": true, "counterspell": {"countered": true, "spellKey": "spell:fireball", "spellNamePt": "Bola de Fogo", "spellLevel": 3}}}
+
+## 18 countered
+  M log | SPELL_CAST Mago -> Bola de Fogo {"slot": {"level": 3}}
+  M log | REACTION_WINDOW Pensa -> {"reactionTextPt": "Pensa usou Contramágica (espaço de 3º nível): a Bola de Fogo de Mago (3º nível) foi anulada, sem teste."}
+  M ord | Mago (11,8) hp 40 UNHURT A
+  M ord | Pensa (2,4) hp 32 ['condition:prone'] R
+  W log | SPELL_CAST Mago -> Bola de Fogo {"slot": {"level": 3}}
+  W log | REACTION_WINDOW Pensa -> {"reactionTextPt": "Pensa usou Contramágica: a Bola de Fogo de Mago foi anulada."}
+  W ord | Pensa (2,4) ['condition:prone'] R
+  B log | SPELL_CAST Mago -> Bola de Fogo {"slot": {"level": 3}}
+  B log | REACTION_WINDOW Pensa -> {"reactionTextPt": "Pensa usou Contramágica: a Bola de Fogo de Mago foi anulada."}
+[{'level': 1, 'total': 4, 'used': 1}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2, 'used': 1}]
+
+## 18 mage casts cone of cold (5th)
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | TURN_PART_ENDED Kael -> {"byMaster": true}
+  M ord | Mago (11,8) hp 40 UNHURT
+  M ord | Pensa (2,4) hp 32 ['condition:prone']
+  M ord | Kael (3,6) hp 26
+  M ord | Ogro (4,6) hp 35 HURT
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | TURN_PART_ENDED Kael -> {"byMaster": true}
+  W ord | Pensa (2,4) ['condition:prone']
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | TURN_PART_ENDED Kael -> {"byMaster": true}
+  M window | COUNTERSPELL for Pensa forYou=True {"actorId": "cdeb2d9a-7e82-4d87-bd15-5f9808d5bfda", "actorLabel": "Mago", "actionKey": "spell:cone-of-cold", "actionNamePt": "Cone de Frio", "distanceFt": 45, "spellKey": "spell:cone-of-cold", "spellLevel": 5, "slotEffects": [{"slot": {"level": 3, "free": 1, "total": 2}, "checkDc": 15, "checkBonus": {"casterLabel": "Mago", "distanceFt": 45, "slotOptions": [{"level": 3, "free": 1, "total": 2}]}
+  M wait | {'titlePt': 'Esperando a reação de Pensa'}
+  W window | COUNTERSPELL for Pensa forYou=True {} {"casterLabel": "Mago", "distanceFt": 45, "slotOptions": [{"level": 3, "free": 1, "total": 2}]}
+  K wait | {'titlePt': 'Esperando a reação de Pensa', 'detailPt': 'O turno continua quando responder.'}
+  D wait | {'titlePt': 'Esperando a reação de Pensa', 'detailPt': 'O turno continua quando responder.'}
+  B wait | {'titlePt': 'Esperando a reação de Pensa', 'detailPt': 'O turno continua quando responder.'}
+{"result": {"kind": "REACTION_KIND_COUNTERSPELL", "used": true, "counterspell": {"countered": true, "spellKey": "spell:cone-of-cold", "spellNamePt": "Cone de Frio", "spellLevel": 5, "check": {"diceCount": 1, "diceSides": 20, "faces": [16], "modifier": 4, "total": 20}, "checkDc": 15}}}
+
+## 18 counterspell needs a check
+  M log | SPELL_CAST Mago -> Cone de Frio {"slot": {"level": 5}}
+  M log | REACTION_WINDOW Pensa -> {"reactionTextPt": "Pensa usou Contramágica (espaço de 3º nível): a Cone de Frio de Mago (5º nível) foi anulada, teste de habilidade 20 contra CD 15."}
+  M ord | Mago (11,8) hp 40 UNHURT A
+  M ord | Pensa (2,4) hp 32 ['condition:prone'] R
+  W log | SPELL_CAST Mago -> Cone de Frio {"slot": {"level": 5}}
+  W log | REACTION_WINDOW Pensa -> {"reactionTextPt": "Pensa usou Contramágica: a Cone de Frio de Mago foi anulada."}
+  W ord | Pensa (2,4) ['condition:prone'] R
+  B log | SPELL_CAST Mago -> Cone de Frio {"slot": {"level": 5}}
+  B log | REACTION_WINDOW Pensa -> {"reactionTextPt": "Pensa usou Contramágica: a Cone de Frio de Mago foi anulada."}
+
+## 5 magic missile lvl 2
+  M ord | Pensa (2,4) hp 30 ['condition:prone']
+  M ord | Dara (2,17) hp 30
+  M ord | Kael (3,6) hp 30
+  M ord | Brasa (2,18) hp 30
+  W ord | Pensa (2,4) ['condition:prone']
+  M window | COUNTERSPELL for Mago forYou=True {"actorId": "2115a85c-3574-4fa8-acd6-8cbb031cb760", "actorLabel": "Pensa", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "distanceFt": 45, "spellKey": "spell:magic-missile", "spellLevel": 2, "slotEffects": [{"slot": {"level": 3, "free": 2, "total": 3}, "noCheck": true, "chec {"casterLabel": "Pensa", "distanceFt": 45, "slotOptions": [{"level": 3, "free": 2, "total": 3}, {"level": 4, "free": 3, "total": 3}]}
+  M wait | {'titlePt': 'Esperando a sua reação'}
+  W wait | {'titlePt': 'Esperando o mestre', 'detailPt': 'A sua conjuração se resolve quando ele responder.'}
+  K wait | {'titlePt': 'Esperando o mestre', 'detailPt': 'O turno continua quando ele responder.'}
+  D wait | {'titlePt': 'Esperando o mestre', 'detailPt': 'O turno continua quando ele responder.'}
+  B wait | {'titlePt': 'Esperando o mestre', 'detailPt': 'O turno continua quando ele responder.'}
+Traceback (most recent call last):
+  File "/home/user/meuRPG/sweep/scripts/p8/e1.py", line 17, in <module>
+    t.settle('REACTION_CHOICE_USE'); show(t,'the mage uses shield','WB'); t.dmg(); show(t,'5 damage','WB'); print(t.vit('W')['spellSlots'])
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 184, in settle
+    for x in w: t.answer(x, choice)
+                ~~~~~~~~^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 190, in answer
+    return t.do(by, 'AnswerReaction', **b, answer=choice, **kw)
+           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 119, in do
+    return (t.by(person) if isinstance(person, str) else person)(svc, m, campaignId=t.camp, encounterId=t.enc, **kw)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/lib.py", line 34, in __call__
+    raise Err(j.get('code'), j.get('message'), [d.get('debug', d.get('type')) for d in j.get('details', [])])
+lib.Err: invalid_argument: slot is not one of the free slots the window offers []

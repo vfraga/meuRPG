@@ -1,0 +1,109 @@
+
+## 4 fireball, friend inside; ogre 2x2
+  M log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED [2+4=6] dc15 ?  AWAITING_ROLL  {}> <Brasa: FAILED [11+2=13] dc15 ?  AWAITING_ROLL  {}> <Goblin 2: FAILED [9+2=11] dc15 ?  AWAITING_ROLL  {}> <Goblin 1: FAILED [8+2=10] dc15 ?  AWAITING_ROLL  {}> <Orc: FAILED [10+1=11] dc15 ?  AWAITING_ROLL  {}> <Ogro: FAILED [3-1=2] dc15 ?  AWAITING_ROLL  {}> <Zumbi: SAVED [17-2=15] dc15 ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  M ord | Pensa (12,12) hp 32 A
+  W log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED [2+4=6] dc15 ?  AWAITING_ROLL  {}> <Brasa: FAILED  dc15 ?  AWAITING_ROLL  {}> <Goblin 2: FAILED  dc15 ?  AWAITING_ROLL  {}> <Goblin 1: FAILED  dc15 ?  AWAITING_ROLL  {}> <Orc: FAILED  dc15 ?  AWAITING_ROLL  {}> <Ogro: FAILED  dc15 ?  AWAITING_ROLL  {}> <Zumbi: SAVED  dc15 ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  W ord | Pensa (12,12) A
+  B log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED  dc- ?  AWAITING_ROLL  {}> <Brasa: FAILED [11+2=13] dc- ?  AWAITING_ROLL  {}> <Goblin 2: FAILED  dc- ?  AWAITING_ROLL  {}> <Goblin 1: FAILED  dc- ?  AWAITING_ROLL  {}> <Orc: FAILED  dc- ?  AWAITING_ROLL  {}> <Ogro: FAILED  dc- ?  AWAITING_ROLL  {}> <Zumbi: SAVED  dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+
+## its damage
+  M log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED [2+4=6] dc15 26 fogo[6+3+2+5+2+3+3+2+0=26] APPLIED  {}> <Brasa: FAILED [11+2=13] dc15 26 fogo[6+3+2+5+2+3+3+2+0=26] APPLIED  {}> <Goblin 2: FAILED [9+2=11] dc15 26 fogo[6+3+2+5+2+3+3+2+0=26] APPLIED DOWN  {}> <Goblin 1: FAILED [8+2=10] dc15 26 fogo[6+3+2+5+2+3+3+2+0=26] APPLIED DOWN  {}> <Orc: FAILED [10+1=11] dc15 26 fogo[6+3+2+5+2+3+3+2+0=26] APPLIED DOWN  {}> <Ogro: FAILED [3-1=2] dc15 26 fogo[6+3+2+5+2+3+3+2+0=26] APPLIED  {}> <Zumbi: SAVED [17-2=15] dc15 13 fogo[6+3+2+5+2+3+3+2+0=26] APPLIED half  {}> {"slot": {"level": 3}}
+  M ord | Pensa (12,12) hp 6 A
+  M ord | Brasa (13,14) hp 23
+  M ord | Goblin 2 (13,13) hp 0 DEFEATED
+  M ord | Goblin 1 (15,14) hp 0 DEFEATED
+  M ord | Orc (14,15) hp 0 DEFEATED
+  M ord | Ogro (16,12) hp 33 HURT
+  M ord | Zumbi (12,16) hp 9 BADLY_HURT
+  W log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED [2+4=6] dc15 26 fogo[6+3+2+5+2+3+3+2+0=26] APPLIED  {}> <Brasa: FAILED  dc15 26 fogo[6+3+2+5+2+3+3+2+0=26] APPLIED  {}> <Goblin 2: FAILED  dc15 26 fogo[6+3+2+5+2+3+3+2+0=26] APPLIED DOWN  {}> <Goblin 1: FAILED  dc15 26 fogo[6+3+2+5+2+3+3+2+0=26] APPLIED DOWN  {}> <Orc: FAILED  dc15 26 fogo[6+3+2+5+2+3+3+2+0=26] APPLIED DOWN  {}> <Ogro: FAILED  dc15 26 fogo[6+3+2+5+2+3+3+2+0=26] APPLIED  {}> <Zumbi: SAVED  dc15 13 fogo[6+3+2+5+2+3+3+2+0=26] APPLIED half  {}> {"slot": {"level": 3}}
+  W ord | Goblin 2 (13,13) DEFEATED
+  W ord | Goblin 1 (15,14) DEFEATED
+  W ord | Orc (14,15) DEFEATED
+  W ord | Ogro (16,12) HURT
+  W ord | Zumbi (12,16) BADLY_HURT
+  B log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED  dc- 26 fogo APPLIED  {}> <Brasa: FAILED [11+2=13] dc- 26 fogo APPLIED  {}> <Goblin 2: FAILED  dc- 26 fogo APPLIED DOWN  {}> <Goblin 1: FAILED  dc- 26 fogo APPLIED DOWN  {}> <Orc: FAILED  dc- 26 fogo APPLIED DOWN  {}> <Ogro: FAILED  dc- 26 fogo APPLIED  {}> <Zumbi: SAVED  dc- 13 fogo APPLIED half  {}> {"slot": {"level": 3}}
+  B ord | Goblin 2 (13,13) DEFEATED
+  B ord | Goblin 1 (15,14) DEFEATED
+  B ord | Orc (14,15) DEFEATED
+  B ord | Ogro (16,12) HURT
+  B ord | Zumbi (12,16) BADLY_HURT
+[{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2, 'used': 1}]
+undo True
+undo True
+undo True
+
+## 37 undone
+  M log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED [2+4=6] dc15 ?  AWAITING_ROLL  {}> <Brasa: FAILED [11+2=13] dc15 ?  AWAITING_ROLL  {}> <Goblin 2: FAILED [9+2=11] dc15 ?  AWAITING_ROLL  {}> <Goblin 1: FAILED [8+2=10] dc15 ?  AWAITING_ROLL  {}> <Orc: FAILED [10+1=11] dc15 ?  AWAITING_ROLL  {}> <Ogro: FAILED [3-1=2] dc15 ?  AWAITING_ROLL  {}> <Zumbi: SAVED [17-2=15] dc15 ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  M ord | Pensa (12,12) hp 32 A
+  M ord | Brasa (13,14) hp 49
+  M ord | Goblin 2 (13,13) hp 7 UNHURT
+  M ord | Goblin 1 (15,14) hp 7 UNHURT
+  M ord | Orc (14,15) hp 15 UNHURT
+  M ord | Ogro (16,12) hp 59 UNHURT
+  M ord | Zumbi (12,16) hp 22 UNHURT
+  W log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED [2+4=6] dc15 ?  AWAITING_ROLL  {}> <Brasa: FAILED  dc15 ?  AWAITING_ROLL  {}> <Goblin 2: FAILED  dc15 ?  AWAITING_ROLL  {}> <Goblin 1: FAILED  dc15 ?  AWAITING_ROLL  {}> <Orc: FAILED  dc15 ?  AWAITING_ROLL  {}> <Ogro: FAILED  dc15 ?  AWAITING_ROLL  {}> <Zumbi: SAVED  dc15 ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  W ord | Goblin 2 (13,13) UNHURT
+  W ord | Goblin 1 (15,14) UNHURT
+  W ord | Orc (14,15) UNHURT
+  W ord | Ogro (16,12) UNHURT
+  W ord | Zumbi (12,16) UNHURT
+  B log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED  dc- ?  AWAITING_ROLL  {}> <Brasa: FAILED [11+2=13] dc- ?  AWAITING_ROLL  {}> <Goblin 2: FAILED  dc- ?  AWAITING_ROLL  {}> <Goblin 1: FAILED  dc- ?  AWAITING_ROLL  {}> <Orc: FAILED  dc- ?  AWAITING_ROLL  {}> <Ogro: FAILED  dc- ?  AWAITING_ROLL  {}> <Zumbi: SAVED  dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  B ord | Goblin 2 (13,13) UNHURT
+  B ord | Goblin 1 (15,14) UNHURT
+  B ord | Orc (14,15) UNHURT
+  B ord | Ogro (16,12) UNHURT
+  B ord | Zumbi (12,16) UNHURT
+[{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2, 'used': 1}] 49
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+
+## S11 burning hands SE
+
+## damage
+  M log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED [2+4=6] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED  {}> <Brasa: FAILED [11+2=13] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED  {}> <Goblin 2: FAILED [9+2=11] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Goblin 1: FAILED [8+2=10] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Orc: FAILED [10+1=11] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Ogro: FAILED [3-1=2] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED  {}> <Zumbi: SAVED [17-2=15] dc15 11 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED half  {}> {"slot": {"level": 3}}
+  M ord | Pensa (12,12) hp 9 A
+  M ord | Brasa (13,14) hp 26
+  M ord | Goblin 2 (13,13) hp 0 DEFEATED
+  M ord | Goblin 1 (15,14) hp 0 DEFEATED
+  M ord | Orc (14,15) hp 0 DEFEATED
+  M ord | Ogro (16,12) hp 36 HURT
+  M ord | Zumbi (12,16) hp 11 BADLY_HURT
+  W log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED [2+4=6] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED  {}> <Brasa: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED  {}> <Goblin 2: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Goblin 1: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Orc: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Ogro: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED  {}> <Zumbi: SAVED  dc15 11 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED half  {}> {"slot": {"level": 3}}
+  W ord | Goblin 2 (13,13) DEFEATED
+  W ord | Goblin 1 (15,14) DEFEATED
+  W ord | Orc (14,15) DEFEATED
+  W ord | Ogro (16,12) HURT
+  W ord | Zumbi (12,16) BADLY_HURT
+  B log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED  dc- 23 fogo APPLIED  {}> <Brasa: FAILED [11+2=13] dc- 23 fogo APPLIED  {}> <Goblin 2: FAILED  dc- 23 fogo APPLIED DOWN  {}> <Goblin 1: FAILED  dc- 23 fogo APPLIED DOWN  {}> <Orc: FAILED  dc- 23 fogo APPLIED DOWN  {}> <Ogro: FAILED  dc- 23 fogo APPLIED  {}> <Zumbi: SAVED  dc- 11 fogo APPLIED half  {}> {"slot": {"level": 3}}
+  B ord | Goblin 2 (13,13) DEFEATED
+  B ord | Goblin 1 (15,14) DEFEATED
+  B ord | Orc (14,15) DEFEATED
+  B ord | Ogro (16,12) HURT
+  B ord | Zumbi (12,16) BADLY_HURT
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+
+## S12 thunderwave SE (B inside)
+  M log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED [2+4=6] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] ROLLED  {}> <Brasa: FAILED [11+2=13] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] ROLLED  {}> <Goblin 2: FAILED [9+2=11] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Goblin 1: FAILED [8+2=10] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Orc: FAILED [10+1=11] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Ogro: FAILED [3-1=2] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED  {}> <Zumbi: SAVED [17-2=15] dc15 11 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED half  {}> {"slot": {"level": 3}}
+  M ord | Pensa (12,12) hp 32 A
+  M ord | Brasa (13,14) hp 49
+  W log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED [2+4=6] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] ROLLED  {}> <Brasa: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] ROLLED  {}> <Goblin 2: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Goblin 1: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Orc: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Ogro: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED  {}> <Zumbi: SAVED  dc15 11 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED half  {}> {"slot": {"level": 3}}
+  B log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED  dc- 23 fogo ROLLED  {}> <Brasa: FAILED [11+2=13] dc- 23 fogo ROLLED  {}> <Goblin 2: FAILED  dc- 23 fogo APPLIED DOWN  {}> <Goblin 1: FAILED  dc- 23 fogo APPLIED DOWN  {}> <Orc: FAILED  dc- 23 fogo APPLIED DOWN  {}> <Ogro: FAILED  dc- 23 fogo APPLIED  {}> <Zumbi: SAVED  dc- 11 fogo APPLIED half  {}> {"slot": {"level": 3}}
+
+## damage
+  M log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED [2+4=6] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED  {}> <Brasa: FAILED [11+2=13] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED  {}> <Goblin 2: FAILED [9+2=11] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Goblin 1: FAILED [8+2=10] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Orc: FAILED [10+1=11] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Ogro: FAILED [3-1=2] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED  {}> <Zumbi: SAVED [17-2=15] dc15 11 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED half  {}> {"slot": {"level": 3}}
+  M ord | Pensa (12,12) hp 9 A
+  M ord | Brasa (13,14) hp 26
+  W log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED [2+4=6] dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED  {}> <Brasa: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED  {}> <Goblin 2: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Goblin 1: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Orc: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED DOWN  {}> <Ogro: FAILED  dc15 23 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED  {}> <Zumbi: SAVED  dc15 11 fogo[2+3+1+4+1+4+4+4+0=23] APPLIED half  {}> {"slot": {"level": 3}}
+  B log | SPELL_CAST Pensa -> Bola de Fogo <Pensa: FAILED  dc- 23 fogo APPLIED  {}> <Brasa: FAILED [11+2=13] dc- 23 fogo APPLIED  {}> <Goblin 2: FAILED  dc- 23 fogo APPLIED DOWN  {}> <Goblin 1: FAILED  dc- 23 fogo APPLIED DOWN  {}> <Orc: FAILED  dc- 23 fogo APPLIED DOWN  {}> <Ogro: FAILED  dc- 23 fogo APPLIED  {}> <Zumbi: SAVED  dc- 11 fogo APPLIED half  {}> {"slot": {"level": 3}}
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+
+## 21 sleep
+  M ord | Pensa (12,12) hp 30 A
+  M ord | Dara (2,8) hp 30
+  M ord | Kael (2,6) hp 30
+  M ord | Brasa (13,14) hp 30
+null
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+
+## S38 lightning bolt
+
+## damage

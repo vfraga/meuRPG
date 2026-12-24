@@ -1,0 +1,99 @@
+  REFUSED failed_precondition: the target is beyond the spell's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 5}]
+
+## S18 faerie fire on creatures far apart
+  M ord | Ogro (16,17) hp 59 UNHURT
+  D ord | Ogro (16,17) UNHURT
+  B ord | Ogro (16,17) UNHURT
+null
+  undo REFUSED invalid_argument: expected_event_id must be a UUID []
+
+## 13 spike growth
+  M log | SPELL_CAST Dara -> Crescer Espinhos {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M ord | Dara (5,10) hp 38 CONC:spell:spike-growth A
+  M ord | Brasa (2,10) hp 49
+  M ord | Orc (15,10) hp 15 UNHURT
+  M ord | Goblin (15,9) hp 7 UNHURT
+  M ord | Bandido (14,10) hp 11 UNHURT
+  M ord | Ogro (16,9) hp 59 UNHURT
+  D log | SPELL_CAST Dara -> Crescer Espinhos {"slot": {"level": 2}, "concentrating": true}
+  D ord | Dara (5,10) CONC:spell:spike-growth A
+  D ord | Brasa (2,10)
+  D ord | Orc (15,10) UNHURT
+  D ord | Goblin (15,9) UNHURT
+  D ord | Bandido (14,10) UNHURT
+  D ord | Ogro (16,9) UNHURT
+  B log | SPELL_CAST Dara -> Crescer Espinhos {"slot": {"level": 2}, "concentrating": true}
+  B ord | Dara (5,10) CONC:spell:spike-growth
+  B ord | Brasa (2,10)
+  B ord | Orc (15,10) UNHURT
+  B ord | Goblin (15,9) UNHURT
+  B ord | Bandido (14,10) UNHURT
+  B ord | Ogro (16,9) UNHURT
+  M zone | Crescer Espinhos at {'col': 11, 'row': 10} n=49 left=100 in=['O1', 'Ba'] dc=None mv=None  notes=['difficult_terrain']
+  B zone | Crescer Espinhos at {'col': 11, 'row': 10} n=49 left=None in=['O1', 'Ba'] dc=None mv=None  notes=None
+
+## orc walks 3 squares in spikes
+  M log | MOVED Orc ->
+  M log | EFFECT Dara -> Orc spell:spike-growth {"effect": {"sourceKey": "spell:spike-growth", "sourceNamePt": "Crescer Espinhos", "change": "COMBAT_LOG_EFFECT_CHANGE_DAMAGE", "targetLabels": ["Orc"], "reason": "zone_move", "awaitsRoll": true}}
+  M ord | Orc (13,10) hp 15 UNHURT
+  D log | MOVED Orc ->
+  D log | EFFECT Dara -> Orc spell:spike-growth {"effect": {"sourceKey": "spell:spike-growth", "sourceNamePt": "Crescer Espinhos", "change": "COMBAT_LOG_EFFECT_CHANGE_DAMAGE", "targetLabels": ["Orc"], "reason": "zone_move", "awaitsRoll": true}}
+  D ord | Orc (13,10) UNHURT
+  B log | MOVED Orc ->
+  B log | EFFECT Dara -> Orc spell:spike-growth {"effect": {"sourceKey": "spell:spike-growth", "sourceNamePt": "Crescer Espinhos", "change": "COMBAT_LOG_EFFECT_CHANGE_DAMAGE", "targetLabels": ["Orc"], "reason": "zone_move", "awaitsRoll": true}}
+  B ord | Orc (13,10) UNHURT
+left 10
+[{"id": "559e1ca9-7ee7-467d-b01c-07e05374b441", "attackerId": "825628eb-4500-44c8-87c2-74badbad13db", "targetId": "a37f9fc3-b02b-4fb0-97fe-8443812194d8", "attackKey": "spell:spike-growth", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 4, "diceSides": 4, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}]
+
+## damage
+  M log | EFFECT Dara -> Orc spell:spike-growth {"effect": {"sourceKey": "spell:spike-growth", "sourceNamePt": "Crescer Espinhos", "change": "COMBAT_LOG_EFFECT_CHANGE_DAMAGE", "targetLabels": ["Orc"], "amount": 7, "reason": "zone_move"}}
+  M ord | Orc (13,10) hp 8 HURT
+  D log | EFFECT Dara -> Orc spell:spike-growth {"effect": {"sourceKey": "spell:spike-growth", "sourceNamePt": "Crescer Espinhos", "change": "COMBAT_LOG_EFFECT_CHANGE_DAMAGE", "targetLabels": ["Orc"], "amount": 7, "reason": "zone_move"}}
+  D ord | Orc (13,10) HURT
+  B log | EFFECT Dara -> Orc spell:spike-growth {"effect": {"sourceKey": "spell:spike-growth", "sourceNamePt": "Crescer Espinhos", "change": "COMBAT_LOG_EFFECT_CHANGE_DAMAGE", "targetLabels": ["Orc"], "amount": 7, "reason": "zone_move"}}
+  B ord | Orc (13,10) HURT
+
+## S17 entangle replaces spikes
+  M log | TURN_PART_ENDED Bandido -> {"hidden": true}
+  M log | EFFECT Dara -> spell:spike-growth {"effect": {"sourceKey": "spell:spike-growth", "sourceNamePt": "Crescer Espinhos", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration_replaced"}}
+  M log | SPELL_CAST Dara -> Constrição {"slot": {"level": 1}, "concentrating": true, "concentrationEndedKey": "spell:spike-growth", "concentrationEnded": true, "zoneLaid": true}
+  M ord | Dara (5,10) hp 38 CONC:spell:entangle A
+  D log | EFFECT Dara -> spell:spike-growth {"effect": {"sourceKey": "spell:spike-growth", "sourceNamePt": "Crescer Espinhos", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration_replaced"}}
+  D log | SPELL_CAST Dara -> Constrição {"slot": {"level": 1}, "concentrating": true, "concentrationEndedKey": "spell:spike-growth", "concentrationEnded": true}
+  D ord | Dara (5,10) CONC:spell:entangle A
+  B log | EFFECT Dara -> spell:spike-growth {"effect": {"sourceKey": "spell:spike-growth", "sourceNamePt": "Crescer Espinhos", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration_replaced"}}
+  B log | SPELL_CAST Dara -> Constrição {"slot": {"level": 1}, "concentrating": true, "concentrationEnded": true}
+  B ord | Dara (5,10) CONC:spell:entangle
+  M zone | Constrição at {'col': 20, 'row': 12} n=16 left=10 in=[] dc=14 mv=None  notes=['difficult_terrain', 'restrains']
+{"economy": {"action": {"available": true}, "bonusAction": {"available": true}, "reaction": {"availa
+
+## 10 orc hits D for 26
+  M log | MOVED Orc ->
+  M log | ATTACK Orc -> Dara Machado grande HIT [19+5=24] 26 cortante[12+3=15] APPLIED {"hitPointsAfter": 12, "targetArmorClass": 14}
+  M ord | Dara (5,10) hp 12 CONC:spell:entangle A
+  M ord | Orc (6,10) hp 8 HURT A
+  D log | MOVED Orc ->
+  D log | ATTACK Orc -> Dara Machado grande HIT 26 cortante APPLIED
+  D ord | Orc (6,10) HURT
+  B log | MOVED Orc ->
+  B log | ATTACK Orc -> Dara Machado grande HIT 26 cortante APPLIED
+  B ord | Orc (6,10) HURT
+  M window | CONCENTRATION_SAVE for Dara forYou=True {"actorId": "a37f9fc3-b02b-4fb0-97fe-8443812194d8", "actorLabel": "Orc", "targetId": "825628eb-4500-44c8-87c2-74badbad13db", "targetLabel": "Dara", "actionKey": "basic:0", "actionNamePt": "Machado grande", "spellKey": "spell:entangle", "concentrationSpellKey": "spell:entangle", "damageTaken": 26} {"spellKey": "spell:entangle", "spellNamePt": "Constrição", "damageTaken": 26, "dc": 13, "sourceLabel": "Machado grande de Orc", "saveBonus": 2, "bonusKnown": true, "mode": "normal"}
+  M wait | {'titlePt': 'Esperando o teste de Constituição de Dara'}
+  W wait | {'titlePt': 'Esperando o teste de Constituição de Dara', 'detailPt': 'O turno continua quando responder.'}
+  K wait | {'titlePt': 'Esperando o teste de Constituição de Dara', 'detailPt': 'O turno continua quando responder.'}
+  D window | CONCENTRATION_SAVE for Dara forYou=True {} {"spellKey": "spell:entangle", "spellNamePt": "Constrição", "damageTaken": 26, "sourceLabel": "Machado grande de Orc", "saveBonus": 2, "bonusKnown": true, "mode": "normal"}
+  B wait | {'titlePt': 'Esperando o teste de Constituição de Dara', 'detailPt': 'O turno continua quando responder.'}
+
+## 10 failed concentration save
+  M log | EFFECT Dara -> spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  M log | CONDITIONS_CHANGED -> Dara {"concentrationEndedKey": "spell:entangle", "concentrationEnded": true}
+  M log | REACTION_WINDOW Dara -> {"hidden": true, "reactionTextPt": "Dara falhou no teste de concentração em Constrição: 1d20 (2) + 2 = 4 contra CD 13."}
+  M ord | Dara (5,10) hp 12 A
+  D log | EFFECT Dara -> spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  D log | CONDITIONS_CHANGED -> Dara {"concentrationEndedKey": "spell:entangle", "concentrationEnded": true}
+  D log | REACTION_WINDOW Dara -> {"reactionTextPt": "Dara falhou no teste de concentração em Constrição: 1d20 (2) + 2 = 4."}
+  D ord | Dara (5,10) A
+  B log | EFFECT Dara -> spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  B log | CONDITIONS_CHANGED -> Dara {"concentrationEnded": true}
+  B ord | Dara (5,10)

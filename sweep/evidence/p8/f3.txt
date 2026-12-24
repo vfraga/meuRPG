@@ -1,0 +1,98 @@
+
+## S48 fly
+  M log | SPELL_CAST Pensa -> Voo <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  M ord | Pensa (5,9) hp 32 CONC:spell:fly A
+  W log | SPELL_CAST Pensa -> Voo <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  W ord | Pensa (5,9) CONC:spell:fly A
+  B log | SPELL_CAST Pensa -> Voo <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  B ord | Pensa (5,9) CONC:spell:fly
+{'speedFt': 30, 'speedDft': 300, 'speedsNow': {'walkDft': 300}}
+  REFUSED invalid_argument: the creature cannot move that way []
+
+## B flies
+{'movementLeftFt': 30}
+
+## S48 fly ends in the air
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | TURN_PART_ENDED Lobo -> {"hidden": true}
+  M log | CONDITIONS_CHANGED -> Pensa {"concentrationEndedKey": "spell:fly", "concentrationEnded": true}
+  M ord | Pensa (5,9) hp 32
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | CONDITIONS_CHANGED -> Pensa {"concentrationEndedKey": "spell:fly", "concentrationEnded": true}
+  W ord | Pensa (5,9)
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | CONDITIONS_CHANGED -> Pensa {"concentrationEnded": true}
+  B ord | Pensa (5,9)
+[]
+
+## 32 dispel magic on a hasted friend
+  M log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  M log | SPELL_CAST Dara -> Dissipar Magia <Brasa:   dc-   {}> {"slot": {"level": 3}}
+  M ord | Pensa (5,9) hp 32 CONC:spell:haste A
+  M ord | Dara (6,7) hp 38 A
+  D log | SPELL_CAST Pensa -> Voo <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  D log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  D log | CONDITIONS_CHANGED -> Pensa {"concentrationEnded": true}
+  D log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  D log | SPELL_CAST Dara -> Dissipar Magia <Brasa:   dc-   {}> {"slot": {"level": 3}}
+  D ord | Pensa (5,9) CONC:spell:haste
+  D ord | Dara (6,7) A
+  B log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  B log | SPELL_CAST Dara -> Dissipar Magia <Brasa:   dc-   {}> {"slot": {"level": 3}}
+  B ord | Pensa (5,9) CONC:spell:haste
+  B ord | Dara (6,7) A
+SAVE_OUTCOME_FAILED concentrating True True
+SAVE_OUTCOME_FAILED concentrating True True
+SAVE_OUTCOME_SAVED concentrating True True
+
+## the bandit saved
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | TURN_PART_ENDED Lobo -> {"hidden": true}
+  M log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Brasa"]}}
+  M log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "spell:haste", "sourceNamePt": "Velocidade", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "concentration"}}
+  M log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido: FAILED [1+0=1] dc15   {}> {"slot": {"level": 2}, "concentrating": true, "concentrationEndedKey": "spell:haste", "concentrationEnded": true}
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "duration"}}
+  M log | TURN_PART_ENDED Lobo -> {"hidden": true}
+  M log | TURN_PART_ENDED Bandido -> {"hidden": true}
+  M log | EFFECT Bandido -> spell:hold-person {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Bandido"], "ability": "wis", "d20": 1, "total": 1, "dc": 15}}
+  M log | EFFECT Pensa -> Bandido {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Bandido"], "reason": "concentration"}}
+  M log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido: FAILED [2+0=2] dc15   {}> {"slot": {"level": 2}, "concentrating": true, "concentrationEndedKey": "spell:hold-person", "concentrationEnded": true}
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | TURN_PART_ENDED Lobo -> {"hidden": true}
+  M log | TURN_PART_ENDED Bandido -> {"hidden": true}
+  M log | EFFECT Bandido -> spell:hold-person {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Bandido"], "ability": "wis", "d20": 4, "total": 4, "dc": 15}}
+  M log | EFFECT Pensa -> Bandido {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Bandido"], "reason": "concentration"}}
+  M log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido: SAVED [15+0=15] dc15   {}> {"slot": {"level": 2}, "concentrating": true, "concentrationEndedKey": "spell:hold-person", "concentrationEnded": true}
+  M ord | Pensa (5,9) hp 32 CONC:spell:hold-person A
+  M ord | Dara (6,7) hp 38
+  W log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  W log | SPELL_CAST Dara -> Dissipar Magia <Brasa:   dc-   {}> {"slot": {"level": 3}}
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Brasa"]}}
+  W log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido: FAILED  dc15   {}> {"slot": {"level": 2}, "concentrating": true, "concentrationEndedKey": "spell:haste", "concentrationEnded": true}
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "duration"}}
+  W log | EFFECT Bandido -> spell:hold-person {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Bandido"], "ability": "wis"}}
+  W log | EFFECT Pensa -> Bandido {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Bandido"], "reason": "concentration"}}
+  W log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido: FAILED  dc15   {}> {"slot": {"level": 2}, "concentrating": true, "concentrationEndedKey": "spell:hold-person", "concentrationEnded": true}
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | EFFECT Bandido -> spell:hold-person {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Bandido"], "ability": "wis"}}
+  W log | EFFECT Pensa -> Bandido {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Bandido"], "reason": "concentration"}}
+  W log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido: SAVED  dc15   {}> {"slot": {"level": 2}, "concentrating": true, "concentrationEndedKey": "spell:hold-person", "concentrationEnded": true}
+  W ord | Pensa (5,9) CONC:spell:hold-person A
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Brasa"]}}
+  B log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "spell:haste", "sourceNamePt": "Velocidade", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "concentration"}}
+  B log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido: FAILED  dc-   {}> {"slot": {"level": 2}, "concentrating": true, "concentrationEnded": true}
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "duration"}}
+  B log | EFFECT Bandido -> spell:hold-person {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Bandido"], "ability": "wis"}}
+  B log | EFFECT Pensa -> Bandido {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Bandido"], "reason": "concentration"}}
+  B log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido: FAILED  dc-   {}> {"slot": {"level": 2}, "concentrating": true, "concentrationEnded": true}
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | EFFECT Bandido -> spell:hold-person {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Bandido"], "ability": "wis"}}
+  B log | EFFECT Pensa -> Bandido {"effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Bandido"], "reason": "concentration"}}
+  B log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido: SAVED  dc-   {}> {"slot": {"level": 2}, "concentrating": true, "concentrationEnded": true}
+  B ord | Pensa (5,9) CONC:spell:hold-person
+  B ord | Dara (6,7)

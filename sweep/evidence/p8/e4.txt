@@ -1,0 +1,33 @@
+
+## 5 magic missile
+  M window | COUNTERSPELL for Mago forYou=True {"actorId": "dd5813fc-2ba1-4161-bc05-1ce0ff5958eb", "actorLabel": "Pensa", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "distanceFt": 45, "spellKey": "spell:magic-missile", "spellLevel": 2, "slotEffects": [{"slot": {"level": 3, "free": 3, "total": 3}, "noCheck": true, "chec {"casterLabel": "Pensa", "distanceFt": 45, "slotOptions": [{"level": 3, "free": 3, "total": 3}, {"level": 4, "free": 3, "total": 3}, {"level": 5, "free": 1, "total": 1}]}
+  M wait | {'titlePt': 'Esperando a sua reação'}
+  B wait | {'titlePt': 'Esperando o mestre', 'detailPt': 'O turno continua quando ele responder.'}
+{"result": {"kind": "REACTION_KIND_COUNTERSPELL", "byMaster": true}}
+  M window | SHIELD for Mago forYou=True {"actorId": "dd5813fc-2ba1-4161-bc05-1ce0ff5958eb", "actorLabel": "Pensa", "targetId": "06b102ba-200f-4efb-b6b8-5356ddda50bc", "targetLabel": "Mago", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "distanceFt": 45, "armorClassWithShield": 5} {"pendingDamageId": "ece7fcb7-30c6-4209-a914-50c1ab2060d1", "attackerLabel": "Pensa", "magicMissile": true, "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 3, "total": 3}, {"level": 4, "free": 3, "total": 3}, {"level": 5, "free": 1, "total": 1}], "spellNamePt": "Escudo Arcano"}
+  M wait | {'titlePt': 'Esperando a sua reação'}
+  W wait | {'titlePt': 'Esperando o mestre', 'detailPt': 'O resultado do seu ataque sai quando ele responder.'}
+{"result": {"kind": "REACTION_KIND_SHIELD", "byMaster": true, "used": true, "shield": {"stopped": true}}}
+
+## the mage uses shield
+  M log | REACTION Mago -> Escudo Arcano {"slot": {"level": 1}}
+  M log | SPELL_CAST Pensa -> Mísseis Mágicos <Mago:   dc-   {"darts": 2, "outcome": "ATTACK_OUTCOME_MISS"}> <Goblin:   dc- ?  AWAITING_ROLL  {"darts": 2}> {"slot": {"level": 2}}
+  M ord | Mago (11,8) hp 40 UNHURT R
+  M ord | Pensa (2,4) hp 32 A
+  W log | SPELL_CAST Pensa -> Mísseis Mágicos <Mago:   dc-   {"darts": 2, "outcome": "ATTACK_OUTCOME_MISS"}> <Goblin:   dc- ?  AWAITING_ROLL  {"darts": 2}> {"slot": {"level": 2}}
+  W log | REACTION Mago -> Escudo Arcano {"slot": {"level": 1}}
+  W ord | Pensa (2,4) A
+  B log | SPELL_CAST Pensa -> Mísseis Mágicos <Mago:   dc-   {"darts": 2, "outcome": "ATTACK_OUTCOME_MISS"}> <Goblin:   dc- ?  AWAITING_ROLL  {"darts": 2}> {"slot": {"level": 2}}
+  B log | REACTION Mago -> Escudo Arcano {"slot": {"level": 1}}
+
+## 5 damage
+  M log | SPELL_CAST Pensa -> Mísseis Mágicos <Mago:   dc-   {"darts": 2, "outcome": "ATTACK_OUTCOME_MISS"}> <Goblin:   dc- 7 energia[4+1+2=7] APPLIED DOWN  {"darts": 2}> {"slot": {"level": 2}}
+  M ord | Goblin (14,14) hp 0 DEFEATED
+  W log | SPELL_CAST Pensa -> Mísseis Mágicos <Mago:   dc-   {"darts": 2, "outcome": "ATTACK_OUTCOME_MISS"}> <Goblin:   dc- 7 energia[4+1+2=7] APPLIED DOWN  {"darts": 2}> {"slot": {"level": 2}}
+  W ord | Goblin (14,14) DEFEATED
+  B log | SPELL_CAST Pensa -> Mísseis Mágicos <Mago:   dc-   {"darts": 2, "outcome": "ATTACK_OUTCOME_MISS"}> <Goblin:   dc- 7 energia APPLIED DOWN  {"darts": 2}> {"slot": {"level": 2}}
+  B ord | Goblin (14,14) DEFEATED
+  REFUSED failed_precondition: a spell cast with a bonus action leaves no other spell this turn but a cantrip of 1 action [{"reason": "ENCOUNTER_BLOCKED_REASON_BONUS_ACTION_SPELL_LIMIT"}]
+action used, bonus-action spell after a levelled spell
+  REFUSED permission_denied: only the combatant's player or the master may do this []
+null

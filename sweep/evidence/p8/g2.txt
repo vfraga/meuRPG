@@ -1,0 +1,87 @@
+
+## 12 moonbeam on orc
+  M log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M ord | Dara (5,10) hp 38 CONC:spell:moonbeam A
+  D log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true}
+  D ord | Dara (5,10) CONC:spell:moonbeam A
+  B log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true}
+  B ord | Dara (5,10) CONC:spell:moonbeam
+  M zone | Raio Lunar at {'col': 10, 'row': 10} n=5 left=10 in=['O1'] dc=14 mv=True ENCOUNTER_BLOCKED_REASON_ACTION_USED notes=['master_moonlight']
+  D zone | Raio Lunar at {'col': 10, 'row': 10} n=5 left=10 in=['O1'] dc=14 mv=True ENCOUNTER_BLOCKED_REASON_ACTION_USED notes=None
+  B zone | Raio Lunar at {'col': 10, 'row': 10} n=5 left=None in=['O1'] dc=None mv=None  notes=None
+{"cast": {"castId": "f08d98b9-47e0-4adb-92c6-9f7eeb3c74ce", "spellKey": "spell:moonbeam", "slot": {"level": 2}, "concentrating": true, "zoneLaid": true}, "area": {"origin": {"col": 10, "row": 10}, "squares": [{"col": 10, "row": 9}, {"col": 9, "row": 10}, {"col": 10, "row": 10}, {"col": 11, "row": 10}, {"col": 10, "row": 11}]}}
+
+## orc starts its turn in it
+  M log | EFFECT Dara -> Orc spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Orc"], "ability": "con", "d20": 7, "total": 10, "dc": 14, "amount": 9, "reason": "zone_start"}}
+  M ord | Orc (10,10) hp 6 BADLY_HURT
+  D log | EFFECT Dara -> Orc spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Orc"], "ability": "con", "amount": 9, "reason": "zone_start"}}
+  D ord | Orc (10,10) BADLY_HURT
+  B log | EFFECT Dara -> Orc spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Orc"], "ability": "con", "amount": 9, "reason": "zone_start"}}
+  B ord | Orc (10,10) BADLY_HURT
+
+## dmg
+move opts
+
+## orc leaves and returns on the same turn
+  M log | MOVED Orc ->
+  M log | MOVED Orc ->
+  D log | MOVED Orc ->
+  D log | MOVED Orc ->
+  B log | MOVED Orc ->
+  B log | MOVED Orc ->
+
+## ogre walks into it
+  M log | TURN_PART_ENDED Bandido -> {"hidden": true}
+  M log | MOVED Ogro ->
+  M log | EFFECT Dara -> Ogro spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro"], "ability": "con", "d20": 18, "total": 21, "dc": 14, "amount": 5, "reason": "zone_enter"}}
+  M ord | Ogro (11,10) hp 54 HURT
+  D log | MOVED Ogro ->
+  D log | EFFECT Dara -> Ogro spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro"], "ability": "con", "amount": 5, "reason": "zone_enter"}}
+  D ord | Ogro (11,10) HURT
+  B log | MOVED Ogro ->
+  B log | EFFECT Dara -> Ogro spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro"], "ability": "con", "amount": 5, "reason": "zone_enter"}}
+  B ord | Ogro (11,10) HURT
+
+## dmg
+
+## moonbeam moved on the goblin (10 sq)
+  M log | EFFECT Dara -> spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_ZONE_MOVED", "targetLabels": ["Dara"]}}
+  M log | EFFECT Dara -> Goblin spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Goblin"], "ability": "con", "d20": 16, "total": 16, "dc": 14, "amount": 6, "reason": "zone_enter"}}
+  M ord | Goblin (20,10) hp 1 BADLY_HURT
+  D log | EFFECT Dara -> spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_ZONE_MOVED", "targetLabels": ["Dara"]}}
+  D log | EFFECT Dara -> Goblin spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Goblin"], "ability": "con", "amount": 6, "reason": "zone_enter"}}
+  D ord | Goblin (20,10) BADLY_HURT
+  B log | EFFECT Dara -> spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_ZONE_MOVED", "targetLabels": ["Dara"]}}
+  B log | EFFECT Dara -> Goblin spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Goblin"], "ability": "con", "amount": 6, "reason": "zone_enter"}}
+  B ord | Goblin (20,10) BADLY_HURT
+  M zone | Raio Lunar at {'col': 20, 'row': 10} n=5 left=9 in=['G1'] dc=14 mv=True ENCOUNTER_BLOCKED_REASON_ACTION_USED notes=['master_moonlight']
+
+## healing word after the move (bonus)
+  M log | SPELL_CAST Dara -> Palavra Curativa <Brasa:   dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 1}}
+  M ord | Dara (5,10) hp 38 CONC:spell:moonbeam AB
+  D log | SPELL_CAST Dara -> Palavra Curativa <Brasa:   dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 1}}
+  D ord | Dara (5,10) CONC:spell:moonbeam AB
+  B log | SPELL_CAST Dara -> Palavra Curativa <Brasa:   dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 1}}
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+second spell
+
+## goblin turn
+  M log | SPELL_CAST Dara -> Palavra Curativa <Brasa:   dc- ?  DISCARDED  {}> {"slot": {"level": 1}}
+  M log | EFFECT Dara -> Goblin spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Goblin"], "ability": "con", "d20": 17, "total": 17, "dc": 14, "amount": 5, "reason": "zone_start"}}
+  M ord | Goblin (20,10) hp 0 DEFEATED
+  D log | SPELL_CAST Dara -> Palavra Curativa <Brasa:   dc- ?  DISCARDED  {}> {"slot": {"level": 1}}
+  D log | EFFECT Dara -> Goblin spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Goblin"], "ability": "con", "amount": 5, "reason": "zone_start"}}
+  D ord | Goblin (20,10) DEFEATED
+  B log | SPELL_CAST Dara -> Palavra Curativa <Brasa:   dc- ?  DISCARDED  {}> {"slot": {"level": 1}}
+  B log | EFFECT Dara -> Goblin spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Goblin"], "ability": "con", "amount": 5, "reason": "zone_start"}}
+  B ord | Goblin (20,10) DEFEATED
+
+## dmg
+  REFUSED invalid_argument: this spell has no area to place on this map: list its targets []
+
+## 9 faerie fire replaces moonbeam
+  M log | TURN_PART_ENDED Bandido -> {"hidden": true}
+  M ord | Dara (5,10) hp 38 CONC:spell:moonbeam
+  D ord | Dara (5,10) CONC:spell:moonbeam
+  M zone | Raio Lunar at {'col': 20, 'row': 10} n=5 left=8 in=[] dc=14 mv=True  notes=['master_moonlight']
+null

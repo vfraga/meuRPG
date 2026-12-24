@@ -1,0 +1,14 @@
+  effects of Og [('Teia', []), ('Preso numa teia', ['condition:restrained'])] ['condition:restrained']
+Traceback (most recent call last):
+  File "/home/user/meuRPG/sweep/scripts/p8/f1.py", line 13, in <module>
+    for x in w: (t.answer(x, d20Face=2) if x['effectSave'].get('mode')=='normal' else t.answer(x, d20Faces=[2,2]))
+                                                                                      ~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 191, in answer
+    if 'effectSave' in x: return t.do(by, 'RollEffectSave', svc='play.v1.LastingEffectService', **b, **(kw or {'rollInApp': True}))
+                                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 123, in do
+    return (t.by(person) if isinstance(person, str) else person)(svc, m, campaignId=t.camp, encounterId=t.enc, **kw)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/lib.py", line 34, in __call__
+    raise Err(j.get('code'), j.get('message'), [d.get('debug', d.get('type')) for d in j.get('details', [])])
+lib.Err: invalid_argument: set roll_in_app, d20_face, delegate_to_master or skip []

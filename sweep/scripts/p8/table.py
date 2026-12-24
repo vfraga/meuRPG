@@ -78,6 +78,9 @@ class T:
         """mons: [(creature, name, (col,row))]; pos: {'W':(c,r)}; first: order of initiative (labels or letters)."""
         r = t.M.raw(C, 'GetEncounter', dict(campaignId=t.camp))[1].get('encounter')
         if r and not r.get('endedAt') and r.get('id'): t.enc = r['id']; t.end()
+        for k in t.ch:
+            v = t.vit(k)
+            if v.get('hitPointsCurrent', 0) <= 0: t.hp(k, 5)
         t.M('play.v1.ResourceService', 'TakeRest', campaignId=t.camp, kind='REST_KIND_LONG', idempotencyKey=idk()) if getattr(t, 'rested', None) else None
         t.rested = True
         cnt = {}
@@ -102,8 +105,10 @@ class T:
             if c.get('tieUnresolved'): g.setdefault((c.get('initiative'), c.get('initiativeBonus')), []).append(c['id'])
         for v in g.values(): t.M(C, 'SetInitiativeOrder', campaignId=t.camp, encounterId=t.enc, combatantIds=v, idempotencyKey=idk())
         t.M(C, 'BeginCombat', campaignId=t.camp, encounterId=t.enc, idempotencyKey=idk())
+        for i, k in enumerate(list(t.ch) + [n for _, n, _ in mons]): t.put(k, (2 * i, 18))
         for _, n, xy in mons: t.put(n, xy)
         for k, xy in (pos or {}).items(): t.put(k, xy)
+        show(t, '', quiet=True)
         return t
     def id(t, k):
         return t.lab.get(k) or next(v for n, v in t.lab.items() if n.startswith(k))
@@ -133,31 +138,48 @@ class T:
                 todo = [p for p in t.pend() if 'roll' not in p and 'amount' not in p]
                 if not todo: break
                 p = todo[0]
-                r = t.do('M' if who == 'M' else who, 'RollDamage', pendingDamageId=p['id'], **({'typedSum': total} if total else {'rollInApp': True}))
+                r = t.do('M' if who == 'M' else who, 'RollDamage', pendingDamageId=p['id'], rollInApp=True)
                 out.append(r)
         for p in t.pend():
             if p.get('status', '').endswith('ROLLED'):
-                try: out.append(t.M(C, 'ApplyPendingDamage', campaignId=t.camp, encounterId=t.enc, pendingDamageId=p['id'], idempotencyKey=idk()))
+                try: out.append(t.M(C, 'ApplyPendingDamage', campaignId=t.camp, encounterId=t.enc, pendingDamageId=p['id'], idempotencyKey=idk(), **({'amount': total} if total else {})))
                 except Err as e: out.append(str(e))
         return out
     def opts(t, k, who='M'): return t.by(who)(C, 'GetTurnOptions', campaignId=t.camp, encounterId=t.enc, combatantId=t.id(k))
     def pend(t, who='M'):
-        try: return t.opts(t.name_of(t.E()['currentCombatantId']), who).get('pendingDamages', [])
+        try: return t.opts(t.cur(), who).get('pendingDamages', [])
         except Err as e: return []
+    def cur(t):
+        e = t.E(); i = e.get('currentCombatantId')
+        if not i:
+            g = [x for x in e.get('turnGroupIds', []) if not next(c for c in e['combatants'] if c['id'] == x).get('turnPartEnded')]
+            i = (g or e.get('turnGroupIds'))[0]
+        return t.name_of(i)
     def name_of(t, i): return next(k for k, v in t.lab.items() if v == i)
     def act(t, k, a, by=None, **kw): return t.do(by or k, 'TakeAction', combatantId=t.id(k), actionKey=a, rollInApp=True, **kw)
     def hit(t, k, tg, face=15, key=None, by=None, **kw):
-        if not key: key = next(a['key'] for a in t.opts(k)['options']['attacks'])
-        return t.do(by or k, 'RollAttack', attackerId=t.id(k), attackKey=key, targetId=t.id(tg), d20Face=face, **kw)
+        if not key: key = next(a['attack']['key'] for a in t.opts(k)['options']['attacks'])
+        b = dict(attackerId=t.id(k), attackKey=key, targetId=t.id(tg), **kw)
+        if face is None: return t.do(by or k, 'RollAttack', rollInApp=True, **b)
+        try: return t.do(by or k, 'RollAttack', d20Face=face, **b)
+        except Err as e:
+            if 'takes 2 d20' in str(e): print('  (two d20)'); return t.do(by or k, 'RollAttack', d20Faces=[face, face], **b)
+            raise
     def endturn(t, by='M'):
-        e = t.E(); return t.do(by, 'EndTurn', expectedCombatantId=e['currentCombatantId'], expectedRound=e['round'], discardPendingDamage=True)
+        for k in t.ch:
+            c = t.cb(k)
+            if c and c.get('deathSaveDue'): t.do('M', 'RollDeathSave', combatantId=c['id'], d20Face=11)
+        e = t.E(); return t.do(by, 'EndTurn', expectedCombatantId=t.id(t.cur()), expectedRound=e['round'], discardPendingDamage=True)
     def to(t, k, n=30):
         """ends turns until k's turn, answering saves in the app"""
         for _ in range(n):
             t.settle()
-            if t.E().get('currentCombatantId') == t.id(k): return
+            if t.cur() == k or t.lab.get(k) == t.id(t.cur()) or t.id(k) in t.E().get('turnGroupIds', []): return
             t.endturn()
         raise Exception('never ' + k)
+    def nt(t, k):
+        """the next turn of k: ends the one that runs, then goes on to k"""
+        t.settle(); t.dmg(); t.settle(); t.endturn(); t.to(k)
     def windows(t, who='M'): return [w for w in t.E(who).get('reactionWindows', []) if w['status'].endswith('OPEN')]
     def settle(t, choice='REACTION_CHOICE_PASS'):
         for _ in range(12):
@@ -168,13 +190,15 @@ class T:
         b = dict(windowId=x['id'])
         if 'effectSave' in x: return t.do(by, 'RollEffectSave', svc='play.v1.LastingEffectService', **b, **(kw or {'rollInApp': True}))
         if 'concentrationSave' in x: return t.do(by, 'ResolveConcentrationSave', **b, **(kw or {'rollInApp': True}))
+        if 'hellishRebukeSave' in x: return t.do(by, 'AnswerReaction', **b, answer='REACTION_CHOICE_USE', rollInApp=True)
         return t.do(by, 'AnswerReaction', **b, answer=choice, **kw)
     def undo(t):
         r = t.M(C, 'ListCombatLog', campaignId=t.camp, encounterId=t.enc)
         return t.M(C, 'UndoLastAction', campaignId=t.camp, encounterId=t.enc, expectedEventId=r.get('undoableEventId', ''), idempotencyKey=idk())
     def log(t, who='M', last=None):
         r = (t.by(who))(C, 'ListCombatLog', campaignId=t.camp, encounterId=t.enc)
-        l = sorted([e for g in r.get('rounds', []) for e in g.get('entries', [])], key=lambda e: int(e.get('seq', 0)))
+        l = [e for g in r.get('rounds', []) for e in g.get('entries', [])]
+        l = sorted(l, key=lambda e: int(e.get('seq', 0))) if all('seq' in e for e in l) else l[::-1]
         return l[-last:] if last else l
     def vit(t, k, who='M'):
         r = t.by(who)(PL, 'GetLiveSession', campaignId=t.camp)
@@ -192,7 +216,9 @@ class T:
         return f(r)
     def end(t):
         t.M(C, 'EndEncounter', campaignId=t.camp, encounterId=t.enc, idempotencyKey=idk()); t.enc = None
-    def hp(t, k, n): return t.do('M', 'AdjustCombatantHitPoints', combatantId=t.id(k), hitPoints=n)
+    def hp(t, k, n):
+        if k in t.ch: return t.M(PL, 'AdjustCharacterVitals', campaignId=t.camp, characterId=t.ch[k], idempotencyKey=idk(), hitPointsCurrent=n, expectedRevision=t.vit(k).get('revision', 0))
+        return t.do('M', 'AdjustCombatantHitPoints', combatantId=t.id(k), hitPoints=n)
     def line(t, who='M'):
         o = []
         for c in t.E(who)['combatants']:
@@ -210,7 +236,14 @@ def load(name='t', **kw):
     """the table of this name, kept between scripts; its running fight is ended by the next one"""
     import atexit
     f = f'/root/{name}.pkl'
-    t = pickle.load(open(f, 'rb')) if os.path.exists(f) else T(**kw)
+    new = not os.path.exists(f)
+    t = T(**kw) if new else pickle.load(open(f, 'rb'))
+    if not getattr(t, 'prepped', None):
+        r = t.M.raw(C, 'GetEncounter', dict(campaignId=t.camp))[1].get('encounter')
+        if r and not r.get('endedAt') and r.get('id'): t.enc = r['id']; t.end()
+        if 'W' in t.ch: prepare(t, 'W', CHARS['W']['known'], CHARS['W']['can'] + ' chill-touch')
+        if 'D' in t.ch: prepare(t, 'D', D + ' longstrider jump detect-magic')
+        t.prepped = True
     atexit.register(lambda: pickle.dump(t, open(f, 'wb')))
     return t
 def prepare(t, k, prep, cant=None):
@@ -219,3 +252,72 @@ def prepare(t, k, prep, cant=None):
     f['preparedSpellKeys'] = sp(prep)
     if cant: f['cantripKeys'] = sp(cant)
     return t.M(CH, 'UpdateCharacter', campaignId=t.camp, characterId=t.ch[k], name=c['name'], sheet=dict(full=f), revision=c['revision'])
+def ent(e):
+    """one log line, short"""
+    drop = {'id', 'at', 'seq', 'undoable', 'actorId', 'targetId', 'round', 'distanceDft'}
+    def f(x):
+        if isinstance(x, dict): return {k: f(v) for k, v in x.items() if k not in drop and not k.endswith('Id')}
+        if isinstance(x, list): return [f(v) for v in x]
+        return x
+    s = json.dumps(f(e), ensure_ascii=False)
+    return s.replace('"', '')[:700]
+def show(t, title, who='WB', n=1):
+    print('\n##', title)
+    print('M log:', *[ent(e) for e in t.log('M')[-n:]], sep='\n   ')
+    for w in who:
+        try: print(f'{w} log:', *[ent(e) for e in t.log(w)[-n:]], sep='\n   ')
+        except Err as e: print(w, 'ERR', e)
+def st(t, who='M', only=None):
+    for l in t.line(who).split('\n'):
+        if not only or any(l.startswith(o) for o in only): print('  ', who, l)
+def tr(f, *a, **k):
+    try: r = f(*a, **k); return r
+    except Err as e: print('  REFUSED', str(e)[:600]); return None
+def dig(e):
+    """a log line as somebody reads it, in one short text"""
+    def r(x): return f"[{'+'.join(map(str, x.get('faces', [])))}{x.get('modifier', 0):+d}={x.get('total')}]" if x else ''
+    def d(x):
+        return '' if not x else f"{x.get('amount', '?')} {x.get('damageTypePt', '')}{r(x.get('roll'))} {x.get('status', '')[22:]}{' half' if x.get('half') else ''}{' DOWN' if x.get('targetDefeated') else ''}"
+    o = [e['kind'][16:], e.get('actorLabel', ''), '->', e.get('targetLabel', ''), e.get('keyNamePt', '') or e.get('key', ''), e.get('outcome', '')[15:], r(e.get('attackRoll')), d(e.get('damage'))]
+    for t in e.get('spell', {}).get('targets', []):
+        s = t.get('save', {}); o.append(f"<{t.get('targetLabel')}: {s.get('outcome', '')[13:]} {r(s.get('roll'))} dc{s.get('dc', '-')} {d(t.get('damage'))} {t.get('attackOutcome', '')[15:]} " + json.dumps({k: v for k, v in t.items() if k not in ('targetLabel', 'save', 'damage', 'targetId', 'cover', 'coverSource', 'attackMode', 'combatantId')}, ensure_ascii=False) + '>')
+    rest = {k: v for k, v in e.items() if k not in ('kind', 'actorLabel', 'targetLabel', 'key', 'keyNamePt', 'outcome', 'attackRoll', 'damage', 'id', 'at', 'seq', 'undoable', 'actorId', 'targetId', 'round', 'distanceDft', 'spell', 'cover', 'coverSource', 'distanceFt', 'spentDft')}
+    rest |= {k: v for k, v in e.get('spell', {}).items() if k != 'targets'}
+    return ' '.join(x for x in o if x) + (' ' + json.dumps(rest, ensure_ascii=False)[:420] if rest else '')
+_seen = {}
+def show(t, title, who='WB', quiet=False):
+    """what is new or changed in the log for the master and each player, and in the order"""
+    if title: print('\n##', title)
+    for w in 'M' + ''.join(sorted(set(who + ''.join(t.ch)))) if quiet else 'M' + who:
+        l = {e['id']: dig(e) for e in t.log(w)}; old = _seen.get((t.enc, w), {})
+        _seen[(t.enc, w)] = l
+        ln = {c['id']: ' '.join(str(x) for x in [c['label'], f"({c.get('col')},{c.get('row')})", f"hp {c['hitPointsCurrent']}" if 'hitPointsCurrent' in c else '', c.get('state', '')[16:], c.get('conditions') or '', 'CONC:' + (c.get('concentrationSpell') or '?') if c.get('concentrating') else '', [x['textPt'] for x in c.get('effectLabels', [])] or '', ('A' if c.get('actionUsed') else '') + ('B' if c.get('bonusActionUsed') else '') + ('R' if c.get('reactionUsed') else '')] if x != '') for c in t.E(w)['combatants']}
+        prev = _seen.get((t.enc, w, 'l'), {}); _seen[(t.enc, w, 'l')] = ln
+        if quiet: continue
+        for i, x in l.items():
+            if old.get(i) != x: print(f'  {w} log | {x}')
+        for i in old:
+            if i not in l: print(f'  {w} log - gone: {old[i][:60]}')
+        for i, x in ln.items():
+            if prev.get(i) != x: print(f'  {w} ord | {x}')
+def zones(t, who='M'):
+    for z in t.E(who).get('zones', []): print(f"  {who} zone | {z.get('spellNamePt')} at {z.get('origin')} n={len(z.get('squares', []))} left={z.get('roundsLeft')} in={[t.name_of(i) for i in z.get('occupantIds', [])]} dc={z.get('saveDc')} mv={z.get('moveOfferd') or z.get('moveOffered')} {z.get('moveBlocked', '')} notes={z.get('notes')}")
+def win(t, who='MWKDB'):
+    for w in who:
+        for x in t.windows(w):
+            p = next((k for k in x if k in ('shield','hellishRebuke','counterspell','concentrationSave','hellishRebukeSave','effectSave','masterCheck','legendaryResistance')), '?')
+            print(f"  {w} window | {x['kind'][14:]} for {x.get('reactorLabel')} forYou={x.get('forYou')} {json.dumps(x.get('trigger', {}), ensure_ascii=False)[:300]} {json.dumps(x.get(p, {}), ensure_ascii=False)[:420]}")
+        r = t.E(w).get('reactionWait')
+        if r: print(f'  {w} wait | {r}')
+def dm(t, by=None, **kw):
+    r = t.dmg(by, **kw)
+    for x in r:
+        if isinstance(x, str): print('  dmg REFUSED', x[:200])
+    return r
+def uncast(t, n=12):
+    """the master undoes until the last cast is gone"""
+    c0 = sum(e['kind'].endswith('SPELL_CAST') for e in t.log())
+    for i in range(1, n + 1):
+        try: t.undo()
+        except Err as e: print('  undo REFUSED', e); return
+        if sum(e['kind'].endswith('SPELL_CAST') for e in t.log()) < c0: print(f'  (undone in {i} steps)'); return

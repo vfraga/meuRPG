@@ -1,0 +1,107 @@
+
+## S12 thunderwave SE (B inside)
+  M log | SPELL_CAST Pensa -> Onda Trovejante <Brasa: SAVED [11+6=17] dc15 ?  AWAITING_ROLL  {}> <Goblin 1: FAILED [11+0=11] dc15 ?  AWAITING_ROLL  {"pushedFt": 7}> <Goblin 2: FAILED [14+0=14] dc15 ?  AWAITING_ROLL  {"pushedFt": 7}> <Orc: FAILED [11+3=14] dc15 ?  AWAITING_ROLL  {"pushedFt": 7}> {"slot": {"level": 1}}
+  M ord | Pensa (12,12) hp 32 A
+  M ord | Goblin 1 (14,14) hp 7 UNHURT
+  M ord | Goblin 2 (16,15) hp 7 UNHURT
+  M ord | Orc (15,16) hp 15 UNHURT
+  W log | SPELL_CAST Pensa -> Onda Trovejante <Brasa: SAVED  dc15 ?  AWAITING_ROLL  {}> <Goblin 1: FAILED  dc15 ?  AWAITING_ROLL  {"pushedFt": 7}> <Goblin 2: FAILED  dc15 ?  AWAITING_ROLL  {"pushedFt": 7}> <Orc: FAILED  dc15 ?  AWAITING_ROLL  {"pushedFt": 7}> {"slot": {"level": 1}}
+  W ord | Pensa (12,12) A
+  W ord | Goblin 1 (14,14) UNHURT
+  W ord | Goblin 2 (16,15) UNHURT
+  W ord | Orc (15,16) UNHURT
+  B log | SPELL_CAST Pensa -> Onda Trovejante <Brasa: SAVED [11+6=17] dc- ?  AWAITING_ROLL  {}> <Goblin 1: FAILED  dc- ?  AWAITING_ROLL  {"pushedFt": 7}> <Goblin 2: FAILED  dc- ?  AWAITING_ROLL  {"pushedFt": 7}> <Orc: FAILED  dc- ?  AWAITING_ROLL  {"pushedFt": 7}> {"slot": {"level": 1}}
+  B ord | Goblin 1 (14,14) UNHURT
+  B ord | Goblin 2 (16,15) UNHURT
+  B ord | Orc (15,16) UNHURT
+
+## damage
+  M log | SPELL_CAST Pensa -> Onda Trovejante <Brasa: SAVED [11+6=17] dc15 3 trovejante[1+6+0=7] APPLIED half  {}> <Goblin 1: FAILED [11+0=11] dc15 7 trovejante[1+6+0=7] APPLIED DOWN  {"pushedFt": 7}> <Goblin 2: FAILED [14+0=14] dc15 7 trovejante[1+6+0=7] APPLIED DOWN  {"pushedFt": 7}> <Orc: FAILED [11+3=14] dc15 7 trovejante[1+6+0=7] APPLIED  {"pushedFt": 7}> {"slot": {"level": 1}}
+  M ord | Brasa (13,14) hp 46
+  M ord | Goblin 1 (14,14) hp 0 DEFEATED
+  M ord | Goblin 2 (16,15) hp 0 DEFEATED
+  M ord | Orc (15,16) hp 8 HURT
+  W log | SPELL_CAST Pensa -> Onda Trovejante <Brasa: SAVED  dc15 3 trovejante[1+6+0=7] APPLIED half  {}> <Goblin 1: FAILED  dc15 7 trovejante[1+6+0=7] APPLIED DOWN  {"pushedFt": 7}> <Goblin 2: FAILED  dc15 7 trovejante[1+6+0=7] APPLIED DOWN  {"pushedFt": 7}> <Orc: FAILED  dc15 7 trovejante[1+6+0=7] APPLIED  {"pushedFt": 7}> {"slot": {"level": 1}}
+  W ord | Goblin 1 (14,14) DEFEATED
+  W ord | Goblin 2 (16,15) DEFEATED
+  W ord | Orc (15,16) HURT
+  B log | SPELL_CAST Pensa -> Onda Trovejante <Brasa: SAVED [11+6=17] dc- 3 trovejante APPLIED half  {}> <Goblin 1: FAILED  dc- 7 trovejante APPLIED DOWN  {"pushedFt": 7}> <Goblin 2: FAILED  dc- 7 trovejante APPLIED DOWN  {"pushedFt": 7}> <Orc: FAILED  dc- 7 trovejante APPLIED  {"pushedFt": 7}> {"slot": {"level": 1}}
+  B ord | Goblin 1 (14,14) DEFEATED
+  B ord | Goblin 2 (16,15) DEFEATED
+  B ord | Orc (15,16) HURT
+  (undone in 3 steps)
+
+## undone
+  M log - gone: SPELL_CAST Pensa -> Onda Trovejante <Brasa: SAVED [11+6=17] 
+  M ord | Pensa (12,12) hp 32
+  M ord | Brasa (13,14) hp 49
+  M ord | Goblin 1 (13,13) hp 7 UNHURT
+  M ord | Goblin 2 (15,14) hp 7 UNHURT
+  M ord | Orc (14,15) hp 15 UNHURT
+  W log - gone: SPELL_CAST Pensa -> Onda Trovejante <Brasa: SAVED  dc15 3 tr
+  W ord | Pensa (12,12)
+  W ord | Goblin 1 (13,13) UNHURT
+  W ord | Goblin 2 (15,14) UNHURT
+  W ord | Orc (14,15) UNHURT
+  B log - gone: SPELL_CAST Pensa -> Onda Trovejante <Brasa: SAVED [11+6=17] 
+  B ord | Goblin 1 (13,13) UNHURT
+  B ord | Goblin 2 (15,14) UNHURT
+  B ord | Orc (14,15) UNHURT
+
+## 21 sleep
+  M log | SPELL_CAST Pensa -> Sono <Pensa:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED", "reason": "SPELL_EFFECT_REASON_ABOVE_POOL", "hitPointsBefore": 32, "poolLeft": 10, "poolOrder": 5}}> <Brasa:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED", "reason": "SPELL_EFFECT_REASON_ABOVE_POOL", "hitPointsBefore": 49, "poolLeft": 10, "poolOrder": 6}}> <Goblin 1:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_AFFECTED", "hitPointsBefore": 7, "poolLeft": 17, "poolOrder": 1}}> <Goblin 2:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_AFFECTED", "hitPointsBefore": 7, "poolLeft": 10, "poolOrder": 2}}> <Orc:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED", "reason": "SPELL_EFFECT_REASON_ABOVE_POOL", "hitPointsBefore": 15, "poolLeft": 10, "poolOrder": 3}}> <Ogro:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED", "reason": "SPELL_EFFECT_REASON_ABOVE_POOL", "hitPointsBefore": 59, "poolLeft": 10, "poolOrder": 7}}> <Zumbi:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED", "reason": "SPELL_EFFECT_REASON_SKIPPED", "hitPointsBefore": 22, "poolLeft": 10, "poolOrder": 4}, "noEffectReason": "Sem efeito em mortos-vivos"}> {"fell": ["Goblin 1", "Goblin 2"], "slot": {"level": 1}, "effectKind": "SPELL_EFFECT_KIND_POOL", "poolRoll": {"diceCount": 5, "diceSides": 8, "faces": [6, 6, 3, 7, 2], "total": 24}, "effectConditionKey": "condition:unconscious"}
+  M ord | Pensa (12,12) hp 32 A
+  M ord | Goblin 1 (13,13) hp 7 UNHURT ['condition:unconscious', 'condition:prone'] ['Inconsciente']
+  M ord | Goblin 2 (15,14) hp 7 UNHURT ['condition:unconscious', 'condition:prone'] ['Inconsciente']
+  W log | SPELL_CAST Pensa -> Sono <Pensa:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}> <Brasa:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}> <Goblin 1:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_AFFECTED"}}> <Goblin 2:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_AFFECTED"}}> <Orc:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}> <Ogro:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}> <Zumbi:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}> {"fell": ["Goblin 1", "Goblin 2"], "slot": {"level": 1}, "effectKind": "SPELL_EFFECT_KIND_POOL", "poolRoll": {"diceCount": 5, "diceSides": 8, "faces": [6, 6, 3, 7, 2], "total": 24}, "effectConditionKey": "condition:unconscious"}
+  W ord | Pensa (12,12) A
+  W ord | Goblin 1 (13,13) UNHURT ['condition:unconscious', 'condition:prone'] ['Inconsciente']
+  W ord | Goblin 2 (15,14) UNHURT ['condition:unconscious', 'condition:prone'] ['Inconsciente']
+  B log | SPELL_CAST Pensa -> Sono <Pensa:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}> <Brasa:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}> <Goblin 1:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_AFFECTED"}}> <Goblin 2:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_AFFECTED"}}> <Orc:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}> <Ogro:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}> <Zumbi:   dc-   {"effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}}> {"fell": ["Goblin 1", "Goblin 2"], "slot": {"level": 1}, "effectKind": "SPELL_EFFECT_KIND_POOL", "effectConditionKey": "condition:unconscious"}
+  B ord | Goblin 1 (13,13) UNHURT ['condition:unconscious', 'condition:prone'] ['Inconsciente']
+  B ord | Goblin 2 (15,14) UNHURT ['condition:unconscious', 'condition:prone'] ['Inconsciente']
+{"cast": {"castId": "df5fa621-9438-43a8-a8f2-820bf4ca25ce", "spellKey": "spell:sleep", "slot": {"level": 1}, "targets": [{"combatantId": "6b6ecc29-9979-4ee8-b4a3-b07a40b720db", "effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}, "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}, {"combatantId": "3b7f17ca-cb99-4586-83bd-e2211ccb6786", "effect": {"outcome": "SPELL_EFFECT_OUTCOME_NOT_AFFECTED"}, "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}, {"combatantId": "ae89fb55-a4c0-4b7d-9f85-eb8b28c77a52", "effect": {"outcome": "SPELL_EFFECT_OUTCOME_AFFECTED"}, "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL", "lastingEffect": "LASTING_EFFECT_OUTCOME_APPLIED"}, {"combatantId": "5d382de9-df65-4f89-b723-6516383439bf", "effect": {"outcome": "SPELL_EFFECT_OUTCOME_AFFECTED"}, "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL", "lastingEffec
+asleep ['G1', 'G2']
+B acts? {"action": {"available": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 2, "attacksLeft": 2}
+  (two d20)
+{"attackerId": "3b7f17ca-cb99-4586-83bd-e2211ccb6786", "targetId": "ae89fb55-a4c0-4b7d-9f85-eb8b28c77a52", "attackKey": "equipment:longsword", "d20": {"diceCount": 2, "diceSides": 20, "faces": [10, 10], "modifier": 6, "total": 16, "physical": true}, "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_ADVANTAGE", "suggestedMode": "ROLL_MODE_ADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_UNCONSCIOUS_TARGET", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Alvo Inconsciente: vantagem"}, {"kind": "ADVANTAGE_SOURCE_KIND_PRONE_TARGET", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Alvo Derrubado a 1,5 m:
+
+## hit a sleeper (d20 10)
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | MOVED Brasa -> {"byMaster": true}
+  M log | EFFECT Pensa -> Goblin 1 {"effect": {"sourceKey": "spell:sleep", "sourceNamePt": "Sono", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Goblin 1"], "reason": "damage"}}
+  M log | ATTACK Brasa -> Goblin 1 Espada longa CRITICAL_HIT [10+10+6=16] 12 cortante[2+7+3=12] APPLIED DOWN {"hitPointsAfter": 0, "targetArmorClass": 15}
+  M ord | Brasa (14,13) hp 49 A
+  M ord | Goblin 1 (13,13) hp 0 DEFEATED ['condition:prone']
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | MOVED Brasa -> {"byMaster": true}
+  W log | ATTACK Brasa -> Goblin 1 Espada longa CRITICAL_HIT 12 cortante APPLIED DOWN
+  W log | EFFECT Pensa -> Goblin 1 {"effect": {"sourceKey": "spell:sleep", "sourceNamePt": "Sono", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Goblin 1"], "reason": "damage"}}
+  W ord | Brasa (14,13)
+  W ord | Goblin 1 (13,13) DEFEATED ['condition:prone']
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | MOVED Brasa -> {"byMaster": true}
+  B log | ATTACK Brasa -> Goblin 1 Espada longa CRITICAL_HIT [10+10+6=16] 12 cortante[2+7+3=12] APPLIED DOWN
+  B log | EFFECT Pensa -> Goblin 1 {"effect": {"sourceKey": "spell:sleep", "sourceNamePt": "Sono", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Goblin 1"], "reason": "damage"}}
+  B ord | Brasa (14,13) A
+  B ord | Goblin 1 (13,13) DEFEATED ['condition:prone']
+
+## S38 lightning bolt SE
+  M log | SPELL_CAST Pensa -> Relâmpago <Goblin 2: FAILED [4+2=6] dc15 ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  M ord | Pensa (12,12) hp 32 A
+  W log | SPELL_CAST Pensa -> Relâmpago <Goblin 2: FAILED  dc15 ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  W ord | Pensa (12,12) A
+  B log | SPELL_CAST Pensa -> Relâmpago <Goblin 2: FAILED  dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+
+## damage
+  M log | SPELL_CAST Pensa -> Relâmpago <Goblin 2: FAILED [4+2=6] dc15 32 elétrico[5+4+4+3+4+5+3+4+0=32] APPLIED DOWN  {}> {"slot": {"level": 3}}
+  M ord | Goblin 2 (13,13) hp 0 DEFEATED
+  W log | SPELL_CAST Pensa -> Relâmpago <Goblin 2: FAILED  dc15 32 elétrico[5+4+4+3+4+5+3+4+0=32] APPLIED DOWN  {}> {"slot": {"level": 3}}
+  W ord | Goblin 2 (13,13) DEFEATED
+  B log | SPELL_CAST Pensa -> Relâmpago <Goblin 2: FAILED  dc- 32 elétrico APPLIED DOWN  {}> {"slot": {"level": 3}}
+  B ord | Goblin 2 (13,13) DEFEATED
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+
+## S35 shatter on the ogre corner
+
+## damage

@@ -1,0 +1,12 @@
+from table import *
+t = load('v'); c = lambda *a, **k: tr(t.cast, *a, **k)
+t.fight([('orc','O1',(8,10)),('ogre','Og',(12,12)),('goblin','G1',(6,4)),('goblin','G2',(9,10))], first=['K','W','B','D','O1','Og','G1','G2'], pos={'B':(9,13),'W':(5,9),'K':(2,6)})
+t.to('W'); r=c('W','mirror-image',lvl=2); show(t,'S32 mirror image','WB'); print(short(t.cb('W','B').get('effectLabels')), short(t.cb('W').get('effects'),500))
+t.to('O1'); t.put('O1',(6,9)); r=tr(t.hit,'O1','W',14,by='M'); print(short(r and {k:v for k,v in r.items() if k!='encounter'},900)); show(t,'S32 orc attacks W','WB'); win(t); t.settle(); t.dmg(); t.settle(); show(t,'','WB')
+t.nt('W'); t.put('O1',(8,10)); r=c('W','web',lvl=2,at=(8,10)); show(t,'14 web','WB'); zones(t); win(t)
+t.nt('O1'); win(t); show(t,'14 orc in the web'); print([ (a.get('key') or a.get('action',{}).get('key'), a.get('reason')) for a in t.opts('O1')['options'].get('standardActions',[])], short({k:v for k,v in t.opts('O1').items() if k!='options'},900))
+r=tr(t.walk,'O1',(7,10),by='M'); t.nt('G2'); r=tr(t.walk,'G2',(11,10),by='M'); show(t,'14 goblin 2 leaves the web')
+t.nt('W'); r=c('W','grease',lvl=1,at=(12,12)); show(t,'S16 grease on ogre','WB'); zones(t)
+t.nt('Og'); show(t,'ogre turn'); t.settle(); t.nt('B'); r=tr(t.walk,'B',(11,13)); win(t); show(t,'fighter walks into the grease','B')
+t.nt('W'); r=c('W','shatter',lvl=2,at=(12,12)); show(t,'S35 shatter','W'); t.dmg()
+t.nt('W'); r=c('W','ray-of-enfeeblement',['Og'],lvl=2); show(t,'S36 enfeeblement','WB'); print(short(t.cb('Og').get('effects'),900)); t.nt('Og'); t.settle(); t.endturn(); win(t)

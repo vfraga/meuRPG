@@ -1,0 +1,98 @@
+
+## S18 faerie fire on creatures 100 ft apart
+  M log | SPELL_CAST Dara -> Fogo das Fadas <Orc: FAILED [3+3=6] dc14   {}> <Bandido: SAVED [19+1=20] dc14   {}> <Goblin: FAILED [4+2=6] dc14   {}> {"slot": {"level": 1}, "concentrating": true}
+  M ord | Dara (7,10) hp 38 CONC:spell:faerie-fire A
+  M ord | Goblin (1,17) hp 7 UNHURT ['Delineado']
+  M ord | Orc (17,10) hp 15 UNHURT ['Delineado']
+  M ord | Bandido (6,1) hp 11 UNHURT
+  D log | SPELL_CAST Dara -> Fogo das Fadas <Orc: FAILED  dc14   {}> <Bandido: SAVED  dc14   {}> <Goblin: FAILED  dc14   {}> {"slot": {"level": 1}, "concentrating": true}
+  D ord | Dara (7,10) CONC:spell:faerie-fire A
+  D ord | Goblin (1,17) UNHURT ['Delineado']
+  D ord | Orc (17,10) UNHURT ['Delineado']
+  D ord | Bandido (6,1) UNHURT
+  B log | SPELL_CAST Dara -> Fogo das Fadas <Orc: FAILED  dc-   {}> <Bandido: SAVED  dc-   {}> <Goblin: FAILED  dc-   {}> {"slot": {"level": 1}, "concentrating": true}
+  B ord | Dara (7,10) CONC:spell:faerie-fire
+  B ord | Goblin (1,17) UNHURT ['Delineado']
+  B ord | Orc (17,10) UNHURT ['Delineado']
+  B ord | Bandido (6,1) UNHURT
+{"cast": {"castId": "dbeb6cb6-51fd-49ff-9234-0823f6dd0cf0", "spellKey": "spell:faerie-fire", "slot": {"level": 1}, "targets": [{"combatantId": "635119dd-6dc2-42ac-9bbb-c0c2657870b3", "save": {"outcome": "SAVE_OUTCOME_FAILED", "dc": 14}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "attackMode": "ROLL_MODE_NORMAL", "lastingEffect": "LASTING_EFFECT_OUTCOME_APPLIED"}, {"combatantId": "bed0f507-7446-4542-82d8-a0ce9b6bbe54", "save": {"outcome": "SAVE_OUTCOME_SAVED", "dc": 14}, "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}, {"combatantId": "33603e10-e117-4be4-af9c-5671ec2bc24e", "save": {"outcome": "SAVE_OUTCOME_FAILED", "dc": 14}, "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL", "lastingEffect": "LASTING_EFFECT_OUTCOME_APPLIED"}], "concentrating": true}}
+  (undone in 1 steps)
+
+## 22 heat metal
+  M log | SPELL_CAST Dara -> Esquentar Metal <Cavaleiro: SAVED [17+4=21] dc14 ?  AWAITING_ROLL  {}> {"slot": {"level": 2}, "concentrating": true}
+  M log - gone: SPELL_CAST Dara -> Fogo das Fadas <Orc: FAILED [3+3=6] dc14 
+  M ord | Dara (7,10) hp 38 CONC:spell:heat-metal A
+  M ord | Goblin (1,17) hp 7 UNHURT
+  M ord | Orc (17,10) hp 15 UNHURT
+  D log | SPELL_CAST Dara -> Esquentar Metal <Cavaleiro: SAVED  dc14 ?  AWAITING_ROLL  {}> {"slot": {"level": 2}, "concentrating": true}
+  D log - gone: SPELL_CAST Dara -> Fogo das Fadas <Orc: FAILED  dc14   {}> <
+  D ord | Dara (7,10) CONC:spell:heat-metal A
+  D ord | Goblin (1,17) UNHURT
+  D ord | Orc (17,10) UNHURT
+  B log | SPELL_CAST Dara -> Esquentar Metal <Cavaleiro: SAVED  dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 2}, "concentrating": true}
+  B log - gone: SPELL_CAST Dara -> Fogo das Fadas <Orc: FAILED  dc-   {}> <B
+  B ord | Dara (7,10) CONC:spell:heat-metal
+  B ord | Goblin (1,17) UNHURT
+  B ord | Orc (17,10) UNHURT
+
+## 22 damage
+  M log | SPELL_CAST Dara -> Esquentar Metal <Cavaleiro: SAVED [17+4=21] dc14 15 fogo[7+8+0=15] APPLIED  {}> {"slot": {"level": 2}, "concentrating": true}
+  M ord | Cavaleiro (8,10) hp 37 HURT
+  D log | SPELL_CAST Dara -> Esquentar Metal <Cavaleiro: SAVED  dc14 15 fogo[7+8+0=15] APPLIED  {}> {"slot": {"level": 2}, "concentrating": true}
+  D ord | Cavaleiro (8,10) HURT
+  B log | SPELL_CAST Dara -> Esquentar Metal <Cavaleiro: SAVED  dc- 15 fogo APPLIED  {}> {"slot": {"level": 2}, "concentrating": true}
+  B ord | Cavaleiro (8,10) HURT
+{"cast": {"castId": "4d780b39-32f6-4671-a221-e3daabe5ccbf", "spellKey": "spell:heat-metal", "slot": {"level": 2}, "targets": [{"combatantId": "d7672245-5fa8-479f-a50a-af38f0739d72", "save": {"outcome": "SAVE_OUTCOME_SAVED", "dc": 14}, "pendingDamageId": "087977d1-1d87-4ef7-a0ed-7da5f1098d92", "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}], "concentrating": true, "pendingDamages": [{"id": "087977d1-1d87-4ef7-a0ed-7da5f1098d92", "attackerId": "87f91b79-410d-480c-b109-93f8a06d1c4f", "targetId": "d7672245-5fa8-479f-a50a-af38f0739d72", "attackKey": "spell:heat-metal", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 2, "diceSides": 8, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "castId": "4d780b39-32f6-4671-a221-e3daabe5ccbf"}]}}
+later turn actions [('feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed', None), ('standard:attack', None), ('standard:cast-a-spell', None), ('standard:dash', None), ('standard:disengage', None), ('standard:dodge', None), ('standard:help', None), ('standard:hide', None), ('standard:ready', None), ('standard:search', None), ('standard:use-an-object', None)]
+null
+[('ACTION_ECONOMY_ACTION', None, {'code': 'DISABLED_REASON_CODE_ACTION_USED'})]
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+
+## S27 barkskin on self (replaces heat metal)
+{} {}
+  REFUSED failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+{"attackerId": "d7672245-5fa8-479f-a50a-af38f0739d72", "targetId": "87f91b79-410d-480c-b109-93f8a06d1c4f", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 5, "total": 17, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 14, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}
+
+## 31 call lightning
+  M log | ATTACK Cavaleiro -> Dara Espada grande HIT [12+5=17] 10 cortante[6+1+3=10] APPLIED {"hitPointsAfter": 28, "targetArmorClass": 14}
+  M log | REACTION_WINDOW Dara -> {"reactionTextPt": "Dara manteve a concentração em Esquentar Metal: 1d20 (15) + 2 = 17 contra CD 10. (respondido pelo mestre)"}
+  M log | TURN_PART_ENDED Goblin -> {"hidden": true}
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M log | SPELL_CAST Dara -> Convocar Relâmpagos <Dara: SAVED [11+3=14] dc14 ?  AWAITING_ROLL  {}> <Cavaleiro: SAVED [15+0=15] dc14 ?  AWAITING_ROLL  {}> {"slot": {"level": 3}, "concentrating": true, "concentrationEndedKey": "spell:heat-metal", "concentrationEnded": true}
+  M ord | Dara (7,10) hp 28 CONC:spell:call-lightning A
+  M ord | Cavaleiro (8,10) hp 37 HURT A
+  D log | ATTACK Cavaleiro -> Dara Espada grande HIT 10 cortante APPLIED
+  D log | REACTION_WINDOW Dara -> {"reactionTextPt": "Dara manteve a concentração em Esquentar Metal: 1d20 (15) + 2 = 17. (respondido pelo mestre)"}
+  D log | SPELL_CAST Dara -> Convocar Relâmpagos <Dara: SAVED [11+3=14] dc14 ?  AWAITING_ROLL  {}> <Cavaleiro: SAVED  dc14 ?  AWAITING_ROLL  {}> {"slot": {"level": 3}, "concentrating": true, "concentrationEndedKey": "spell:heat-metal", "concentrationEnded": true}
+  D ord | Dara (7,10) CONC:spell:call-lightning A
+  B log | ATTACK Cavaleiro -> Dara Espada grande HIT 10 cortante APPLIED
+  B log | REACTION_WINDOW Dara -> {"reactionTextPt": "Dara manteve a concentração."}
+  B log | SPELL_CAST Dara -> Convocar Relâmpagos <Dara: SAVED  dc- ?  AWAITING_ROLL  {}> <Cavaleiro: SAVED  dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 3}, "concentrating": true, "concentrationEnded": true}
+  B ord | Dara (7,10) CONC:spell:call-lightning
+
+## 31 damage
+  M log | SPELL_CAST Dara -> Convocar Relâmpagos <Dara: SAVED [11+3=14] dc14 5 elétrico[1+4+6+0=11] APPLIED half  {}> <Cavaleiro: SAVED [15+0=15] dc14 5 elétrico[1+4+6+0=11] APPLIED half  {}> {"slot": {"level": 3}, "concentrating": true, "concentrationEndedKey": "spell:heat-metal", "concentrationEnded": true}
+  M ord | Dara (7,10) hp 23 CONC:spell:call-lightning A
+  M ord | Cavaleiro (8,10) hp 32 HURT A
+  D log | SPELL_CAST Dara -> Convocar Relâmpagos <Dara: SAVED [11+3=14] dc14 5 elétrico[1+4+6+0=11] APPLIED half  {}> <Cavaleiro: SAVED  dc14 5 elétrico[1+4+6+0=11] APPLIED half  {}> {"slot": {"level": 3}, "concentrating": true, "concentrationEndedKey": "spell:heat-metal", "concentrationEnded": true}
+  B log | SPELL_CAST Dara -> Convocar Relâmpagos <Dara: SAVED  dc- 5 elétrico APPLIED half  {}> <Cavaleiro: SAVED  dc- 5 elétrico APPLIED half  {}> {"slot": {"level": 3}, "concentrating": true, "concentrationEnded": true}
+{"cast": {"castId": "b31fab4c-4e88-413b-a73b-4285a58dd4f5", "spellKey": "spell:call-lightning", "slot": {"level": 3}, "targets": [{"combatantId": "87f91b79-410d-480c-b109-93f8a06d1c4f", "save": {"outcome": "SAVE_OUTCOME_SAVED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "modifier": 3, "total": 14}, "dc": 14, "mode": "ROLL_MODE_NORMAL"}, "pendingDamageId": "3f64cb5d-3eeb-4292-9503-0ecc8aa78119", "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}, {"combatantId": "d7672245-5fa8-479f-a50a-af38f0739d72", "save": {"outcome": "SAVE_OUTCOME_SAVED", "dc": 14}, "pendingDamageId": "06ef1483-1cf5-488c-a329-6e99548a4bc5", "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_
+next turn call-lightning [('ACTION_ECONOMY_ACTION', None, [(3, 1)])] null null
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+without slot null
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+
+## 39 flaming sphere
+  M log | CONDITIONS_CHANGED -> Dara {"concentrationEndedKey": "spell:call-lightning", "concentrationEnded": true}
+  M log | REACTION_WINDOW Dara -> {"hidden": true, "reactionTextPt": "Dara falhou no teste de concentração em Convocar Relâmpagos: 1d20 (4) + 2 = 6 contra CD 10. (respondido pelo mestre)"}
+  M ord | Dara (7,10) hp 23 A
+  D log | CONDITIONS_CHANGED -> Dara {"concentrationEndedKey": "spell:call-lightning", "concentrationEnded": true}
+  D log | REACTION_WINDOW Dara -> {"reactionTextPt": "Dara falhou no teste de concentração em Convocar Relâmpagos: 1d20 (4) + 2 = 6. (respondido pelo mestre)"}
+  D ord | Dara (7,10) A
+  B log | CONDITIONS_CHANGED -> Dara {"concentrationEnded": true}
+  B ord | Dara (7,10)
+Traceback (most recent call last):
+  File "/home/user/meuRPG/sweep/scripts/p8/a6.py", line 16, in <module>
+    t.to('D'); z=t.E()['zones'][0]['id']; r=tr(t.do,'D','MoveSpellZone',zoneId=z,origin=dict(col=8,row=10),byCaster=True); win(t); t.settle(); show(t,'39 ram the knight','DB'); zones(t); dm(t); show(t,'dmg','DB'); print('econ', short(t.opts('D')['options']['economy'],200))
+                 ~~~~~^^^^^^^^^
+KeyError: 'zones'

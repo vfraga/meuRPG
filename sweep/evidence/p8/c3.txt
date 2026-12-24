@@ -1,0 +1,141 @@
+
+## S32 mirror image
+  M log | SPELL_CAST Pensa -> Reflexos <Pensa:   dc-   {}> {"slot": {"level": 2}}
+  M ord | Pensa (5,9) hp 32 ['3 reflexos'] A
+  W log | SPELL_CAST Pensa -> Reflexos <Pensa:   dc-   {}> {"slot": {"level": 2}}
+  W ord | Pensa (5,9) ['3 reflexos'] A
+  B log | SPELL_CAST Pensa -> Reflexos <Pensa:   dc-   {}> {"slot": {"level": 2}}
+  B ord | Pensa (5,9) ['3 reflexos']
+[{"effectId": "2995dfab-beb5-484d-9393-5662b2452c20", "textPt": "3 reflexos"}] [{"id": "2995dfab-beb5-484d-9393-5662b2452c20", "groupId": "d403ef39-e7d3-4b9b-9234-10a0521fe4ef", "encounterId": "392d8664-0d74-4057-bb8f-345c1c53a5ac", "targetIds": ["7f239576-63c5-42f7-bca1-ba4c4e481ac2"], "targetLabels": ["Pensa"], "sourceKind": "EFFECT_SOURCE_KIND_SPELL", "sourceKey": "spell:mirror-image", "sourceNamePt": "Reflexos", "casterId": "7f239576-63c5-42f7-bca1-ba4c4e481ac2", "originPt": "De Pensa", "modifiers": [{"kind": "EFFECT_MODIFIER_KIND_DUPLICATES", "value": 3}], "durationKi
+  REFUSED failed_precondition: roll the d20 of the duplicates and send duplicate_d20_face [{"reason": "ENCOUNTER_BLOCKED_REASON_DUPLICATE_ROLL_NEEDED"}]
+null
+
+## S32 orc attacks W
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | MOVED Orc ->
+  M ord | Orc (6,9) hp 15 UNHURT
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | MOVED Orc ->
+  W ord | Orc (6,9) UNHURT
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | MOVED Orc ->
+  B ord | Orc (6,9) UNHURT
+
+## 14 web
+  M log | SPELL_CAST Pensa -> Teia <Orc:   dc-   {}> <Goblin 2:   dc-   {}> {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M ord | Pensa (5,9) hp 32 CONC:spell:web ['3 reflexos'] A
+  M ord | Orc (8,10) hp 15 UNHURT
+  W log | SPELL_CAST Pensa -> Teia <Orc:   dc-   {}> <Goblin 2:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  W ord | Pensa (5,9) CONC:spell:web ['3 reflexos'] A
+  W ord | Orc (8,10) UNHURT
+  B log | SPELL_CAST Pensa -> Teia <Orc:   dc-   {}> <Goblin 2:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  B ord | Pensa (5,9) CONC:spell:web ['3 reflexos']
+  B ord | Orc (8,10) UNHURT
+  M zone | Teia at {'col': 8, 'row': 10} n=16 left=600 in=['O1', 'G2'] dc=15 mv=None  notes=['difficult_terrain', 'restrains', 'master_webs']
+
+## 14 orc in the web
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | EFFECT Pensa -> Orc {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Orc"]}}
+  M log | EFFECT Orc -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Orc"], "ability": "dex", "d20": 10, "total": 11, "dc": 15}}
+  M ord | Orc (8,10) hp 15 UNHURT ['condition:restrained'] ['Preso numa teia']
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | EFFECT Pensa -> Orc {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Orc"]}}
+  W ord | Orc (8,10) UNHURT ['condition:restrained'] ['Preso numa teia']
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | EFFECT Pensa -> Orc {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Orc"]}}
+  B ord | Orc (8,10) UNHURT ['condition:restrained'] ['Preso numa teia']
+[('standard:attack', None), ('standard:cast-a-spell', None), ('standard:dash', None), ('standard:disengage', None), ('standard:dodge', None), ('standard:help', None), ('standard:hide', None), ('standard:ready', None), ('standard:search', None), ('standard:use-an-object', None)] {"yourTurn": true, "attackTargets": [{"attackKey": "basic:0", "targets": [{"combatantId": "25c5d73a-b016-473e-ba04-150ac55d3750", "label": "Kael", "distanceFt": 35, "tooFar": true, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_RESTRAINED_ATTACKER", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Você está Impedido: desvantagem"}]}, {"combatantId": "7f239576-63c5-42f7-bca1-ba4c4e481ac2", "label": "Pensa", "distanceFt": 15, "tooFar": true, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_RESTRAINED_ATTACKER", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Você está Impedido: desvantagem"}], "duplicates": 3, "duplicateFrom": 6}, {"combatantId": "8643b9ab-64ec-4f9f-8de1-dafa0f174428", "label": "Dara", "distanceFt": 30, "tooFar": true, "cover": "COVER_DEGREE_HALF", "
+  REFUSED failed_precondition: that is beyond your movement [{"reason": "ENCOUNTER_BLOCKED_REASON_TOO_FAR", "missingFt": 10, "missingDft": 100}]
+
+## 14 goblin 2 leaves the web
+  M log | EFFECT Goblin 2 -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Goblin 2"], "ability": "dex", "d20": 19, "total": 21, "dc": 15}}
+  M log | MOVED Goblin 2 ->
+  M ord | Goblin 2 (11,10) hp 7 UNHURT
+  W log | MOVED Goblin 2 ->
+  W ord | Goblin 2 (11,10) UNHURT
+  B log | MOVED Goblin 2 ->
+  B ord | Goblin 2 (11,10) UNHURT
+
+## S16 grease on ogre
+  M log | SPELL_CAST Pensa -> Área Escorregadia <Ogro: FAILED [7-1=6] dc15   {}> {"slot": {"level": 1}, "zoneLaid": true}
+  M log | EFFECT Pensa -> Ogro spell:grease {"effect": {"sourceKey": "spell:grease", "sourceNamePt": "Área Escorregadia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "d20": 7, "total": 6, "dc": 15, "reason": "zone_cast"}}
+  M ord | Ogro (12,12) hp 59 UNHURT ['condition:prone']
+  W log | SPELL_CAST Pensa -> Área Escorregadia <Ogro: FAILED  dc15   {}> {"slot": {"level": 1}}
+  W log | EFFECT Pensa -> Ogro spell:grease {"effect": {"sourceKey": "spell:grease", "sourceNamePt": "Área Escorregadia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "reason": "zone_cast"}}
+  W ord | Ogro (12,12) UNHURT ['condition:prone']
+  B log | SPELL_CAST Pensa -> Área Escorregadia <Ogro: FAILED  dc-   {}> {"slot": {"level": 1}}
+  B log | EFFECT Pensa -> Ogro spell:grease {"effect": {"sourceKey": "spell:grease", "sourceNamePt": "Área Escorregadia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "reason": "zone_cast"}}
+  B ord | Ogro (12,12) UNHURT ['condition:prone']
+  M zone | Teia at {'col': 8, 'row': 10} n=16 left=599 in=['O1'] dc=15 mv=None  notes=['difficult_terrain', 'restrains', 'master_webs']
+  M zone | Área Escorregadia at {'col': 12, 'row': 12} n=4 left=10 in=['Og'] dc=15 mv=None  notes=['difficult_terrain']
+
+## ogre turn
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | EFFECT Pensa -> Orc {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Orc"]}}
+  M log | EFFECT Orc -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Orc"], "ability": "dex", "d20": 1, "total": 2, "dc": 15}}
+  M log | EFFECT Pensa -> Goblin 2 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Goblin 2"]}}
+  M log | EFFECT Goblin 2 -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Goblin 2"], "ability": "dex", "d20": 8, "total": 10, "dc": 15}}
+  M ord | Goblin 2 (11,10) hp 7 UNHURT ['condition:restrained'] ['Preso numa teia']
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | EFFECT Pensa -> Orc {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Orc"]}}
+  W log | EFFECT Pensa -> Goblin 2 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Goblin 2"]}}
+  W ord | Goblin 2 (11,10) UNHURT ['condition:restrained'] ['Preso numa teia']
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | EFFECT Pensa -> Orc {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Orc"]}}
+  B log | EFFECT Pensa -> Goblin 2 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Goblin 2"]}}
+  B ord | Goblin 2 (11,10) UNHURT ['condition:restrained'] ['Preso numa teia']
+
+## fighter walks into the grease
+  M log | EFFECT Pensa -> Ogro spell:grease {"effect": {"sourceKey": "spell:grease", "sourceNamePt": "Área Escorregadia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "d20": 11, "total": 10, "dc": 15, "reason": "zone_end"}}
+  M log | MOVED Brasa ->
+  M ord | Pensa (5,9) hp 32 CONC:spell:web ['3 reflexos']
+  M ord | Brasa (11,13) hp 49
+  B log | EFFECT Pensa -> Ogro spell:grease {"effect": {"sourceKey": "spell:grease", "sourceNamePt": "Área Escorregadia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "reason": "zone_end"}}
+  B log | MOVED Brasa ->
+  B ord | Brasa (11,13)
+
+## S35 shatter
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | EFFECT Orc -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Orc"], "ability": "dex", "d20": 18, "total": 19, "dc": 15}}
+  M log | EFFECT Pensa -> Goblin 2 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Goblin 2"]}}
+  M log | EFFECT Goblin 2 -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Goblin 2"], "ability": "dex", "d20": 1, "total": 3, "dc": 15}}
+  M log | EFFECT Pensa -> Ogro spell:grease {"effect": {"sourceKey": "spell:grease", "sourceNamePt": "Área Escorregadia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "d20": 15, "total": 14, "dc": 15, "reason": "zone_end"}}
+  M log | SPELL_CAST Pensa -> Despedaçar <Brasa: SAVED [11+6=17] dc15 ?  AWAITING_ROLL  {}> <Ogro: FAILED [2+3=5] dc15 ?  AWAITING_ROLL  {}> {"slot": {"level": 2}}
+  M ord | Pensa (5,9) hp 32 CONC:spell:web ['3 reflexos'] A
+  W log | EFFECT Pensa -> Ogro spell:grease {"effect": {"sourceKey": "spell:grease", "sourceNamePt": "Área Escorregadia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "reason": "zone_end"}}
+  W log | MOVED Brasa ->
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | EFFECT Pensa -> Goblin 2 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Goblin 2"]}}
+  W log | EFFECT Pensa -> Ogro spell:grease {"effect": {"sourceKey": "spell:grease", "sourceNamePt": "Área Escorregadia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "reason": "zone_end"}}
+  W log | SPELL_CAST Pensa -> Despedaçar <Brasa: SAVED  dc15 ?  AWAITING_ROLL  {}> <Ogro: FAILED  dc15 ?  AWAITING_ROLL  {}> {"slot": {"level": 2}}
+  W ord | Brasa (11,13)
+  REFUSED invalid_argument: slot is not one the caster has free []
+
+## S36 enfeeblement
+  M log | SPELL_CAST Pensa -> Despedaçar <Brasa: SAVED [11+6=17] dc15 10 trovejante[5+8+7+0=20] APPLIED half  {}> <Ogro: FAILED [2+3=5] dc15 20 trovejante[5+8+7+0=20] APPLIED  {}> {"slot": {"level": 2}}
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | EFFECT Pensa -> Orc {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Orc"]}}
+  M log | EFFECT Orc -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Orc"], "ability": "dex", "d20": 13, "total": 14, "dc": 15}}
+  M log | EFFECT Pensa -> Goblin 2 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Goblin 2"]}}
+  M log | EFFECT Goblin 2 -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Goblin 2"], "ability": "dex", "d20": 1, "total": 3, "dc": 15}}
+  M log | EFFECT Pensa -> Ogro spell:grease {"effect": {"sourceKey": "spell:grease", "sourceNamePt": "Área Escorregadia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "d20": 2, "total": 1, "dc": 15, "reason": "zone_end"}}
+  M ord | Pensa (5,9) hp 32 CONC:spell:web ['3 reflexos']
+  M ord | Brasa (11,13) hp 39
+  M ord | Ogro (12,12) hp 39 HURT ['condition:prone']
+  W log | SPELL_CAST Pensa -> Despedaçar <Brasa: SAVED  dc15 10 trovejante[5+8+7+0=20] APPLIED half  {}> <Ogro: FAILED  dc15 20 trovejante[5+8+7+0=20] APPLIED  {}> {"slot": {"level": 2}}
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | EFFECT Pensa -> Orc {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Orc"]}}
+  W log | EFFECT Pensa -> Goblin 2 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Goblin 2"]}}
+  W log | EFFECT Pensa -> Ogro spell:grease {"effect": {"sourceKey": "spell:grease", "sourceNamePt": "Área Escorregadia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "reason": "zone_end"}}
+  W ord | Pensa (5,9) CONC:spell:web ['3 reflexos']
+  W ord | Ogro (12,12) HURT ['condition:prone']
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | EFFECT Pensa -> Goblin 2 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Goblin 2"]}}
+  B log | EFFECT Pensa -> Ogro spell:grease {"effect": {"sourceKey": "spell:grease", "sourceNamePt": "Área Escorregadia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "reason": "zone_end"}}
+  B log | SPELL_CAST Pensa -> Despedaçar <Brasa: SAVED [11+6=17] dc- 10 trovejante APPLIED half  {}> <Ogro: FAILED  dc- 20 trovejante APPLIED  {}> {"slot": {"level": 2}}
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | EFFECT Pensa -> Orc {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Orc"]}}
+  B log | EFFECT Pensa -> Goblin 2 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Goblin 2"]}}
+  B log | EFFECT Pensa -> Ogro spell:grease {"effect": {"sourceKey": "spell:grease", "sourceNamePt": "Área Escorregadia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "reason": "zone_end"}}
+  B ord | Ogro (12,12) HURT ['condition:prone']
+null

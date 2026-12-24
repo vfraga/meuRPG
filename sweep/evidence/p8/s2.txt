@@ -1,0 +1,85 @@
+  REFUSED failed_precondition: the targets are too far from each other [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 15}]
+far apart null
+{"cast": {"castId": "5bed38ae-3185-48de-8370-de8a1a2c0263", "spellKey": "spell:acid-splash", "targets": [{"combatantId": "97e44076-7664-4ffe-a9ba-03b0ac2ca2fb", "save": {"outcome": "SAVE_OUTCOME_FAILED", "dc": 15}, "pendingDamageId": "6d136fbf-b2aa-4d99-a989-941875411b86", "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}, {"combatantId": "cf2c422b-77b4-4eda-a129-f8f8478259ca", "save": {"outcome": "SAVE_OUTCOME_SAVED", "dc": 15}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "attackMode": "ROLL_MODE_NORMAL"}], "pendingDamages": [{"id": "6d136fbf-b2aa-4d99-a989-941875411b86", "attackerId": "c66c9e0a-1698-4222-994f-6e8ae3ebe325", "targetId": "97e44076-7664-4ffe-a9ba-03b0ac2ca2fb", "attackKey": "spell:acid-splash", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 2, "diceSides": 6, "damageTypeKey": "damage-type:acid", "damageTypePt": "ácido", "castId": "5bed38ae-3185-48de-8370-de8a1a2c0263"}]}}
+
+## S7 acid splash
+M log:
+   {kind: COMBAT_LOG_KIND_SPELL_CAST, actorLabel: Pensa, key: spell:acid-splash, keyNamePt: Espirro Ácido, spell: {targets: [{targetLabel: Goblin 2, save: {outcome: SAVE_OUTCOME_FAILED, roll: {diceCount: 1, diceSides: 20, faces: [8], modifier: 2, total: 10}, bonusKnown: true, dc: 15, mode: ROLL_MODE_NORMAL}, damage: {status: PENDING_DAMAGE_STATUS_APPLIED, roll: {diceCount: 2, diceSides: 6, faces: [2, 5], total: 7}, amount: 7, damageTypeKey: damage-type:acid, damageTypePt: ácido, targetDefeated: true}, cover: COVER_DEGREE_NONE}, {targetLabel: Goblin 1, save: {outcome: SAVE_OUTCOME_SAVED, roll: {diceCount: 1, diceSides: 20, faces: [18], modifier: 4, total: 22}, bonusKnown: true, dc: 15, mode: ROL
+W log:
+   {kind: COMBAT_LOG_KIND_SPELL_CAST, actorLabel: Pensa, key: spell:acid-splash, keyNamePt: Espirro Ácido, spell: {targets: [{targetLabel: Goblin 2, save: {outcome: SAVE_OUTCOME_FAILED, dc: 15}, damage: {status: PENDING_DAMAGE_STATUS_APPLIED, roll: {diceCount: 2, diceSides: 6, faces: [2, 5], total: 7}, amount: 7, damageTypeKey: damage-type:acid, damageTypePt: ácido, targetDefeated: true}, cover: COVER_DEGREE_NONE}, {targetLabel: Goblin 1, save: {outcome: SAVE_OUTCOME_SAVED, dc: 15}, cover: COVER_DEGREE_HALF, coverSource: COVER_SOURCE_MAP}]}}
+B log:
+   {kind: COMBAT_LOG_KIND_SPELL_CAST, actorLabel: Pensa, key: spell:acid-splash, keyNamePt: Espirro Ácido, spell: {targets: [{targetLabel: Goblin 2, save: {outcome: SAVE_OUTCOME_FAILED}, damage: {status: PENDING_DAMAGE_STATUS_APPLIED, amount: 7, damageTypeKey: damage-type:acid, damageTypePt: ácido, targetDefeated: true}, cover: COVER_DEGREE_NONE}, {targetLabel: Goblin 1, save: {outcome: SAVE_OUTCOME_SAVED}, cover: COVER_DEGREE_HALF, coverSource: COVER_SOURCE_MAP}]}}
+   M Pensa (2,4) hp 32  cond [] conc  ef [] A   
+   M Dara (2,8) hp 38  cond [] conc  ef []    
+   M Kael (2,6) hp 38  cond [] conc  ef []    
+   M Brasa (2,10) hp 49  cond [] conc  ef []    
+   M Goblin 2 (8,4) hp 0 DEFEATED cond [] conc  ef []    
+   M Esqueleto (4,8) hp 13 UNHURT cond [] conc  ef []    
+   M Goblin 1 (9,4) hp 7 UNHURT cond [] conc  ef []    
+   M Goblin 3 (14,14) hp 7 UNHURT cond [] conc  ef []    
+   M Orc (14,15) hp 15 UNHURT cond [] conc  ef []    
+   M Ogro (8,8) hp 59 UNHURT cond [] conc  ef []    
+UNDO ok
+   M Pensa (2,4) hp 32  cond [] conc  ef [] A   
+   M Goblin 2 (8,4) hp 7 UNHURT cond [] conc  ef []    
+   M Goblin 1 (9,4) hp 7 UNHURT cond [] conc  ef []    
+   M Goblin 3 (14,14) hp 7 UNHURT cond [] conc  ef []    
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+null
+
+## S37 fireball
+M log:
+   {kind: COMBAT_LOG_KIND_SPELL_CAST, actorLabel: Pensa, key: spell:acid-splash, keyNamePt: Espirro Ácido, spell: {targets: [{targetLabel: Goblin 2, save: {outcome: SAVE_OUTCOME_FAILED, roll: {diceCount: 1, diceSides: 20, faces: [8], modifier: 2, total: 10}, bonusKnown: true, dc: 15, mode: ROLL_MODE_NORMAL}, damage: {status: PENDING_DAMAGE_STATUS_AWAITING_ROLL}, cover: COVER_DEGREE_NONE}, {targetLabel: Goblin 1, save: {outcome: SAVE_OUTCOME_SAVED, roll: {diceCount: 1, diceSides: 20, faces: [18], modifier: 4, total: 22}, bonusKnown: true, dc: 15, mode: ROLL_MODE_NORMAL}, cover: COVER_DEGREE_HALF, coverSource: COVER_SOURCE_MAP}]}}
+W log:
+   {kind: COMBAT_LOG_KIND_SPELL_CAST, actorLabel: Pensa, key: spell:acid-splash, keyNamePt: Espirro Ácido, spell: {targets: [{targetLabel: Goblin 2, save: {outcome: SAVE_OUTCOME_FAILED, dc: 15}, damage: {status: PENDING_DAMAGE_STATUS_AWAITING_ROLL}, cover: COVER_DEGREE_NONE}, {targetLabel: Goblin 1, save: {outcome: SAVE_OUTCOME_SAVED, dc: 15}, cover: COVER_DEGREE_HALF, coverSource: COVER_SOURCE_MAP}]}}
+B log:
+   {kind: COMBAT_LOG_KIND_SPELL_CAST, actorLabel: Pensa, key: spell:acid-splash, keyNamePt: Espirro Ácido, spell: {targets: [{targetLabel: Goblin 2, save: {outcome: SAVE_OUTCOME_FAILED}, damage: {status: PENDING_DAMAGE_STATUS_AWAITING_ROLL}, cover: COVER_DEGREE_NONE}, {targetLabel: Goblin 1, save: {outcome: SAVE_OUTCOME_SAVED}, cover: COVER_DEGREE_HALF, coverSource: COVER_SOURCE_MAP}]}}
+   M Pensa (2,4) hp 32  cond [] conc  ef [] A   
+   M Dara (2,8) hp 38  cond [] conc  ef []    
+   M Kael (2,6) hp 38  cond [] conc  ef []    
+   M Brasa (13,14) hp 49  cond [] conc  ef []    
+   M Goblin 2 (8,4) hp 7 UNHURT cond [] conc  ef []    
+   M Esqueleto (4,8) hp 13 UNHURT cond [] conc  ef []    
+   M Goblin 1 (9,4) hp 7 UNHURT cond [] conc  ef []    
+   M Goblin 3 (14,14) hp 7 UNHURT cond [] conc  ef []    
+   M Orc (14,15) hp 15 UNHURT cond [] conc  ef []    
+   M Ogro (8,8) hp 59 UNHURT cond [] conc  ef []    
+pend [{"id": "6d136fbf-b2aa-4d99-a989-941875411b86", "attackerId": "c66c9e0a-1698-4222-994f-6e8ae3ebe325", "targetId": "97e44076-7664-4ffe-a9ba-03b0ac2ca2fb", "attackKey": "spell:acid-splash", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 2, "diceSides": 6, "damageTypeKey": "damage-type:acid", "damageTypePt": "ácido", "castId": "5bed38ae-3185-48de-8370-de8a1a2c0263"}]
+dmg ok
+
+## after damage
+M log:
+   {kind: COMBAT_LOG_KIND_COMBAT_BEGUN}
+   {kind: COMBAT_LOG_KIND_SPELL_CAST, actorLabel: Pensa, key: spell:acid-splash, keyNamePt: Espirro Ácido, spell: {targets: [{targetLabel: Goblin 2, save: {outcome: SAVE_OUTCOME_FAILED, roll: {diceCount: 1, diceSides: 20, faces: [8], modifier: 2, total: 10}, bonusKnown: true, dc: 15, mode: ROLL_MODE_NORMAL}, damage: {status: PENDING_DAMAGE_STATUS_APPLIED, roll: {diceCount: 2, diceSides: 6, faces: [4, 3], total: 7}, amount: 7, damageTypeKey: damage-type:acid, damageTypePt: ácido, targetDefeated: true}, cover: COVER_DEGREE_NONE}, {targetLabel: Goblin 1, save: {outcome: SAVE_OUTCOME_SAVED, roll: {diceCount: 1, diceSides: 20, faces: [18], modifier: 4, total: 22}, bonusKnown: true, dc: 15, mode: ROL
+W log:
+   {kind: COMBAT_LOG_KIND_COMBAT_BEGUN}
+   {kind: COMBAT_LOG_KIND_SPELL_CAST, actorLabel: Pensa, key: spell:acid-splash, keyNamePt: Espirro Ácido, spell: {targets: [{targetLabel: Goblin 2, save: {outcome: SAVE_OUTCOME_FAILED, dc: 15}, damage: {status: PENDING_DAMAGE_STATUS_APPLIED, roll: {diceCount: 2, diceSides: 6, faces: [4, 3], total: 7}, amount: 7, damageTypeKey: damage-type:acid, damageTypePt: ácido, targetDefeated: true}, cover: COVER_DEGREE_NONE}, {targetLabel: Goblin 1, save: {outcome: SAVE_OUTCOME_SAVED, dc: 15}, cover: COVER_DEGREE_HALF, coverSource: COVER_SOURCE_MAP}]}}
+B log:
+   {kind: COMBAT_LOG_KIND_COMBAT_BEGUN}
+   {kind: COMBAT_LOG_KIND_SPELL_CAST, actorLabel: Pensa, key: spell:acid-splash, keyNamePt: Espirro Ácido, spell: {targets: [{targetLabel: Goblin 2, save: {outcome: SAVE_OUTCOME_FAILED}, damage: {status: PENDING_DAMAGE_STATUS_APPLIED, amount: 7, damageTypeKey: damage-type:acid, damageTypePt: ácido, targetDefeated: true}, cover: COVER_DEGREE_NONE}, {targetLabel: Goblin 1, save: {outcome: SAVE_OUTCOME_SAVED}, cover: COVER_DEGREE_HALF, coverSource: COVER_SOURCE_MAP}]}}
+   M Pensa (2,4) hp 32  cond [] conc  ef [] A   
+   M Dara (2,8) hp 38  cond [] conc  ef []    
+   M Kael (2,6) hp 38  cond [] conc  ef []    
+   M Brasa (13,14) hp 49  cond [] conc  ef []    
+   M Goblin 2 (8,4) hp 0 DEFEATED cond [] conc  ef []    
+   M Esqueleto (4,8) hp 13 UNHURT cond [] conc  ef []    
+   M Goblin 1 (9,4) hp 7 UNHURT cond [] conc  ef []    
+   M Goblin 3 (14,14) hp 7 UNHURT cond [] conc  ef []    
+   M Orc (14,15) hp 15 UNHURT cond [] conc  ef []    
+   M Ogro (8,8) hp 59 UNHURT cond [] conc  ef []    
+[{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}]
+UNDO True
+UNDO True
+UNDO True
+UNDO True
+   M Pensa (2,4) hp 32  cond [] conc  ef []    
+   M Dara (2,8) hp 38  cond [] conc  ef []    
+   M Kael (2,6) hp 38  cond [] conc  ef []    
+   M Brasa (2,10) hp 49  cond [] conc  ef []    
+   M Goblin 2 (8,4) hp 7 UNHURT cond [] conc  ef []    
+   M Esqueleto (4,8) hp 13 UNHURT cond [] conc  ef []    
+   M Goblin 1 (9,4) hp 7 UNHURT cond [] conc  ef []    
+   M Goblin 3 (14,14) hp 7 UNHURT cond [] conc  ef []    
+   M Orc (14,15) hp 15 UNHURT cond [] conc  ef []    
+   M Ogro (13,8) hp 59 UNHURT cond [] conc  ef []    
+[{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}]

@@ -1,0 +1,149 @@
+
+## S15 mage armor in a fight
+  M log | SPELL_CAST Pensa -> Armadura Arcana <Pensa:   dc-   {}> {"slot": {"level": 1}}
+  M ord | Pensa (5,9) hp 32 A
+  W log | SPELL_CAST Pensa -> Armadura Arcana <Pensa:   dc-   {}> {"slot": {"level": 1}}
+  W ord | Pensa (5,9) A
+  B log | SPELL_CAST Pensa -> Armadura Arcana <Pensa:   dc-   {}> {"slot": {"level": 1}}
+{'armorClass': 15}
+14 against 15 ATTACK_OUTCOME_MISS 15
+  REFUSED failed_precondition: the target is beyond the attack's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 15}]
+{"attackerId": "39645d93-cd14-4cbd-a20c-2e35d982235b", "targetId": "65c53d84-9929-4737-95f1-7bd256318ec7", "attackKey": "spell:shocking-grasp", "d20": {"diceCount": 1, "diceSides": 20, "faces": [14], "modifier": 7, "total": 21, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}
+
+## S5 shocking grasp on the knight in plate
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | ATTACK Orc -> Pensa Machado grande MISS [9+5=14] {"targetArmorClass": 15}
+  M log | ATTACK Pensa -> Cavaleiro Toque Chocante HIT [14+7=21] 9 elétrico[1+8+0=9] APPLIED {"hitPointsAfter": 43, "targetArmorClass": 18}
+  M ord | Orc (6,9) hp 15 UNHURT A
+  M ord | Cavaleiro (5,8) hp 43 HURT ['Sem reações']
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | ATTACK Orc -> Pensa Machado grande MISS
+  W log | ATTACK Pensa -> Cavaleiro Toque Chocante HIT [14+7=21] 9 elétrico[1+8+0=9] APPLIED
+  W ord | Cavaleiro (5,8) HURT ['Sem reações']
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | ATTACK Orc -> Pensa Machado grande MISS
+  B log | ATTACK Pensa -> Cavaleiro Toque Chocante HIT 9 elétrico APPLIED
+  B ord | Cavaleiro (5,8) HURT ['Sem reações']
+
+## W walks away from orc and knight
+  M log | MOVED Pensa ->
+  M ord | Pensa (3,9) hp 32 A
+  W log | MOVED Pensa ->
+  W ord | Pensa (3,9) A
+  M window | OPPORTUNITY for Orc forYou=True {"actorId": "39645d93-cd14-4cbd-a20c-2e35d982235b", "actorLabel": "Pensa", "targetId": "e00d93b6-23cc-4ac9-bf87-6c5e3159c5eb", "targetLabel": "Orc"} {}
+  M wait | {'titlePt': 'Esperando a sua reação'}
+  W wait | {'titlePt': 'Esperando o mestre', 'detailPt': 'O turno continua quando ele responder.'}
+
+## S43 fear
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | EFFECT Pensa -> Cavaleiro {"effect": {"sourceKey": "spell:shocking-grasp", "sourceNamePt": "Toque Chocante", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Cavaleiro"], "reason": "duration"}}
+  M log | SPELL_CAST Pensa -> Medo <Orc: SAVED [17+0=17] dc15   {}> <Ogro: FAILED [15-2=13] dc15   {}> <Cavaleiro: FAILED [2+2=4] dc15   {}> {"slot": {"level": 3}, "concentrating": true}
+  M ord | Pensa (3,9) hp 32 CONC:spell:fear A
+  M ord | Orc (6,9) hp 15 UNHURT
+  M ord | Ogro (8,11) hp 59 UNHURT ['condition:frightened'] ['Amedrontado']
+  M ord | Cavaleiro (5,8) hp 43 HURT ['condition:frightened'] ['Amedrontado']
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | EFFECT Pensa -> Cavaleiro {"effect": {"sourceKey": "spell:shocking-grasp", "sourceNamePt": "Toque Chocante", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Cavaleiro"], "reason": "duration"}}
+  W log | SPELL_CAST Pensa -> Medo <Orc: SAVED  dc15   {}> <Ogro: FAILED  dc15   {}> <Cavaleiro: FAILED  dc15   {}> {"slot": {"level": 3}, "concentrating": true}
+  W ord | Pensa (3,9) CONC:spell:fear A
+  W ord | Ogro (8,11) UNHURT ['Amedrontado']
+  W ord | Cavaleiro (5,8) HURT ['Amedrontado']
+  B log | MOVED Pensa ->
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | EFFECT Pensa -> Cavaleiro {"effect": {"sourceKey": "spell:shocking-grasp", "sourceNamePt": "Toque Chocante", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Cavaleiro"], "reason": "duration"}}
+  B log | SPELL_CAST Pensa -> Medo <Orc: SAVED  dc-   {}> <Ogro: FAILED  dc-   {}> <Cavaleiro: FAILED  dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  B ord | Pensa (3,9) CONC:spell:fear
+  B ord | Ogro (8,11) UNHURT ['Amedrontado']
+  B ord | Cavaleiro (5,8) HURT ['Amedrontado']
+  keys ['castId', 'spellKey', 'slot', 'targets', 'concentrating'] {}
+{"yourTurn": true, "attackTargets": [{"attackKey": "basic:0", "targets": [{"combatantId": "39645d93-cd14-4cbd-a20c-2e35d982235b", "label": "Pensa", "distanceFt": 25, "tooFar": true, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_FRIGHT
+
+## frightened ogre walks nearer
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | MOVED Ogro ->
+  M ord | Ogro (6,10) hp 59 UNHURT ['condition:frightened'] ['Amedrontado']
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | MOVED Ogro ->
+  W ord | Ogro (6,10) UNHURT ['Amedrontado']
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | MOVED Ogro ->
+  B ord | Ogro (6,10) UNHURT ['Amedrontado']
+  M window | EFFECT_SAVE for Ogro forYou=True {"actorId": "39645d93-cd14-4cbd-a20c-2e35d982235b", "actorLabel": "Pensa", "targetId": "f01bdf8e-9d0b-49c1-83bb-0f1963c684c7", "targetLabel": "Ogro", "actionKey": "spell:fear", "actionNamePt": "Medo"} {"effectId": "78eea4f5-5b13-480f-9aa8-2fa88ec750ad", "sourceNamePt": "Medo", "ability": "wis", "abilityNamePt": "Sabedoria", "phase": "EFFECT_PHASE_END", "dc": 15, "modifier": -2, "bonusKnown": true, "mode": "normal", "textPt": "Teste de resistência de Sabedoria. Se passar, o efeito acaba sobre você. Se falhar, ele continua. Só repete o teste quem não vê quem conjurou.", "skippable": true, "skipByRule": true}
+  M wait | {'titlePt': 'Esperando a sua reação'}
+  REFUSED failed_precondition: the target is beyond the attack's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 10}]
+
+## S8 produce flame
+  M log | TURN_PART_ENDED Ogro -> {"hidden": true}
+  M log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "saved"}}
+  M log | EFFECT Ogro -> spell:fear {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro"], "ability": "wis", "d20": 20, "total": 18, "dc": 15}}
+  M log | TURN_PART_ENDED Cavaleiro -> {"hidden": true}
+  M log | EFFECT Cavaleiro -> spell:fear {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Cavaleiro"], "ability": "wis", "d20": 11, "total": 13, "dc": 15}}
+  M ord | Pensa (3,9) hp 32 CONC:spell:fear
+  M ord | Ogro (6,10) hp 59 UNHURT
+  D log | SPELL_CAST Pensa -> Armadura Arcana <Pensa:   dc-   {}> {"slot": {"level": 1}}
+  D log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  D log | ATTACK Orc -> Pensa Machado grande MISS
+  D log | ATTACK Pensa -> Cavaleiro Toque Chocante HIT 9 elétrico APPLIED
+  D log | MOVED Pensa ->
+  D log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  D log | EFFECT Pensa -> Cavaleiro {"effect": {"sourceKey": "spell:shocking-grasp", "sourceNamePt": "Toque Chocante", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Cavaleiro"], "reason": "duration"}}
+  D log | SPELL_CAST Pensa -> Medo <Orc: SAVED  dc-   {}> <Ogro: FAILED  dc-   {}> <Cavaleiro: FAILED  dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  D log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  D log | MOVED Ogro ->
+  D log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "saved"}}
+  D log | EFFECT Ogro -> spell:fear {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro"], "ability": "wis"}}
+  D log | EFFECT Cavaleiro -> spell:fear {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Cavaleiro"], "ability": "wis"}}
+  D ord | Pensa (3,9) CONC:spell:fear
+  D ord | Ogro (6,10) UNHURT
+  D ord | Cavaleiro (5,8) HURT ['Amedrontado']
+  B log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "saved"}}
+  B log | EFFECT Ogro -> spell:fear {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro"], "ability": "wis"}}
+  B log | EFFECT Cavaleiro -> spell:fear {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Cavaleiro"], "ability": "wis"}}
+  B ord | Ogro (6,10) UNHURT
+  REFUSED invalid_argument: spell_key is not one of the caster's spells []
+
+## S48 fly
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | TURN_PART_ENDED Cavaleiro -> {"hidden": true}
+  M log | EFFECT Pensa -> Cavaleiro {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Cavaleiro"], "reason": "saved"}}
+  M log | EFFECT Cavaleiro -> spell:fear {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Cavaleiro"], "ability": "wis", "d20": 13, "total": 15, "dc": 15}}
+  M ord | Cavaleiro (5,8) hp 43 HURT
+  K log | SPELL_CAST Pensa -> Armadura Arcana <Pensa:   dc-   {}> {"slot": {"level": 1}}
+  K log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  K log | ATTACK Orc -> Pensa Machado grande MISS
+  K log | ATTACK Pensa -> Cavaleiro Toque Chocante HIT 9 elétrico APPLIED
+  K log | MOVED Pensa ->
+  K log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  K log | EFFECT Pensa -> Cavaleiro {"effect": {"sourceKey": "spell:shocking-grasp", "sourceNamePt": "Toque Chocante", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Cavaleiro"], "reason": "duration"}}
+  K log | SPELL_CAST Pensa -> Medo <Orc: SAVED  dc-   {}> <Ogro: FAILED  dc-   {}> <Cavaleiro: FAILED  dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  K log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  K log | MOVED Ogro ->
+  K log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "saved"}}
+  K log | EFFECT Ogro -> spell:fear {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro"], "ability": "wis"}}
+  K log | EFFECT Cavaleiro -> spell:fear {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Cavaleiro"], "ability": "wis"}}
+  K log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  K log | EFFECT Pensa -> Cavaleiro {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Cavaleiro"], "reason": "saved"}}
+  K log | EFFECT Cavaleiro -> spell:fear {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Cavaleiro"], "ability": "wis"}}
+  K ord | Pensa (3,9) CONC:spell:fear
+  K ord | Ogro (6,10) UNHURT
+  K ord | Cavaleiro (5,8) HURT
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | EFFECT Pensa -> Cavaleiro {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Cavaleiro"], "reason": "saved"}}
+  B log | EFFECT Cavaleiro -> spell:fear {"effect": {"sourceKey": "spell:fear", "sourceNamePt": "Medo", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Cavaleiro"], "ability": "wis"}}
+  B ord | Cavaleiro (5,8) HURT
+{'speedFt': 30, 'speedDft': 300, 'speedsNow': {'walkDft': 300}} {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}
+
+## B flies up
+  M log | MOVED Brasa ->
+  M ord | Brasa (9,12) hp 49
+  B log | MOVED Brasa ->
+  B ord | Brasa (9,12)
+
+## S48 fly ends in the air
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  K log | MOVED Brasa ->
+  K log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  K ord | Brasa (9,12)
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+{"id": "cb7e21c0-d1d5-423a-8381-38fb65fde38a", "label": "Brasa", "kind": "COMBATANT_KIND_PLAYER", "characterId": "d04dd604-b27d-46b9-bb8e-5a9d87c89cc9", "initiative": 20, "initiativeBonus": 2, "initiativeFace": 18, "placed": true, "col": 9, "row": 12, "speedFt": 30, "movementUsedFt": 5, "movementLeftFt": 25, "hitPointsCurrent": 49, "hitPointsMax": 49, "hitPointsTemporary": 0, "armorClass": 16, "side": "COMBATANT_SIDE_PARTY", "size": "CREATURE_SIZE_MEDIUM", "speedDft": 300, "movementUsedDft": 50, "movementLeftDft": 250, "coverMark": "COVER_DEGREE_NONE", "speedsNow": {"walkDft": 300}}
+[]

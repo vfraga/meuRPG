@@ -1,0 +1,40 @@
+
+## 20 ogre hits K
+  M log | DEATH_SAVE Pensa -> {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "total": 11, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1, "mode": "ROLL_MODE_NORMAL"}, "byMaster": true}
+  M log | ATTACK Ogro -> Kael Clava grande HIT [14+6=20] 14 concussão[4+6+4=14] APPLIED {"hitPointsAfter": 24, "targetArmorClass": 13}
+  M ord | Kael (3,6) hp 24
+  M ord | Ogro (4,6) hp 59 UNHURT A
+  K log | DEATH_SAVE Pensa -> {"deathSave": {"outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1}, "byMaster": true}
+  K log | ATTACK Ogro -> Kael Clava grande HIT 14 concussão APPLIED
+  B log | DEATH_SAVE Pensa -> {"deathSave": {"outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1}, "byMaster": true}
+  B log | ATTACK Ogro -> Kael Clava grande HIT 14 concussão APPLIED
+  M window | HELLISH_REBUKE for Kael forYou=True {"actorId": "457089a4-fb3a-4a60-ba29-c398967ddbed", "actorLabel": "Ogro", "targetId": "c41f69e3-fb27-40a1-b0f7-8bbdeadda43b", "targetLabel": "Kael", "actionKey": "basic:0", "actionNamePt": "Clava grande", "distanceFt": 5, "damage": 14} {"aggressorLabel": "Ogro", "attackNamePt": "Clava grande", "distanceFt": 5, "saveDc": 15, "options": [{"racial": true, "level": 2, "diceCount": 3, "usesLeft": 1}, {"slot": {"level": 3, "pact": true, "free": 2, "total": 2}, "level": 3, "diceCount": 4}]}
+  M wait | {'titlePt': 'Esperando a reação de Kael'}
+  W wait | {'titlePt': 'Esperando a reação de Kael', 'detailPt': 'O turno continua quando responder.'}
+  K window | HELLISH_REBUKE for Kael forYou=True {} {"aggressorLabel": "Ogro", "attackNamePt": "Clava grande", "distanceFt": 5, "saveDc": 15, "options": [{"racial": true, "level": 2, "diceCount": 3, "usesLeft": 1}, {"slot": {"level": 3, "pact": true, "free": 2, "total": 2}, "level": 3, "diceCount": 4}]}
+  D wait | {'titlePt': 'Esperando a reação de Kael', 'detailPt': 'O turno continua quando responder.'}
+  B wait | {'titlePt': 'Esperando a reação de Kael', 'detailPt': 'O turno continua quando responder.'}
+{"result": {"kind": "REACTION_KIND_HELLISH_REBUKE", "used": true, "nextWindowId": "e2149a76-b31f-450f-89b5-b68c177b98ea"}}
+
+## 20 rebuke
+  M ord | Kael (3,6) hp 24 R
+  K ord | Kael (3,6) R
+  M window | HELLISH_REBUKE for Kael forYou=True {"actorId": "457089a4-fb3a-4a60-ba29-c398967ddbed", "actorLabel": "Ogro", "targetId": "c41f69e3-fb27-40a1-b0f7-8bbdeadda43b", "targetLabel": "Kael", "actionKey": "basic:0", "actionNamePt": "Clava grande", "distanceFt": 5, "damage": 14} {"aggressorLabel": "Ogro", "saveDc": 15, "saveBonus": -1, "bonusKnown": true, "diceCount": 4}
+  M wait | {'titlePt': 'Esperando a reação de Kael'}
+  W wait | {'titlePt': 'Esperando a reação de Kael', 'detailPt': 'O turno continua quando responder.'}
+  K window | HELLISH_REBUKE for Kael forYou=True {} {"aggressorLabel": "Ogro", "saveDc": 15, "diceCount": 4}
+  D wait | {'titlePt': 'Esperando a reação de Kael', 'detailPt': 'O turno continua quando responder.'}
+  B wait | {'titlePt': 'Esperando a reação de Kael', 'detailPt': 'O turno continua quando responder.'}
+Traceback (most recent call last):
+  File "/home/user/meuRPG/sweep/scripts/p8/a5.py", line 7, in <module>
+    for x in t.windows(): t.answer(x, rollInApp=True)
+                          ~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 186, in answer
+    return t.do(by, 'AnswerReaction', **b, answer=choice, **kw)
+           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 119, in do
+    return (t.by(person) if isinstance(person, str) else person)(svc, m, campaignId=t.camp, encounterId=t.enc, **kw)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/lib.py", line 34, in __call__
+    raise Err(j.get('code'), j.get('message'), [d.get('debug', d.get('type')) for d in j.get('details', [])])
+lib.Err: invalid_argument: the saving throw is rolled: use roll_in_app or typed []

@@ -1,0 +1,91 @@
+
+## S27 barkskin
+  M log | SPELL_CAST Dara -> Pele de Árvore <Dara:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  M ord | Dara (7,10) hp 38 CONC:spell:barkskin ['Pele de Árvore'] A
+  D log | SPELL_CAST Dara -> Pele de Árvore <Dara:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  D ord | Dara (7,10) CONC:spell:barkskin ['Pele de Árvore'] A
+  B log | SPELL_CAST Dara -> Pele de Árvore <Dara:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  B ord | Dara (7,10) CONC:spell:barkskin ['Pele de Árvore']
+{'armorClassMin': 16} [{"id": "fdccfa8a-a162-4448-9088-c3870df6247a", "groupId": "fdccfa8a-a162-4448-9088-c3870df6247a", "encounterId": "ed22ad1c-865c-407b-8e79-fab19d641c12", "targetIds": ["6c5ae110-af24-43b8-a88f-d9d75ad59a54"], "targetLabels": ["Dara"], "sourceKind": "EFFECT_SOURCE_KIND_SPELL", "sourceKey": "spell:barkskin", "sourceNamePt": "Pele de Árvore", "casterId": "6c5ae110-af24-43b8-a88f-d9d75ad59a54", "originPt": "De Dara", "concentration": true, "modifiers": [{"kind": "EFFECT_MODIFIER_KIND_MIN_AC", "value": 16}], "durationKind": "EFFECT_DURATION_KIND_ROUNDS", "endsAt": {"round": 601, "combatantId": "6c5
+sheet vit {'armorClassMin': 16}
+knight 15 against bark AC16: ATTACK_OUTCOME_MISS 16
+
+## 39 flaming sphere
+  M log | MOVED Cavaleiro ->
+  M log | ATTACK Cavaleiro -> Dara Espada grande MISS [10+5=15] {"targetArmorClass": 16}
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M log | EFFECT Dara -> Dara {"effect": {"sourceKey": "spell:barkskin", "sourceNamePt": "Pele de Árvore", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  M log | SPELL_CAST Dara -> Esfera Flamejante {"slot": {"level": 2}, "concentrating": true, "concentrationEndedKey": "spell:barkskin", "concentrationEnded": true, "zoneLaid": true}
+  M ord | Dara (7,10) hp 38 CONC:spell:flaming-sphere A
+  M ord | Cavaleiro (8,10) hp 52 UNHURT A
+  D log | MOVED Cavaleiro ->
+  D log | ATTACK Cavaleiro -> Dara Espada grande MISS
+  D log | EFFECT Dara -> Dara {"effect": {"sourceKey": "spell:barkskin", "sourceNamePt": "Pele de Árvore", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  D log | SPELL_CAST Dara -> Esfera Flamejante {"slot": {"level": 2}, "concentrating": true, "concentrationEndedKey": "spell:barkskin", "concentrationEnded": true}
+  D ord | Dara (7,10) CONC:spell:flaming-sphere A
+  D ord | Cavaleiro (8,10) UNHURT
+  B log | MOVED Cavaleiro ->
+  B log | ATTACK Cavaleiro -> Dara Espada grande MISS
+  B log | EFFECT Dara -> Dara {"effect": {"sourceKey": "spell:barkskin", "sourceNamePt": "Pele de Árvore", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  B log | SPELL_CAST Dara -> Esfera Flamejante {"slot": {"level": 2}, "concentrating": true, "concentrationEnded": true}
+  B ord | Dara (7,10) CONC:spell:flaming-sphere
+  B ord | Cavaleiro (8,10) UNHURT
+  M zone | Esfera Flamejante at {'col': 10, 'row': 10} n=1 left=10 in=[] dc=14 mv=True  notes=['master_ignites', 'master_sphere_light']
+
+## 39 knight ends turn next to it
+  M log | MOVED Cavaleiro ->
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M ord | Cavaleiro (9,10) hp 52 UNHURT
+  D log | MOVED Cavaleiro ->
+  D ord | Cavaleiro (9,10) UNHURT
+  B log | MOVED Cavaleiro ->
+  B ord | Cavaleiro (9,10) UNHURT
+  REFUSED invalid_argument: on a map, a move takes the origin, no combatant_ids and no rammed_id []
+
+## 39 ram the knight
+  M log | EFFECT Dara -> Cavaleiro spell:flaming-sphere {"effect": {"sourceKey": "spell:flaming-sphere", "sourceNamePt": "Esfera Flamejante", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Cavaleiro"], "ability": "dex", "d20": 8, "total": 8, "dc": 14, "amount": 4, "reason": "zone_end"}}
+  M ord | Dara (7,10) hp 38 CONC:spell:flaming-sphere
+  M ord | Cavaleiro (14,10) hp 48 HURT
+  D log | EFFECT Dara -> Cavaleiro spell:flaming-sphere {"effect": {"sourceKey": "spell:flaming-sphere", "sourceNamePt": "Esfera Flamejante", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Cavaleiro"], "ability": "dex", "amount": 4, "reason": "zone_end"}}
+  D ord | Dara (7,10) CONC:spell:flaming-sphere
+  D ord | Cavaleiro (14,10) HURT
+  B log | EFFECT Dara -> Cavaleiro spell:flaming-sphere {"effect": {"sourceKey": "spell:flaming-sphere", "sourceNamePt": "Esfera Flamejante", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Cavaleiro"], "ability": "dex", "amount": 4, "reason": "zone_end"}}
+  B ord | Cavaleiro (14,10) HURT
+  M zone | Esfera Flamejante at {'col': 10, 'row': 10} n=1 left=9 in=[] dc=14 mv=True  notes=['master_ignites', 'master_sphere_light']
+
+## dmg
+econ {"action": {"available": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1, 
+
+## W falls
+  M ord | Pensa (8,9) hp 0 DOWN ['condition:prone']
+  D ord | Pensa (8,9) DOWN ['condition:prone']
+  B ord | Pensa (8,9) DOWN ['condition:prone']
+same turn after bonus action
+  REFUSED failed_precondition: a spell cast with a bonus action leaves no other spell this turn but a cantrip of 1 action [{"reason": "ENCOUNTER_BLOCKED_REASON_BONUS_ACTION_SPELL_LIMIT"}]
+
+## 33 cure wounds level 2 on a fallen
+  M log | SPELL_CAST Dara -> Palavra Curativa <Pensa:   dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 1}}
+  M ord | Dara (7,10) hp 38 CONC:spell:flaming-sphere B
+  D log | SPELL_CAST Dara -> Palavra Curativa <Pensa:   dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 1}}
+  D ord | Dara (7,10) CONC:spell:flaming-sphere B
+  W log | SPELL_CAST Dara -> Pele de Árvore <Dara:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  W log | MOVED Cavaleiro ->
+  W log | ATTACK Cavaleiro -> Dara Espada grande MISS
+  W log | EFFECT Dara -> Dara {"effect": {"sourceKey": "spell:barkskin", "sourceNamePt": "Pele de Árvore", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  W log | SPELL_CAST Dara -> Esfera Flamejante {"slot": {"level": 2}, "concentrating": true, "concentrationEnded": true}
+  W log | MOVED Cavaleiro ->
+  W log | EFFECT Dara -> Cavaleiro spell:flaming-sphere {"effect": {"sourceKey": "spell:flaming-sphere", "sourceNamePt": "Esfera Flamejante", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Cavaleiro"], "ability": "dex", "amount": 4, "reason": "zone_end"}}
+  W log | SPELL_CAST Dara -> Palavra Curativa <Pensa:   dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 1}}
+  W ord | Dara (7,10) CONC:spell:flaming-sphere
+  W ord | Pensa (8,9) DOWN ['condition:prone']
+  W ord | Cavaleiro (14,10) HURT
+
+## 33 heals
+  M log | SPELL_CAST Dara -> Palavra Curativa <Pensa:   dc- 5 [2+3=5] APPLIED  {}> {"slot": {"level": 1}}
+  M ord | Pensa (8,9) hp 5 ['condition:prone']
+  D log | SPELL_CAST Dara -> Palavra Curativa <Pensa:   dc- 5 [2+3=5] APPLIED  {}> {"slot": {"level": 1}}
+  D ord | Pensa (8,9) ['condition:prone']
+  W log | SPELL_CAST Dara -> Palavra Curativa <Pensa:   dc- 5  APPLIED  {}> {"slot": {"level": 1}}
+  W ord | Pensa (8,9) ['condition:prone']
+  B log | SPELL_CAST Dara -> Palavra Curativa <Pensa:   dc- 5  APPLIED  {}> {"slot": {"level": 1}}
+  B ord | Pensa (8,9) ['condition:prone']

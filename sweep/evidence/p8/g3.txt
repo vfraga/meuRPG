@@ -1,0 +1,39 @@
+16 hold person on a wolf {"cast": {"castId": "f1a02a0a-fbdd-4ac8-9547-9bb8b0b8a7e8", "spellKey": "spell:hold-person", "slot": {"level": 2}, "targets": [{"combatantId": "1898c7d1-be0d-4d13-9928-4aa787873b09", "save": {"outcome": "SAVE_OUTCOME_FAILED", "dc": 15}, "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL", "lastingEffect": "LASTING_EFFECT_OUTCOME_NO_EFFECT"}], "concentrating": true}}
+
+## 16
+  M log | SPELL_CAST Pensa -> Imobilizar Pessoa <Lobo: FAILED [9+1=10] dc15   {"noEffectReason": "alvo não é humanoide"}> {"slot": {"level": 2}, "concentrating": true}
+  M ord | Pensa (2,4) hp 32 CONC:spell:hold-person A
+  W log | SPELL_CAST Pensa -> Imobilizar Pessoa <Lobo: FAILED  dc15   {}> {"slot": {"level": 2}, "concentrating": true}
+  W ord | Pensa (2,4) CONC:spell:hold-person A
+  B log | SPELL_CAST Pensa -> Imobilizar Pessoa <Lobo: FAILED  dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  B ord | Pensa (2,4) CONC:spell:hold-person
+
+## 17 hold person two
+  M log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido 2: FAILED [7+0=7] dc15   {}> <Bandido 1: FAILED [14+0=14] dc15   {}> {"slot": {"level": 3}, "concentrating": true}
+  M log - gone: SPELL_CAST Pensa -> Imobilizar Pessoa <Lobo: FAILED [9+1=10]
+  M ord | Bandido 2 (7,5) hp 11 UNHURT ['condition:paralyzed'] ['Paralisado']
+  M ord | Bandido 1 (8,5) hp 11 UNHURT ['condition:paralyzed'] ['Paralisado']
+  W log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido 2: FAILED  dc15   {}> <Bandido 1: FAILED  dc15   {}> {"slot": {"level": 3}, "concentrating": true}
+  W log - gone: SPELL_CAST Pensa -> Imobilizar Pessoa <Lobo: FAILED  dc15   
+  W ord | Bandido 2 (7,5) UNHURT ['condition:paralyzed'] ['Paralisado']
+  W ord | Bandido 1 (8,5) UNHURT ['condition:paralyzed'] ['Paralisado']
+  B log | SPELL_CAST Pensa -> Imobilizar Pessoa <Bandido 2: FAILED  dc-   {}> <Bandido 1: FAILED  dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  B log - gone: SPELL_CAST Pensa -> Imobilizar Pessoa <Lobo: FAILED  dc-   {
+  B ord | Bandido 2 (7,5) UNHURT ['condition:paralyzed'] ['Paralisado']
+  B ord | Bandido 1 (8,5) UNHURT ['condition:paralyzed'] ['Paralisado']
+attack mode
+['B1', 'B2']
+Traceback (most recent call last):
+  File "/home/user/meuRPG/sweep/scripts/p8/g3.py", line 13, in <module>
+    t.put('B',{'B1':(6,5),'B2':(9,5)}[held[0]]); r=tr(t.hit,'B',held[0],12); print(short(r,900)); dm(t); show(t,'15 hit on the paralysed','WB')
+                                                   ~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 257, in tr
+    try: r = f(*a, **k); return r
+             ~^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 151, in hit
+    if not key: key = next(a['key'] for a in t.opts(k)['options']['attacks'])
+                      ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 151, in <genexpr>
+    if not key: key = next(a['key'] for a in t.opts(k)['options']['attacks'])
+                           ~^^^^^^^
+KeyError: 'key'

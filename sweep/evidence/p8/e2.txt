@@ -1,0 +1,79 @@
+
+## 32 dispel magic on the knight held by heat metal
+  M log | SPELL_CAST Dara -> Esquentar Metal <Cavaleiro: FAILED [2+4=6] dc14 15 fogo[7+8+0=15] APPLIED  {}> {"slot": {"level": 2}, "concentrating": true}
+  M ord | Dara (7,10) hp 38 CONC:spell:heat-metal A
+  M ord | Cavaleiro (9,10) hp 37 HURT
+  W log | SPELL_CAST Dara -> Esquentar Metal <Cavaleiro: FAILED  dc- 15 fogo APPLIED  {}> {"slot": {"level": 2}, "concentrating": true}
+  W ord | Dara (7,10) CONC:spell:heat-metal
+  W ord | Cavaleiro (9,10) HURT
+  D log | SPELL_CAST Dara -> Esquentar Metal <Cavaleiro: FAILED  dc14 15 fogo[7+8+0=15] APPLIED  {}> {"slot": {"level": 2}, "concentrating": true}
+  D ord | Dara (7,10) CONC:spell:heat-metal A
+  D ord | Cavaleiro (9,10) HURT
+null
+  REFUSED failed_precondition: the target is beyond the spell's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 5}]
+
+## S22 charm person
+  M log | SPELL_CAST Pensa -> Dissipar Magia <Cavaleiro:   dc-   {}> {"slot": {"level": 3}}
+  M log | TURN_PART_ENDED Mago -> {"hidden": true}
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M ord | Dara (7,10) hp 38 CONC:spell:heat-metal
+  M ord | Pensa (6,8) hp 32 A
+  M ord | Orc (9,13) hp 15 UNHURT
+  D log | SPELL_CAST Pensa -> Dissipar Magia <Cavaleiro:   dc-   {}> {"slot": {"level": 3}}
+  D ord | Dara (7,10) CONC:spell:heat-metal
+  D ord | Orc (9,13) UNHURT
+  B log | SPELL_CAST Dara -> Esquentar Metal <Cavaleiro: FAILED  dc- 15 fogo APPLIED  {}> {"slot": {"level": 2}, "concentrating": true}
+  B log | SPELL_CAST Pensa -> Dissipar Magia <Cavaleiro:   dc-   {}> {"slot": {"level": 3}}
+  B ord | Dara (7,10) CONC:spell:heat-metal
+  B ord | Orc (9,13) UNHURT
+  B ord | Cavaleiro (9,10) HURT
+
+## S44 vampiric touch
+  M ord | Pensa (6,8) hp 32
+  M ord | Cavaleiro (6,9) hp 37 HURT
+  W log | SPELL_CAST Pensa -> Dissipar Magia <Cavaleiro:   dc-   {}> {"slot": {"level": 3}}
+  W ord | Orc (9,13) UNHURT
+  W ord | Cavaleiro (6,9) HURT
+  B ord | Cavaleiro (6,9) HURT
+
+## dmg
+later turn [{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2, 'used': 2}] [('ACTION_ECONOMY_ACTION', None)]
+['spell:thaumaturgy', 'spell:shatter', 'spell:darkness', 'spell:hold-person', 'spell:invisibility', 'spell:misty-step', 'spell:fear', 'spell:hellish-rebuke', 'spell:hellish-rebuke']
+  (two d20)
+
+## S2 chill touch
+  M log | SPELL_CAST Pensa -> Toque Vampírico <Cavaleiro:   dc-   {"outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [1], "modifier": 7, "total": 8}, "targetArmorClass": 18}> {"slot": {"level": 3}, "concentrating": true}
+  M log | TURN_PART_ENDED Mago -> {"hidden": true}
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M log | ATTACK Kael -> Cavaleiro Toque Arrepiante HIT [15+15+7=22] 7 necrótico[6+1+0=7] APPLIED {"hitPointsAfter": 30, "targetArmorClass": 18}
+  M ord | Pensa (6,8) hp 32 CONC:spell:vampiric-touch
+  M ord | Kael (5,9) hp 38 A
+  M ord | Cavaleiro (6,9) hp 30 HURT ['Não recupera PV']
+  K log | SPELL_CAST Dara -> Esquentar Metal <Cavaleiro: FAILED  dc- 15 fogo APPLIED  {}> {"slot": {"level": 2}, "concentrating": true}
+  K log | SPELL_CAST Pensa -> Dissipar Magia <Cavaleiro:   dc-   {}> {"slot": {"level": 3}}
+  K log | SPELL_CAST Pensa -> Toque Vampírico <Cavaleiro:   dc-   {"outcome": "ATTACK_OUTCOME_MISS"}> {"slot": {"level": 3}, "concentrating": true}
+  K log | ATTACK Kael -> Cavaleiro Toque Arrepiante HIT [15+15+7=22] 7 necrótico[6+1+0=7] APPLIED
+  K ord | Dara (7,10) CONC:spell:heat-metal
+  K ord | Pensa (6,8) CONC:spell:vampiric-touch
+  K ord | Kael (5,9) A
+  K ord | Orc (9,13) UNHURT
+  K ord | Cavaleiro (6,9) HURT ['Não recupera PV']
+  B log | SPELL_CAST Pensa -> Toque Vampírico <Cavaleiro:   dc-   {"outcome": "ATTACK_OUTCOME_MISS"}> {"slot": {"level": 3}, "concentrating": true}
+  B log | ATTACK Kael -> Cavaleiro Toque Arrepiante HIT 7 necrótico APPLIED
+  B ord | Pensa (6,8) CONC:spell:vampiric-touch
+  B ord | Cavaleiro (6,9) HURT ['Não recupera PV']
+[{"id": "69f47323-056e-43d9-a923-4f058ab40b5e", "groupId": "d49c8160-f152-441d-b04c-f9ee45477dfb", "encounterId": "20640481-ec11-4893-aa75-41b188c25741", "targetIds": ["c28f8a34-7ea8-4853-bc0f-09996fe3da77"], "targetLabels": ["Cavaleiro"], "sourceKind": "EFFECT_SOURCE_KIND_SPELL", "sourceKey": "spell:chill-touch", "sourceNamePt": "Toque Arrepiante", "casterId": "90668ff9-d50b-43ac-9e3a-01edd3292692", "originPt": "De Kael", "modifiers": [{"kind": "EFFECT_MODIFIER_KIND_NO_HEALING"}], "durationKind
+[{'spell': {'key': 'spell:shillelagh', 'name': 'Shillelagh', 'namePt': 'Bordão Místico', 'schoolKey': 'school:transmutation', 'schoolNamePt': 'Transmutação', 'classKeys': ['class:druid']}, 'economy': 'ACTION_ECONOMY_BONUS_ACTION', 'enabled': True}, {'spell': {'key': 'spell:conjure-animals', 'name': 'Conjure Animals', 'namePt': 'Conjurar Animais', 'level': 3, 'schoolKey': 'school:conjuration', 'schoolNamePt': 'Conjuração', 'classKeys': ['class:druid', 'class:ranger'], 'concentration': True}, 'economy': 'ACTION_ECONOMY_ACTION', 'enabled': True}]
+  REFUSED failed_precondition: that is not a choice the spell allows [{"reason": "ENCOUNTER_BLOCKED_REASON_SUMMON_CHOICE_INVALID"}]
+
+## 24/S47 conjure animals
+  M log | TURN_PART_ENDED Mago -> {"hidden": true}
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  D log | SPELL_CAST Pensa -> Toque Vampírico <Cavaleiro:   dc-   {"outcome": "ATTACK_OUTCOME_MISS"}> {"slot": {"level": 3}, "concentrating": true}
+  D log | ATTACK Kael -> Cavaleiro Toque Arrepiante HIT 7 necrótico APPLIED
+  D ord | Pensa (6,8) CONC:spell:vampiric-touch
+  D ord | Cavaleiro (6,9) HURT ['Não recupera PV']
+null
+[]
+D []
+M []

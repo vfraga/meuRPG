@@ -1,0 +1,10 @@
+from table import *
+t = load('u'); c = lambda *a, **k: tr(t.cast, *a, **k)
+t.fight([('knight','Kn',(9,10)),('orc','O1',(17,10))], first=['D','B','W','K','Kn','O1'], pos={'D':(7,10),'B':(9,14),'W':(6,8)})
+r=c('D','barkskin',['D'],lvl=2); show(t,'S27 barkskin','DB'); x=t.cb('D','D'); print({k:v for k,v in x.items() if 'rmor' in k}, short(x.get('effects'),600)); print('sheet vit',{k:v for k,v in t.vit('D','D').items() if 'rmor' in k})
+t.to('Kn'); t.put('Kn',(8,10)); r=tr(t.hit,'Kn','D',10,by='M'); print('knight 15 against bark AC16:',r['roll']['outcome'],r['roll'].get('targetArmorClass')); t.settle(); dm(t); t.settle()
+t.to('D'); r=c('D','flaming-sphere',lvl=2,at=(10,10)); show(t,'39 flaming sphere','DB'); zones(t)
+t.to('Kn'); t.put('Kn',(9,10)); t.endturn(); show(t,'39 knight ends turn next to it','DB'); t.settle(); t.dmg()
+t.to('D'); z=t.E()['zones'][0]['id']; t.put('Kn',(14,10)); r=tr(t.do,'D','MoveSpellZone',zoneId=z,origin=dict(col=14,row=10),byCaster=True,rammedId=t.id('Kn')); win(t); t.settle(); show(t,'39 ram the knight','DB'); zones(t); dm(t); show(t,'dmg','DB'); print('econ', short(t.opts('D')['options']['economy'],200))
+t.put('W',(8,9)); t.hp('W',0); show(t,'W falls','DB')
+r=c('D','healing-word',['W'],lvl=1); print('same turn after bonus action'); r=c('D','cure-wounds',['W'],lvl=2); show(t,'33 cure wounds level 2 on a fallen','DW'); dm(t); show(t,'33 heals','DWB')
