@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
+import type { Met } from '../../../../core/combat/duplicates';
 import { ExtraDice } from '../../effects/extra-dice/extra-dice';
 import { DuplicatesNotice } from './duplicates-notice';
-import type { DuplicatesState, Met } from './duplicates-state';
+import type { DuplicatesState } from './duplicates-state';
 
 /** A notice and the id the roll buttons point to. */
 export type Noted = Met & { readonly noteId: string };

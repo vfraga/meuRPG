@@ -25,6 +25,7 @@ import {
   castRollOneof,
   areaOneof,
   need,
+  rayRollsBody,
 } from './combat-client-wire';
 import type { Square } from './combat-grid';
 import { wallBody, type WallChoice } from './spell-wall';
@@ -67,9 +68,7 @@ export class CombatCastCalls {
       damageTypeKey,
       roll: castRollOneof(die),
       d20Faces: die && 'faces' in die ? [...die.faces] : [],
-      ...(die && 'rays' in die
-        ? { rayRolls: die.rays.map((faces) => ({ d20Faces: [...faces] })) }
-        : {}),
+      ...(die && 'rays' in die ? { rayRolls: rayRollsBody(die) } : {}),
       ...(mode ? { rollMode: mode.mode, modeReason: mode.reason } : {}),
       metamagic: metamagic.map((m) => ({
         key: m.key,

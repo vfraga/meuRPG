@@ -106,6 +106,7 @@
           [(typing)]="givenBack.typing"
           (app)="answerRoll('app')"
           (typed)="answerRoll($event)"
+          [(imagesFaces)]="images.faces"
           (rays)="answerRays($event)"
           [refused]="rays.ask()"
           [combatants]="data.state.encounter()?.combatants ?? []"
@@ -124,7 +125,7 @@
     } @else if (stage() === 'result') {
       @if (after.result(); as r) {
         @if (!r.asksDamage()) {
-          <button matButton="filled" type="button" class="foot__one" data-testid="release-done" (click)="done()">
+          <button matButton="filled" type="button" class="foot__one" data-testid="release-done" (click)="sheet.close()">
             Voltar à sessão
           </button>
         } @else {
@@ -132,7 +133,7 @@
         }
       }
     } @else if (stage() === 'question') {
-      <button matButton="filled" type="button" class="foot__one" data-testid="release-done" (click)="done()">
+      <button matButton="filled" type="button" class="foot__one" data-testid="release-done" (click)="sheet.close()">
         Voltar à sessão
       </button>
     } @else if (stage() === 'ask') {

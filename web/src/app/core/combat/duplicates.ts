@@ -1,10 +1,25 @@
 import type { DuplicateRoll } from '../../../gen/meurpg/play/v1/combat_rolls_pb';
-import { EncounterBlockedReason } from '../../../gen/meurpg/play/v1/combat_pb';
+import { EncounterBlockedReason, type TargetInReach } from '../../../gen/meurpg/play/v1/combat_pb';
 import type { ExtraDieField } from '../effects/effects';
 import { encounterBlocked } from './combat-errors';
 
 /** The words of the duplicates of Reflexos (Mirror Image), as the board says them. The counts and the number needed are
  * the server's: nothing here works them out. */
+
+/** The duplicates a target has, as its row says them. */
+export interface Met {
+  readonly id: string;
+  readonly label: string;
+  readonly count: number;
+  readonly from: number;
+}
+
+/** The duplicates of the row of a target; `null` when it has none, or the caller may not read the effect. */
+export function metOf(t: TargetInReach | undefined): Met | null {
+  return t && t.duplicates > 0
+    ? { id: t.combatantId, label: t.label, count: t.duplicates, from: t.duplicateFrom }
+    : null;
+}
 
 /** "3 reflexos", "2 reflexos", "1 reflexo". */
 export function duplicatesCountText(n: number): string {

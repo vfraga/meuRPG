@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 
+import type { RayDie } from '../../../../core/combat/combat-client-types';
 import type { RayDiceAsk } from '../../../../core/combat/ray-dice';
 import { RayRoll, type RayDice, type RayRow } from '../../../../shared/ray-roll/ray-roll';
 import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
@@ -19,6 +20,7 @@ import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
         [preferApp]="preferApp()"
         [label]="'Role o d20 de cada raio para ' + spellName()"
         [busy]="busy() || notReady()"
+        [describedBy]="describedBy()"
         [appLabel]="appLabel()"
         [sticky]="true"
         [typing]="typing()"
@@ -81,13 +83,15 @@ export class CastRays {
   readonly blocked = input.required<string>();
   /** The cast still misses a choice: the app's button waits. */
   readonly notReady = input.required<boolean>();
+  /** The ids of the notices the roll buttons are described by, or `''`. */
+  readonly describedBy = input('');
   readonly busy = input.required<boolean>();
   /** The server's answer to the last typed rays, when it was about the number of d20 of one. */
   readonly refused = input.required<RayDiceAsk | null>();
   readonly typing = model.required<boolean>();
 
   readonly app = output<void>();
-  readonly confirmed = output<number[][]>();
+  readonly confirmed = output<RayDie>();
 
   protected readonly confirmLabel = computed(() => `Confirmar os ${this.total()} raios`);
 

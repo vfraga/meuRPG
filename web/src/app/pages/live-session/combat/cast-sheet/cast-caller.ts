@@ -120,7 +120,7 @@ export class CastCaller {
               this.s.tablePicks(),
             ])
           : die && 'rays' in die
-            ? this.rayKey.keyFor([this.castKey, die.rays, picked, this.s.reason()])
+            ? this.rayKey.keyFor([this.castKey, die, picked, this.s.reason()])
             : this.castKey;
         const spend = this.host.md.fav.spend();
         const destination = this.s.teleportFt > 0 ? this.s.destination() : null;

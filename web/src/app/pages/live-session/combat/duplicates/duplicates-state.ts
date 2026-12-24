@@ -11,23 +11,13 @@ import { untracked } from '@angular/core';
 
 import type { TargetInReach } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import type { CombatClient } from '../../../../core/combat/combat-client';
-import { duplicateField, isDuplicateRefusal } from '../../../../core/combat/duplicates';
+import {
+  type Met,
+  duplicateField,
+  isDuplicateRefusal,
+  metOf,
+} from '../../../../core/combat/duplicates';
 import type { ExtraDieField } from '../../../../core/effects/effects';
-
-/** The duplicates a target has, as its row says them. */
-export interface Met {
-  readonly id: string;
-  readonly label: string;
-  readonly count: number;
-  readonly from: number;
-}
-
-/** The duplicates of the row of a target; `null` when it has none, or the caller may not read the effect. */
-export function metOf(t: TargetInReach | undefined): Met | null {
-  return t && t.duplicates > 0
-    ? { id: t.combatantId, label: t.label, count: t.duplicates, from: t.duplicateFrom }
-    : null;
-}
 
 /** Who attacks, to read its targets again. */
 export interface Attacking {
@@ -162,6 +152,11 @@ export class DuplicatesState {
     } catch {
       // The field is there without the notice's numbers.
     }
+    this.focus();
+  }
+
+  /** The field of the duplicates' d20 takes the focus once it is drawn. */
+  focus(): void {
     afterNextRender(() => this.field()?.focus(), { injector: this.injector });
   }
 }

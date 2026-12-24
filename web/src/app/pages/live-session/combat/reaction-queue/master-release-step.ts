@@ -14,6 +14,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
+import type { RayDie } from '../../../../core/combat/combat-client-types';
 import { ReadiedReleaseView } from '../readied-window-sheet/readied-release-view';
 import { ReadiedRollStep } from '../readied-window-sheet/readied-roll-step';
 import type { MasterRelease } from './master-release';
@@ -173,7 +174,7 @@ export class MasterReleaseStep {
     void this.release().answer(how, this.host.nativeElement);
   }
 
-  protected answerRays(rays: readonly (readonly number[])[]): void {
-    void this.release().answerRays(rays, this.host.nativeElement);
+  protected answerRays(die: RayDie): void {
+    void this.release().answerRays(die, this.host.nativeElement);
   }
 }

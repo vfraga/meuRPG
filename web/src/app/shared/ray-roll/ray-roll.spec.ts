@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
+import type { RayDie } from '../../core/combat/combat-client-types';
 import type { RayDiceAsk } from '../../core/combat/ray-dice';
 
 import { RayRoll, type RayDice, type RayRow } from './ray-roll';
@@ -38,7 +39,7 @@ class Host {
   readonly dice = signal<RayDice>('one');
   readonly blocked = signal('');
   readonly asked = signal<RayDiceAsk | null>(null);
-  readonly sent: number[][][] = [];
+  readonly sent: RayDie[] = [];
 }
 
 describe('RayRoll', () => {
@@ -91,10 +92,12 @@ describe('RayRoll', () => {
     expect(s.rows()[0]).toContain('Conta o menor: 8 − 1 = 7');
     s.button().click();
     expect(s.host.sent).toEqual([
-      [
-        [17, 8],
-        [2, 19],
-      ],
+      {
+        rays: [
+          [17, 8],
+          [2, 19],
+        ],
+      },
     ]);
   });
 
@@ -142,7 +145,69 @@ describe('RayRoll', () => {
     await s.type(2, '11');
     expect(s.rows()[1]).toContain('6 e 11');
     s.button().click();
-    expect(s.host.sent).toEqual([[[15], [6, 11]]]);
+    expect(s.host.sent).toEqual([{ rays: [[15], [6, 11]] }]);
+  });
+
+  describe('a ray at a creature with duplicates (Reflexos)', () => {
+    const images = () => [
+      { ...ray('a#0', 1, 'Goblin'), duplicate: true },
+      ray('b#0', 2, 'Esqueleto'),
+    ];
+
+    it('asks their d20 in a row of its own, before the ray’s, and sends it beside the faces', async () => {
+      const s = await setup();
+      s.host.rays.set(images());
+      await s.settle();
+      expect(s.rows()).toHaveLength(3);
+      expect(s.rows()[0]).toContain('Reflexos · raio 1, Goblin');
+      expect(s.fields()[0].getAttribute('aria-label')).toBe('d20 dos reflexos do raio 1, Goblin');
+      expect(plain(s.el.textContent)).toContain(
+        'Faltam o d20 dos reflexos do raio 1, o d20 do raio 1 e o d20 do raio 2.',
+      );
+      await s.type(1, '15');
+      await s.type(2, '4');
+      expect(plain(s.el.textContent)).toContain('Falta o d20 dos reflexos do raio 1.');
+      s.button().click();
+      expect(s.host.sent).toEqual([]);
+      await s.type(0, '14');
+      expect(s.rows()[0]).toContain('d20 dos reflexos: 14.');
+      s.button().click();
+      expect(s.host.sent).toEqual([{ rays: [[15], [4]], duplicates: [14, 0] }]);
+    });
+
+    it('says a number out of range on that row alone', async () => {
+      const s = await setup();
+      s.host.rays.set(images());
+      await s.settle();
+      await s.type(0, '24');
+      expect(s.rows()[0]).toContain('Digite um número de 1 a 20');
+      expect(s.rows()[1]).toContain('1 a 20');
+      expect(s.fields().map((f) => f.getAttribute('aria-invalid'))).toEqual([
+        'true',
+        'false',
+        'false',
+      ]);
+    });
+
+    it('keeps what was typed when the row comes after a refusal, in the order of the screen', async () => {
+      const s = await setup();
+      await s.type(0, '15');
+      await s.type(1, '4');
+      s.host.rays.set(images());
+      await s.settle();
+      expect(s.fields().map((f) => f.value)).toEqual(['', '15', '4']);
+    });
+
+    it('focuses the named ray’s own d20 when the server asks another number of them', async () => {
+      const s = await setup();
+      s.host.rays.set(images().map((r) => ({ ...r, duplicate: true })));
+      await s.settle();
+      s.host.asked.set({ counts: [1, 2], from: 1, alert: 'Este raio leva dois d20.' });
+      await s.settle();
+      expect((document.activeElement as HTMLElement).getAttribute('aria-label')).toBe(
+        'Primeiro d20 do raio 2, Esqueleto',
+      );
+    });
   });
 
   it('says the outside reason in place of the missing one, and sends nothing', async () => {

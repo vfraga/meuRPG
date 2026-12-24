@@ -21,7 +21,7 @@ import {
   type ConcentrationOutcome,
   type LegendaryResistanceAnswer,
 } from './combat-client-types';
-import { attackResult, confirmedBody, need } from './combat-client-wire';
+import { attackResult, confirmedBody, need, rayRollsBody } from './combat-client-wire';
 import { type CombatClientBase } from './combat-client-base';
 
 /** What a concentration answer rolled in the app or typed adds: the table die, the legendary resistance and the Inspiração. */
@@ -306,11 +306,9 @@ export class CombatAttackCalls {
       maneuverKey: answer.maneuverKey ?? '',
       roll: reactionRollOf(answer.die),
       d20Faces: answer.die && 'd20Faces' in answer.die ? [...answer.die.d20Faces] : [],
-      rayRolls:
-        answer.die && 'rays' in answer.die
-          ? answer.die.rays.map((faces) => ({ d20Faces: [...faces] }))
-          : [],
+      rayRolls: answer.die && 'rays' in answer.die ? rayRollsBody(answer.die) : [],
       extraDieFaces: [...(answer.extraDieFaces ?? [])],
+      ...(answer.duplicateD20Face ? { duplicateD20Face: answer.duplicateD20Face } : {}),
       idempotencyKey: key,
     });
     return {

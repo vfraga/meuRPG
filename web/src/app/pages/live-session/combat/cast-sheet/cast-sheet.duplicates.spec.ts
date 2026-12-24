@@ -171,6 +171,77 @@ describe('CastSheet: a spell attack against a target with duplicates', () => {
     expect(s.castSpell.mock.calls[0][12].duplicateD20Face).toBe(5);
   });
 
+  describe('typed rays', () => {
+    const rays = { spellKey: 'spell:scorching-ray', darts: 2, diceMode: DiceMode.PHYSICAL };
+    const give = async (s: ReturnType<typeof open>, n: number) => {
+      await s.settle();
+      for (let i = 0; i < n; i++) {
+        s.el.querySelector<HTMLButtonElement>('button[aria-label^="Pôr um raio"]')!.click();
+        await s.settle();
+      }
+    };
+    const rows = (s: ReturnType<typeof open>) =>
+      [...s.el.querySelectorAll('app-ray-roll li .ray__n')].map((r) => plain(r.textContent));
+    const fill = (s: ReturnType<typeof open>, faces: string[]) =>
+      faces.forEach((face, i) => {
+        const field = s.el.querySelectorAll<HTMLInputElement>('app-ray-roll input')[i];
+        field.value = face;
+        field.dispatchEvent(new Event('input'));
+      });
+
+    it('asks the d20 of the duplicates before each ray, each once, under one notice', async () => {
+      const s = open(rays);
+      await give(s, 2);
+      expect(rows(s)).toEqual([
+        'Reflexos · raio 1, Arquimago',
+        'Raio 1 · Arquimago',
+        'Reflexos · raio 2, Arquimago',
+        'Raio 2 · Arquimago',
+      ]);
+      expect(s.el.querySelectorAll('app-duplicates-notice')).toHaveLength(1);
+      expect(s.el.querySelector('app-extra-dice')).toBeNull();
+      fill(s, ['14', '9', '3', '17']);
+      await s.settle();
+      s.button('Confirmar os 2 raios').click();
+      await s.settle();
+      expect(s.castSpell.mock.calls[0][6]).toEqual({ rays: [[9], [17]], duplicates: [14, 3] });
+      expect(s.castSpell.mock.calls[0][12]?.duplicateD20Face).toBeUndefined();
+    });
+
+    it('draws the rows after the refusal of an older screen, and keeps the d20 typed', async () => {
+      const castSpell = vi.fn().mockRejectedValue(
+        new ConnectError('dup', Code.FailedPrecondition, undefined, [
+          {
+            desc: EncounterBlockedSchema,
+            value: { reason: EncounterBlockedReason.DUPLICATE_ROLL_NEEDED },
+          },
+        ]),
+      );
+      const turnOptions = vi.fn().mockResolvedValue({
+        spellTargets: [{ spellKey: 'spell:scorching-ray', targets: [row()] }],
+      });
+      const s = open({
+        ...rays,
+        target: { duplicates: 0, duplicateFrom: 0 },
+        api: { castSpell, turnOptions },
+      });
+      await give(s, 2);
+      fill(s, ['9', '17']);
+      await s.settle();
+      s.button('Confirmar os 2 raios').click();
+      await s.settle();
+      await s.settle();
+      expect(plain(s.el.querySelector('[role="alert"]')!.textContent)).toContain(
+        'digite também o d20 dos reflexos',
+      );
+      expect(
+        [...s.el.querySelectorAll<HTMLInputElement>('app-ray-roll input')].map((f) => f.value),
+      ).toEqual(['', '9', '', '17']);
+      expect(s.el.querySelectorAll('app-duplicates-notice')).toHaveLength(1);
+      expect(document.activeElement).toBe(s.el.querySelector('app-ray-roll input'));
+    });
+  });
+
   it('shows the field after the refusal of an older screen, with the focus', async () => {
     const castSpell = vi.fn().mockRejectedValue(
       new ConnectError('dup', Code.FailedPrecondition, undefined, [

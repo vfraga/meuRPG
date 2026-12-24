@@ -5,6 +5,7 @@ import { Subject } from 'rxjs';
 
 import { appConfig } from './app.config';
 import { AuthService } from './core/auth/auth.service';
+import { ConfirmGuard } from './core/confirm-guard/confirm-guard';
 import { SESSION_REFRESHER } from './core/auth/session-refresher';
 import { BROWSER_REPORTER, BROWSER_REPORTS } from './core/system/browser-report-loader';
 
@@ -40,5 +41,19 @@ describe('appConfig', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('starts the double-click guard once the first page is drawn', async () => {
+    const start = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        ...appConfig.providers,
+        { provide: Router, useValue: { events: new Subject<unknown>() } },
+        { provide: ConfirmGuard, useValue: { start } },
+      ],
+    });
+    TestBed.inject(Router);
+    expect(start).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(start).toHaveBeenCalledTimes(1));
   });
 });

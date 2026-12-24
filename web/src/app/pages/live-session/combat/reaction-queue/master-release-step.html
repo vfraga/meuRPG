@@ -49,6 +49,7 @@
       [(typing)]="r.typing"
       (app)="answer('app')"
       (typed)="answer($event)"
+      [(imagesFaces)]="r.images.faces"
       (rays)="answerRays($event)"
       (back)="back.emit()"
     />

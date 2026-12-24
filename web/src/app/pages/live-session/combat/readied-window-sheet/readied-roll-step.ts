@@ -15,6 +15,8 @@ import { MatIconModule } from '@angular/material/icon';
 
 import { isPlayer } from '../../../../core/combat/combat-view';
 import { isCreature } from '../../../../core/combat/creature-names';
+import type { RayDie } from '../../../../core/combat/combat-client-types';
+import { duplicateField } from '../../../../core/combat/duplicates';
 import type { RayDiceAsk } from '../../../../core/combat/ray-dice';
 import type { ReleasePlan } from '../../../../core/combat/readied-release';
 import { modeWord, orNormal } from '../../../../core/combat/roll-mode';
@@ -25,11 +27,14 @@ import { ChosenRow } from '../../../../shared/chosen-row/chosen-row';
 import { MultiRoll } from '../../../../shared/multi-roll/multi-roll';
 import { RayRoll } from '../../../../shared/ray-roll/ray-roll';
 import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
-import { rayRowsOf } from '../cast-sheet/cast-sheet-view';
+import { rayRowsOf, withImages } from '../cast-sheet/cast-sheet-view';
+import { DuplicatesNotice } from '../duplicates/duplicates-notice';
 import { ExtraDice } from '../../effects/extra-dice/extra-dice';
 import { D20_PAIR_FIELDS } from '../attack-sheet/attack-sheet-view';
 import { extrasSum, typedExtrasOf, typedFormulaOf } from '../attack-sheet/typed-extras';
 import { SourceRows } from '../roll-mode/source-rows';
+
+let nextId = 0;
 
 /**
  * Step 2 of the window of a readied action (#938, boards 938-01 to 938-03): the line of what is released and the dice, typed or rolled
@@ -40,6 +45,7 @@ import { SourceRows } from '../roll-mode/source-rows';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ChosenRow,
+    DuplicatesNotice,
     ExtraDice,
     MatButtonModule,
     MatIconModule,
@@ -129,7 +135,7 @@ export class ReadiedRollStep {
   readonly typed = output<readonly number[]>();
   readonly back = output<void>();
   /** The d20 of each ray, typed. */
-  readonly rays = output<number[][]>();
+  readonly rays = output<RayDie>();
   /** What the server said the rays take, once it refused them. */
   readonly refused = input<RayDiceAsk | null>(null);
   readonly combatants = input<readonly Combatant[]>([]);
@@ -146,11 +152,14 @@ export class ReadiedRollStep {
           .filter(filter)
           .map((c) => c.id),
       );
-    return rayRowsOf(
-      roll.shares,
-      this.plan()?.rows ?? [],
-      of((c) => !isPlayer(c)),
-      of(isCreature),
+    return withImages(
+      rayRowsOf(
+        roll.shares,
+        this.plan()?.rows ?? [],
+        of((c) => !isPlayer(c)),
+        of(isCreature),
+      ),
+      new Set(roll.duplicates.map((d) => d.id)),
     );
   });
 
@@ -203,6 +212,43 @@ export class ReadiedRollStep {
     }
     return `Digite os dois números dos d20 de ${who}, na ordem em que saíram (1 a 20 cada). Conta o ${roll.combine === 'lower' ? 'menor' : 'maior'}.`;
   });
+  /** The creatures attacked that have duplicates (Reflexos): a notice for each, over the dice. */
+  protected readonly met = computed(() => {
+    const roll = this.roll();
+    if (roll.kind === 'rays') {
+      return roll.duplicates;
+    }
+    return roll.kind === 'attack' && roll.duplicates ? [roll.duplicates] : [];
+  });
+  protected readonly noteId = `readied-images-${nextId++}`;
+  protected readonly noteIds = computed(() =>
+    this.met()
+      .map((d) => `${this.noteId}-${d.id}`)
+      .join(' '),
+  );
+  /** The face of the duplicates' d20 of the one attack, as `ExtraDice` gives it. */
+  readonly imagesFaces = model<readonly (number | null)[]>([]);
+  private readonly imagesPair = computed(() => {
+    const roll = this.roll();
+    return roll.kind === 'attack' && roll.duplicates ? roll.faces === 2 : null;
+  });
+  /** The duplicates' d20 of the one attack, the first die typed; none when the creature has no duplicates. */
+  protected readonly imagesFields = computed(() => {
+    const pair = this.imagesPair();
+    return pair === null ? [] : [duplicateField(pair)];
+  });
+  /** The confirm waits for a die that comes before the attack's. */
+  protected readonly waits = computed(
+    () =>
+      this.extrasPending() ||
+      (this.imagesFields().length > 0 && (this.imagesFaces()[0] ?? null) === null),
+  );
+  /** "Digitar o resultado" takes the focus to the duplicates' d20, when there is one. */
+  protected readonly leadIn = computed(() =>
+    this.imagesFields().length > 0
+      ? () => this.host.nativeElement.querySelector<HTMLElement>('[data-duplicate] input')?.focus()
+      : null,
+  );
   protected readonly d20Fields = D20_PAIR_FIELDS;
   private readonly typedExtras = computed(() =>
     typedExtrasOf(this.extra().fields(), this.extra().faces()),

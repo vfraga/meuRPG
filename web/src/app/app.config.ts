@@ -1,6 +1,8 @@
 import {
   ApplicationConfig,
+  ApplicationRef,
   ErrorHandler,
+  Injector,
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
@@ -12,7 +14,6 @@ import { TitleStrategy, provideRouter, withRouterConfig } from '@angular/router'
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
 import { SESSION_REFRESHER } from './core/auth/session-refresher';
-import { ConfirmGuard } from './core/confirm-guard/confirm-guard';
 import { preloadBrowserReporter } from './core/system/browser-report-loader';
 import { ChunkReload, ChunkReloadErrorHandler } from './core/system/chunk-reload';
 import { PageTitleStrategy } from './core/title/page-title';
@@ -53,7 +54,18 @@ export const appConfig: ApplicationConfig = {
     }),
     // A double-click never confirms a destructive inline action: every inline
     // confirmation ignores clicks for its first 500 ms (docs/design/README.md).
-    provideAppInitializer(() => inject(ConfirmGuard).start()),
+    // Loaded once the first page is drawn, out of the initial bundle: no confirmation is open before that, and one opened
+    // while the file is on its way is guarded from the moment it arrives.
+    provideAppInitializer(() => {
+      const injector = inject(Injector);
+      const app = inject(ApplicationRef);
+      void app.whenStable().then(async () => {
+        const { ConfirmGuard } = await import('./core/confirm-guard/confirm-guard');
+        if (!app.destroyed) {
+          injector.get(ConfirmGuard).start();
+        }
+      });
+    }),
     // No root fallback for CharacterSheetSource / CharacterEditorSource /
     // CampaignCharactersSource / GameSessionSource on purpose: each is
     // provided at the route level, scoped to the pages that need it (see

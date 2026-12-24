@@ -21,6 +21,7 @@ import {
   heldTargetsOf,
   releaseTargets,
 } from './readied-release';
+import { type Met, metOf } from './duplicates';
 import { orNormal } from './roll-mode';
 
 /**
@@ -48,6 +49,8 @@ export interface AttackRelease {
   readonly totalNote: string;
   /** The release is a cast (a levelled spell): it takes no effect's die. */
   readonly cast: boolean;
+  /** The duplicates (Reflexos) of the creature attacked: their d20 is typed before the attack's. */
+  readonly duplicates: Met | null;
 }
 
 /** The pool of dice of a held spell that rolls one (Sono, Leque Cromático): the sum of its dice at the slot it was held with. */
@@ -73,6 +76,8 @@ export interface RaysRelease {
   /** One d20 a ray, or two, when the server suggests the same for every target; else one, and a refusal says which take two. */
   readonly dice: 'one' | 'higher' | 'lower';
   readonly sources: readonly AdvantageSource[];
+  /** The targets with duplicates (Reflexos): each ray at one types their d20 too. */
+  readonly duplicates: readonly Met[];
 }
 
 export type ReleaseRoll = AttackRelease | PoolRelease | RaysRelease;
@@ -113,12 +118,9 @@ function raysOf(
     return null;
   }
   const listed = heldTargetsOf(options, r)?.targets ?? [];
+  const at = (id: string) => listed.find((t) => t.combatantId === id);
   const modes = new Set(
-    shares.map((share) =>
-      orNormal(
-        listed.find((t) => t.combatantId === share.combatantId)?.rollMode ?? RollMode.NORMAL,
-      ),
-    ),
+    shares.map((share) => orNormal(at(share.combatantId)?.rollMode ?? RollMode.NORMAL)),
   );
   const mode = modes.size === 1 ? [...modes][0] : RollMode.NORMAL;
   return {
@@ -127,10 +129,8 @@ function raysOf(
     shares,
     total: plan.total,
     dice: mode === RollMode.NORMAL ? 'one' : mode === RollMode.ADVANTAGE ? 'higher' : 'lower',
-    sources:
-      mode === RollMode.NORMAL
-        ? []
-        : (listed.find((t) => t.combatantId === shares[0].combatantId)?.sources ?? []),
+    sources: mode === RollMode.NORMAL ? [] : (at(shares[0].combatantId)?.sources ?? []),
+    duplicates: shares.flatMap((share) => metOf(at(share.combatantId)) ?? []),
   };
 }
 
@@ -194,6 +194,7 @@ function attackRelease(
     hint: faces === 1 ? ONE_D20_HINT : hint,
     totalNote: 'Total do ataque',
     cast,
+    duplicates: metOf(row),
   };
 }
 
@@ -349,7 +350,13 @@ export function releaseChosenIn(i: {
 
 /** What the player did at the step: rolled in the app, or typed the numbers (the d20, its pair or the pool's sum) and the faces an effect adds. */
 export type ReleaseTyped =
-  'app' | { readonly typed: readonly number[]; readonly extra: readonly number[] };
+  | 'app'
+  | {
+      readonly typed: readonly number[];
+      readonly extra: readonly number[];
+      /** The duplicates' d20, on a creature that has them. */
+      readonly duplicate?: number;
+    };
 
 /** The answer of the window: the use the first step built, with the die the second one made. */
 export function releaseAnswerOf(
@@ -370,6 +377,7 @@ export function releaseAnswerOf(
   return {
     ...base,
     ...extra,
+    ...(roll.duplicates && how.duplicate ? { duplicateD20Face: how.duplicate } : {}),
     die: roll.faces === 1 ? { typed: how.typed[0] } : { d20Faces: how.typed },
   };
 }

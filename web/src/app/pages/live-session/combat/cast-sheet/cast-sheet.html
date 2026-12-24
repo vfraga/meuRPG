@@ -311,7 +311,8 @@
         <app-cast-rays
           [canApp]="canApp"
           [preferApp]="preferApp"
-          [rays]="ch.rayRows()"
+          [rays]="dups.rays()"
+          [describedBy]="dups.noteIds()"
           [total]="ch.rayCount()"
           [modifier]="data.attackBonus"
           [dice]="md.rayDice()"
@@ -323,7 +324,7 @@
           [refused]="rv.dice.ask()"
           [(typing)]="s.typing"
           (app)="caller.cast({ inApp: true })"
-          (confirmed)="caller.cast({ rays: $event })"
+          (confirmed)="caller.cast($event)"
         />
       } @else if (ch.kind() === 'attack' && md.ready() && md.faceCount() === 2 && md.canType()) {
         <app-multi-roll

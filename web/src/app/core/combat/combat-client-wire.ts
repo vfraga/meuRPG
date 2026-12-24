@@ -99,3 +99,11 @@ export function need<T>(value: T | undefined, call: string): T {
   }
   return value;
 }
+
+/** The physical dice of each ray, for `ray_rolls`: its d20 and, on a target with duplicates, theirs. */
+export function rayRollsBody({ rays, duplicates }: RayDie) {
+  return rays.map((faces, i) => ({
+    d20Faces: [...faces],
+    ...(duplicates?.[i] ? { duplicateD20Face: duplicates[i] } : {}),
+  }));
+}

@@ -138,6 +138,8 @@ export interface FiredCase {
   conditions?: string[];
   /** A Bênção on the readier: 1d4 more on the attack roll. */
   bless?: boolean;
+  /** Who has the three duplicates of Reflexos when the window opens, by label; the players read the effect. */
+  mirrored?: string;
   /** Joins another player before the combat starts; what it returns runs on the first turn, before the readier's own. */
   join?: (campaignId: string, master: Page) => Promise<(encounter: Encounter) => Promise<void>>;
 }
@@ -180,6 +182,10 @@ export async function fireReadiedCase(master: Page, player: Page, name: string, 
   if (c.bless) {
     const id = readied.combatants.find((x) => x.label === who)!.id;
     await addEffectRPC(master, campaignId, readied.id, 'spell:bless', [id], { casterId: id, duration: { kind: 'EFFECT_DURATION_KIND_ROUNDS', rounds: 10 } });
+  }
+  if (c.mirrored) {
+    const id = readied.combatants.find((x) => x.label === c.mirrored)!.id;
+    await addEffectRPC(master, campaignId, readied.id, 'spell:mirror-image', [id], { casterId: id, duration: { kind: 'EFFECT_DURATION_KIND_ROUNDS', rounds: 10 }, playerVisible: true });
   }
   await openSessionPage(master, campaignId);
   await passTurnsToAndWait(master, campaignId, 'Capitão Goblin', [master, player]);

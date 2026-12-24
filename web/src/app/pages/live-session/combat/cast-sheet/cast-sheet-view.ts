@@ -174,6 +174,13 @@ export function rayRowsOf(
     .map((r, i) => ({ id: r.key, number: i + 1, targetName: r.name, token: r.token }));
 }
 
+/** The rows of the rays with the ones at a creature with duplicates (Reflexos) marked: their d20 is typed before the ray's. */
+export function withImages(rays: readonly RayRow[], met: ReadonlySet<string>): readonly RayRow[] {
+  return rays.map((r) =>
+    met.has(r.id.slice(0, r.id.lastIndexOf('#'))) ? { ...r, duplicate: true } : r,
+  );
+}
+
 /** Nothing is ticked yet: a choice of one (the master may go past it) asks for the target, a list for at least one. */
 function askTargets(rule: TargetRule): string {
   const one = rule.kind === 'single' || (!!rule.cap && rule.max === 1);

@@ -2,6 +2,7 @@ import { expect, type Browser, type Page } from '@playwright/test';
 import { test } from './diagnostics';
 import { beginAttackCombatRPC, brisa, brisaSheet, getEncounterRPC, passTurnsTo, passTurnsToAndWait, pensantusCasting, tableForCombat, type Encounter } from './combat-support';
 import { openCombatPanel } from './combat-layout';
+import { duplicateField } from './duplicates-support';
 import { endSessionOf } from './feature-use-support';
 import { adjacentSquares, chooseReleaseDie, expectReleaseDamage, fireReadiedCase, finishRelease, goblinTrigger, pensantusReadyKit, raysKit, rangedSquares, readiedOf, readyAttackRPC, readySpellRPC, releaseHits, releaseMisses, typeDamage, type FiredCase } from './ready-support';
 import { openSessionPage } from './live-session-support';
@@ -579,6 +580,98 @@ test('um Raio Ardente preparado é solto com um d20 digitado por raio, e cada ra
 });
 
 /** `rangedSquares` with Brisa where Pensantus stands. */
+const imagesNotice = 'Capitão Goblin tem 3 reflexos. O d20 dos reflexos vem antes do ataque: com 6 ou mais, o ataque vai num reflexo.';
+
+test('com dados físicos e um alvo com Reflexos, o ataque preparado pede antes o d20 dos reflexos', { tag: ['@RN-31', '@RN-18', '@MR-048'] }, async ({ browser }) => {
+  test.setTimeout(240_000);
+  const t = await physicalTable(browser, 'Preparar dados reflexos', { ...dagger, mirrored: 'Capitão Goblin' });
+  try {
+    const prompt = daggerPrompt(t.p);
+    await prompt.getByRole('button', { name: 'Atacar o Capitão Goblin' }).click();
+    await expect(prompt.locator('app-duplicates-notice')).toContainText(imagesNotice);
+    const confirm = prompt.getByRole('button', { name: /^Confirmar/ });
+    await prompt.getByLabel(/Role 1d20 para Adaga/).fill('19');
+    await expect(confirm).toHaveAttribute('aria-disabled', 'true');
+    await expect(duplicateField(prompt)).toHaveCount(1);
+    await duplicateField(prompt).fill('14');
+    await confirm.click();
+    const result = prompt.locator('app-attack-result');
+    for (const says of ['d20 dos reflexos: 14. O ataque foi num reflexo.', 'O reflexo se desfez. Restam 2.', 'Sem dano: o ataque foi num reflexo.']) {
+      await expect(result).toContainText(says);
+    }
+    await prompt.getByRole('button', { name: 'Voltar à sessão' }).click();
+    await expect(prompt).toHaveCount(0);
+    await expectReactionUsed(t.p, t.campaignId, 'Pensantus');
+  } finally {
+    await t.done();
+  }
+});
+
+test('com dados físicos, o mestre digita pelo jogador o d20 dos reflexos na linha da fila', { tag: ['@RN-31', '@RN-18', '@MR-048'] }, async ({ browser }) => {
+  test.setTimeout(240_000);
+  const t = await physicalTable(browser, 'Preparar mestre reflexos', { ...dagger, mirrored: 'Capitão Goblin' });
+  try {
+    const queue = masterQueueOf(t.m);
+    const use = queue.getByRole('button', { name: 'Atacar por Pensantus' });
+    await expect(use).not.toHaveClass(/btn--off/);
+    await use.click();
+    const step = queue.getByTestId('master-step');
+    await expect(step.locator('app-duplicates-notice')).toContainText(imagesNotice);
+    await step.getByRole('button', { name: 'Digitar por Pensantus' }).click();
+    await step.getByLabel(/Role 1d20 para Adaga/).fill('19');
+    const confirm = step.getByRole('button', { name: /^Confirmar/ });
+    await expect(confirm).toHaveAttribute('aria-disabled', 'true');
+    await duplicateField(step).fill('2');
+    await confirm.click();
+    const result = step.locator('app-attack-result');
+    await expect(result).toContainText('d20 dos reflexos: 2. O ataque foi no alvo.');
+    await expect(result.locator('.pill')).toHaveText(/Acertou\s*$/);
+    await step.getByRole('button', { name: 'Digitar por Pensantus' }).click();
+    await typeDamage(step, /para o dano/, '3');
+    await step.getByRole('button', { name: 'Fechar' }).click();
+    await expectReactionUsed(t.m, t.campaignId, 'Pensantus');
+  } finally {
+    await t.done();
+  }
+});
+
+test('um Raio Ardente preparado pede o d20 dos reflexos só para os raios no alvo que os tem', { tag: ['@RN-31', '@RN-18', '@MR-048'] }, async ({ browser }) => {
+  test.setTimeout(240_000);
+  const t = await physicalTable(browser, 'Preparar raios reflexos', {
+    build: { ...pensantus, level: 3 },
+    sheet: raysKit,
+    held: { kind: 'spell', key: 'spell:scorching-ray', slot: 2 },
+    squares: rangedSquares,
+    mirrored: 'Capitão Goblin',
+  });
+  try {
+    const prompt = t.p.getByRole('alertdialog', { name: 'Soltar Raio Ardente' });
+    for (const who of ['Capitão Goblin', 'Capitão Goblin', 'Goblin 1']) {
+      await prompt.getByRole('button', { name: `Pôr um raio em ${who}` }).click();
+    }
+    await prompt.getByRole('button', { name: 'Soltar agora' }).click();
+    await expect(prompt.locator('app-duplicates-notice')).toHaveCount(1);
+    await expect(prompt.getByRole('textbox')).toHaveCount(5);
+    const type = (name: string, face: string) => prompt.getByRole('textbox', { name, exact: true }).fill(face);
+    await type('d20 dos reflexos do raio 1, Capitão Goblin', '14');
+    await type('d20 do raio 1, Capitão Goblin', '19');
+    await type('d20 do raio 2, Capitão Goblin', '1');
+    await type('d20 do raio 3, Goblin 1', '1');
+    const confirm = prompt.getByRole('button', { name: 'Confirmar os 3 raios' });
+    await expect(confirm).toHaveAttribute('aria-disabled', 'true');
+    await type('d20 dos reflexos do raio 2, Capitão Goblin', '2');
+    await confirm.click();
+    const cast = prompt.locator('app-cast-result');
+    await expect(cast).toContainText('d20 dos reflexos: 14.');
+    await expect(cast).toContainText('d20 dos reflexos: 2.');
+    await prompt.getByRole('button', { name: 'Voltar à sessão' }).click();
+    await expect(prompt).toHaveCount(0);
+    await expectReactionUsed(t.p, t.campaignId, 'Pensantus');
+  } finally {
+    await t.done();
+  }
+});
+
 const brisaSquares = Object.fromEntries(Object.entries(rangedSquares).map(([label, at]) => [label === 'Pensantus' ? 'Brisa' : label, at]));
 
 test('um Raio Guiador preparado é solto com o d20 e o dano digitados', { tag: ['@RN-31', '@RN-18'] }, async ({ browser }) => {
