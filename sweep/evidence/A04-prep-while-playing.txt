@@ -1,0 +1,60 @@
+## S18 delete what is in use
+delete NPC in fight: no RPC DeleteCharacter; MarkDead: false
+[M] DeleteMap {"mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247"}
+  -> 400 {"code": "failed_precondition", "message": "a combat is running on this map: it cannot be changed or deleted", "details": [{"type": "meurpg.maps.v1.MapBlocked", "value": "CAI", "debug": {"reason": "MAP_BLOCKED_REASON_COMBAT_RUNNING"}}]}
+delete the map of the fight {"ERR": 400, "code": "failed_precondition", "msg": "a combat is running on this map: it cannot be changed or deleted", "details": [{"reason": "MAP_BLOCKED_REASON_COMBAT_RUNNING"}]}
+[M] DeleteMapPoint {"mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "pointId": "4d130582-fc1b-43b7-ae92-728fde80c143"}
+  -> 200 {}
+delete the battle point of the fight ok
+[M] ArchiveTableEntry {"key": "creature:zorvak-das-cinzas@mesa"}
+  -> 200 {"entry": {"key": "creature:zorvak-das-cinzas@mesa", "kind": "TABLE_CONTENT_KIND_CREATURE", "namePt": "Zorvak das Cinzas", "archived": true, "revision": 1, "createdAt": "2026-12-24T23:40:32.626237Z", "updatedAt": "2026-12-24T23:40:32.626237Z", "archivedAt": "2026-12-24T23:41:24.420163Z", "tableCreature": {"namePt": "Zorvak das Cinzas", "baseKey": "monster:wyvern", "hitPoints": 80, "armorClass": 15, "attacks": [{"namePt": "Mordida de brasa", "melee": true, "reachFt": 10, "diceCount": 2, "diceSides": 6, "damageBonus": "4", "damageType": "damage-type:fire", "toHit": "7"}], "speeds": {"walkFt": 20, "flyFt": 60}, "textActions": [{"namePt": "Sopro de cinzas (Recarga 5–6)", "textPt": "Cone de 9 m, 
+archive the beast in the fight ok
+M ACTIVE r 1 cur Sálvia
+   Sálvia  (10,9) PV 32/32 t0 CA 13+0 ini 21  []     mov 22 
+   Goblin 4 HID (4,4) PV 7/7 t0 CA 15+0 ini 19 UNHURT []     mov 30 
+   Urze  (10,10) PV 31/31 t0 CA 13+0 ini 17  []     mov 30 
+   Zorvak das Cinzas HID (6,4) PV 80/80 t0 CA 15+0 ini 17 UNHURT []     mov 60 
+   Breu  (9,11) PV 38/38 t0 CA 13+0 ini 16  []     mov 30 
+   Goblin 1 HID (6,3) PV 7/7 t0 CA 15+0 ini 14 UNHURT []     mov 30 
+   Dona Ismália HID (5,1) PV 90/90 t0 CA 17+0 ini 12 UNHURT []     mov 30 
+   Goblin 2 HID (5,4) PV 7/7 t0 CA 15+0 ini 12 UNHURT []     mov 30 
+   Goblin 3 HID (6,2) PV 7/7 t0 CA 15+0 ini 12 UNHURT []     mov 30 
+   Rocha  (10,11) PV 36/36 t0 CA 18+0 ini 11  []     mov 30 
+   Pavio  (9,12) PV 30/30 t0 CA 18+0 ini 9  []     mov 25 
+   Ogro  (9,4) PV 59/59 t0 CA 11+0 ini 1 UNHURT []     mov 40 
+[M] UnarchiveTableEntry {"key": "creature:zorvak-das-cinzas@mesa"}
+  -> 200 {"entry": {"key": "creature:zorvak-das-cinzas@mesa", "kind": "TABLE_CONTENT_KIND_CREATURE", "namePt": "Zorvak das Cinzas", "revision": 1, "createdAt": "2026-12-24T23:40:32.626237Z", "updatedAt": "2026-12-24T23:40:32.626237Z", "tableCreature": {"namePt": "Zorvak das Cinzas", "baseKey": "monster:wyvern", "hitPoints": 80, "armorClass": 15, "attacks": [{"namePt": "Mordida de brasa", "melee": true, "reachFt": 10, "diceCount": 2, "diceSides": 6, "damageBonus": "4", "damageType": "damage-type:fire", "toHit": "7"}], "speeds": {"walkFt": 20, "flyFt": 60}, "textActions": [{"namePt": "Sopro de cinzas (Recarga 5–6)", "textPt": "Cone de 9 m, teste de Destreza CD 14, 6d6 fogo."}]}}, "tableRevision": 3}
+unarchive ok
+change beast HP meanwhile: 80->20
+[M] ListGalleryImages {}
+  -> 200 {"images": [{"id": "30d1ca52-f076-43b2-abc2-3a3e9c532e69", "campaignId": "ec794b60-a82e-413e-8596-8a7937b296d8", "name": "Mapa", "contentType": "image/png", "width": 800, "height": 560, "byteSize": 8894, "createdAt": "2026-12-24T23:39:50.619334Z", "url": "/images/30d1ca52-f076-43b2-abc2-3a3e9c532e69", "thumbnailUrl": "/images/30d1ca52-f076-43b2-abc2-3a3e9c532e69/thumb", "usedInMaps": [{"id": "fba7f833-fb0e-4af9-8f45-9c7354755b3c", "name": "Andar 2"}]}, {"id": "a1a81cbb-edec-4520-9117-23f9f2c129bd", "campaignId": "ec794b60-a82e-413e-8596-8a7937b296d8", "name": "Mapa", "contentType": "image/png", "width": 800, "height": 560, "byteSize": 8898, "createdAt": "2026-12-24T23:39:50.416708Z", "url": 
+[M] DeleteGalleryImage {"imageId": "30d1ca52-f076-43b2-abc2-3a3e9c532e69"}
+  -> 400 {"code": "failed_precondition", "message": "a map uses this image; change the map's image first", "details": [{"type": "meurpg.maps.v1.ImageInUse", "value": "Ci8KJGZiYTdmODMzLWZiMGUtNGFmOS04ZjQ1LTljNzM1NDc1NWIzYxIHQW5kYXIgMg", "debug": {"maps": [{"id": "fba7f833-fb0e-4af9-8f45-9c7354755b3c", "name": "Andar 2"}]}}]}
+[M] DeleteGalleryImage {"imageId": "a1a81cbb-edec-4520-9117-23f9f2c129bd"}
+  -> 400 {"code": "failed_precondition", "message": "a map uses this image; change the map's image first", "details": [{"type": "meurpg.maps.v1.ImageInUse", "value": "Ci8KJDA2NmI2M2Q2LTJhMWQtNGQyOC1iNWY3LWE5YTIwMTlmOTI0NxIHQW5kYXIgMQ", "debug": {"maps": [{"id": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "name": "Andar 1"}]}}]}
+delete image of map [["30d1ca52-f076-43b2-abc2-3a3e9c532e69", "Mapa", {"ERR": 400, "code": "failed_precondition", "msg": "a map uses this image; change the map's image first", "details": [{"maps": [{"id": "fba7f833-fb0e-4af9-8f45-9c7354755b3c", "name": "Andar 2"}]}]}]]
+## S24 wrong pictures
+[M] POST /uploads/images carta.png 18 bytes -> 400 {"code":"invalid_argument","reason":"UNSUPPORTED_TYPE","message":"only JPEG, PNG and WebP images are accepted"}
+
+[400, {"code": "invalid_argument", "reason": "UNSUPPORTED_TYPE", "message": "only JPEG, PNG and WebP images are accepted"}]
+[M] POST /uploads/images mapa.pdf 11 bytes -> 400 {"code":"invalid_argument","reason":"UNSUPPORTED_TYPE","message":"only JPEG, PNG and WebP images are accepted"}
+
+[400, {"code": "invalid_argument", "reason": "UNSUPPORTED_TYPE", "message": "only JPEG, PNG and WebP images are accepted"}]
+[M] POST /uploads/images foto.png 12000008 bytes -> 413 {"code":"invalid_argument","reason":"TOO_LARGE","message":"the image is larger than 10 MiB"}
+
+12 MB noise: [413, {"code": "invalid_argument", "reason": "TOO_LARGE", "message": "the image is larger than 10 MiB"}]
+[M] POST /uploads/images foto.jpg 16358057 bytes -> 413 {"code":"invalid_argument","reason":"TOO_LARGE","message":"the image is larger than 10 MiB"}
+
+63 Mpx jpg 16358057 [413, {"code": "invalid_argument", "reason": "TOO_LARGE", "message": "the image is larger than 10 MiB"}]
+[M] POST /uploads/images foto2.jpg 5017260 bytes -> 201 {"id":"4fce48f1-66fb-41f4-ab29-e87752a512e0","campaignId":"ec794b60-a82e-413e-8596-8a7937b296d8","name":"Foto2","contentType":"image/jpeg","width":4032,"height":3024,"byteSize":7255962,"createdAt":"2026-12-24T23:41:29.397805Z","url":"/images/4fce48f1-66fb-41f4-ab29-e87752a512e0","thumbnailUrl":"/ima
+phone 12 Mpx jpg 5017260 [201, {"id": "4fce48f1-66fb-41f4-ab29-e87752a512e0", "campaignId": "ec794b60-a82e-413e-8596-8a7937b296d8", "name": "Foto2", "contentType": "image/jpeg", "width": 4032, "height": 3024, "byteSize": 7255962, "createdAt": "2026-12-24T23:41:29.397805Z", "url": "/images/4fce48f1-66fb-41f4-ab29-e87752a512e0", "thumbnailUrl": "/images/4fce48f1-66fb-41f4-ab29-e87752a512e0/thumb"}]
+[J1] POST /uploads/images x.png 2915 bytes -> 403 {"code":"permission_denied","message":"only the campaign's master can do this"}
+
+player uploads [403, {"code": "permission_denied", "message": "only the campaign's master can do this"}]
+## S13 document
+[M] GetCampaignDocument {}
+  -> 200 {"document": {"campaignId": "ec794b60-a82e-413e-8596-8a7937b296d8"}}
+{"document": {"campaignId": "ec794b60-a82e-413e-8596-8a7937b296d8"}}
+[J1] GetCampaignDocument {}
+  -> 403 {"code": "permission_denied", "message": "only the campaign's master can do this"}
+player: {"ERR": 403, "code": "permission_denied", "msg": "only the campaign's master can do this", "details": []}

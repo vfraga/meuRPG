@@ -1,0 +1,57 @@
+## S21 ogre against walls
+[M] MoveCombatant {"encounterId": "a570b282-91bc-44f1-b46a-3f27c48573a2", "combatantId": "03172656-f231-4073-9061-30c0d3b2fe5b", "col": 9, "row": 6, "forced": true}
+  -> 200 {"encounter": {"id": "a570b282-91bc-44f1-b46a-3f27c48573a2", "name": "Covil do ogro", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "mapPointId": "4d130582-fc1b-43b7-ae92-728fde80c143", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "fc78f647-04d9-4642-8e35-72bd3f8e5256", "combatants": [{"id": "fc78f647-04d9-4642-8e35-72bd3f8e5256", "label": "Sálvia", "kind": "COMBATANT_KIND_PLAYER", "characterId": "23a79660-ca84-459f-8ec6-6fb706dc2397", "initiative": 21, "initiativeBonus": 3, "initiativeFace": 18, "placed": true, "col": 9, "row": 10, "speedFt": 30, "movementLeftFt": 30, "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTempor
+M move Ogro 9 6 {"forced": true} ok
+[M] MoveCombatant {"encounterId": "a570b282-91bc-44f1-b46a-3f27c48573a2", "combatantId": "03172656-f231-4073-9061-30c0d3b2fe5b", "col": 9, "row": 5, "forced": true}
+  -> 200 {"encounter": {"id": "a570b282-91bc-44f1-b46a-3f27c48573a2", "name": "Covil do ogro", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "mapPointId": "4d130582-fc1b-43b7-ae92-728fde80c143", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "fc78f647-04d9-4642-8e35-72bd3f8e5256", "combatants": [{"id": "fc78f647-04d9-4642-8e35-72bd3f8e5256", "label": "Sálvia", "kind": "COMBATANT_KIND_PLAYER", "characterId": "23a79660-ca84-459f-8ec6-6fb706dc2397", "initiative": 21, "initiativeBonus": 3, "initiativeFace": 18, "placed": true, "col": 9, "row": 10, "speedFt": 30, "movementLeftFt": 30, "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTempor
+M move Ogro 9 5 {"forced": true} ok
+[M] MoveCombatant {"encounterId": "a570b282-91bc-44f1-b46a-3f27c48573a2", "combatantId": "03172656-f231-4073-9061-30c0d3b2fe5b", "col": 10, "row": 6, "forced": true}
+  -> 200 {"encounter": {"id": "a570b282-91bc-44f1-b46a-3f27c48573a2", "name": "Covil do ogro", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "mapPointId": "4d130582-fc1b-43b7-ae92-728fde80c143", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "fc78f647-04d9-4642-8e35-72bd3f8e5256", "combatants": [{"id": "fc78f647-04d9-4642-8e35-72bd3f8e5256", "label": "Sálvia", "kind": "COMBATANT_KIND_PLAYER", "characterId": "23a79660-ca84-459f-8ec6-6fb706dc2397", "initiative": 21, "initiativeBonus": 3, "initiativeFace": 18, "placed": true, "col": 9, "row": 10, "speedFt": 30, "movementLeftFt": 30, "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTempor
+M move Ogro 10 6 {"forced": true} ok
+[M] MoveCombatant {"encounterId": "a570b282-91bc-44f1-b46a-3f27c48573a2", "combatantId": "03172656-f231-4073-9061-30c0d3b2fe5b", "col": 10, "row": 5, "forced": true}
+  -> 200 {"encounter": {"id": "a570b282-91bc-44f1-b46a-3f27c48573a2", "name": "Covil do ogro", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "mapPointId": "4d130582-fc1b-43b7-ae92-728fde80c143", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "fc78f647-04d9-4642-8e35-72bd3f8e5256", "combatants": [{"id": "fc78f647-04d9-4642-8e35-72bd3f8e5256", "label": "Sálvia", "kind": "COMBATANT_KIND_PLAYER", "characterId": "23a79660-ca84-459f-8ec6-6fb706dc2397", "initiative": 21, "initiativeBonus": 3, "initiativeFace": 18, "placed": true, "col": 9, "row": 10, "speedFt": 30, "movementLeftFt": 30, "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTempor
+M move Ogro 10 5 {"forced": true} ok
+[M] MoveCombatant {"encounterId": "a570b282-91bc-44f1-b46a-3f27c48573a2", "combatantId": "03172656-f231-4073-9061-30c0d3b2fe5b", "col": 9, "row": 4, "forced": true}
+  -> 200 {"encounter": {"id": "a570b282-91bc-44f1-b46a-3f27c48573a2", "name": "Covil do ogro", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "mapPointId": "4d130582-fc1b-43b7-ae92-728fde80c143", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "fc78f647-04d9-4642-8e35-72bd3f8e5256", "combatants": [{"id": "fc78f647-04d9-4642-8e35-72bd3f8e5256", "label": "Sálvia", "kind": "COMBATANT_KIND_PLAYER", "characterId": "23a79660-ca84-459f-8ec6-6fb706dc2397", "initiative": 21, "initiativeBonus": 3, "initiativeFace": 18, "placed": true, "col": 9, "row": 10, "speedFt": 30, "movementLeftFt": 30, "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTempor
+M move Ogro 9 4 {"forced": true} ok
+M ACTIVE r 1 cur Sálvia
+   Sálvia  (9,10) PV 32/32 t0 CA 13+0 ini 21  []     mov 30 
+   Goblin 4 HID (4,4) PV 7/7 t0 CA 15+0 ini 19 UNHURT []     mov 30 
+   Urze  (10,10) PV 31/31 t0 CA 13+0 ini 17  []     mov 30 
+   Zorvak das Cinzas HID (6,4) PV 80/80 t0 CA 15+0 ini 17 UNHURT []     mov 60 
+   Breu  (9,11) PV 38/38 t0 CA 13+0 ini 16  []     mov 30 
+   Goblin 1 HID (6,3) PV 7/7 t0 CA 15+0 ini 14 UNHURT []     mov 30 
+   Dona Ismália HID (5,1) PV 90/90 t0 CA 17+0 ini 12 UNHURT []     mov 30 
+   Goblin 2 HID (5,4) PV 7/7 t0 CA 15+0 ini 12 UNHURT []     mov 30 
+   Goblin 3 HID (6,2) PV 7/7 t0 CA 15+0 ini 12 UNHURT []     mov 30 
+   Rocha  (10,11) PV 36/36 t0 CA 18+0 ini 11  []     mov 30 
+   Pavio  (9,12) PV 30/30 t0 CA 18+0 ini 9  []     mov 25 
+   Ogro  (9,4) PV 59/59 t0 CA 11+0 ini 1 UNHURT []     mov 40 
+J1 ACTIVE r 1 cur Sálvia
+   Sálvia  (9,10) PV None/None tNone CA None+0 ini 21  []     mov 30 
+   Urze  (10,10) PV None/None tNone CA None+0 ini 17  []     mov 0 
+   Breu  (9,11) PV None/None tNone CA None+0 ini 16  []     mov 0 
+   Rocha  (10,11) PV None/None tNone CA None+0 ini 11  []     mov 0 
+   Pavio  (9,12) PV None/None tNone CA None+0 ini 9  []     mov 0 
+   Ogro  (9,4) PV None/None tNone CA None+0 ini None UNHURT []     mov 0 
+## S9 trap: who walks on it
+[J1] MoveCombatant {"encounterId": "a570b282-91bc-44f1-b46a-3f27c48573a2", "combatantId": "fc78f647-04d9-4642-8e35-72bd3f8e5256", "col": 10, "row": 9}
+  -> 200 {"encounter": {"id": "a570b282-91bc-44f1-b46a-3f27c48573a2", "name": "Covil do ogro", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "066b63d6-2a1d-4d28-b5f7-a9a2019f9247", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "fc78f647-04d9-4642-8e35-72bd3f8e5256", "combatants": [{"id": "fc78f647-04d9-4642-8e35-72bd3f8e5256", "label": "Sálvia", "kind": "COMBATANT_KIND_PLAYER", "mine": true, "characterId": "23a79660-ca84-459f-8ec6-6fb706dc2397", "initiative": 21, "initiativeBonus": 3, "initiativeFace": 18, "placed": true, "col": 10, "row": 9, "speedFt": 30, "movementUsedFt": 7, "movementLeftFt": 22, "side": "COMBATANT_SIDE_PARTY", "size": "CREATURE_SIZE_MEDIUM", "speedDft": 300
+J1 move Sálvia 10 9 {} ok
+J1 ACTIVE r 1 cur Sálvia
+   Sálvia  (10,9) PV None/None tNone CA None+0 ini 21  []     mov 22 
+   Urze  (10,10) PV None/None tNone CA None+0 ini 17  []     mov 0 
+   Breu  (9,11) PV None/None tNone CA None+0 ini 16  []     mov 0 
+   Rocha  (10,11) PV None/None tNone CA None+0 ini 11  []     mov 0 
+   Pavio  (9,12) PV None/None tNone CA None+0 ini 9  []     mov 0 
+   Ogro  (9,4) PV None/None tNone CA None+0 ini None UNHURT []     mov 0 
+   log MONSTERS_ADDED  >  {"hidden": true} {}
+   log COMBAT_BEGUN  >  {} {}
+   log TRAP_TRIGGERED Sálvia >  {"undoable": true} {}
+   log MOVED Sálvia >  {} {}
+   log COMBAT_BEGUN  >  {} {}
+   log TRAP_TRIGGERED Sálvia >  {} {}
+   log MOVED Sálvia >  {} {}
+   log COMBAT_BEGUN  >  {} {}
+   log TRAP_TRIGGERED Sálvia >  {} {}
+   log MOVED Sálvia >  {} {}

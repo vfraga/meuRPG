@@ -1,1 +1,78 @@
-[]
+[
+ {
+  "id": "p4-A04-1",
+  "area": "A04",
+  "situation": 4,
+  "title": "The encounter builder offers the master's own monster, counts it as 0 XP and labels it SRD, then refuses to keep the encounter because the creature 'is no longer in the SRD'",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Make a table creature (Zorvak das Cinzas, based on the wyvern, 80 HP)",
+   "Preparação > Encontros > Montar encontro, search 'Zorvak': it is listed; choose it",
+   "The row reads 'Zorvak das Cinzas · SRD', '2.300 XP cada', and the total stays at 0 XP, 'Baixa'",
+   "Guardar no ponto de batalha > Covil do ogro > Trocar o encontro"
+  ],
+  "got": "'Uma criatura deste encontro não está mais no SRD. Tire-a da lista e tente de novo.' The encounter cannot be kept with the own monster (API: ENCOUNTER_BUILD_BLOCKED_REASON_UNKNOWN_CREATURE), and the difficulty is never worked out.",
+  "should": "What the search offers can be added, measured (its CR 6 and 2,300 XP are known) and kept.",
+  "source": "stories.md MR-043: 'when I build an encounter with bestiary creatures and quantities, then I see the total XP and the difficulty'; ListCreatures itself returns the table's creature",
+  "evidence": "sweep/evidence/A04-encounters-save-refused.jpg, sweep/evidence/A04-encounters-own-beast.jpg, sweep/evidence/A04-start-own-monster.txt",
+  "by_hand": "Keep the encounter without it and add the monster when the combat starts, or make an NPC of it",
+  "sure": "yes"
+ },
+ {
+  "id": "p4-A04-2",
+  "area": "A04",
+  "situation": "S6",
+  "title": "A picture whose drawn grid begins after a margin cannot be lined up with the app's grid: the master can choose only how many columns the whole picture has.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Upload a floor plan with a margin around its drawn grid",
+   "Create the map and open 'Pintar' > 'Mudar a grade' and 'Calibrar o quadrado'"
+  ],
+  "got": "The first dialog has one field, 'Colunas'; the second multiplies the square (1,5 / 3 / 4,5 m). With any number of columns the app's lines fall inside the drawn squares.",
+  "should": "The app's squares can be put over the drawn ones (how a table plays: the drawn walls and doors follow the drawn squares).",
+  "source": "how a table plays; no sentence found in rules.md, stories.md or decisions.md about a margin",
+  "evidence": "sweep/evidence/A04-grid-margin.jpg, sweep/evidence/A04-grid-dialog.jpg",
+  "by_hand": "Crop the picture in another program and upload it again.",
+  "sure": "yes"
+ },
+ {
+  "id": "p4-A04-3",
+  "area": "A04",
+  "situation": "S7",
+  "title": "A wrong stroke in the map editor is saved at once and has no undo: no button, and Ctrl+Z does nothing.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "Open a map, 'Pintar', 'Terreno difícil'",
+   "Drag over five squares",
+   "Press Ctrl+Z; look for 'Desfazer'"
+  ],
+  "got": "'Tudo salvo', the five squares stay, and the page has no 'Desfazer'.",
+  "should": "One step back, as with the other actions of the master.",
+  "source": "how a table plays (a slip over painted walls has to be painted again from memory)",
+  "evidence": "sweep/evidence/A04-editor-paint.jpg",
+  "by_hand": "Erase the stroke with Shift and paint again what was under it.",
+  "sure": "yes"
+ },
+ {
+  "id": "p4-A04-4",
+  "area": "A04",
+  "situation": "S8",
+  "title": "When half the party goes down the stairs, their characters stand on both maps: the player below still reads 'Andar 1 · Você está aqui', and the group above still sees their tokens.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "The five characters are on 'Andar 1'",
+   "The master puts Rocha and Pavio on 'Andar 2' with 'Pôr o grupo no mapa' and reveals it",
+   "Rocha's player opens the session's map on the phone"
+  ],
+  "got": "Both maps hold Rocha and Pavio. The phone opens 'Andar 1', whose list says 'Andar 1 · Você está aqui'; 'Andar 2' is one more line.",
+  "should": "A character is on one floor, and the player's map opens where the character is.",
+  "source": "how a table plays; the docs do not say that a character may stand on two maps",
+  "evidence": "sweep/evidence/A04-split-party.txt, sweep/evidence/A04-split-J4-map-390.jpg",
+  "by_hand": "The master removes each one from the first map in its editor; the players open 'Andar 2' from the list.",
+  "sure": "yes"
+ }
+]
