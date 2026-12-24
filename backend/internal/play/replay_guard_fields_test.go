@@ -31,6 +31,7 @@ var replayRestoredBy = map[string]string{
 	"lines":         "append only during a replay: the restored header hides what it added",
 	"hpBefore":      "assigned by snapshotHP in write, before the replay: a replay only reads it",
 	"endedAir":      "assigned by undoInTx before anything is taken back; no replay runs in an undo and nothing writes into it",
+	"endedHolds":    "append only during a replay (endHold): the savepoint gives the holds back, and the restored header hides them from the event",
 	"endedEffects":  "append only during a replay: the restored header hides what it added",
 	"endedLines":    "append only during a replay: the restored header hides what it added",
 	"followUps":     "append only during a replay: the restored header hides what it added",

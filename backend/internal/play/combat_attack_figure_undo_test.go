@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/jackc/pgx/v5"
+
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 )
@@ -168,8 +170,9 @@ func TestUndoFigure_AReadiedAttackKeepsTheChoice(t *testing.T) {
 	}
 }
 
-// A roll held for a bard's Cutting Words runs later, in the event of its replay.
-func TestUndoFigure_AHeldRoll(t *testing.T) {
+// A roll held for a bard's Cutting Words runs later: the event of its replay, and not the one that was held, keeps the
+// choice from before. The answer to the window closes the chain, so no undo is offered there.
+func TestUndoFigure_AHeldRollKeepsTheChoiceFromBefore(t *testing.T) {
 	t.Parallel()
 	party := newArmedWith(t, func(a *armed) {
 		a.toren = a.caio.hero(t, a.campaignID, "Toren", "class:fighter", "race:human", 5, abilities(16, 13, 14, 10, 8), []string{battleaxe}, nil)
@@ -177,21 +180,34 @@ func TestUndoFigure_AHeldRoll(t *testing.T) {
 		a.bri = a.bia.heroWith(t, a.campaignID, "Brisa", classLevel("class:bard", 3, "subclass:lore"), abilities(10, 14, 12, 10, 16), []string{rapier}, nil, nil)
 	})
 	a, e, who := creatureFightOf(t, party, false, "monster:hobgoblin", false)
+	a.castStand(t, map[string][2]int32{"Toren": {9, 5}}) // next to the hobgoblin
 	key := a.keyOfLine(t, e, who, hobgoblinLongsword, "Espada longa")
-	diff := newUndoWatch(t, a).undoneFigure(t, who, func() {
-		held := a.mustAttack(t, a.master, e, who, key, "Toren", withFigure(19, figureTwo))
-		if !held.GetRoll().GetHeldForReaction() {
-			t.Fatalf("the attack = %v, want it held for the bard", held)
-		}
-		window := a.windowOf(t, a.bia, playv1.ReactionKind_REACTION_KIND_CUTTING_WORDS)
-		if window == nil {
-			t.Fatal("the bard has no Cutting Words window")
-		}
-		a.mustAnswer(t, a.bia, e, window.GetId(), func(r *playv1.AnswerReactionRequest) {
-			r.Answer = playv1.ReactionChoice_REACTION_CHOICE_PASS
-		})
+	held := a.mustAttack(t, a.master, e, who, key, "Toren", withFigure(19, figureTwo))
+	if !held.GetRoll().GetHeldForReaction() {
+		t.Fatalf("the attack = %v, want it held for the bard", held)
+	}
+	window := a.windowOf(t, a.bia, playv1.ReactionKind_REACTION_KIND_CUTTING_WORDS)
+	if window == nil {
+		t.Fatal("the bard has no Cutting Words window")
+	}
+	a.mustAnswer(t, a.bia, e, window.GetId(), func(r *playv1.AnswerReactionRequest) {
+		r.Answer = playv1.ReactionChoice_REACTION_CHOICE_PASS
 	})
-	if got := figureLines(diff); len(got) != 0 {
-		t.Errorf("after the undo the figure differs by\n%s", strings.Join(got, "\n"))
+	if got := a.figuresOf(t, who); len(got) != 1 {
+		t.Errorf("the figures after the replay = %v, want the two hands", got)
+	}
+	rows, err := a.h.pool.Query(t.Context(), `SELECT COALESCE(payload->>'figures_before', 'none') FROM session_events WHERE encounter_id = $1 AND kind = 'attack_rolled' ORDER BY seq`, e.GetId())
+	if err != nil {
+		t.Fatalf("read the attack's events: %v", err)
+	}
+	before, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		t.Fatalf("read the attack's events: %v", err)
+	}
+	if want := []string{"none", "[]"}; !slices.Equal(before, want) {
+		t.Errorf("the choice from before, held and replayed = %q, want %q", before, want)
+	}
+	if id := a.log(t, a.master, a.get(t, a.master)).GetUndoableEventId(); id != "" {
+		t.Errorf("an undo is offered after the window's answer: %s", id)
 	}
 }
