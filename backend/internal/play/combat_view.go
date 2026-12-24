@@ -202,6 +202,9 @@ func (v combatViewer) answersQuietWindows() bool { return v.master }
 // readsFailureCause says the viewer reads why a cast failed: the master alone.
 func (v combatViewer) readsFailureCause() bool { return v.master }
 
+// readsZoneLaid says the viewer reads on the line of a cast that it laid a zone: the master alone.
+func (v combatViewer) readsZoneLaid() bool { return v.master }
+
 // seesAtAction says the viewer reads a creature of an action as it was when the action was made: the master all of
 // them, a player one they see that the master had not hidden then. A combatant with no ID is one that is gone.
 func (v combatViewer) seesAtAction(c playdb.Combatant, hiddenAtAction bool) bool {
@@ -213,6 +216,15 @@ func (v combatViewer) seesAtAction(c playdb.Combatant, hiddenAtAction bool) bool
 // player's character is "mine" (Combatant.mine); controlled_by_me is this.
 func (v combatViewer) owns(c playdb.Combatant) bool {
 	return !v.master && c.UserID != nil && v.userID != "" && *c.UserID == v.userID
+}
+
+// noEffectReason is why a spell did nothing to the target, as the viewer may read it: the master always,
+// the target's own player for Fey Ancestry, "" for everybody else.
+func (v combatViewer) noEffectReason(h castHit, target playdb.Combatant) string {
+	if v.master || (h.NoEffectOwn && v.owns(target)) {
+		return h.NoEffectWhy
+	}
+	return ""
 }
 
 // mayJumpPastLimit says the caller is not held to the creature's jump limits.

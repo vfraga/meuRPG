@@ -339,7 +339,7 @@ A correction during a combat with that character raises the encounter's revision
 `NudgePlayer` ("Chamar a atenção") is stream-only: it writes nothing, no `session_events` row and no log line.
 After the master and the open session are checked, and the character is found among the campaign's living player characters with a player, it publishes `calling_you` (an empty message) to that player's streams alone (`live.Audience{UserID}`); not even the master's stream hears it (RN-10).
 A player who is not connected misses it.
-One nudge per character every 10 seconds (`nudgeCooldown`, kept in memory in `nudgeBook`); a second is `resource_exhausted`.
+One nudge per character every 10 seconds (`nudge.Cooldown`, kept in memory in `nudge.Book`, `play/nudge`); a second is `resource_exhausted`.
 
 ## The conversation of the scene
 

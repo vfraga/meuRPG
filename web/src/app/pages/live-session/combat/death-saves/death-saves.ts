@@ -13,6 +13,7 @@ import type { DeathSaveDie } from '../../../../core/combat/combat-client-types';
 import { article } from '../../../../core/combat/combat-log';
 import {
   countText,
+  isNaturalTwentySuccess,
   pairOf,
   SAVE_PAIR_FIELDS,
   savePairHint,
@@ -127,7 +128,7 @@ import { DeathMarks } from './death-marks';
       <ul class="print">
         <li>3 sucessos: você se estabiliza.</li>
         <li>3 falhas: o mestre confirma a morte.</li>
-        <li>20 no dado: você volta com 1 PV. 1 no dado: conta duas falhas.</li>
+        <li>{{ twentyOnly() ? '' : '20 no dado: você volta com 1 PV. ' }}1 no dado: conta duas falhas.</li>
         <li>Dano em quem está {{ down() }} conta como uma falha.</li>
       </ul>
     </section>
@@ -187,6 +188,11 @@ export class DeathSaves {
   protected readonly pairSave = computed(() => {
     const save = this.save();
     return save?.roll && pairOf(save.mode) ? save : null;
+  });
+  /** The save just rolled was a 20 that gave no hit point: the card does not promise one. */
+  protected readonly twentyOnly = computed(() => {
+    const save = this.save();
+    return !!save && isNaturalTwentySuccess(save);
   });
   protected readonly fields = SAVE_PAIR_FIELDS;
   protected readonly hint = savePairHint;

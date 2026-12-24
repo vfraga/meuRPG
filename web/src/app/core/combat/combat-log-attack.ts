@@ -226,6 +226,13 @@ export function castTargetText(t: CombatLogSpellTarget, ctx: LogContext): string
   return out;
 }
 
+/** The target's words and why the spell passed it over, sent to the master only (and to an elf's player for its own
+ * Ancestral Feérico). */
+function targetWithWhy(t: CombatLogSpellTarget, ctx: LogContext): string {
+  const why = t.noEffectReason ? `: sem efeito (${t.noEffectReason.replace(/\.$/, '')})` : '';
+  return `${castTargetText(t, ctx)}${why}`;
+}
+
 /** "conjura Mísseis Mágicos (1º nível): 2 dardos no Capitão Goblin, 7 de
  * dano; 1 dardo no Goblin 2, 5 de dano". A spell with no effect the app
  * knows only names who it touches ("conjura Sono no Goblin 1"). */
@@ -237,13 +244,18 @@ export function castText(e: CombatLogEntry, ctx: LogContext): { text: string; ca
   const circle = slot ? ` (${circleLabel(slot.level)})` : '';
   const targets = e.spell?.targets ?? [];
   const plain = targets.every(
-    (t) => t.darts === 0 && !t.save && t.outcome === AttackOutcome.UNSPECIFIED && !t.damage,
+    (t) =>
+      t.darts === 0 &&
+      !t.save &&
+      t.outcome === AttackOutcome.UNSPECIFIED &&
+      !t.damage &&
+      !t.noEffectReason,
   );
   let out = ` conjura ${e.keyNamePt || 'uma magia'}${circle}`;
   if (targets.length > 0) {
     out += plain
-      ? ` ${listNames(targets.map((t) => castTargetText(t, ctx)))}`
-      : `: ${targets.map((t) => castTargetText(t, ctx)).join('; ')}`;
+      ? ` ${listNames(targets.map((t) => targetWithWhy(t, ctx)))}`
+      : `: ${targets.map((t) => targetWithWhy(t, ctx)).join('; ')}`;
   }
   out += metamagicNote(e.spell);
   if (e.spell?.concentrationEndedKey) {

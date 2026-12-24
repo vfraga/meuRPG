@@ -77,6 +77,8 @@ type readiedEvent struct {
 	Trigger   string `json:"trigger,omitempty"`
 	Kind      string `json:"kind,omitempty"`
 	ActionKey string `json:"action_key,omitempty"`
+	// ConditionKey is the condition picked for a held spell that asks one (combat_spells_choice.go).
+	ConditionKey string `json:"condition_key,omitempty"`
 	// Name is the held action's name in Portuguese when it was readied.
 	Name   string `json:"name,omitempty"`
 	MoveFt int32  `json:"move_ft,omitempty"`

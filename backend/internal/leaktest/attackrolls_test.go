@@ -231,11 +231,27 @@ func (rt *rollsTable) toTurn(label string) {
 		if cur.GetCurrentCombatantId() == rt.ids[label] {
 			return
 		}
+		if rt.skipEffectSave(cur) {
+			continue
+		}
 		must(rt.master.combat.EndTurn(rt.t.Context(), rq(&playv1.EndTurnRequest{
 			CampaignId: rt.campaign, EncounterId: cur.GetId(), IdempotencyKey: newKey(), ExpectedCombatantId: cur.GetCurrentCombatantId(), ExpectedRound: cur.GetRound(), DiscardPendingDamage: true,
 		})))
 	}
 	panic(label + " never came on turn")
+}
+
+// skipEffectSave has the master skip a saving throw an effect asks at the end of a turn, and says there was one.
+func (rt *rollsTable) skipEffectSave(e *playv1.Encounter) bool {
+	for _, w := range e.GetReactionWindows() {
+		if w.GetKind() == playv1.ReactionKind_REACTION_KIND_EFFECT_SAVE {
+			must(rt.master.lasting.RollEffectSave(rt.t.Context(), rq(&playv1.RollEffectSaveRequest{
+				CampaignId: rt.campaign, EncounterId: e.GetId(), WindowId: w.GetId(), IdempotencyKey: newKey(), Roll: &playv1.RollEffectSaveRequest_Skip{Skip: true},
+			})))
+			return true
+		}
+	}
+	return false
 }
 
 func (rt *rollsTable) endTurn(p *person) *playv1.Encounter {

@@ -6,6 +6,7 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
@@ -162,7 +163,7 @@ func effectLogRoll(le *playv1.CombatLogEffect, e *logEntry, v combatViewer, byID
 		d20, total := l.D20, l.Total
 		le.D20, le.Total = &d20, &total
 		if c := e.ev.CountedAs; c != 0 {
-			le.TreatedAs, le.TreatedAsSource = &c, legacySource(e.ev.CountedBy)
+			le.TreatedAs, le.TreatedAsSource = &c, floors.LegacySource(e.ev.CountedBy)
 		}
 		le.Rerolled = e.ev.rerolls() // the d20 Lucky or Indomitable rolled again: "Sortudo: 1 → 14"
 	}

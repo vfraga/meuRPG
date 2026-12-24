@@ -102,7 +102,7 @@ func (b Body) speedAtDFt(ft int32) int {
 	if b.Stopped {
 		return 0 // grappled, restrained and the like; the lethargy of a Velocidade that ended (RN-22)
 	}
-	speed := (int(ft) + int(b.SpeedAddFt)) * 10
+	speed := max(0, int(ft)+int(b.SpeedAddFt)) * 10
 	if b.Dashed {
 		speed *= 2
 	}

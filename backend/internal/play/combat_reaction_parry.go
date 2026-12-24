@@ -143,12 +143,8 @@ func (s *Service) useParry(ctx context.Context, c *combatTx, w playdb.ReactionWi
 	if err := s.spendReaction(ctx, c, reactor, reaction.ParryKind); err != nil {
 		return err
 	}
-	next := pendingAwaitingRoll
-	if stopped {
-		next = pendingDiscarded
-	}
-	if _, err := c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: p.ID, Status: next, ResolvedAt: resolvedWhen(next, c)}); err != nil {
-		return fmt.Errorf("answer the pending damage: %w", err)
+	if err := s.answerHit(ctx, c, p, windowTriggerOf(w).hitTerms, stopped); err != nil {
+		return err
 	}
 	if _, err := s.closeWindow(ctx, c, w, windowAnswered, reaction.ReasonNone, windowOutcome{Used: true, Stopped: stopped, ByMaster: c.master}, ""); err != nil {
 		return err

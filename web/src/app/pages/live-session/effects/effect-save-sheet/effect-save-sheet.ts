@@ -50,6 +50,7 @@ import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
 import { SheetFrame } from '../../../../shared/sheet/sheet-frame/sheet-frame';
 import { injectSheet } from '../../../../shared/sheet/sheet-host';
 import { ExtraDice } from '../extra-dice/extra-dice';
+import { EffectSaveAnswers } from './effect-save-answers';
 import { rollDiceFor, rollDieField } from '../../../../core/effects/roll-die';
 import type { RollDie } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { RollDieOffer } from '../../../../shared/roll-die-offer/roll-die-offer';
@@ -78,7 +79,8 @@ const EFFECT_DIE_FACES = 4;
  * window of reaction PM-04 of kind EFFECT_SAVE. It opens by itself for the player of the target and says the ability,
  * the modifier and what a pass does, never a DC. Three ways to answer: "Rolar no app", "Digitar o resultado" (the
  * d20 of a physical die, plus the d4 an effect adds, and the second d20 with advantage or disadvantage) and "Deixar o
- * mestre rolar por mim". A save that fails by itself (Paralisado, Força and Destreza) has no d20: one button, "Continuar".
+ * mestre rolar por mim". Where the effect gives the save a condition, "Vejo quem conjurou: não rolar" leaves it
+ * unrolled and closes the sheet. A save that fails by itself (Paralisado, Força and Destreza) has no d20: one button, "Continuar".
  * The result says "Passou" or "Falhou", the d20 and the sum, and what changed. The answer has its own key, made once,
  * so a repeated tap never answers twice. The master may answer first: the sheet then says so.
  */
@@ -86,6 +88,7 @@ const EFFECT_DIE_FACES = 4;
   selector: 'app-effect-save-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EffectSaveAnswers,
     ExtraDice,
     FavorSpendBox,
     RollDieOffer,
@@ -98,7 +101,7 @@ const EFFECT_DIE_FACES = 4;
   ],
   host: { '(keydown.escape)': 'close()' },
   templateUrl: './effect-save-sheet.html',
-  styleUrl: './effect-save-sheet.scss',
+  styleUrls: ['./effect-save-sheet.scss', './effect-save-buttons.scss'],
 })
 export class EffectSaveSheet {
   private readonly api = inject(EffectsClient);
@@ -155,6 +158,10 @@ export class EffectSaveSheet {
     }
     return p.value;
   });
+  /** The effect's save has a condition and this reader may leave it unrolled. */
+  protected readonly skipsByRule = computed(
+    () => this.prompt().skippable && this.prompt().skipByRule,
+  );
   /** The master's Inspiração (RN-43) on the save of the player's character; a creature's save has none. */
   protected readonly fav = new FavorSpend({
     favor: inject(FavorState),
@@ -311,8 +318,8 @@ export class EffectSaveSheet {
         return;
       }
       this.keys.renew();
-      if (!res.result) {
-        // Left to the master: nothing more to read here.
+      if (!res.result || res.result.skipped) {
+        // Left to the master, or left unrolled: nothing more to read here.
         this.sheet.close();
         return;
       }

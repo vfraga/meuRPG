@@ -280,7 +280,18 @@
                 (typed)="effectSaveTyped(card.window, $event)"
               />
             }
-            @if (effectSaveSkippable(card.window)) {
+            @if (effectSaveByRule(card.window)) {
+              <!-- The effect's own rule, not a table option: no warning. -->
+              <button
+                matButton="outlined"
+                type="button"
+                class="btn btn--one"
+                [disabled]="busy()"
+                (click)="effectSave(card.window, { kind: 'skip' })"
+              >
+                Vê quem conjurou: não rola
+              </button>
+            } @else if (effectSaveSkippable(card.window)) {
               @if (skipAsked() === card.window.id) {
                 <div class="warn">
                   <mat-icon aria-hidden="true">warning</mat-icon>

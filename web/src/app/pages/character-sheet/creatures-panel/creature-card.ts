@@ -75,9 +75,8 @@ export class CreatureCard {
   /** The creature changed (renamed, dismissed, corrected): the panel reads the list again, and says how. */
   readonly changed = output<EditMode>();
 
-  protected readonly seeable = computed(
-    () => this.live() && !this.isMaster() && this.creature().source === CreatureSource.FAMILIAR,
-  );
+  protected readonly familiar = computed(() => this.creature().source === CreatureSource.FAMILIAR);
+  protected readonly seeable = computed(() => this.live() && !this.isMaster() && this.familiar());
   protected readonly block = signal<Creature | null>(null);
   protected readonly mode = signal<EditMode | null>(null);
 

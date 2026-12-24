@@ -1907,7 +1907,8 @@ RETURNING *;
 
 -- name: SetLastingEffectSpent :exec
 -- An effect a roll used up while its clock still runs (Zombaria Viciosa: the attack roll it gave
--- disadvantage to); NULL gives it back (the master's undo of that roll).
+-- disadvantage to; Guiding Bolt: the attack roll against its bearer it gave advantage to); NULL gives
+-- it back (the master's undo of that roll).
 UPDATE combatant_states SET spent_at = sqlc.narg(spent_at) WHERE id = $1 AND kind = 'effect';
 
 -- name: CountLastingEffectTrigger :exec
@@ -2051,6 +2052,15 @@ SELECT cs.* FROM combatant_states cs
 JOIN combatants c ON c.id = cs.combatant_id
 JOIN encounters e ON e.id = c.encounter_id
 WHERE c.character_id = $1 AND cs.kind = 'effect' AND e.status <> 'ended'
+ORDER BY cs.created_at, cs.id;
+
+-- name: ListOwnCombatEffectsOfCharacter :many
+-- The effects on a character's own combatants in the combats that are not ended: not those of its creatures, whose
+-- combatants carry their owner's character_id.
+SELECT cs.* FROM combatant_states cs
+JOIN combatants c ON c.id = cs.combatant_id
+JOIN encounters e ON e.id = c.encounter_id
+WHERE c.character_id = $1 AND c.kind = 'player' AND cs.kind = 'effect' AND e.status <> 'ended'
 ORDER BY cs.created_at, cs.id;
 
 -- name: ListCombatEffectsOfGroup :many
@@ -2431,3 +2441,10 @@ SELECT * FROM changed ORDER BY created_at, id;
 -- name: EncounterHasRiders :one
 -- Whether any combatant of the combat sits on a mount: the cheap check before the scans that look for a mount's rider.
 SELECT EXISTS (SELECT 1 FROM combatants WHERE encounter_id = $1 AND mounted_on_id IS NOT NULL);
+
+-- name: GetPendingDamageCaster :one
+-- The caster named by the line of a damage that a zone or an effect rolled, and that waited for the master.
+SELECT (payload->'lasting'->>'caster')::TEXT AS caster FROM session_events
+WHERE encounter_id = $1 AND payload->>'pending_id' = sqlc.arg(pending_id)::TEXT AND payload->'lasting'->>'caster' IS NOT NULL
+ORDER BY seq DESC
+LIMIT 1;

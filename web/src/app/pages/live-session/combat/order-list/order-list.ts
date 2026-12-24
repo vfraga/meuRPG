@@ -35,7 +35,9 @@ import {
   aidTagForMaster,
   endAidText,
   shieldEndedForMaster,
-  shieldLabelForMaster,
+  shieldRowLabel,
+  shownArmorBonus,
+  shieldSum,
 } from '../../../../core/combat/combat-effects';
 import { FavorChip } from '../../../../shared/favor-chip/favor-chip';
 import { FavorState } from '../../../../core/play/favor-state';
@@ -369,12 +371,10 @@ export class OrderList {
     return `${groupName(item.members)}${owner ? ` ${owner}` : ''}`;
   }
 
-  /** The Escudo Arcano's bonus on the combatant: the row says "CA 13 + 5" and the label under the name. */
-  protected shield(c: Combatant): number {
-    return c.armorClass === undefined ? 0 : Math.max(0, c.armorClassBonus);
-  }
-
-  protected readonly shieldLabel = shieldLabelForMaster;
+  /** The bonus on the combatant's armor class: the row says "CA 13 + 5" ("CA 13 − 2") and the label under the name. */
+  protected readonly shield = shownArmorBonus;
+  protected readonly shieldLabel = shieldRowLabel;
+  protected readonly shieldSum = shieldSum;
 
   /** Ajuda's bonus on the combatant's maximum (0 without it). */
   protected aid(c: Combatant): number {

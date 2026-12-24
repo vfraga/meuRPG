@@ -13,6 +13,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -518,6 +519,7 @@ func (s *Service) rollRiderSave(ctx context.Context, c *combatTx, m authz.Member
 	if err != nil {
 		return false, err
 	}
+	save = withRollBonus(save, states, target.ID, ability)
 	creature, _, err := s.saveCreature(ctx, c.tx, m.CampaignID, target, s.sunOnce(ctx, c.q, c.enc), states, sheet.Traits)
 	if err != nil {
 		return false, err
@@ -538,7 +540,7 @@ func (s *Service) rollRiderSave(ctx context.Context, c *combatTx, m authz.Member
 	} else if d20, err = s.d20With(rollInput{inApp: true}, save.Bonus, mode); err != nil {
 		return false, err
 	}
-	d20 = floorD20(d20, save.Bonus, floorFor(sheet.Traits, rules.RollAppliesSave, false))
+	d20 = floorD20(d20, save.Bonus, floors.For(sheet.Traits, rules.RollAppliesSave, false))
 	re.D20, re.Total, re.countedRoll = clamp32(d20.Face(), 1, 20), conv.Int32(d20.Total), countedOf(d20)
 	saved := combat.SaveSucceeded(d20.Total, int(dc))
 	re.save = &saveRoll{
@@ -605,7 +607,7 @@ func riderResultProto(result string) playv1.HitRiderLogResult {
 func riderNumbersProto(out *playv1.CombatLogHitRider, r *riderEvent, showDC bool) {
 	out.Numbers, out.D20, out.SaveTotal = true, r.D20, r.Total
 	if r.CountedAs != 0 {
-		out.TreatedAs, out.TreatedAsSource = new(r.CountedAs), legacySource(r.CountedBy)
+		out.TreatedAs, out.TreatedAsSource = new(r.CountedAs), floors.LegacySource(r.CountedBy)
 	}
 	if showDC { // the DC is the master's, and the target's player's when the table shows it
 		out.Dc = r.DC

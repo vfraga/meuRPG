@@ -132,7 +132,7 @@ describe('ZonesPanel', () => {
     const card = plain(el.querySelector('li')!.textContent);
     expect(card).toContain('anda 3 m por turno');
     expect(card).toContain('sem teste');
-    expect(card).toContain('contido');
+    expect(card).toContain('impedido');
   });
 
   it('never prints "restam 0": a zone with no count has no chip', () => {

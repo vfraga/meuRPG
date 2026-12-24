@@ -868,6 +868,16 @@ func effectAttackAdvantage(states map[string][]playdb.CombatantState, id string)
 	return ""
 }
 
+// effectAttackedAdvantage is the key of the unspent effect that gives the attacks against a combatant advantage.
+func effectAttackedAdvantage(states map[string][]playdb.CombatantState, id string) string {
+	for _, st := range effectsOn(states, id) {
+		if st.SpentAt == nil && combat.HasAttackedAdvantage(effectModifiers(st)) {
+			return conv.OrZero(st.SourceKey)
+		}
+	}
+	return ""
+}
+
 // effectAttackDisadvantage is the key of the effect on a combatant that gives its attack rolls
 // disadvantage (Zombaria Viciosa), "" for none. A spent one gives it no more: the attack roll it was
 // for was made (spendAttackEffects). spares is the combatant the effect does not cover when it

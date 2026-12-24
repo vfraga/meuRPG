@@ -189,6 +189,10 @@ const (
 	EffectModifierKind_EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE EffectModifierKind = 26
 	// Weapon damage added to the caster's hits (hit has the details): a card of the caster's.
 	EffectModifierKind_EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE EffectModifierKind = 27
+	// The creature regains no hit points (Chill Touch).
+	EffectModifierKind_EFFECT_MODIFIER_KIND_NO_HEALING EffectModifierKind = 33
+	// Advantage on the attack rolls against the creature (Guiding Bolt: the next one).
+	EffectModifierKind_EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE EffectModifierKind = 34
 )
 
 // Enum value maps for EffectModifierKind.
@@ -210,6 +214,8 @@ var (
 		25: "EFFECT_MODIFIER_KIND_SAVE_DISADVANTAGE",
 		26: "EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE",
 		27: "EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE",
+		33: "EFFECT_MODIFIER_KIND_NO_HEALING",
+		34: "EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE",
 	}
 	EffectModifierKind_value = map[string]int32{
 		"EFFECT_MODIFIER_KIND_UNSPECIFIED":        0,
@@ -228,6 +234,8 @@ var (
 		"EFFECT_MODIFIER_KIND_SAVE_DISADVANTAGE":  25,
 		"EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE": 26,
 		"EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE":  27,
+		"EFFECT_MODIFIER_KIND_NO_HEALING":         33,
+		"EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE": 34,
 	}
 )
 
@@ -472,8 +480,9 @@ const (
 	LastingEffectOutcome_LASTING_EFFECT_OUTCOME_UNSPECIFIED LastingEffectOutcome = 0
 	// It took hold: the target has the effect now.
 	LastingEffectOutcome_LASTING_EFFECT_OUTCOME_APPLIED LastingEffectOutcome = 1
-	// The spell did nothing to this target ("A magia não teve efeito."): a player
-	// reads no reason, only the master reads why (no_effect_reason_master).
+	// The spell did nothing to this target ("A magia não teve efeito."): the master
+	// reads why (no_effect_reason_master), and a player only the Fey Ancestry words
+	// about their own character.
 	LastingEffectOutcome_LASTING_EFFECT_OUTCOME_NO_EFFECT LastingEffectOutcome = 2
 )
 
@@ -1640,7 +1649,12 @@ type EffectSavePrompt struct {
 	TextPt string `protobuf:"bytes,13,opt,name=text_pt,json=textPt,proto3" json:"text_pt,omitempty"`
 	// The owner left the roll to the master.
 	HandedToMaster bool `protobuf:"varint,14,opt,name=handed_to_master,json=handedToMaster,proto3" json:"handed_to_master,omitempty"`
-	// Whether the effect is the master's to skip ("Pular o teste", a table option).
+	// Whether the reader may leave the save unrolled. True for the master, always (a table option,
+	// "Pular o teste", but where `skip_by_rule` is true: there it is the effect's rule), and for the
+	// player of who saves where `skip_by_rule` is true. False for that player otherwise, and for any
+	// other reader: they may not skip it. A save handed to the master (`handed_to_master`) is false for
+	// its player and stays true for the master. While a d20 of this save waits for a question the flag
+	// stays as it is, and the player's skip is refused until the question is answered.
 	Skippable bool `protobuf:"varint,15,opt,name=skippable,proto3" json:"skippable,omitempty"`
 	// The save is the one an area a spell keeps on the map asks (Moonbeam, Spirit Guardians, Cloudkill,
 	// Web, Grease, Entangle): `effect_id` is then the zone's id. `zone_reason` is "zone_enter" (the creature came
@@ -1652,8 +1666,17 @@ type EffectSavePrompt struct {
 	// for none) and whether a pass halves it. The dice are not here.
 	DamageTypeNamePt string `protobuf:"bytes,18,opt,name=damage_type_name_pt,json=damageTypeNamePt,proto3" json:"damage_type_name_pt,omitempty"`
 	HalfOnSave       bool   `protobuf:"varint,19,opt,name=half_on_save,json=halfOnSave,proto3" json:"half_on_save,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Whether the effect's row says the save has a condition (who sees the caster does not repeat
+	// it), so whoever rolls it may leave it unrolled. Read by the master and by the player of who
+	// saves. False means the row gives the save no condition, or the reader may not read the effect
+	// and is not told: the player's prompt then offers the roll and the hand-over to the master, and no
+	// more; the master keeps the table option (`skippable`). It is false too for the player of a save
+	// already handed to the master, and stays true for the master. While a d20 of this save waits for
+	// a question the flag stays as it is, and the player's skip is refused until the question is
+	// answered.
+	SkipByRule    bool `protobuf:"varint,20,opt,name=skip_by_rule,json=skipByRule,proto3" json:"skip_by_rule,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *EffectSavePrompt) Reset() {
@@ -1819,6 +1842,13 @@ func (x *EffectSavePrompt) GetHalfOnSave() bool {
 	return false
 }
 
+func (x *EffectSavePrompt) GetSkipByRule() bool {
+	if x != nil {
+		return x.SkipByRule
+	}
+	return false
+}
+
 // ExtraDie is a die an effect adds to (sign 1) or takes from (sign -1) a roll.
 type ExtraDie struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1919,7 +1949,8 @@ type EffectSaveResult struct {
 	AutoFail bool    `protobuf:"varint,7,opt,name=auto_fail,json=autoFail,proto3" json:"auto_fail,omitempty"`
 	// The dice the effects added, with the faces.
 	ExtraDice []*ExtraDie `protobuf:"bytes,8,rep,name=extra_dice,json=extraDice,proto3" json:"extra_dice,omitempty"`
-	// True when the master skipped the save (a table option).
+	// True when the save was left unrolled: by the master (a table option), or by whoever rolls it
+	// where the effect gives the save a condition (`EffectSavePrompt.skip_by_rule`).
 	Skipped bool `protobuf:"varint,9,opt,name=skipped,proto3" json:"skipped,omitempty"`
 	// Whether the effect ended on its target because of it.
 	EffectEnded bool `protobuf:"varint,10,opt,name=effect_ended,json=effectEnded,proto3" json:"effect_ended,omitempty"`
@@ -2597,7 +2628,7 @@ const file_meurpg_play_v1_lasting_effects_proto_rawDesc = "" +
 	"\tspell_key\x18\x03 \x01(\tR\bspellKey\x12\"\n" +
 	"\rspell_name_pt\x18\x04 \x01(\tR\vspellNamePt\x12\x1d\n" +
 	"\n" +
-	"effect_ids\x18\x05 \x03(\tR\teffectIds\"\xa1\x05\n" +
+	"effect_ids\x18\x05 \x03(\tR\teffectIds\"\xc3\x05\n" +
 	"\x10EffectSavePrompt\x12\x1b\n" +
 	"\teffect_id\x18\x01 \x01(\tR\beffectId\x12$\n" +
 	"\x0esource_name_pt\x18\x02 \x01(\tR\fsourceNamePt\x12\x18\n" +
@@ -2622,7 +2653,9 @@ const file_meurpg_play_v1_lasting_effects_proto_rawDesc = "" +
 	"zoneReason\x12-\n" +
 	"\x13damage_type_name_pt\x18\x12 \x01(\tR\x10damageTypeNamePt\x12 \n" +
 	"\fhalf_on_save\x18\x13 \x01(\bR\n" +
-	"halfOnSaveB\x05\n" +
+	"halfOnSave\x12 \n" +
+	"\fskip_by_rule\x18\x14 \x01(\bR\n" +
+	"skipByRuleB\x05\n" +
 	"\x03_dc\"\x8d\x01\n" +
 	"\bExtraDie\x12\x1d\n" +
 	"\n" +
@@ -2702,7 +2735,7 @@ const file_meurpg_play_v1_lasting_effects_proto_rawDesc = "" +
 	")EFFECT_DURATION_KIND_UNTIL_END_OF_TURN_OF\x10\x03\x12&\n" +
 	"\"EFFECT_DURATION_KIND_CONCENTRATION\x10\x04\x12(\n" +
 	"$EFFECT_DURATION_KIND_UNTIL_DISMISSED\x10\x05\x12\"\n" +
-	"\x1eEFFECT_DURATION_KIND_LONG_REST\x10\x06*\x83\x05\n" +
+	"\x1eEFFECT_DURATION_KIND_LONG_REST\x10\x06*\xd5\x05\n" +
 	"\x12EffectModifierKind\x12$\n" +
 	" EFFECT_MODIFIER_KIND_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dEFFECT_MODIFIER_KIND_ROLL_DIE\x10\x01\x12!\n" +
@@ -2719,7 +2752,9 @@ const file_meurpg_play_v1_lasting_effects_proto_rawDesc = "" +
 	"%EFFECT_MODIFIER_KIND_ATTACK_ADVANTAGE\x10\x18\x12*\n" +
 	"&EFFECT_MODIFIER_KIND_SAVE_DISADVANTAGE\x10\x19\x12+\n" +
 	"'EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE\x10\x1a\x12*\n" +
-	"&EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE\x10\x1b*\x86\x01\n" +
+	"&EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE\x10\x1b\x12#\n" +
+	"\x1fEFFECT_MODIFIER_KIND_NO_HEALING\x10!\x12+\n" +
+	"'EFFECT_MODIFIER_KIND_ATTACKED_ADVANTAGE\x10\"*\x86\x01\n" +
 	"\x0eEffectRollKind\x12 \n" +
 	"\x1cEFFECT_ROLL_KIND_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17EFFECT_ROLL_KIND_ATTACK\x10\x01\x12\x19\n" +

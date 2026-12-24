@@ -64,7 +64,7 @@ func conditionOfCatalog(content *rules.Content, key string) (rules.ConditionInfo
 // spellEffectOfCatalog is the effect a spell puts on its targets.
 func spellEffectOfCatalog(content *rules.Content, key string) (*rules.EffectDef, error) {
 	def, ok := content.CombatSpellEffect(key)
-	if !ok {
+	if !ok || len(def.ConditionChoice) > 0 { // a spell with a pick is put by casting it: the master adds the condition itself
 		return nil, errNotMasterEffect()
 	}
 	return def, nil

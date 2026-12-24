@@ -37,7 +37,7 @@ The cast's event records every creature a catch at the cast caught, whatever its
 The restraint of an NPC is in the cast's `Lasting.Effects`.
 So the hidden-creature reveal and the cast's line treat a creature that passed like one that failed.
 The answer of a player's character (`settleZoneSave`) puts the fall or the restraint on the creature after the cast's event is written.
-The undo of the cast puts it all back: the conditions from the recorded `castHit`, the restraint from the effects of the cast's group (`zoneEffectsBack`), and it closes the questions the zone opened (`closeCastZoneWindows`).
+The undo of the cast puts it all back: the conditions from the recorded `castHit`, the restraint from the effects of the cast's group (`groupEffectsBack`), and it closes the questions the zone opened (`closeCastZoneWindows`).
 The `spell_zone_triggered` lines of the cast and the `lasting_effect_saved` line of an answer to it never close the undo chain (`chainCastZoneCatch`).
 The cast's event keeps its place (`placed`, `area_col`, `area_row`).
 The cast's `cast_id` is on the zone.
@@ -89,7 +89,7 @@ The undo of a movement (a move, a mount, a dismount or a cast that pushes or tel
 It deletes the pending damage, the line and the zone's mark on the creature.
 A damage already rolled or applied is undone first, as the newer action.
 A catch at the end of a turn cannot be taken back, because a turn passing is not undoable; its roll can.
-No zone asks a damage with no save at the start of a turn.
+None of the SRD's zones deals a damage with no save at the start of a turn; a table spell's may (`zonedef.OfSpell`), and that catch cannot be taken back either.
 
 ### Discarding a damage that waits
 
@@ -322,7 +322,9 @@ The log lines for `ZONE_MOVED`, the `zone_enter`, `zone_start`, `zone_cast`, `zo
   The badge's size, inset and border come from constants in `zone-badge.ts` that the layer and the legend's diamond both read as CSS variables.
   The legend (`zoneLegend`) and the list show the same letter in a diamond (`app-zone-letter`, read as "Zona A") beside the name, the caster and the concentration.
   A burning side that is a master-only wall's is master-only in the legend too.
-  The master's calls (Darkness against a light spell, Fog Cloud's wind, Stinking Cloud's breathing) are a `call` key on the zone def, sent as a note (`master_light`, `master_wind`, `master_breath`); `addDetails` sends the key to the master alone (the caster's player gets the other notes and no call; a leak row in `internal/leaktest` reads the raw body), `zoneView` turns it into the one-line `reminder`, and the app rules none of them.
+  The master's calls (Darkness against a light spell, Fog Cloud's wind, Stinking Cloud's breathing, Moonbeam's shapechangers and dim light, Web's fire and lack of support) are a `call` key on the zone def, sent as a note (`master_light`, `master_wind`, `master_breath`, `master_moonlight`, `master_webs`); `addDetails` sends the key to the master alone (the caster's player gets the other notes and no call; a leak row in `internal/leaktest` reads the raw body), `zoneView` turns it into the one-line `reminder`, and the app rules none of them.
+  A cast that lays no zone (a fight with no map, a cast on a map that chose no point, a cast outside a fight) has no card to say the call, so the spell's note says it instead: `ZONE_SPELL_NOTES` in `core/combat/spell-notes.ts`, in the cast's result, worded for both readers, and none for a cast that failed. A cast in a fight shows it under the master's line of the log too; for a cast outside a fight only the result of whoever cast shows it, as for every other spell's note.
+  `SpellCast.zone_laid` and `CombatLogSpell.zone_laid` (the master's alone: false for anybody else means "not told") say the cast laid its area, from what its event holds (`zonedef.Laid`: the server placed the area and the spell keeps a zone); they say what the cast did, so a zone that ends later does not change the line.
   The layer and its badges are `aria-hidden`; the panel is the accessible version.
   The move page's map does not draw zones.
 - **Panel.** `pages/live-session/combat/zones-panel` (`app-zones-panel`) lists the zones: the master's column and the player's side column. Its live region (`zoneNotice`) compares the ids of the list with the last one it read. `details_hidden` cards render the name, the area and the caster only.

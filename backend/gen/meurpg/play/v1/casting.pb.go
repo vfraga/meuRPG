@@ -1317,6 +1317,10 @@ type CastSpellOutsideCombatRequest struct {
 	// range ignores it unless the spell picks a creature at a reach (Eyebite); a Sight, unlimited or special range ignores it.
 	// For a spell whose other targets hang off the first (Chain Lightning) only the first target's mark holds. An id that is not in `target_ids` is `invalid_argument`.
 	BeyondReachIds []string `protobuf:"bytes,14,rep,name=beyond_reach_ids,json=beyondReachIds,proto3" json:"beyond_reach_ids,omitempty"`
+	// Blindness/Deafness only: the condition the caster picks for the cast, "condition:blinded" or "condition:deafened".
+	// Required for that spell; no pick, another key, or the field on a spell that asks none is invalid_argument, and nothing
+	// is spent.
+	ConditionKey string `protobuf:"bytes,17,opt,name=condition_key,json=conditionKey,proto3" json:"condition_key,omitempty"`
 	// The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
 	// It covers only the rules it names: a call that breaks another is refused with the warning again.
 	// The master's alone: a player's call that carries it is `permission_denied`.
@@ -1455,6 +1459,13 @@ func (x *CastSpellOutsideCombatRequest) GetBeyondReachIds() []string {
 		return x.BeyondReachIds
 	}
 	return nil
+}
+
+func (x *CastSpellOutsideCombatRequest) GetConditionKey() string {
+	if x != nil {
+		return x.ConditionKey
+	}
+	return ""
 }
 
 func (x *CastSpellOutsideCombatRequest) GetConfirmedRules() []MasterRule {
@@ -2596,7 +2607,7 @@ const file_meurpg_play_v1_casting_proto_rawDesc = "" +
 	"wild_shape\x18\x04 \x01(\bR\twildShape\x125\n" +
 	"\acasting\x18\x05 \x01(\v2\x1b.meurpg.play.v1.OutsideCastR\acasting\x12A\n" +
 	"\rconcentrating\x18\x06 \x01(\v2\x1b.meurpg.play.v1.OutsideCastR\rconcentrating\x120\n" +
-	"\x14armor_not_proficient\x18\a \x01(\bR\x12armorNotProficient\"\xcf\x04\n" +
+	"\x14armor_not_proficient\x18\a \x01(\bR\x12armorNotProficient\"\xf4\x04\n" +
 	"\x1dCastSpellOutsideCombatRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
 	"campaignId\x12.\n" +
@@ -2615,7 +2626,8 @@ const file_meurpg_play_v1_casting_proto_rawDesc = "" +
 	"abilityKey\x12\x1d\n" +
 	"\n" +
 	"granted_by\x18\f \x01(\tR\tgrantedBy\x12(\n" +
-	"\x10beyond_reach_ids\x18\x0e \x03(\tR\x0ebeyondReachIds\x12C\n" +
+	"\x10beyond_reach_ids\x18\x0e \x03(\tR\x0ebeyondReachIds\x12#\n" +
+	"\rcondition_key\x18\x11 \x01(\tR\fconditionKey\x12C\n" +
 	"\x0fconfirmed_rules\x18\x0f \x03(\x0e2\x1a.meurpg.play.v1.MasterRuleR\x0econfirmedRulesB\x06\n" +
 	"\x04roll\"\x80\x02\n" +
 	"\x1cConfirmCastTimePassedRequest\x12\x1f\n" +

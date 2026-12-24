@@ -160,6 +160,10 @@ func TestTableCriticalRangeScopeReachesSpellAttacks(t *testing.T) {
 			if got := a.mustAttack(t, a.ana, e, "Pensantus", fireBolt, "Capitão Goblin", d20(19)).GetRoll().GetOutcome(); got != tc.spell {
 				t.Errorf("spell attack rolled on a 19 is %v, want %v", got, tc.spell)
 			}
+			e = a.turnOf(t, "Toren")
+			if got := a.mustAttack(t, a.caio, e, "Toren", battleaxe, "Capitão Goblin", d20(19)).GetRoll().GetOutcome(); got != tc.weapon {
+				t.Errorf("weapon attack on a 19 is %v, want %v", got, tc.weapon)
+			}
 			e = a.turnOf(t, "Brisa")
 			res, err := a.cast(t, a.bia, e, "Brisa", guidingBolt, slotOfLevel(1), a.at(t, "Capitão Goblin"), castD20(19))
 			if err != nil {
@@ -167,10 +171,6 @@ func TestTableCriticalRangeScopeReachesSpellAttacks(t *testing.T) {
 			}
 			if got := res.GetCast().GetTargets()[0].GetOutcome(); got != tc.spell {
 				t.Errorf("spell attack cast on a 19 is %v, want %v", got, tc.spell)
-			}
-			e = a.turnOf(t, "Toren")
-			if got := a.mustAttack(t, a.caio, e, "Toren", battleaxe, "Capitão Goblin", d20(19)).GetRoll().GetOutcome(); got != tc.weapon {
-				t.Errorf("weapon attack on a 19 is %v, want %v", got, tc.weapon)
 			}
 		})
 	}

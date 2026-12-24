@@ -160,7 +160,7 @@ func mountSaveResultOf(ev actionEvent) *playv1.MountSaveResult {
 			faces = []int32{ev.D20B, ev.D20}
 		}
 	}
-	out.Save = ev.mark(diceRoll(clamp32(len(faces), 1, 2), 20, faces, re.SaveBonus, ev.Total, ev.Physical))
+	out.Save = ev.Mark(diceRoll(clamp32(len(faces), 1, 2), 20, faces, re.SaveBonus, ev.Total, ev.Physical))
 	out.Save.Rerolled = ev.rerolls()
 	out.BonusDice = bonusDiceOf(ev)
 	return out
@@ -279,7 +279,7 @@ func (s *Service) mountSaveOutcome(ctx context.Context, c *combatTx, call mountS
 	if err != nil {
 		return false, err
 	}
-	save = withRollBonus(save, states, rider.ID, rules.RollAppliesSave)
+	save = withRollBonus(save, states, rider.ID, "dex")
 	spec := saveSpec(call.m, heldMountSave, rider, call.key, call.msg, call.in, save.Bonus, facts.mode, facts.traits)
 	extras := len(effectDiceFor(states, rider.ID, rules.RollAppliesSave)) > 0
 	spec.Save, spec.NoDie = &saveRule{DC: mountSaveDC, Blind: !c.rules.ShowSaveDC || extras}, fails

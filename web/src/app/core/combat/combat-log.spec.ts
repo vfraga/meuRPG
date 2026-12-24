@@ -1811,3 +1811,25 @@ describe('the heal a spell gives its caster', () => {
     expect(logLine(entry(heal))?.text).toBe(' usa Toque Vampírico');
   });
 });
+
+describe('a creature a charm passed over', () => {
+  const charm = (noEffectReason: string) =>
+    entry({
+      kind: CombatLogKind.SPELL_CAST,
+      actorLabel: 'Ilaria',
+      key: 'spell:charm-person',
+      keyNamePt: 'Enfeitiçar Pessoa',
+      spell: { targets: [{ targetLabel: 'Goblin 1', noEffectReason }] },
+    } as never);
+
+  it('says why to whoever got the reason', () => {
+    expect(
+      logLine(charm('O alvo não é um humanoide.'), '', { master: true, players: new Set<string>() })
+        ?.text,
+    ).toBe(' conjura Enfeitiçar Pessoa: no Goblin 1: sem efeito (O alvo não é um humanoide)');
+  });
+
+  it('only names the target to whoever got none', () => {
+    expect(logLine(charm(''))?.text).toBe(' conjura Enfeitiçar Pessoa no Goblin 1');
+  });
+});

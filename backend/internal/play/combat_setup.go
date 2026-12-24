@@ -12,6 +12,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/idem"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
@@ -200,7 +201,7 @@ func (s *Service) initiativeGate(ctx context.Context, c *combatTx, call initiati
 			return gateResult{}, err
 		}
 		spec.Lucky, spec.MayAsk = sheet.Traits.Lucky, playedBy(target, call.m)
-		spec.Floor = floorFor(sheet.Traits, rules.RollAppliesCheck, false) // Reliable Talent never reaches an initiative
+		spec.Floor = floors.For(sheet.Traits, rules.RollAppliesCheck, false) // Reliable Talent never reaches an initiative
 	}
 	return s.heldGate(ctx, s.inspirationGate(c), spec)
 }
@@ -211,7 +212,7 @@ func saveInitiative(ctx context.Context, c *combatTx, cs []playdb.Combatant, tar
 	if isCreature(target) {
 		return saveGroupInitiative(ctx, c, cs, target, total, f)
 	}
-	countedAs := counted.countedAsPtr()
+	countedAs := counted.CountedAsPtr()
 	if err := c.q.SetCombatantInitiative(ctx, playdb.SetCombatantInitiativeParams{
 		ID: target.ID, Initiative: &total, InitiativeFace: &f, InitiativeCountedAs: countedAs, InitiativeCountedBy: counted.CountedBy,
 	}); err != nil {

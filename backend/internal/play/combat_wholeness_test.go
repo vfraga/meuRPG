@@ -16,7 +16,15 @@ const wholenessKey = "feature:wholeness-of-body"
 // is the other player.
 func wholenessFight(t *testing.T, classes ...*charactersv1.ClassLevel) (*armed, *playv1.Encounter) {
 	t.Helper()
-	a := newArmedWith(t, func(a *armed) {
+	a := wholenessParty(t, classes...)
+	e := a.threeAndAGoblin(t)
+	return a, e
+}
+
+// wholenessParty is wholenessFight's party, with no combat yet.
+func wholenessParty(t *testing.T, classes ...*charactersv1.ClassLevel) *armed {
+	t.Helper()
+	return newArmedWith(t, func(a *armed) {
 		sheet := &charactersv1.CharacterSheet{Content: &charactersv1.CharacterSheet_Full{Full: &charactersv1.FullSheet{
 			BaseScores: abilities(10, 16, 14, 14, 8), RaceKey: "race:human", Classes: classes,
 		}}}
@@ -30,8 +38,6 @@ func wholenessFight(t *testing.T, classes ...*charactersv1.ClassLevel) (*armed, 
 		a.pens = a.ana.hero(t, a.campaignID, "Pensantus", "class:wizard", "race:gnome", 1, abilities(10, 14, 12, 16, 8), nil, []string{fireBolt})
 		a.bri = a.bia.hero(t, a.campaignID, "Brisa", "class:fighter", "race:human", 2, abilities(10, 16, 14, 10, 8), []string{rapier}, nil)
 	})
-	e := a.threeAndAGoblin(t)
-	return a, e
 }
 
 func openHand(level int32) *charactersv1.ClassLevel {

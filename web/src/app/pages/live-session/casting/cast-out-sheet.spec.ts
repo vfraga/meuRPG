@@ -754,4 +754,62 @@ describe('CastOutSheet (MR-048)', () => {
     expect(cast.mock.lastCall?.[0].confirmedRules).toEqual([MasterRule.SPELL_RANGE]);
     expect(cast.mock.lastCall?.[0].targetIds).toEqual(['toren']);
   });
+
+  it('asks Cego or Surdo for Cegueira/Surdez and casts with it', async () => {
+    const blind = castingSpell('spell:blindness-deafness', 'Cegueira/Surdez', 2, {
+      maxTargets: 1,
+    });
+    const { el, api, click } = await setup(withSpells(blind));
+    api.cast_ = outsideCast({ spellNamePt: 'Cegueira/Surdez', status: OutsideCastStatus.ENDED });
+    await click('label.row', 'Cegueira/Surdez');
+    await click('label.row', '2º nível');
+    await click('label.row', 'Toren');
+    expect(plain(el.querySelector('.missing')?.textContent)).toContain('Escolha Cego ou Surdo.');
+    await click('label.row', 'Surdo');
+    await click('button', 'Conjurar Cegueira/Surdez');
+    expect(api.casts[0].req).toMatchObject({ conditionKey: 'condition:deafened' });
+  });
+
+  it('sends no condition for a spell that does not ask for one', async () => {
+    const { api, click } = await setup(withSpells(cure));
+    api.cast_ = outsideCast({ spellNamePt: 'Curar Ferimentos', status: OutsideCastStatus.ENDED });
+    await click('label.row', 'Curar Ferimentos');
+    await click('label.row', '1º nível');
+    await click('label.row', 'Toren');
+    await click('.roll-picker, button', 'Conjurar e rolar no app');
+    expect(api.casts[0].req.conditionKey).toBeUndefined();
+  });
+
+  const trace = castingSpell('spell:pass-without-trace', 'Passos sem Pegadas', 2, {
+    maxTargets: 0,
+    rangeKind: 'self',
+    effect: CastingEffectKind.NARRATED,
+  });
+
+  it('asks at least one and at most 10 creatures of a spell with no count, the caster picked by hand', async () => {
+    const { el, api, click } = await setup(withSpells(trace));
+    api.cast_ = outsideCast({ spellNamePt: 'Passos sem Pegadas', status: OutsideCastStatus.ENDED });
+    await click('label.row', 'Passos sem Pegadas');
+    await click('label.row', '2º nível');
+    expect(plain(el.textContent)).toContain('Quem recebe (até 10 criaturas)');
+    expect(el.querySelectorAll('input[type="checkbox"]:checked')).toHaveLength(0);
+    expect(plain(el.querySelector('.missing')?.textContent)).toContain(
+      'Escolha em quem a magia age.',
+    );
+    await click('label.row', 'Ilaria');
+    await click('button', 'Conjurar Passos sem Pegadas');
+    expect(api.casts[0].req).toMatchObject({ targetIds: ['ilaria'] });
+  });
+
+  it('still asks no target of an area with no count', async () => {
+    const fog = castingSpell('spell:fog-cloud', 'Névoa', 1, {
+      maxTargets: 0,
+      effect: CastingEffectKind.NARRATED,
+    });
+    const { el, click } = await setup(withSpells(fog));
+    await click('label.row', 'Névoa');
+    await click('label.row', '1º nível');
+    expect(el.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
+    expect(el.querySelector('.missing')).toBeNull();
+  });
 });

@@ -158,32 +158,40 @@ func TestLoadCombatEffectsRefuses(t *testing.T) {
 			t.Errorf("the rider of an instantaneous spell, %s: %v", kind, err)
 		}
 	}
+	// A spell of 1 round may last to a turn of an anchor instead (Guiding Bolt, Chill Touch), and to no other clock.
+	oneRound := &srd51.Spell{Duration: "1 round"}
+	for kind, ok := range map[string]bool{EffectDurationUntilEndOfTurnOf: true, EffectDurationUntilStartOfTurnOf: true, EffectDurationRounds: false} {
+		if err := checkRiderDuration(oneRound, &EffectDuration{Kind: kind, Anchor: EffectAnchorCaster}); (err == nil) != ok {
+			t.Errorf("a 1 round spell with %s: error = %v", kind, err)
+		}
+	}
 	cases := map[string]fstest.MapFS{
-		"a missing condition":          fixtureFile(allConditionsJSON("prone"), ``, ``),
-		"a condition that is not SRD":  fixtureFile(conds+`,"condition:bored":{"visibility":"public","changes_pt":["x"]}`, ``, ``),
-		"a spell that is not SRD":      fixtureFile(conds, `"spell:made-up":{"applies":"all"}`, ``),
-		"a spell's own duration":       fixtureFile(conds, `"spell:bless":{"duration":{"kind":"until_dismissed"}}`, ``),
-		"a turn clock on Bless":        fixtureFile(conds, `"spell:bless":{"duration":{"kind":"until_end_of_turn_of"}}`, ``),
-		"a rider that counts rounds":   fixtureFile(conds, `"spell:vicious-mockery":{"duration":{"kind":"rounds","rounds":1}}`, ``),
-		"a rider until dismissed":      fixtureFile(conds, `"spell:vicious-mockery":{"duration":{"kind":"until_dismissed"}}`, ``),
-		"an unknown modifier":          fixtureFile(conds, `"spell:bless":{"modifiers":[{"kind":"fly"}]}`, ``),
-		"a die on an ability check":    fixtureFile(conds, `"spell:bless":{"modifiers":[{"kind":"roll_die","die":4,"sign":1,"applies_to":["check"]}]}`, ``),
-		"a die with no sign":           fixtureFile(conds, `"spell:bless":{"modifiers":[{"kind":"roll_die","die":4,"applies_to":["attack"]}]}`, ``),
-		"an unknown condition":         fixtureFile(conds, `"spell:bless":{"conditions":["condition:bored"]}`, ``),
-		"a save with no ability":       fixtureFile(conds, `"spell:bless":{"end_save":{"on_pass":"end"}}`, ``),
-		"an on_fail with no effect":    fixtureFile(conds, `"spell:bless":{"start_save":{"ability":"dex","on_fail":"effect:nope"}}`, ``),
-		"a trigger that is no dice":    fixtureFile(conds, `"spell:bless":{"turn_trigger":{"dice":"lots","damage_type":"damage-type:fire","max_triggers":1}}`, ``),
-		"a trigger of no damage type":  fixtureFile(conds, `"spell:bless":{"turn_trigger":{"dice":"2d4","damage_type":"fire","max_triggers":1}}`, ``),
-		"a trigger that never fires":   fixtureFile(conds, `"spell:bless":{"turn_trigger":{"dice":"2d4","damage_type":"damage-type:fire","max_triggers":0}}`, ``),
-		"an effect with no key prefix": fixtureFile(conds, ``, `"x":{}`),
-		"an effect with no name":       fixtureFile(conds, ``, `"effect:y":{}`),
-		"an on_end with no effect":     fixtureFile(conds, `"spell:bless":{"on_end":"effect:nope"}`, ``),
-		"a label over 30 characters":   fixtureFile(conds, `"spell:bless":{"player_label_pt":"uma etiqueta muito mais longa que trinta"}`, ``),
-		"a rounds duration with none":  fixtureFile(conds, ``, `"effect:x":{"duration":{"kind":"rounds"}}`),
-		"an unknown audience":          fixtureFile(conds, `"spell:bless":{"visibility":"everyone"}`, ``),
-		"a target type that is no one": fixtureFile(conds, `"spell:bless":{"target_type":"beast"}`, ``),
-		"an extra action of no action": fixtureFile(conds, `"spell:bless":{"modifiers":[{"kind":"extra_action","allowed":["fly"],"max_weapon_attacks":1}]}`, ``),
-		"an unknown field":             fixtureFile(conds, `"spell:bless":{"cones":true}`, ``),
+		"a missing condition":            fixtureFile(allConditionsJSON("prone"), ``, ``),
+		"a condition that is not SRD":    fixtureFile(conds+`,"condition:bored":{"visibility":"public","changes_pt":["x"]}`, ``, ``),
+		"a spell that is not SRD":        fixtureFile(conds, `"spell:made-up":{"applies":"all"}`, ``),
+		"a spell's own duration":         fixtureFile(conds, `"spell:bless":{"duration":{"kind":"until_dismissed"}}`, ``),
+		"a turn clock on Bless":          fixtureFile(conds, `"spell:bless":{"duration":{"kind":"until_end_of_turn_of"}}`, ``),
+		"a rider that counts rounds":     fixtureFile(conds, `"spell:vicious-mockery":{"duration":{"kind":"rounds","rounds":1}}`, ``),
+		"a rider anchored on the target": fixtureFile(conds, `"spell:vicious-mockery":{"applies":"failed_save","duration":{"kind":"until_start_of_turn_of","anchor":"target"},"modifiers":[{"kind":"attack_disadvantage","once":true}]}`, ``),
+		"a rider until dismissed":        fixtureFile(conds, `"spell:vicious-mockery":{"duration":{"kind":"until_dismissed"}}`, ``),
+		"an unknown modifier":            fixtureFile(conds, `"spell:bless":{"modifiers":[{"kind":"fly"}]}`, ``),
+		"a die on an ability check":      fixtureFile(conds, `"spell:bless":{"modifiers":[{"kind":"roll_die","die":4,"sign":1,"applies_to":["check"]}]}`, ``),
+		"a die with no sign":             fixtureFile(conds, `"spell:bless":{"modifiers":[{"kind":"roll_die","die":4,"applies_to":["attack"]}]}`, ``),
+		"an unknown condition":           fixtureFile(conds, `"spell:bless":{"conditions":["condition:bored"]}`, ``),
+		"a save with no ability":         fixtureFile(conds, `"spell:bless":{"end_save":{"on_pass":"end"}}`, ``),
+		"an on_fail with no effect":      fixtureFile(conds, `"spell:bless":{"start_save":{"ability":"dex","on_fail":"effect:nope"}}`, ``),
+		"a trigger that is no dice":      fixtureFile(conds, `"spell:bless":{"turn_trigger":{"dice":"lots","damage_type":"damage-type:fire","max_triggers":1}}`, ``),
+		"a trigger of no damage type":    fixtureFile(conds, `"spell:bless":{"turn_trigger":{"dice":"2d4","damage_type":"fire","max_triggers":1}}`, ``),
+		"a trigger that never fires":     fixtureFile(conds, `"spell:bless":{"turn_trigger":{"dice":"2d4","damage_type":"damage-type:fire","max_triggers":0}}`, ``),
+		"an effect with no key prefix":   fixtureFile(conds, ``, `"x":{}`),
+		"an effect with no name":         fixtureFile(conds, ``, `"effect:y":{}`),
+		"an on_end with no effect":       fixtureFile(conds, `"spell:bless":{"on_end":"effect:nope"}`, ``),
+		"a label over 30 characters":     fixtureFile(conds, `"spell:bless":{"player_label_pt":"uma etiqueta muito mais longa que trinta"}`, ``),
+		"a rounds duration with none":    fixtureFile(conds, ``, `"effect:x":{"duration":{"kind":"rounds"}}`),
+		"an unknown audience":            fixtureFile(conds, `"spell:bless":{"visibility":"everyone"}`, ``),
+		"a target type that is no one":   fixtureFile(conds, `"spell:bless":{"target_type":"beast"}`, ``),
+		"an extra action of no action":   fixtureFile(conds, `"spell:bless":{"modifiers":[{"kind":"extra_action","allowed":["fly"],"max_weapon_attacks":1}]}`, ``),
+		"an unknown field":               fixtureFile(conds, `"spell:bless":{"cones":true}`, ``),
 	}
 	for name, fsys := range cases {
 		if err := combatEffectsFixture().loadCombatEffects(fsys); err == nil {
@@ -300,5 +308,15 @@ func TestEffectTagsPT(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("EffectTagsPT =\n %q\nwant\n %q", got, want)
+	}
+}
+
+// Chill Touch ends when the caster's next turn starts, not rounds counted from the cast: a release before that turn in a
+// later round would last one whole turn too long.
+func TestChillTouchEndsAtTheStartOfTheCastersTurn(t *testing.T) {
+	t.Parallel()
+	def, ok := loadForTest(t).CombatSpellEffect("spell:chill-touch")
+	if !ok || def.Duration == nil || def.Duration.Kind != EffectDurationUntilStartOfTurnOf || def.Duration.Anchor != EffectAnchorCaster {
+		t.Errorf("Chill Touch's effect = %+v, want it until the start of the caster's turn", def)
 	}
 }

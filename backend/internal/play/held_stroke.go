@@ -111,7 +111,7 @@ func strokeNote(u *strokeUse) string {
 // strokeRerolls lists the rerolls of a roll that is not a save: Lucky's, and Stroke of Luck's for a check (an
 // attack's d20 does not change, and its line says the miss became a hit).
 func strokeRerolls(lucky *luckyReroll, stroke *strokeUse) []*playv1.Reroll {
-	return append(lucky.proto(), stroke.proto()...)
+	return append(lucky.Proto(), stroke.proto()...)
 }
 
 // dieKept is the Bardic Inspiration die the row keeps while a question after the die's waits (JSON), nil for none.

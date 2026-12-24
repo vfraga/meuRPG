@@ -85,6 +85,7 @@ type windowTrigger struct {
 	// ByMaster says the master made the reactor's decision on the first step of an answer that
 	// asks a second one (the master rolls the aggressor's save, which is not the reactor's choice).
 	ByMaster bool `json:"by_master,omitempty"`
+	hitTerms      // of a spell attack's hit, for the effect it leaves when it goes on
 	// Rolling says the reactor's player is using the reaction and rolling its die
 	// (MarkReactionRolling): the master's clock waits longer before it passes the window.
 	Rolling bool `json:"rolling,omitempty"`
@@ -257,6 +258,7 @@ func (s *Service) closeWindow(ctx context.Context, c *combatTx, w playdb.Reactio
 	if err != nil {
 		return w, fmt.Errorf("close a reaction window: %w", err)
 	}
+	c.hits.keep(closed)
 	c.reactionNotes = append(c.reactionNotes, reactionNote{window: closed, byItself: status == windowClosed, reason: reason, spentOn: spentOn})
 	return closed, nil
 }
@@ -690,10 +692,12 @@ func (s *Service) releaseOne(ctx context.Context, c *combatTx, p playdb.PendingD
 	if err != nil || cur.Status != pendingAwaitingReaction {
 		return false, nil //nolint:nilerr // a hit that cannot be read, or that moved on already, is left alone
 	}
-	if _, err := c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: p.ID, Status: pendingAwaitingRoll}); err != nil {
-		return false, fmt.Errorf("let the hit go on: %w", err)
+	rows, lines := len(c.endedEffects), len(c.endedLines)
+	err = s.hitGoesOn(ctx, c, cur, c.hits.closed[p.ID])
+	if c.kind != eventReactionDeclined { // only its undo takes the landed effect away: another keeps no row it replaced
+		c.endedEffects, c.endedLines = c.endedEffects[:rows], c.endedLines[:lines]
 	}
-	return true, nil
+	return true, err
 }
 
 // errWindowDenied is the refusal for a window the caller may not answer, the same

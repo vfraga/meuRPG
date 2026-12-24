@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/jackc/pgx/v5"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
 // One function for each kind of event the master's Desfazer takes back (takeBack,
@@ -282,6 +284,7 @@ func (u *undoer) attackRolled(ctx context.Context, ev actionEvent) error {
 		if err := u.c.q.DeletePendingDamage(ctx, ev.Pending); err != nil {
 			return fmt.Errorf("delete the pending damage: %w", err)
 		}
+		return u.groupEffectsBack(ctx, ev.Pending)
 	}
 	return nil
 }
@@ -921,26 +924,43 @@ func (u *undoer) castZonesBack(ctx context.Context, castID string) error {
 	if err := u.c.q.DeleteSpellZonesOfCast(ctx, playdb.DeleteSpellZonesOfCastParams{EncounterID: u.c.enc.ID, CastID: castID}); err != nil {
 		return fmt.Errorf("take the spell zone of the cast away: %w", err)
 	}
-	return u.zoneEffectsBack(ctx, castID)
+	return u.groupEffectsBack(ctx, castID)
 }
 
-// zoneEffectsBack takes away the effects of the cast's group, which a player's answer to a zone of the cast added.
-func (u *undoer) zoneEffectsBack(ctx context.Context, castID string) error {
+// groupEffectsBack takes away the effects of a group: a cast's, which a player's answer to a zone of the cast added, or
+// a hit's, by its pending damage.
+func (u *undoer) groupEffectsBack(ctx context.Context, group string) error {
 	rows, err := u.c.q.ListLastingEffects(ctx, u.c.enc.ID)
 	if err != nil {
 		return fmt.Errorf("list the effects: %w", err)
 	}
 	var who []string
 	for _, st := range rows {
-		if conv.OrZero(st.GroupID) != castID {
+		if conv.OrZero(st.GroupID) != group {
 			continue
 		}
+		if err := u.pooledBack(ctx, rows, st); err != nil {
+			return err
+		}
 		if err := u.c.q.DeleteLastingEffect(ctx, st.ID); err != nil {
-			return fmt.Errorf("take the effects of the cast away: %w", err)
+			return fmt.Errorf("take the effects of the group away: %w", err)
 		}
 		who = append(who, st.CombatantID)
 	}
 	return u.s.refreshCombatants(ctx, u.c, who...)
+}
+
+// pooledBack takes off the temporary hit points the row of a group taken away put there, unless a row of another
+// group claims the pool.
+func (u *undoer) pooledBack(ctx context.Context, rows []playdb.CombatantState, st playdb.CombatantState) error {
+	claim := combat.TempHPClaim(effectModifiers(st))
+	who, ok := u.find(st.CombatantID)
+	if claim == 0 || !ok || slices.ContainsFunc(rows, func(o playdb.CombatantState) bool {
+		return o.CombatantID == st.CombatantID && conv.OrZero(o.GroupID) != conv.OrZero(st.GroupID) && combat.TempHPClaim(effectModifiers(o)) > 0
+	}) {
+		return nil
+	}
+	return u.s.clearTempHP(ctx, u.c, who, claim)
 }
 
 // marksBack puts back, with their IDs and rounds, the Hunter's Marks a cast took off: the
@@ -1090,6 +1110,9 @@ func (u *undoer) deleteHitPendings(ctx context.Context, h castHit) error {
 		if err := u.c.q.DeletePendingDamage(ctx, id); err != nil {
 			return fmt.Errorf("delete the pending damage: %w", err)
 		}
+		if err := u.groupEffectsBack(ctx, id); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -1222,6 +1245,9 @@ func (u *undoer) hitsWaitAgain(ctx context.Context, ev actionEvent) error {
 		if _, err := u.c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: ev.Pending, Status: pendingAwaitingReaction}); err != nil && !errors.Is(err, pgx.ErrNoRows) {
 			return fmt.Errorf("put back the pending damage: %w", err)
 		}
+		if err := u.groupEffectsBack(ctx, ev.Pending); err != nil { // it waits again: its effect has not landed
+			return err
+		}
 	}
 	for _, h := range ev.AlsoStopped {
 		if _, err := u.c.q.SetPendingDamageStatus(ctx, playdb.SetPendingDamageStatusParams{ID: h.Pending, Status: h.PrevStatus}); err != nil && !errors.Is(err, pgx.ErrNoRows) {
@@ -1242,7 +1268,10 @@ func (u *undoer) reactionDeclined(ctx context.Context, ev actionEvent) error {
 	if ev.Pending == "" { // a window that holds no damage (a FEATURE window passed): nothing waits for a reaction
 		return nil
 	}
-	return u.setStatus(ctx, ev.Pending, pendingAwaitingReaction)
+	if err := u.setStatus(ctx, ev.Pending, pendingAwaitingReaction); err != nil {
+		return err
+	}
+	return u.groupEffectsBack(ctx, ev.Pending)
 }
 
 // deathSaveRolled: the death saves as they were, and the hit points a natural 20

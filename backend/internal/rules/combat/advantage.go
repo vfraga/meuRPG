@@ -92,6 +92,11 @@ const (
 	// SourceTargetCreatureType is the advantage or disadvantage a spell gives a save because of the target's creature type
 	// (Blight: disadvantage for a plant); Source.Condition is the type's key.
 	SourceTargetCreatureType = "target_creature_type"
+	// SourceFightingCaster is the advantage a spell gives the save of a creature fighting the caster or its side
+	// (Charm Person).
+	SourceFightingCaster = "fighting_caster"
+	// SourceTargetEffect is what an effect on the target gives the attack rolls against it (Guiding Bolt).
+	SourceTargetEffect = "target_effect"
 	// SourceFavor is the roller's own Inspiration, spent for advantage before the d20 (RN-43).
 	SourceFavor = "favor"
 )
@@ -276,6 +281,9 @@ type Creature struct {
 	// CheckAdvantage are the abilities an effect that lasts gives it advantage on the ability
 	// checks of (Enhance Ability).
 	CheckAdvantage []string
+	// AttackedAdvantage is the key of the effect on the creature that gives the attack rolls against it advantage
+	// (Guiding Bolt); "" for none.
+	AttackedAdvantage string
 	// AttackDisadvantage is the key of the effect that lasts that gives its own attack rolls
 	// disadvantage (Vicious Mockery: "spell:vicious-mockery"), "" for none.
 	AttackDisadvantage string
@@ -456,6 +464,9 @@ func AttackMode(s AttackScene) AttackModeResult {
 	out.Sources = appendRules(out.Sources, sceneRules(s))
 	out.Sources = append(out.Sources, rangedSources(s)...)
 	out.Sources = append(out.Sources, attackerEffectSources(s)...)
+	if s.Target.AttackedAdvantage != "" {
+		out.Sources = append(out.Sources, Source{Kind: SourceTargetEffect, Effect: ModeAdvantage, Condition: s.Target.AttackedAdvantage})
+	}
 	if s.UnactedAdvantage != "" {
 		out.Sources = append(out.Sources, Source{Kind: SourceEffectAttack, Effect: ModeAdvantage, Condition: s.UnactedAdvantage})
 	}
@@ -600,6 +611,9 @@ type SaveScene struct {
 	// is the type it reads.
 	TypeMode     RollMode
 	CreatureType string
+	// FightingCaster says the save is against a spell that gives advantage to a target fighting its caster, and this
+	// creature is.
+	FightingCaster bool
 }
 
 // SaveMode lists the circumstances of a saving throw or an ability check (SRD
@@ -612,6 +626,7 @@ func SaveMode(s SaveScene) []Source {
 	rs = append(rs, checkRules(s)...)
 	rs = append(rs, sourceRule{!s.Check && s.Creature.MagicResistance && slices.Contains(s.Against, AgainstMagic), SourceMagicResistance, ModeAdvantage, ""})
 	rs = append(rs, sourceRule{!s.Check && s.TypeMode != ModeNormal, SourceTargetCreatureType, s.TypeMode, s.CreatureType})
+	rs = append(rs, sourceRule{!s.Check && s.FightingCaster, SourceFightingCaster, ModeAdvantage, ""})
 	return append(appendRules(nil, rs), taggedSaveSources(s)...)
 }
 

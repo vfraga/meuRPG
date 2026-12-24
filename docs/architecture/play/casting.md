@@ -114,7 +114,7 @@ An `hp_pool` takes plain dice (no bonus, at most 30) of a die that exists at a t
 
 | Type | What it does | Spells |
 | --- | --- | --- |
-| `hp_pool` | Rolls a total of dice (plus extra dice per level above the spell's) and goes through the creatures in ascending current HP, skipping those already unconscious or at 0; each one whose HP fits in what is left gets the condition, and the total goes down by its HP | Sleep (5d8, +2d8, Unconscious), Colour Spray (6d10, +2d10, Blinded) |
+| `hp_pool` | Rolls a total of dice (plus extra dice per level above the spell's) and goes through the creatures in ascending current HP, skipping those already unconscious, at 0 or that the spell does not touch; each one whose HP fits in what is left gets the condition as a lasting effect, and the total goes down by its HP | Sleep (5d8, +2d8, Unconscious), Colour Spray (6d10, +2d10, Blinded) |
 | `hp_threshold` | A creature with HP equal to or less than N suffers the effect: a condition or death | Power Word Stun (150, Stunned), Power Word Kill (100, dies) |
 | `zero_hp_target` | Only holds on a creature at 0 HP, and leaves it stable | Spare the Dying |
 | `flat_heal` | Heals a fixed value (plus an amount per level) and ends conditions | Heal (70, +10 per level; ends Blinded and Deafened) |
@@ -127,6 +127,8 @@ An `hp_pool` takes plain dice (no bonus, at most 30) of a die that exists at a t
 
 The arithmetic is pure, in `rules/combat/hpspells.go` (`ResolvePool`, `ResolveThreshold`, `ResolveZeroHP`, `ResolveFlatHeal`): ties keep the targets' order and the limit holds with HP exactly equal to N.
 In `play`, `combat_spells_hp.go` reads the real HP and applies the result: the condition through the same field `SetCombatantConditions` writes; "death" defeats an NPC (0 HP) and takes a player character to 0 HP with three death-save failures, for the master to confirm (`ConfirmDeath`, RN-03); a character at 0 HP under Spare the Dying becomes stable.
+A pool's condition is a lasting effect of `combat_effects.json` (`applies: "pool"`, one for each creature, `combat_spells_pool.go`): Sleep lasts a minute and ends on the creature that takes damage (`ends_on_damage`), Color Spray until the start of the caster's next turn.
+Who the spell does not touch is `combat.PoolSkip` (undead, the charm immune and Fey Ancestry for Sleep; those who cannot see for Color Spray); the master reads why, and the creature's player reads Fey Ancestry.
 The pool's total is rolled on the server (`roll_in_app`) or typed (`pool_sum`) and follows the campaign's dice mode (RN-18).
 The cast event stores, per target, the HP before, what was affected and what the undo needs.
 A druid in a beast form has the beast's hit points for these spells: Sleep and the Power Words judge the beast's pool, and Power Word Kill takes the beast to 0 (the form ends, nothing carries over).

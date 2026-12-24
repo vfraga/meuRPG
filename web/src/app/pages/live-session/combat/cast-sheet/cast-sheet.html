@@ -65,6 +65,7 @@
       @if (ch.asksAbility) {
         <app-ability-picker [chosen]="s.ability()" (pick)="ch.pickAbility($event)" />
       }
+      <app-condition-picker [asks]="ch.asksCondition" [chosen]="s.condition()" (pick)="ch.pickCondition($event)" />
       @if (ch.damageChoices().length) {
         <app-damage-type-picker
           [choices]="ch.damageChoices()"

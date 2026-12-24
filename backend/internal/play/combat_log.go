@@ -21,13 +21,17 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/db"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/consumable"
+	"github.com/PuraFome/meuRPG/backend/internal/play/critdice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/damagesteps"
 	"github.com/PuraFome/meuRPG/backend/internal/play/deathsave"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
+	"github.com/PuraFome/meuRPG/backend/internal/play/favorwords"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/loglines"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/statblock"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
@@ -650,11 +654,11 @@ var logHandlers = map[string]logHandler{
 	eventLastingVisibility:       effectLine,
 	eventExhaustion:              effectLine,
 	eventHitRider:                (*logBuilder).hitRider,
-	eventFavorGranted:            favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASSED, favorLineGranted),
-	eventFavorPassed:             favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASSED, favorLineMoved),
-	eventFavorAskRefused:         favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASS_ANSWERED, favorLineRefused),
-	eventFavorPassCanceled:       favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASS_ANSWERED, favorLineCanceled),
-	eventFavorRefunded:           favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_REFUNDED, favorLineRefunded),
+	eventFavorGranted:            favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASSED, favorwords.LineGranted),
+	eventFavorPassed:             favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASSED, favorwords.LineMoved),
+	eventFavorAskRefused:         favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASS_ANSWERED, favorwords.LineRefused),
+	eventFavorPassCanceled:       favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_PASS_ANSWERED, favorwords.LineCanceled),
+	eventFavorRefunded:           favorLogLine(playv1.CombatLogKind_COMBAT_LOG_KIND_FAVOR_REFUNDED, favorwords.LineRefunded),
 	eventStateChanged:            plainLine(playv1.CombatLogKind_COMBAT_LOG_KIND_STATE_CHANGED),
 	eventDamagePartRemoved:       (*logBuilder).partRemoved,
 	eventTrapSearched:            (*logBuilder).trapSearched,
@@ -1610,7 +1614,7 @@ func (e *logEntry) attackDice(out *playv1.CombatLogEntry, v combatViewer, actor 
 		out.AttackRoll = diceRoll(2, 20, pairOf(e.ev.D20, e.ev.D20B, e.ev.Counted), e.ev.Modifier, e.ev.Total, e.ev.Physical)
 		out.AttackRoll.CountedIndex = e.ev.Counted
 	}
-	e.ev.mark(out.AttackRoll)
+	e.ev.Mark(out.AttackRoll)
 	out.ModeChange = e.modeChange(e.ev, e.ev.ByMaster)
 	out.FavorTextPt = favorLine(e.ev, v, actor)
 	out.Reason = e.rolls.reasonOf(e.ev)
@@ -1692,6 +1696,7 @@ func (e *logEntry) fillRemoval(c *logViewing, out *playv1.CombatLogEntry) bool {
 
 func (e *logEntry) fillSpell(c *logViewing, out *playv1.CombatLogEntry) bool {
 	out.Spell = e.spellView(c.v, c.byID)
+	out.Spell.ZoneLaid = c.v.readsZoneLaid() && zonedef.Laid(c.ctx, e.ev.Key, e.ev.Placed, e.ev.Failed, c.names.rulesContent)
 	out.FavorTextPt = favorLine(e.ev, c.v, c.actor)
 	out.CreatureAction = e.creatureActionView(c.v, c.byID)
 	return true
@@ -1846,6 +1851,7 @@ func (e *logEntry) spellTargetView(v combatViewer, h castHit, caster, target pla
 	coverKey, coverSource := h.coverFor(v, e.ev.CoverUsers)
 	t.Cover, t.CoverSource = apiwords.CoverDegree(coverKey), apiwords.CoverSource(coverSource)
 	t.Hidden = v.master && h.HiddenAtCast
+	t.NoEffectReason = v.noEffectReason(h, target)
 	t.PushedFt, t.PushNoMap, t.PushStopped = pushedFt(h.Pushed), pushedNoMap(h.Pushed), pushedStopped(h.Pushed)
 	if v.master && h.TargetAC > 0 {
 		t.TargetArmorClass, t.CoverBonus = &h.TargetAC, h.CoverBonus
@@ -1881,7 +1887,7 @@ func (d *damageLog) view(v combatViewer, caster, target playdb.Combatant) *playv
 	r := d.roll
 	if v.master || v.owns(caster) { // the caster's dice, as for an attack's damage
 		out.Roll = diceRoll(r.DiceCount, r.DiceSides, r.Faces, r.Modifier, r.Total, r.Physical)
-		out.Roll.CountedDice = countedProto(r.CountedDice) // with the faces: the roller's and the master's
+		out.Roll.CountedDice = floors.DiceProto(r.CountedDice) // with the faces: the roller's and the master's
 	}
 	if d.applied != nil { // the master's apply of a character's damage
 		d.viewApplied(out, v, target)
@@ -1959,9 +1965,9 @@ func (e *logEntry) damage(dice, master, targetsOwn, showDC bool, out *playv1.Com
 	d.Amount, d.DamageTypeKey, d.DamageTypePt = e.dmg.Amount, e.dmg.DamageType, damageTypePT[e.dmg.DamageType]
 	d.CriticalRule, d.CriticalMax = apiwords.CriticalRule(e.dmg.Critical, e.dmg.CriticalMaxRule), e.dmg.CriticalMax
 	if dice {
-		d.ExtraDiceCount, d.ExtraDiceNamePt = e.dmg.ExtraDice, extraDiceName(e.dmg.ExtraDice, e.dmg.SavageDice)
+		d.ExtraDiceCount, d.ExtraDiceNamePt = e.dmg.ExtraDice, critdice.ExtraDiceName(e.dmg.ExtraDice, e.dmg.SavageDice)
 		d.Roll = diceRoll(e.dmg.DiceCount, e.dmg.DiceSides, e.dmg.Faces, e.dmg.Modifier, e.dmg.Amount, e.dmg.Physical)
-		d.Roll.CountedDice = countedProto(e.dmg.CountedDice)
+		d.Roll.CountedDice = floors.DiceProto(e.dmg.CountedDice)
 	}
 	if e.applied != nil { // the master's apply of a character's damage
 		e.damageApplied(d, master, targetsOwn, showDC)

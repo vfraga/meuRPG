@@ -1,5 +1,6 @@
 import { computed } from '@angular/core';
 
+import { arcaneShieldUp } from '../../core/combat/combat-effects';
 import {
   CombatantKind,
   type Encounter,
@@ -106,7 +107,7 @@ export class LiveSessionView {
     const e = this.parts.combat.shown();
     return e !== null && (this.state.isMaster() || e.status !== EncounterStatus.ENDED);
   });
-  /** The Escudo Arcano's bonus on the player's own combatant while a combat is on; `null` outside one, so a combat that
+  /** The sum of the armor class bonuses on the player's own combatant while a combat is on; `null` outside one, so a combat that
    * ends is not read as the shield ending. */
   readonly ownArmorBonus = computed(() => {
     const e = this.parts.combat.encounter();
@@ -114,6 +115,15 @@ export class LiveSessionView {
       return null;
     }
     return e.combatants.find((c) => c.mine)?.armorClassBonus ?? null;
+  });
+  /** Whether that combatant's Escudo Arcano is up; `null` with no combat, as `ownArmorBonus`. */
+  readonly ownArcaneShield = computed(() => {
+    const e = this.parts.combat.encounter();
+    if (this.state.isMaster() || e?.status !== EncounterStatus.ACTIVE) {
+      return null;
+    }
+    const own = e.combatants.find((c) => c.mine);
+    return own ? arcaneShieldUp(own) : null;
   });
   /** The latest attack that hurt the player's own character, for the sheet's announcement. */
   readonly ownHit = computed(() => this.parts.combat.ownHit());

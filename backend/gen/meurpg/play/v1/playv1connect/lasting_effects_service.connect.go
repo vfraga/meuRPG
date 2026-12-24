@@ -102,12 +102,14 @@ type LastingEffectServiceClient interface {
 	RemoveEffectTarget(context.Context, *connect.Request[v1.RemoveEffectTargetRequest]) (*connect.Response[v1.RemoveEffectTargetResponse], error)
 	// RollEffectSave answers a saving-throw window an effect opened (a window of
 	// kind EFFECT_SAVE): the target's player rolls (in the app, or types the d20 of
-	// a physical die, RN-18) or asks the master to roll; the master rolls or types
-	// for an NPC, or skips the save ("Pular o teste", a table option that the app
-	// asks to confirm). The server works out the bonus, the advantage, the dice an
-	// effect adds (Bênção, Perdição) and the automatic failure, and ends the effect
-	// on a pass. The same window answers once: a repeat with the same key returns the
-	// first result.
+	// a physical die, RN-18), asks the master to roll, or, where the prompt's
+	// `skip_by_rule` is true, leaves the save unrolled; the master rolls or types
+	// for an NPC, or skips the save: the effect's own rule where `skip_by_rule` is
+	// true, and otherwise a table option ("Pular o teste") that the app asks to
+	// confirm. The server works out the bonus, the advantage, the dice an effect adds
+	// (Bênção, Perdição) and the automatic failure, and ends the effect on a pass.
+	// The same window answers once: a repeat with the same key returns the first
+	// result.
 	//
 	// Errors: `failed_precondition` when the effect ended or its caster lost the
 	// concentration meanwhile.
@@ -329,12 +331,14 @@ type LastingEffectServiceHandler interface {
 	RemoveEffectTarget(context.Context, *connect.Request[v1.RemoveEffectTargetRequest]) (*connect.Response[v1.RemoveEffectTargetResponse], error)
 	// RollEffectSave answers a saving-throw window an effect opened (a window of
 	// kind EFFECT_SAVE): the target's player rolls (in the app, or types the d20 of
-	// a physical die, RN-18) or asks the master to roll; the master rolls or types
-	// for an NPC, or skips the save ("Pular o teste", a table option that the app
-	// asks to confirm). The server works out the bonus, the advantage, the dice an
-	// effect adds (Bênção, Perdição) and the automatic failure, and ends the effect
-	// on a pass. The same window answers once: a repeat with the same key returns the
-	// first result.
+	// a physical die, RN-18), asks the master to roll, or, where the prompt's
+	// `skip_by_rule` is true, leaves the save unrolled; the master rolls or types
+	// for an NPC, or skips the save: the effect's own rule where `skip_by_rule` is
+	// true, and otherwise a table option ("Pular o teste") that the app asks to
+	// confirm. The server works out the bonus, the advantage, the dice an effect adds
+	// (Bênção, Perdição) and the automatic failure, and ends the effect on a pass.
+	// The same window answers once: a repeat with the same key returns the first
+	// result.
 	//
 	// Errors: `failed_precondition` when the effect ended or its caster lost the
 	// concentration meanwhile.

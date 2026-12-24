@@ -65,6 +65,7 @@ func (wv *windowView) effectSavePrompt(w playdb.ReactionWindow, reactor *playdb.
 	}
 	def, _ := wv.s.effectDef(content, key)
 	p.TextPt = effecttext.SaveQuestion(def, t.Phase == combat.PhaseStart, p.AbilityNamePt, wv.names)
+	effecttext.SetSkip(p, effecttext.SkipByRule(def, t.Phase == combat.PhaseStart), wv.v.owns(on), isCreature(on))
 	if reactor != nil {
 		if err := wv.reactorSave(p, w.ID, *reactor, ability, against.EffectSave(key, def), t.OnDamage, unread); err != nil {
 			return err
@@ -85,7 +86,7 @@ func (wv *windowView) reactorSave(p *playv1.EffectSavePrompt, windowID string, r
 		return wv.s.dbError(wv.ctx, "read a saving throw", err)
 	}
 	states := wv.statesAtRoll()
-	save = withRollBonus(save, states, reactor.ID, rules.RollAppliesSave)
+	save = withRollBonus(save, states, reactor.ID, ability)
 	p.Modifier, p.BonusKnown = conv.Int32(save.Bonus), save.Known
 	sheet, err := wv.s.sheetOf(wv.ctx, nil, wv.m.CampaignID, reactor)
 	if err != nil {

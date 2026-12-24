@@ -178,7 +178,7 @@ func (s *Service) adjustWrite(ctx context.Context, tx pgx.Tx, h *hints, session 
 	}
 	if run.touched != nil {
 		run.visionMap = conv.OrZero(run.touched.MapID)
-		change := vitalsChange{call.m.UserID, call.charText, call.msg.GetEndStates(), before, adjusted}
+		change := vitalsChange{call.m.UserID, call.charText, call.msg.GetEndStates(), before, adjusted, 0}
 		if run.zonesEnded, err = s.followVitalsInCombat(ctx, tx, h, q, session, change, run.touched); err != nil {
 			return err
 		}
@@ -338,6 +338,8 @@ type vitalsChange struct {
 	actorUserID, characterID string
 	endStates                []string
 	before, after            *playv1.CharacterVitals
+	// damage is what a damage settled outside the combat's write took (a trap's); 0 for any other change.
+	damage int32
 }
 
 // followVitalsInCombat is what such a change leaves in the combat the character is in: the concentration a character at 0 hit
@@ -346,6 +348,9 @@ type vitalsChange struct {
 func (s *Service) followVitalsInCombat(ctx context.Context, tx pgx.Tx, h *hints, q *playdb.Queries, session playdb.GameSession, change vitalsChange, enc *playdb.Encounter) (zonesEnded bool, err error) {
 	c, err := s.settlingTx(ctx, combatTx{tx: tx, q: q, session: session, enc: *enc, now: s.now(), actorUserID: change.actorUserID, master: true, hints: h})
 	if err != nil {
+		return false, err
+	}
+	if err := s.wakeCharacter(ctx, c, change.characterID, change.damage); err != nil {
 		return false, err
 	}
 	if err := s.endConcentrationOfDownCharacter(ctx, c, change.characterID, change.after); err != nil {

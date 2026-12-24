@@ -176,7 +176,7 @@ A hidden readier's window and lines are the master's alone.
 The damage of a readied attack, with a weapon or a spell, is rolled at once, off the readier's turn.
 The readier's player rolls it, or the master does, on anyone's turn.
 In the web app, a release from the window that hits opens that damage's sheet on the player's page at once (`ReleasedDamage`).
-It holds only its own roller's turn, also at 0 hit points (the dead are out of the turn order, with no turn to hold, and their damage can still be rolled), the master can always settle it for an absent player, and a damage on a creature the player does not see, or on one that a concentration took out of the fight (for the master too), holds nothing.
+It holds only its own roller's turn, also at 0 hit points and for a character marked dead from its page (a confirmed death leaves the turn order, with no turn to hold, and its damage can still be rolled), the master can always settle it for an absent player, and a damage on a creature the player does not see, or on one that a concentration took out of the fight (for the master too), holds nothing.
 A discarded one reads "N de dano descartado", or "o dano foi descartado" when it was never rolled.
 
 ## Readied spells

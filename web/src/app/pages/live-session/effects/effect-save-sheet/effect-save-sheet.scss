@@ -132,29 +132,3 @@
     color: var(--mr-danger-ink);
   }
 }
-
-// The three answers are full width and stack on a phone (48, 48 and 44 px).
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.btn {
-  --mat-button-outlined-container-height: 48px;
-  --mat-button-filled-container-height: 48px;
-  --mat-button-outlined-label-text-color: var(--mr-ink);
-  width: 100%;
-  white-space: normal;
-
-  &--link {
-    --mat-button-text-container-height: 44px;
-    --mat-button-text-label-text-color: var(--mr-accent-text);
-    font-weight: 700;
-  }
-
-  @media (min-width: 768px) {
-    --mat-button-outlined-container-height: 44px;
-    --mat-button-filled-container-height: 44px;
-  }
-}

@@ -22,6 +22,7 @@ import type { ReachAsk } from '../../../../core/combat/reach-mark';
 import { asksDamageType } from '../../../../core/combat/ready-choices';
 import { groupFeminine, groupName, isCreature } from '../../../../core/combat/creature-names';
 import { abilityMissing } from '../../../../core/effects/ability-choice';
+import { conditionMissing } from '../../../../core/effects/condition-choice';
 import { type MetamagicPicks, metamagicMissing } from '../../../../core/resources/metamagic';
 import type { Pool } from '../../../../core/resources/pools';
 import type { SculptRow } from './sculpt-picker';
@@ -189,6 +190,8 @@ export function castMissing(i: {
   readonly slotChosen: boolean;
   readonly spellKey: string;
   readonly ability: string;
+  /** The condition picked; `null` when the cast asks for none. */
+  readonly condition?: string | null;
   /** A placed area takes no target: the server works out who is inside from the point. */
   readonly placedArea: boolean;
   /** A teleport spell on the map, cast by a player, still without the square the caster lands on. */
@@ -211,6 +214,10 @@ export function castMissing(i: {
   const ability = abilityMissing(i.spellKey, i.ability);
   if (ability) {
     return ability;
+  }
+  const condition = i.condition == null ? '' : conditionMissing(i.spellKey, i.condition);
+  if (condition) {
+    return condition;
   }
   if (i.destinationMissing) {
     return 'Escolha no mapa o espaço para onde você vai.';

@@ -273,6 +273,13 @@ func (s *Service) healCharacter(ctx context.Context, tx pgx.Tx, q *playdb.Querie
 	if err != nil {
 		return 0, err
 	}
+	blocked, err := regainsNothing(ctx, q, playdb.Combatant{Kind: kindPlayer, CharacterID: use.target})
+	if err != nil {
+		return 0, err
+	}
+	if blocked {
+		total = 0
+	}
 	req, healed := vitalsdiff.HealRequest(before, total)
 	if healed > 0 {
 		if _, _, err := s.changeVitals(ctx, q, tx, session.ID, use.m.CampaignID, use.target, req); err != nil {

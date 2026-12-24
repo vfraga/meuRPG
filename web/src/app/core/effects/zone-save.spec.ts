@@ -86,14 +86,14 @@ describe('the save prompt of a spell zone', () => {
         abilityNamePt: '',
         damageTypeNamePt: '',
         halfOnSave: false,
-        textPt: 'Teste de resistência de . Se falhar, você fica contido até se soltar.',
+        textPt: 'Teste de resistência de . Se falhar, você fica impedido até se soltar.',
       }),
       3,
       'Pensantus',
     );
     expect(web.ability).toBe('Destreza');
     expect(web.consequence).toBe(
-      'Se falhar, você fica contido até se soltar. Soltar-se gasta uma ação.',
+      'Se falhar, você fica impedido até se soltar. Soltar-se gasta uma ação.',
     );
   });
 
@@ -111,14 +111,14 @@ describe('the save prompt of a spell zone', () => {
         abilityNamePt: 'Destreza',
         damageTypeNamePt: '',
         halfOnSave: false,
-        textPt: 'Teste de resistência de Destreza. Se falhar, você fica contido até se soltar.',
+        textPt: 'Teste de resistência de Destreza. Se falhar, você fica impedido até se soltar.',
       }),
       3,
       'Pensantus',
     );
     expect(web.subtitle).toBe('Magia que ficou no mapa. Você entrou na zona.');
     expect(web.consequence).toBe(
-      'Se falhar, você fica contido até se soltar. Soltar-se gasta uma ação.',
+      'Se falhar, você fica impedido até se soltar. Soltar-se gasta uma ação.',
     );
   });
 

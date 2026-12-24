@@ -329,6 +329,9 @@ type Traits struct {
 	// TaggedSaves are the racial advantages on saving throws that hold against one kind of source (Brave, Fey
 	// Ancestry, Gnome Cunning, Dwarven Resilience).
 	TaggedSaves []TaggedSave
+	// FeyAncestry is the words of the elf's and half-elf's trait (trait:fey-ancestry): magic can't put the
+	// creature to sleep. Empty for a sheet without it.
+	FeyAncestry string `json:",omitempty"`
 	// HeavyArmor says the armor worn is heavy: Rage gives none of its benefits then.
 	HeavyArmor bool
 	// StealthDisadvantage says the armor worn gives disadvantage on Dexterity (Stealth).
@@ -591,6 +594,8 @@ type Dice struct {
 // Spell is what a cast needs from a spell and the caster's sheet, resolved at
 // the slot level the spell is cast with (MR-014).
 type Spell struct {
+	// PickedCondition is the condition the caster picked for a spell that asks one (Blindness/Deafness).
+	PickedCondition string
 	// Nonmagical says the effect is a creature's action from its stat block, not a spell: its saving throw
 	// is not against magic (Magic Resistance, Gnome Cunning do not apply).
 	Nonmagical bool
@@ -641,6 +646,8 @@ type Spell struct {
 	// above its own.
 	Area                bool
 	ExtraTargetPerLevel bool
+	// Picked says the caster names one creature or more, with no limit of count (rules.SpellTarget.Picked).
+	Picked bool
 	// AreaTarget says the spell's target is an area itself (Area also holds for "creatures of your choice" with no count).
 	AreaTarget bool
 	// Evocation says the spell is of the school of evocation, and Sculpts that the

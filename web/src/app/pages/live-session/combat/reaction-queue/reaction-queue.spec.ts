@@ -499,6 +499,23 @@ describe("ReactionQueue, the master's side of the reaction windows", () => {
       await flush(fixture);
       expect(effectsApi.rollEffectSave.mock.calls[0][3]).toEqual({ kind: 'skip' });
     });
+
+    it('where the effect gives the save a condition, skips at the first tap with no warning', async () => {
+      const w = goblin();
+      (w.prompt.value as { skipByRule: boolean }).skipByRule = true;
+      const { fixture, el } = setup([w]);
+      expect(plain(el.textContent)).not.toContain('Pular o teste');
+      button(el, 'Vê quem conjurou: não rola').click();
+      fixture.detectChanges();
+      expect(plain(el.textContent)).not.toContain('É uma opção da mesa');
+      await flush(fixture);
+      expect(effectsApi.rollEffectSave.mock.calls[0][3]).toEqual({ kind: 'skip' });
+    });
+
+    it('has no button of the rule for an effect with no condition', () => {
+      const { el } = setup([goblin()]);
+      expect(plain(el.textContent)).not.toContain('Vê quem conjurou');
+    });
   });
 
   it('shows the refusal in an alert and keeps the cards', async () => {

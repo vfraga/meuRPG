@@ -17,7 +17,6 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
-	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
@@ -528,7 +527,7 @@ func (wv *windowView) concentrationMode(reactor *playdb.Combatant, p *playv1.Con
 	if err != nil {
 		return wv.s.dbError(wv.ctx, "read a saving throw", err)
 	}
-	save = withRollBonus(save, wv.statesAtRoll(), reactor.ID, rules.RollAppliesSave)
+	save = withRollBonus(save, wv.statesAtRoll(), reactor.ID, "con")
 	p.SaveBonus, p.BonusKnown = conv.Int32(save.Bonus), save.Known
 	sheet, err := wv.s.sheetOf(wv.ctx, nil, wv.m.CampaignID, *reactor)
 	if err != nil {

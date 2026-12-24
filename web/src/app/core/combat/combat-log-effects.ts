@@ -96,6 +96,7 @@ const ENDED_WHY: Readonly<Record<string, string>> = {
   concentration: 'a concentração acabou',
   duration: 'o tempo da magia passou',
   ended_by_master: 'o mestre a encerrou',
+  damage: 'sofreu dano',
 };
 
 function endedLine(fx: CombatLogEffect, ctx: LogContext): string {

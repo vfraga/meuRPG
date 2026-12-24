@@ -269,7 +269,7 @@ func (s *Service) dealEffectDamage(ctx context.Context, c *combatTx, who playdb.
 	if err != nil {
 		return false, fmt.Errorf("open the effect's damage: %w", err)
 	}
-	hit, _, err := s.landDamage(ctx, c, p, who, amount)
+	hit, _, err := s.landDamage(ctx, c, p, &who, amount)
 	if err != nil {
 		return false, err
 	}
@@ -284,7 +284,7 @@ func (s *Service) dealEffectDamage(ctx context.Context, c *combatTx, who playdb.
 		return false, err
 	}
 	if hit.Applied {
-		return true, s.afterDamage(ctx, c, who, damageLanded{key: conv.OrZero(st.SourceKey), pending: p, hit: hit})
+		return true, s.afterDamage(ctx, c, who, damageLanded{dealer: conv.OrZero(st.SourceID), key: conv.OrZero(st.SourceKey), pending: p, hit: hit})
 	}
 	return true, nil
 }

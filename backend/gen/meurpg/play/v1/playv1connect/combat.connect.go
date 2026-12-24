@@ -873,8 +873,9 @@ type CombatServiceClient interface {
 	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED), or
 	//     the combatant is a player's and the combat is ACTIVE
 	//     (PLAYER_IN_COMBAT), or a damage the combatant attacked with, or
-	//     took, is still to roll or to apply (PENDING_DAMAGE): the master
-	//     settles it first.
+	//     took, is still to roll or to apply (PENDING_DAMAGE), unless its
+	//     target is a creature that the end of a concentration took out: the
+	//     master settles it first.
 	RemoveCombatant(context.Context, *connect.Request[v1.RemoveCombatantRequest]) (*connect.Response[v1.RemoveCombatantResponse], error)
 	// EndEncounter ends the combat, from SETUP or ACTIVE. Only the master may
 	// call it. The player characters' tokens move to the squares where they
@@ -1246,8 +1247,11 @@ type CombatServiceClient interface {
 	//     effect at once, in the same transaction. A pool (Sono, Leque Cromático)
 	//     is rolled by the server (roll_in_app) or typed from physical dice
 	//     (pool_sum), RN-18; it goes through the targets in ascending order of
-	//     current hit points, skips the unconscious and those at 0, and gives the
-	//     condition to each one whose hit points fit in what is left. A threshold
+	//     current hit points, skips the unconscious, those at 0 and those it does not
+	//     touch (Sono: undead, the charm immune and Fey Ancestry; Leque Cromático: who
+	//     cannot see), and leaves a lasting effect with the condition on each one whose
+	//     hit points fit in what is left (Sono: a minute, ended by damage on that
+	//     creature; Leque Cromático: until the start of the caster's next turn). A threshold
 	//     (Palavra de Poder) affects a target at or below the limit: a condition,
 	//     or death (an NPC is defeated; a player's character drops to 0 hit points
 	//     with three death save failures, and the master confirms the death with
@@ -3258,8 +3262,9 @@ type CombatServiceHandler interface {
 	//   - `failed_precondition`: the combat is ended (ENCOUNTER_ENDED), or
 	//     the combatant is a player's and the combat is ACTIVE
 	//     (PLAYER_IN_COMBAT), or a damage the combatant attacked with, or
-	//     took, is still to roll or to apply (PENDING_DAMAGE): the master
-	//     settles it first.
+	//     took, is still to roll or to apply (PENDING_DAMAGE), unless its
+	//     target is a creature that the end of a concentration took out: the
+	//     master settles it first.
 	RemoveCombatant(context.Context, *connect.Request[v1.RemoveCombatantRequest]) (*connect.Response[v1.RemoveCombatantResponse], error)
 	// EndEncounter ends the combat, from SETUP or ACTIVE. Only the master may
 	// call it. The player characters' tokens move to the squares where they
@@ -3631,8 +3636,11 @@ type CombatServiceHandler interface {
 	//     effect at once, in the same transaction. A pool (Sono, Leque Cromático)
 	//     is rolled by the server (roll_in_app) or typed from physical dice
 	//     (pool_sum), RN-18; it goes through the targets in ascending order of
-	//     current hit points, skips the unconscious and those at 0, and gives the
-	//     condition to each one whose hit points fit in what is left. A threshold
+	//     current hit points, skips the unconscious, those at 0 and those it does not
+	//     touch (Sono: undead, the charm immune and Fey Ancestry; Leque Cromático: who
+	//     cannot see), and leaves a lasting effect with the condition on each one whose
+	//     hit points fit in what is left (Sono: a minute, ended by damage on that
+	//     creature; Leque Cromático: until the start of the caster's next turn). A threshold
 	//     (Palavra de Poder) affects a target at or below the limit: a condition,
 	//     or death (an NPC is defeated; a player's character drops to 0 hit points
 	//     with three death save failures, and the master confirms the death with

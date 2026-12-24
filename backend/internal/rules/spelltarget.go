@@ -150,10 +150,21 @@ func checkSingleTarget(in spellTargetOverride) string {
 }
 
 func checkCreaturesOverride(in spellTargetOverride) string {
+	if in.Count == 0 && in.ReachFt != 0 { // no limit of count: a Self-range spell picks its creatures within reach_ft (Pass without Trace)
+		return checkUncounted(in)
+	}
 	if in.Count < 1 || in.Count > maxTargetCount || in.PerSlotLevel < 0 || in.PerSlotLevel > maxTargetPerSlotLevel || in.Shape != "" || in.SizeFt != 0 || in.ReachFt != 0 {
 		return "creatures: a count of 1 to 20 and 0 to 10 more per slot level"
 	}
 	return checkCloseness(in)
+}
+
+func checkUncounted(in spellTargetOverride) string {
+	if in.PerSlotLevel != 0 || in.Shape != "" || in.SizeFt != 0 || in.WithinFt != 0 || in.WithinOf != "" || in.RangeExtraFt != 0 ||
+		in.ReachFt < minTargetWithinFt || in.ReachFt > maxTargetReachFt || in.ReachFt%targetSizeStepFt != 0 {
+		return "creatures: without a count, only a reach_ft that is a multiple of 5, from 5 to 120"
+	}
+	return ""
 }
 
 // checkCloseness checks how close the creatures of a "creatures" target must be: within_ft says how far, within_of
@@ -220,6 +231,12 @@ func (c *content) srdTarget(s *srd51.Spell) SpellTarget {
 // without a count (the text says how many and the caster picks).
 func (t SpellTarget) AnyNumber() bool {
 	return t.Kind == TargetArea || (t.Kind == TargetCreatures && t.Count == 0)
+}
+
+// Picked says the caster names the creatures one by one with no limit of count (Pass without Trace): the override that
+// declares a reach and no count. It takes any number, yet it is no area: it needs a target, and cover counts.
+func (t SpellTarget) Picked() bool {
+	return t.Kind == TargetCreatures && t.Count == 0 && t.ReachFt > 0
 }
 
 // LabelPT is the target as the "Magias" page and the spell editor's preview read

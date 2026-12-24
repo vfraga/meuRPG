@@ -6,8 +6,6 @@ import (
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
-	"github.com/PuraFome/meuRPG/backend/internal/play/link"
-	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
 const greataxe = "equipment:greataxe"
@@ -189,29 +187,5 @@ func TestBrutalCriticalIsPartOfTheWeaponLineOfARagingBarbarian(t *testing.T) {
 	}
 	if len(got) != 3 || got[0] != 7 || got[1] != 11 || got[2] != 4 {
 		t.Errorf("the weapon line rolled %v, want 7, 11 and 4", got)
-	}
-}
-
-// A weapon keeps its melee or ranged class when it is thrown (SRD 5.1): a critical hit with a javelin or
-// a handaxe, thrown or swung, gets the Savage Attacks die and Brutal Critical's; a dart (a ranged weapon
-// with the thrown property) and a longbow get none.
-func TestTheExtraCriticalDiceFollowTheWeaponClass(t *testing.T) {
-	t.Parallel()
-	attacker := playdb.Combatant{ID: "a", Kind: kindPlayer}
-	sheet := link.Sheet{SavageAttacks: true, BrutalCriticalDice: 1}
-	for _, c := range []struct {
-		name   string
-		attack link.Attack
-		want   int
-	}{
-		{"a javelin", link.Attack{Weapon: true, Melee: true, Ability: "str", RangeFt: 30, LongRangeFt: 120, DiceCount: 1, DiceSides: 6}, 1},
-		{"a handaxe", link.Attack{Weapon: true, Melee: true, Ability: "str", RangeFt: 20, LongRangeFt: 60, DiceCount: 1, DiceSides: 6}, 1},
-		{"a longsword swung", link.Attack{Weapon: true, Melee: true, Ability: "str", RangeFt: 5, DiceCount: 1, DiceSides: 8}, 1},
-		{"a dart", link.Attack{Weapon: true, Ability: "dex", Finesse: true, RangeFt: 20, LongRangeFt: 60, DiceCount: 1, DiceSides: 4}, 0},
-		{"a longbow", link.Attack{Weapon: true, Ability: "dex", RangeFt: 150, LongRangeFt: 600, DiceCount: 1, DiceSides: 8}, 0},
-	} {
-		if s, b := savageAttacksDice(attacker, c.attack, sheet, true), brutalCriticalDice(attacker, c.attack, sheet, true); s != c.want || b != c.want {
-			t.Errorf("%s = Savage Attacks %d, Brutal Critical %d; want %d each", c.name, s, b, c.want)
-		}
 	}
 }

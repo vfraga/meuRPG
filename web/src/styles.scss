@@ -536,13 +536,16 @@ a:hover {
   }
 }
 
+// Transitions are off, not short: any duration, however small, makes every change of every element a transition ("all" is the
+// property's default), so a label would keep the colour of a button that is off for a frame after the button turns on.
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
   }
 }
 

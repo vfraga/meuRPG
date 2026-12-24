@@ -34,10 +34,17 @@ func NoteFor(reachesSteed bool) string {
 // TooSimple says an Intelligence score of 4 or less, which Hideous Laughter does not take hold of. A creature's own score (a steed has at
 // least 6) wins when it is known (non-zero); the stat block's base score is read otherwise, and a creature with none is not too simple.
 func TooSimple(score int, abilities []rules.AbilityScore) bool {
+	score = Intelligence(score, abilities)
+	return score != 0 && score <= tooSimpleScore
+}
+
+// Intelligence is a creature's Intelligence score: its own when it is known (non-zero), the stat block's base score
+// otherwise, 0 when neither says.
+func Intelligence(score int, abilities []rules.AbilityScore) int {
 	if score == 0 {
 		if i := slices.IndexFunc(abilities, func(a rules.AbilityScore) bool { return a.Ability == rules.INT }); i >= 0 {
 			score = abilities[i].Base
 		}
 	}
-	return score != 0 && score <= tooSimpleScore
+	return score
 }

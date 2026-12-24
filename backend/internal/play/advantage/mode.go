@@ -110,6 +110,8 @@ var sourceKindToProto = map[string]playv1.AdvantageSourceKind{
 	combat.SourceSunlightPerception: playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_SUNLIGHT_PERCEPTION,
 	combat.SourceSunlightSave:       playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_SUNLIGHT_SAVE,
 	combat.SourceTargetCreatureType: playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_TARGET_CREATURE_TYPE,
+	combat.SourceFightingCaster:     playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_FIGHTING_CASTER,
+	combat.SourceTargetEffect:       playv1.AdvantageSourceKind_ADVANTAGE_SOURCE_KIND_TARGET_EFFECT,
 }
 
 // HeldMode is the mode a kept d20 was rolled with, read from its dice: one d20 is a normal roll; of a pair, the die that

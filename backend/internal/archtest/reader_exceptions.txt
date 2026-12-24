@@ -324,12 +324,14 @@ internal/play/combat_view.go (combatViewer).mayGoPast flag 1 # permanent: a comb
 internal/play/combat_view.go (combatViewer).mayJumpPastLimit flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).missesGone flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).mustStandUpFirst flag 1 # permanent: a combatViewer question
+internal/play/combat_view.go (combatViewer).noEffectReason flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).owns flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsFailureCause flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsHitPointsOf flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsInstantDeath flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsKnownWalls flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).readsRulesOf flag 1 # permanent: a combatViewer question
+internal/play/combat_view.go (combatViewer).readsZoneLaid flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).saveDCFor flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).sees flag 1 # permanent: a combatViewer question
 internal/play/combat_view.go (combatViewer).seesAtAction flag 1 # permanent: a combatViewer question
@@ -395,6 +397,7 @@ internal/play/lasting_effects_rpc.go (*Service).addedCards mint 1
 internal/play/lasting_effects_rpc.go (*Service).cardAfter mint 1
 internal/play/lasting_effects_rpc.go (*Service).endLooseCondition mint 1
 internal/play/lasting_effects_save.go (*Service).readEffectSaveFacts flag 1
+internal/play/lasting_effects_save.go (*Service).refusePlayerSkip flag 1
 internal/play/lasting_effects_save.go (*Service).settleEffectSave flag 1
 internal/play/lasting_effects_save.go (*Service).writeEffectSave flag 1
 internal/play/lasting_effects_table.go (*Service).ListLastingEffects mint 2

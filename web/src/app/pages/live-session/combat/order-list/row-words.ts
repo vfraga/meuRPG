@@ -1,3 +1,4 @@
+import { shieldSum } from '../../../../core/combat/combat-effects';
 import {
   type Combatant,
   type Encounter,
@@ -77,7 +78,9 @@ export function waitingDetail(c: Combatant, encounter: Encounter, state: string)
 /** The first line of an opened row (C7-02): "CA 13 · 14 de 24 PV", with the shield's bonus after the armor class and Ajuda's tag after the hit points. */
 export function rowFacts(c: Combatant, shield: number, aidTag: string): string {
   const ac =
-    c.armorClass === undefined ? '' : `CA ${c.armorClass}${shield > 0 ? ` + ${shield}` : ''}`;
+    c.armorClass === undefined
+      ? ''
+      : `CA ${shield === 0 ? c.armorClass : shieldSum(c.armorClass, shield)}`;
   const pool = combatPool(c);
   const own = ownPool(c);
   // In a form the hit points are the beast's, and the druid's own are said once, last (584-04):

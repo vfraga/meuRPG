@@ -18,9 +18,12 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/rpcerr"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/tablerules"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/critdice"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -635,7 +638,7 @@ func (f *attackFlow) checkHeld(ctx context.Context) error {
 	f.spec = rollSpec{
 		Kind: heldWeaponAttack, Key: f.call.key, Window: f.c.replay != nil, Roller: attackRoller(f.m, f.attacker, f.c.enc.Round),
 		Lucky:  f.sheet.Traits.Lucky, // a halfling: a d20 of 1 may be rolled again (combat_lucky.go)
-		Floor:  floorFor(f.sheet.Traits, rules.RollAppliesAttack, false),
+		Floor:  floors.For(f.sheet.Traits, rules.RollAppliesAttack, false),
 		MayAsk: true,
 	}
 	if err := f.s.heldBlocked(ctx, combatGate(f.c), f.spec); err != nil {
@@ -697,7 +700,7 @@ func (f *attackFlow) rollD20(ctx context.Context) error {
 		return err
 	}
 	f.strokeSpec(ctx)
-	f.attack.ToHit += bonusTotal(rollBonusesOf(f.modeIn.states, f.attacker.ID, rules.RollAppliesAttack))
+	f.attack.ToHit += rollbonus.Total(rollBonusesOf(f.modeIn.states, f.attacker.ID, rules.RollAppliesAttack, ""))
 	f.attack.ToHit -= f.powerPenalty() // a held roll's replay reads the bonus the roll was made with, so this counts once
 	var err error
 	f.rolled, err = f.s.rollHeldAttack(ctx, f.c, f.v, f.pinnedRequest(), f.spec, f.attacker, f.target, f.attackKey, f.truth.Mode, f.call.in, f.attack.ToHit)
@@ -973,10 +976,10 @@ func (f *attackFlow) openHitDamage(ctx context.Context) error {
 		f.out.made.Outcome = outcomeCrit
 	}
 	bonus := f.damageBonus()
-	savage := savageAttacksDice(f.attacker, f.attack, f.sheet, f.result.Critical)
+	savage := critdice.SavageDice(f.attacker.Kind, f.attack, f.sheet, f.result.Critical)
 	p, err := f.s.openHit(ctx, f.c, f.attacker, f.target, f.attackKey,
 		link.Dice{Count: f.attack.DiceCount, Sides: f.attack.DiceSides, Bonus: bonus, DamageType: f.attack.DamageType}, f.result.Critical,
-		brutalCriticalDice(f.attacker, f.attack, f.sheet, f.result.Critical)+savage, savage, f.result.Total, f.targetAC)
+		critdice.BrutalDice(f.attacker.Kind, f.attack, f.sheet, f.result.Critical)+savage, savage, f.result.Total, f.targetAC)
 	if err != nil {
 		return err
 	}

@@ -45,8 +45,11 @@ type ReadyActionRequest struct {
 	// The creature the player names in the trigger, if any: a combatant the caller sees.
 	TargetCombatantId string `protobuf:"bytes,8,opt,name=target_combatant_id,json=targetCombatantId,proto3" json:"target_combatant_id,omitempty"`
 	// SPELL: the spell and the level of the slot to cast it with (0 for a cantrip).
-	SpellKey      string `protobuf:"bytes,9,opt,name=spell_key,json=spellKey,proto3" json:"spell_key,omitempty"`
-	SlotLevel     int32  `protobuf:"varint,10,opt,name=slot_level,json=slotLevel,proto3" json:"slot_level,omitempty"`
+	SpellKey  string `protobuf:"bytes,9,opt,name=spell_key,json=spellKey,proto3" json:"spell_key,omitempty"`
+	SlotLevel int32  `protobuf:"varint,10,opt,name=slot_level,json=slotLevel,proto3" json:"slot_level,omitempty"`
+	// SPELL, Blindness/Deafness only: the condition picked for the held cast ("condition:blinded" or "condition:deafened"),
+	// required for that spell and refused for any other as CastSpellRequest.condition_key is. The release casts with it.
+	ConditionKey  string `protobuf:"bytes,12,opt,name=condition_key,json=conditionKey,proto3" json:"condition_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -149,6 +152,13 @@ func (x *ReadyActionRequest) GetSlotLevel() int32 {
 		return x.SlotLevel
 	}
 	return 0
+}
+
+func (x *ReadyActionRequest) GetConditionKey() string {
+	if x != nil {
+		return x.ConditionKey
+	}
+	return ""
 }
 
 type ReadyActionResponse struct {
@@ -436,7 +446,7 @@ var File_meurpg_play_v1_ready_proto protoreflect.FileDescriptor
 
 const file_meurpg_play_v1_ready_proto_rawDesc = "" +
 	"\n" +
-	"\x1ameurpg/play/v1/ready.proto\x12\x0emeurpg.play.v1\x1a\x1bmeurpg/play/v1/combat.proto\x1a!meurpg/play/v1/rule_warning.proto\"\x83\x03\n" +
+	"\x1ameurpg/play/v1/ready.proto\x12\x0emeurpg.play.v1\x1a\x1bmeurpg/play/v1/combat.proto\x1a!meurpg/play/v1/rule_warning.proto\"\xa8\x03\n" +
 	"\x12ReadyActionRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
 	"campaignId\x12!\n" +
@@ -451,7 +461,8 @@ const file_meurpg_play_v1_ready_proto_rawDesc = "" +
 	"\tspell_key\x18\t \x01(\tR\bspellKey\x12\x1d\n" +
 	"\n" +
 	"slot_level\x18\n" +
-	" \x01(\x05R\tslotLevel\"N\n" +
+	" \x01(\x05R\tslotLevel\x12#\n" +
+	"\rcondition_key\x18\f \x01(\tR\fconditionKey\"N\n" +
 	"\x13ReadyActionResponse\x127\n" +
 	"\tencounter\x18\x01 \x01(\v2\x19.meurpg.play.v1.EncounterR\tencounter\"\xe5\x01\n" +
 	"\x12FireReadiedRequest\x12\x1f\n" +

@@ -155,7 +155,7 @@ func (s *Service) settleZoneSave(ctx context.Context, c *combatTx, x *effectSave
 		x.ev.Pending = dealt.pending.ID
 	}
 	if dealt.landed {
-		return s.afterDamage(ctx, c, x.reactor, damageLanded{key: k.z.row.SpellKey, pending: dealt.pending, hit: dealt.hit})
+		return s.afterDamage(ctx, c, x.reactor, damageLanded{dealer: x.zone.owner.ID, key: k.z.row.SpellKey, pending: dealt.pending, hit: dealt.hit})
 	}
 	return nil
 }

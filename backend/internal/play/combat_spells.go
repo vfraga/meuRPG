@@ -17,9 +17,11 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/dice"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/against"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rulewarn"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -473,7 +475,7 @@ func (s *Service) spellAttackD20(ctx context.Context, c *combatTx, sp link.Spell
 	}
 	// This roll waits for nobody (MayAsk is false): the gate rolls the d20 and settles it.
 	r.step, err = s.heldGate(ctx, combatGate(c), rollSpec{
-		Kind: heldSpellAttack, In: in, Modifier: sp.ToHit, Mode: r.choice.Mode, Floor: floorFor(modes.traits, rules.RollAppliesAttack, false),
+		Kind: heldSpellAttack, In: in, Modifier: sp.ToHit, Mode: r.choice.Mode, Floor: floors.For(modes.traits, rules.RollAppliesAttack, false),
 	})
 	return r, err
 }
@@ -498,18 +500,21 @@ func (s *Service) spellAttackTruth(ctx context.Context, c *combatTx, modes *spel
 	return truth.withFavor(fv, modes.names), nil
 }
 
-// spendSpellAttackRoll uses up what the roll used: the Help aimed at the target and Zombaria Viciosa's
-// disadvantage, which a second attack of the cast reads spent. made keeps both, for the cast's undo.
+// spendSpellAttackRoll uses up what the roll used: the Help aimed at the target and the effects the roll
+// spends (spendAttackEffects), which a second attack of the cast reads spent. made keeps both, for the cast's undo.
 func (s *Service) spendSpellAttackRoll(ctx context.Context, c *combatTx, caster, target playdb.Combatant, modes *spellModes, made *actionEvent) error {
 	used, err := s.consumeHelps(ctx, c, caster, target, modes.in.cs) // the Help aimed at the target is used (SRD 5.1, "Help")
 	if err != nil {
 		return err
 	}
 	made.HelpUsed = append(made.HelpUsed, used...)
-	if err := s.spendAttackEffects(ctx, c, caster, made); err != nil {
+	spent, err := s.spendAttackEffects(ctx, c, caster.ID, target.ID)
+	if err != nil {
 		return err
 	}
-	markSpent(modes.in.states, caster.ID, made.EffectsSpent, c.now)
+	made.EffectsSpent = append(made.EffectsSpent, spent...)
+	markSpent(modes.in.states, caster.ID, spent, c.now)
+	markSpent(modes.in.states, target.ID, spent, c.now)
 	return nil
 }
 
@@ -531,7 +536,7 @@ func (s *Service) spellAttack(ctx context.Context, c *combatTx, m authz.Membersh
 		hit.BonusSides, hit.BonusFace = bonus.Sides, bonus.Face
 	}
 	d20 := step.Roll
-	modes.attack[target.ID] = rolled.truth.Shown
+	modes.attack[target.ID] = append(modes.attack[target.ID], rolled.truth.Shown)
 	made.Favor, made.FavorPrompt, made.FavorLost = modes.favor.Used, modes.favor.Prompt, modes.favor.Lost
 	if err := s.spendSpellAttackRoll(ctx, c, caster, target, modes, made); err != nil {
 		return err
@@ -632,12 +637,17 @@ func (s *Service) spellSave(ctx context.Context, c *combatTx, m authz.Membership
 	if err != nil || rule.NoEffect { // no save and no damage: the master reads why (SRD 5.1)
 		return err
 	}
+	fighting, err := s.fightingCaster(ctx, c, sp, caster, target)
+	if err != nil {
+		return err
+	}
 	sources := combat.SaveMode(combat.SaveScene{
 		Creature: creature, Ability: sp.SaveAbility, EffectVisible: true, Against: against, TypeMode: rule.Mode, CreatureType: rule.CreatureType,
+		FightingCaster: fighting,
 	})
-	bonuses := rollBonusesOf(modes.in.states, target.ID, rules.RollAppliesSave)
-	save.Bonus += bonusTotal(bonuses)
-	modes.save[target.ID] = append(advantage.ShownSourcesHiding(sources, modes.names, modes.v.hidesSource(modes.in.states, target)), bonusSources(bonuses, modes.names, modes.v.master, modes.v.owns(target))...)
+	bonuses := rollBonusesOf(modes.in.states, target.ID, rules.RollAppliesSave, sp.SaveAbility)
+	save.Bonus += rollbonus.Total(bonuses)
+	modes.save[target.ID] = append(advantage.ShownSourcesHiding(sources, modes.names, modes.v.hidesSource(modes.in.states, target)), rollbonus.Sources(bonuses, modes.names, modes.v.master, modes.v.owns(target))...)
 	// Cover adds to a Dexterity save (SRD): half +2, three-quarters +5. The bonus
 	// the save shows already has it.
 	if sp.SaveAbility == "dex" && !cover.total() && !sp.IgnoresCover { // Chama Sagrada: no benefit from cover (SRD)
@@ -818,6 +828,17 @@ func (s *Service) spellSaveScene(ctx context.Context, c *combatTx, campaignID st
 	return targetSheet, creature, against, err
 }
 
+// fightingCaster says the spell gives advantage to a target fighting its caster, and this one is: on the other side,
+// in a combat under way (SRD 5.1, Charm Person).
+func (s *Service) fightingCaster(ctx context.Context, c *combatTx, sp link.Spell, caster, target playdb.Combatant) (bool, error) {
+	content, err := s.contentOf(ctx, c)
+	if err != nil {
+		return false, err
+	}
+	def, ok := content.CombatSpellEffect(sp.Key)
+	return ok && def.FightAdvantage && c.enc.Status == statusActive && oppositeSide(target, caster), nil
+}
+
 // spellSaveAgainst is what the saving throw against a spell is against: its own kinds (against.Spell) and the
 // conditions its lasting effect puts on a target that fails, which a roll mode against a condition reads.
 func (s *Service) spellSaveAgainst(ctx context.Context, c *combatTx, sp link.Spell) ([]string, error) {
@@ -827,7 +848,7 @@ func (s *Service) spellSaveAgainst(ctx context.Context, c *combatTx, sp link.Spe
 		return nil, err
 	}
 	if def, ok := content.CombatSpellEffect(sp.Key); ok {
-		kinds = against.WithConditions(kinds, def.Conditions)
+		kinds = against.WithConditions(kinds, content.PickedEffect(def, sp.PickedCondition).Conditions)
 	}
 	return kinds, nil
 }

@@ -52,6 +52,7 @@ var leftByEndingAConcentrationThatTakesItsZoneAway = slices.Concat(
 		spell_key=spell:moonbeam | squares[0][0]=18 | squares[0][1]=6 | squares[1][0]=17 | squares[1][1]=7 | squares[2][0]=18
 		squares[2][1]=7 | squares[3][0]=19 | squares[3][1]=7 | squares[4][0]=18 | squares[4][1]=8 | started_round=1 | wall_dx=0
 		wall_dy=0 | wall_length_ft=0 | wall_side=`),
+	deltaOf("-", "master", "combat.zones[0].", `notes[0]=master_moonlight`),
 	deltaOf("-", "master", "", `log R1 ATTACK id=# Pensantus>Ogro key=spell:fire-bolt outcome=ATTACK_OUTCOME_MISS undoable | log.undoable=#`),
 )
 

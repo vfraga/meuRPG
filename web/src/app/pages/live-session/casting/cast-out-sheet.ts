@@ -43,9 +43,15 @@ import {
   type OutsideCastRequest,
 } from '../../../core/casting/casting-client';
 import { castingErrorText } from '../../../core/casting/casting-errors';
-import { type SlotRow, castLevelOf, slotRows } from '../../../core/combat/cast-flow';
+import {
+  type SlotRow,
+  castLevelOf,
+  picksCreatures,
+  slotRows,
+} from '../../../core/combat/cast-flow';
 import { ActionKey } from '../../../core/connect/idempotency';
 import { needsAbility } from '../../../core/effects/ability-choice';
+import { needsCondition } from '../../../core/effects/condition-choice';
 import { SheetFrame } from '../../../shared/sheet/sheet-frame/sheet-frame';
 import { injectSheet, openSheet } from '../../../shared/sheet/sheet-host';
 import { AbilityPicker } from '../effects/ability-picker/ability-picker';
@@ -53,6 +59,8 @@ import { RollPicker } from '../../../shared/roll-picker/roll-picker';
 import { SlotPicker } from '../../../shared/slot-picker/slot-picker';
 import { OverLimitLine } from '../../../shared/rule-warning/outside-rule-note';
 import { ChoiceCards } from './choice-cards';
+import { ConditionPicker } from './condition-picker/condition-picker';
+import { openSummonSheet } from './cast-out-summon';
 import {
   castRequestOf,
   reachRowsOf,
@@ -63,14 +71,12 @@ import {
   endsConfirmText,
   missingOf,
   spellRowsOf,
-  summonedNotice,
   choicesOf,
   wayCardsOf,
 } from './cast-out-view';
 import { withMark } from '../../../core/combat/reach-mark';
 import { ReachMarks } from './reach-marks';
 import { askCastConfirm } from './confirm-sheet';
-import { openCastSummon } from './cast-out-summon';
 import { RULE_CANCELLED } from '../../../core/combat/rule-warning';
 import { MasterWarning } from '../../../shared/rule-warning/master-warning';
 import type { CastOutData } from './cast-out-view';
@@ -101,6 +107,7 @@ export function openCastOut(dialog: MatDialog, bottomSheet: MatBottomSheet, data
     OverLimitLine,
     AbilityPicker,
     ChoiceCards,
+    ConditionPicker,
     MatButtonModule,
     MatIconModule,
     ReachMarks,
@@ -130,6 +137,7 @@ export class CastOutSheet {
   protected readonly slot = signal<SlotRow | null>(null);
   protected readonly chosen = signal<string[]>([]);
   protected readonly ability = signal('');
+  protected readonly condition = signal('');
   protected readonly beyond = signal<string[]>([]); // marked beyond the spell's reach (#1475)
   protected readonly typing = signal(false);
   protected readonly busy = signal(false);
@@ -211,7 +219,11 @@ export class CastOutSheet {
   );
   protected readonly showTargets = computed(() => {
     const s = this.spell();
-    return !!s && this.rule().kind !== 'none' && (needsTarget(s) || s.maxTargets > 0);
+    return (
+      !!s &&
+      this.rule().kind !== 'none' &&
+      (needsTarget(s) || s.maxTargets > 0 || picksCreatures(s.spell?.key))
+    );
   });
   private readonly targets = computed<readonly CastingTarget[]>(
     () => this.options()?.targets ?? [],
@@ -236,6 +248,7 @@ export class CastOutSheet {
     return s ? minutesOf(s, this.way()) : 0;
   });
   protected readonly asksAbility = computed(() => needsAbility(this.spellKey()));
+  protected readonly asksCondition = computed(() => needsCondition(this.spellKey()));
   protected readonly rollsDice = computed(() => !!this.spell()?.rollsDice && !this.long());
   /** The dice the cast rolls at the level it is cast at ("3d8"). */
   protected readonly diceText = computed(() => {
@@ -253,6 +266,7 @@ export class CastOutSheet {
       chosen: this.chosen(),
       spellKey: this.spellKey(),
       ability: this.ability(),
+      condition: this.condition(),
     }),
   );
   protected readonly ready = computed(() => this.missing() === '' && !this.busy());
@@ -315,6 +329,7 @@ export class CastOutSheet {
     this.slot.set(null);
     this.chosen.set([]);
     this.ability.set('');
+    this.condition.set('');
     this.error.set('');
     const rows = this.slots();
     const free = rows.filter((r) => r.enabled);
@@ -372,24 +387,16 @@ export class CastOutSheet {
       beyond: this.reachRows().length ? this.beyond() : [],
       dice: this.rollsDice() ? (dice ?? { inApp: true as const }) : null,
       ability: this.asksAbility() ? this.ability() : null,
+      condition: this.asksCondition() ? this.condition() : null,
     });
   }
 
-  /** "Escolher a criatura": the creature sheet picks the form, the slot or ritual and casts (CastSummon). */
   protected openSummon(): void {
     const s = this.spell();
-    if (!s) {
-      return;
+    if (s) {
+      const ids = { campaignId: this.data.campaignId, characterId: this.casterId() };
+      openSummonSheet(this.dialog, this.bottomSheet, ids, s, (notice) => this.summoned.set(notice));
     }
-    openCastSummon(this.dialog, this.bottomSheet, s.spell?.namePt ?? '', {
-      campaignId: this.data.campaignId,
-      characterId: this.casterId(),
-      spellKey: this.spellKey(),
-    }).subscribe((r) => {
-      if (r) {
-        this.summoned.set(summonedNotice(r));
-      }
-    });
   }
 
   /** "Conjurar": asks first when it ends a concentration, then casts. */

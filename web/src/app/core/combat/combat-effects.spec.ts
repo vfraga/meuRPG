@@ -24,8 +24,19 @@ describe('the Escudo Arcano and Ajuda in words (PM-03a)', () => {
   });
 
   it('labels the shield for its owner and for the master', () => {
-    expect(shieldLabelForOwner(5)).toBe('Escudo Arcano +5 até a sua vez');
-    expect(shieldLabelForMaster(5)).toBe('Escudo Arcano +5 até a vez dele');
+    expect(shieldLabelForOwner(5, true)).toBe('Escudo Arcano +5 até a sua vez');
+    expect(shieldLabelForMaster(5, true)).toBe('Escudo Arcano +5 até a vez dele');
+  });
+
+  it('reads a negative bonus with a minus, and only the Escudo Arcano by its name', () => {
+    expect(armorClassWithShield(15, -2)).toBe(13);
+    expect(shieldSum(15, -2)).toBe('15 − 2');
+    expect(shieldLabelForOwner(-2, false)).toBe('CA −2');
+    expect(shieldLabelForMaster(2, false)).toBe('CA +2');
+    // Under the Escudo and another effect the sum is not the Escudo's own bonus.
+    expect(shieldLabelForOwner(7, true)).toBe('CA +7');
+    // A +5 with no Shield reaction spent is not the Escudo either.
+    expect(shieldLabelForOwner(5, false)).toBe('CA +5');
   });
 
   it('says the shield ended, with the armor class that came back', () => {

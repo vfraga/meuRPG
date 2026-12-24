@@ -2919,8 +2919,10 @@ const (
 	SpellEffectReason_SPELL_EFFECT_REASON_ABOVE_POOL SpellEffectReason = 1
 	// A threshold: its hit points were above the limit.
 	SpellEffectReason_SPELL_EFFECT_REASON_ABOVE_LIMIT SpellEffectReason = 2
-	// A pool: it was unconscious already, or at 0 hit points, and the pool went
-	// past it.
+	// A pool: the pool went past it and spent nothing: it was unconscious already or
+	// at 0 hit points, or the spell does not touch it (Sleep: undead, charm immune,
+	// Fey Ancestry; Color Spray: whoever cannot see). `no_effect_reason` says which
+	// of these, to who may read it.
 	SpellEffectReason_SPELL_EFFECT_REASON_SKIPPED SpellEffectReason = 3
 	// A zero-hit-point spell: the target was not at 0.
 	SpellEffectReason_SPELL_EFFECT_REASON_NOT_AT_ZERO SpellEffectReason = 4
@@ -13752,7 +13754,8 @@ type GetTurnOptionsResponse struct {
 	// For each attack of options.attacks that rolls to hit, who it can target.
 	AttackTargets []*AttackTargets `protobuf:"bytes,3,rep,name=attack_targets,json=attackTargets,proto3" json:"attack_targets,omitempty"`
 	// The damage that still has to be rolled or that waits for the master to
-	// apply. The combatant's player gets their own combatant's. The master gets
+	// apply. The combatant's player gets their own combatant's and, for a
+	// character, those of its creatures that left the combat. The master gets
 	// every open damage of the fight, whichever combatant is asked about, oldest
 	// first: each names its attacker (none for a trap's, and none for some
 	// damages of a lasting effect or a spell zone).
@@ -18261,6 +18264,10 @@ type CastSpellRequest struct {
 	// attack roll, a roll_in_app, a spell with no attack roll. A wrong count of entries or of faces, or a face outside 1 to 20, is
 	// `invalid_argument`.
 	RayRolls []*RayRoll `protobuf:"bytes,38,rep,name=ray_rolls,json=rayRolls,proto3" json:"ray_rolls,omitempty"`
+	// Blindness/Deafness only: the condition the caster picks for the cast, "condition:blinded" or "condition:deafened".
+	// Required for that spell; no pick, another key, or the field on a spell that asks none is invalid_argument, and nothing
+	// is spent.
+	ConditionKey string `protobuf:"bytes,44,opt,name=condition_key,json=conditionKey,proto3" json:"condition_key,omitempty"`
 	// The rules of `MasterRuleWarning` that the master goes past: the call refused with that warning, sent again with them.
 	// It covers only the rules it names: a call that breaks another is refused with the warning again.
 	// The master's alone: a player's call that carries it is `permission_denied`.
@@ -18524,6 +18531,13 @@ func (x *CastSpellRequest) GetRayRolls() []*RayRoll {
 		return x.RayRolls
 	}
 	return nil
+}
+
+func (x *CastSpellRequest) GetConditionKey() string {
+	if x != nil {
+		return x.ConditionKey
+	}
+	return ""
 }
 
 func (x *CastSpellRequest) GetConfirmedRules() []MasterRule {
@@ -20018,7 +20032,8 @@ type SpellTargetResult struct {
 	// Unspecified for the other spells.
 	LastingEffect LastingEffectOutcome `protobuf:"varint,100,opt,name=lasting_effect,json=lastingEffect,proto3,enum=meurpg.play.v1.LastingEffectOutcome" json:"lasting_effect,omitempty"`
 	// Only the master: why a spell had no effect ("alvo não é humanoide"). A player
-	// reads only "A magia não teve efeito." (RN-20).
+	// reads only "A magia não teve efeito." (RN-20), except the Fey Ancestry words, which
+	// the player of that character reads about it.
 	NoEffectReasonMaster string `protobuf:"bytes,101,opt,name=no_effect_reason_master,json=noEffectReasonMaster,proto3" json:"no_effect_reason_master,omitempty"`
 	// A spell attack: the Bardic Inspiration die the player added after the d20, already in
 	// the total of `attack_roll`.
@@ -20483,7 +20498,9 @@ type SpellCast struct {
 	// The cast failed: it was spent and did nothing. Everyone who gets the cast reads it.
 	Failed bool `protobuf:"varint,33,opt,name=failed,proto3" json:"failed,omitempty"`
 	// Why it failed, in Portuguese. Only the master.
-	FailedWhyPt   string `protobuf:"bytes,34,opt,name=failed_why_pt,json=failedWhyPt,proto3" json:"failed_why_pt,omitempty"`
+	FailedWhyPt string `protobuf:"bytes,34,opt,name=failed_why_pt,json=failedWhyPt,proto3" json:"failed_why_pt,omitempty"`
+	// The cast laid its area on the map as a zone (Encounter.zones), whose card says what the spell leaves to the master.
+	ZoneLaid      bool `protobuf:"varint,35,opt,name=zone_laid,json=zoneLaid,proto3" json:"zone_laid,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -20628,6 +20645,13 @@ func (x *SpellCast) GetFailedWhyPt() string {
 		return x.FailedWhyPt
 	}
 	return ""
+}
+
+func (x *SpellCast) GetZoneLaid() bool {
+	if x != nil {
+		return x.ZoneLaid
+	}
+	return false
 }
 
 // UseReactionRequest casts Escudo against a hit.
@@ -23629,7 +23653,7 @@ type CombatLogEffect struct {
 	// EXHAUSTION: the level now, and the level before.
 	ExhaustionLevel  int32 `protobuf:"varint,12,opt,name=exhaustion_level,json=exhaustionLevel,proto3" json:"exhaustion_level,omitempty"`
 	ExhaustionBefore int32 `protobuf:"varint,13,opt,name=exhaustion_before,json=exhaustionBefore,proto3" json:"exhaustion_before,omitempty"`
-	// ENDED: why ("duration", "ended_by_master", "concentration", "saved", "caster_left").
+	// ENDED: why ("duration", "ended_by_master", "concentration", "saved", "caster_left", "damage").
 	// EXHAUSTION: "frenzy" when the level came from the end of a Berserker's frenzied rage.
 	Reason string `protobuf:"bytes,14,opt,name=reason,proto3" json:"reason,omitempty"`
 	// SAVED, the master's line alone: the save failed and the master turned it into a success (`d20`,
@@ -24568,7 +24592,11 @@ type CombatLogSpell struct {
 	// The cast failed: it was spent and did nothing. Everyone who gets the entry reads it.
 	Failed bool `protobuf:"varint,32,opt,name=failed,proto3" json:"failed,omitempty"`
 	// Why it failed, in Portuguese. Only the master.
-	FailedWhyPt   string `protobuf:"bytes,33,opt,name=failed_why_pt,json=failedWhyPt,proto3" json:"failed_why_pt,omitempty"`
+	FailedWhyPt string `protobuf:"bytes,33,opt,name=failed_why_pt,json=failedWhyPt,proto3" json:"failed_why_pt,omitempty"`
+	// The cast laid its area on the map as a zone (Encounter.zones), whose card says what the spell leaves to the master.
+	// Only the master. For everybody else it is false and means "not told", NOT "no area was laid". It says what the cast
+	// did: a zone that ends or is taken away later does not change it.
+	ZoneLaid      bool `protobuf:"varint,35,opt,name=zone_laid,json=zoneLaid,proto3" json:"zone_laid,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -24701,6 +24729,13 @@ func (x *CombatLogSpell) GetFailedWhyPt() string {
 	return ""
 }
 
+func (x *CombatLogSpell) GetZoneLaid() bool {
+	if x != nil {
+		return x.ZoneLaid
+	}
+	return false
+}
+
 // CombatLogSpellTarget is what a cast did to one target, in the log. Its fields
 // follow the same visibility as SpellTargetResult and CombatLogDamage.
 type CombatLogSpellTarget struct {
@@ -24739,9 +24774,13 @@ type CombatLogSpellTarget struct {
 	PushNoMap bool `protobuf:"varint,16,opt,name=push_no_map,json=pushNoMap,proto3" json:"push_no_map,omitempty"`
 	// The push of `pushed_ft` ended before its whole distance: a wall, a door, the edge of the
 	// grid or another creature stopped it.
-	PushStopped   bool `protobuf:"varint,17,opt,name=push_stopped,json=pushStopped,proto3" json:"push_stopped,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	PushStopped bool `protobuf:"varint,17,opt,name=push_stopped,json=pushStopped,proto3" json:"push_stopped,omitempty"`
+	// Why the spell did nothing to this target, as SpellTargetResult.no_effect_reason_master says it. The
+	// master reads it for every target the cast did nothing to; the player of the target's character only
+	// for Fey Ancestry, on that character alone. Empty for everybody else, and in a line written before.
+	NoEffectReason string `protobuf:"bytes,19,opt,name=no_effect_reason,json=noEffectReason,proto3" json:"no_effect_reason,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CombatLogSpellTarget) Reset() {
@@ -24891,6 +24930,13 @@ func (x *CombatLogSpellTarget) GetPushStopped() bool {
 		return x.PushStopped
 	}
 	return false
+}
+
+func (x *CombatLogSpellTarget) GetNoEffectReason() string {
+	if x != nil {
+		return x.NoEffectReason
+	}
+	return ""
 }
 
 // CombatLogDeathSave is a death save in the log. When the table hides the death
@@ -32546,7 +32592,7 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\fcombatant_id\x18\x01 \x01(\tR\vcombatantId\x12\x14\n" +
 	"\x05darts\x18\x02 \x01(\x05R\x05darts\x12$\n" +
 	"\x0edead_target_id\x18\x03 \x01(\tR\fdeadTargetId\x12!\n" +
-	"\fbeyond_reach\x18\x04 \x01(\bR\vbeyondReach\"\xd3\n" +
+	"\fbeyond_reach\x18\x04 \x01(\bR\vbeyondReach\"\xf8\n" +
 	"\n" +
 	"\x10CastSpellRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
@@ -32584,7 +32630,8 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"spendFavor\x12\x1d\n" +
 	"\n" +
 	"also_steed\x18% \x01(\bR\talsoSteed\x124\n" +
-	"\tray_rolls\x18& \x03(\v2\x17.meurpg.play.v1.RayRollR\brayRolls\x12C\n" +
+	"\tray_rolls\x18& \x03(\v2\x17.meurpg.play.v1.RayRollR\brayRolls\x12#\n" +
+	"\rcondition_key\x18, \x01(\tR\fconditionKey\x12C\n" +
 	"\x0fconfirmed_rules\x18( \x03(\x0e2\x1a.meurpg.play.v1.MasterRuleR\x0econfirmedRulesB\x06\n" +
 	"\x04rollB\x06\n" +
 	"\x04areaB\x10\n" +
@@ -32747,7 +32794,7 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\x11inspiration_offer\x18\a \x01(\v2'.meurpg.play.v1.OutsideInspirationOfferB\x02\x18\x01R\x10inspirationOffer\x12?\n" +
 	"\vlucky_offer\x18\b \x01(\v2\x1a.meurpg.play.v1.LuckyOfferB\x02\x18\x01R\n" +
 	"luckyOffer\x12E\n" +
-	"\x0fheld_roll_offer\x18\t \x01(\v2\x1d.meurpg.play.v1.HeldRollOfferR\rheldRollOffer\"\x82\x06\n" +
+	"\x0fheld_roll_offer\x18\t \x01(\v2\x1d.meurpg.play.v1.HeldRollOfferR\rheldRollOffer\"\x9f\x06\n" +
 	"\tSpellCast\x12\x17\n" +
 	"\acast_id\x18\x01 \x01(\tR\x06castId\x12\x1b\n" +
 	"\tspell_key\x18\x02 \x01(\tR\bspellKey\x12-\n" +
@@ -32767,7 +32814,8 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\n" +
 	"steed_note\x18  \x01(\tR\tsteedNote\x12\x16\n" +
 	"\x06failed\x18! \x01(\bR\x06failed\x12\"\n" +
-	"\rfailed_why_pt\x18\" \x01(\tR\vfailedWhyPtB\x13\n" +
+	"\rfailed_why_pt\x18\" \x01(\tR\vfailedWhyPt\x12\x1b\n" +
+	"\tzone_laid\x18# \x01(\bR\bzoneLaidB\x13\n" +
 	"\x11_effect_threshold\"\xa1\x02\n" +
 	"\x12UseReactionRequest\x12\x1f\n" +
 	"\vcampaign_id\x18\x01 \x01(\tR\n" +
@@ -33129,7 +33177,7 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\bmodifier\x18\a \x01(\x05R\bmodifier\"3\n" +
 	"\rCombatLogDoor\x12\x10\n" +
 	"\x03col\x18\x01 \x01(\x05R\x03col\x12\x10\n" +
-	"\x03row\x18\x02 \x01(\x05R\x03row\"\xd6\x05\n" +
+	"\x03row\x18\x02 \x01(\x05R\x03row\"\xf3\x05\n" +
 	"\x0eCombatLogSpell\x12-\n" +
 	"\x04slot\x18\x01 \x01(\v2\x19.meurpg.play.v1.SpellSlotR\x04slot\x12>\n" +
 	"\atargets\x18\x02 \x03(\v2$.meurpg.play.v1.CombatLogSpellTargetR\atargets\x12$\n" +
@@ -33146,9 +33194,10 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\x0emetamagic_keys\x18\x1e \x03(\tR\rmetamagicKeys\x120\n" +
 	"\x14sorcery_points_spent\x18\x1f \x01(\x05R\x12sorceryPointsSpent\x12\x16\n" +
 	"\x06failed\x18  \x01(\bR\x06failed\x12\"\n" +
-	"\rfailed_why_pt\x18! \x01(\tR\vfailedWhyPtB\x13\n" +
+	"\rfailed_why_pt\x18! \x01(\tR\vfailedWhyPt\x12\x1b\n" +
+	"\tzone_laid\x18# \x01(\bR\bzoneLaidB\x13\n" +
 	"\x11_effect_thresholdB\x16\n" +
-	"\x14_revived_death_round\"\x9e\x06\n" +
+	"\x14_revived_death_round\"\xc8\x06\n" +
 	"\x14CombatLogSpellTarget\x12\x1b\n" +
 	"\ttarget_id\x18\x01 \x01(\tR\btargetId\x12!\n" +
 	"\ftarget_label\x18\x02 \x01(\tR\vtargetLabel\x12\x14\n" +
@@ -33169,7 +33218,8 @@ const file_meurpg_play_v1_combat_proto_rawDesc = "" +
 	"\x06hidden\x18\x0e \x01(\bR\x06hidden\x12\x1b\n" +
 	"\tpushed_ft\x18\x0f \x01(\x05R\bpushedFt\x12\x1e\n" +
 	"\vpush_no_map\x18\x10 \x01(\bR\tpushNoMap\x12!\n" +
-	"\fpush_stopped\x18\x11 \x01(\bR\vpushStoppedB\x15\n" +
+	"\fpush_stopped\x18\x11 \x01(\bR\vpushStopped\x12(\n" +
+	"\x10no_effect_reason\x18\x13 \x01(\tR\x0enoEffectReasonB\x15\n" +
 	"\x13_target_armor_class\"\xff\x02\n" +
 	"\x12CombatLogDeathSave\x12,\n" +
 	"\x04roll\x18\x01 \x01(\v2\x18.meurpg.play.v1.DiceRollR\x04roll\x12:\n" +

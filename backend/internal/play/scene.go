@@ -23,6 +23,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/logging"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -811,14 +812,14 @@ func (s *Service) sceneRollView(ctx context.Context, v *sceneViewing, r playdb.L
 func sceneRollToProto(id, characterID, characterName string, at time.Time, ev sceneRollEvent, showPassed bool) *playv1.SceneRoll {
 	out := &playv1.SceneRoll{
 		Id: id, ActionId: ev.ActionID, CharacterId: characterID, CharacterName: characterName,
-		Roll:     treatedRoll(ev.D20, ev.Modifier, ev.Total-ev.BonusFace, ev.Physical, ev.CountedBy),
+		Roll:     floors.TreatedRoll(ev.D20, ev.Modifier, ev.Total-ev.BonusFace, ev.Physical, ev.CountedBy),
 		RolledAt: timestamppb.New(at),
 		Mode:     advantage.ModeToProto[advantage.ModeOfKey(ev.RollMode)],
 	}
 	if ev.D20B != 0 {
 		out.Roll = diceRoll(2, 20, pairOf(ev.D20, ev.D20B, ev.Counted), ev.Modifier, ev.Total, ev.Physical)
 		out.Roll.CountedIndex = ev.Counted
-		markTreated(out.Roll, ev.Modifier, ev.Total-ev.BonusFace, ev.CountedBy)
+		floors.MarkTreated(out.Roll, ev.Modifier, ev.Total-ev.BonusFace, ev.CountedBy)
 	}
 	out.Roll.Total = ev.Total                              // with the Bardic Inspiration die, when the player used it
 	out.Roll.Rerolled = strokeRerolls(ev.Lucky, ev.Stroke) // "Sortudo: 1 → 14", with the d20 it changed

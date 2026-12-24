@@ -257,8 +257,8 @@ func (p hookPlan) request() *playv1.AdjustCharacterVitalsRequest {
 
 // planHook works out what the hook gives a character with hp and temp hit points now (the vitals of now carry the
 // maximum and the uses): the heal (its dice rolled by the app, plus its share of the maximum), the temporary hit points
-// (the larger number is kept) and the uses it spends and restores (never more than are spent).
-func (s *Service) planHook(h link.Hook, now *playv1.CharacterVitals, hp, temp int32) (hookPlan, error) {
+// (the larger number is kept) and the uses it spends and restores (never more than are spent). noHeal heals nothing.
+func (s *Service) planHook(h link.Hook, now *playv1.CharacterVitals, hp, temp int32, noHeal bool) (hookPlan, error) {
 	p := hookPlan{hp: hp, temp: temp, ev: hookEvent{Source: h.Source}}
 	used := map[string]int32{}
 	usedNow := func(key string) int32 {
@@ -282,6 +282,9 @@ func (s *Service) planHook(h link.Hook, now *playv1.CharacterVitals, hp, temp in
 	}
 	if h.HealPercentMax > 0 {
 		amount += rules.PercentOfMax(h.HealPercentMax, int(now.GetHitPointsMax()))
+	}
+	if noHeal {
+		amount = 0
 	}
 	if r := combat.ApplyHeal(int(hp), int(now.GetHitPointsMax()), max(amount, 0)); r.Healed > 0 {
 		p.hp, p.ev.Healed = clamp32(r.HP, 0, math.MaxInt32), clamp32(r.Healed, 0, math.MaxInt32)
@@ -342,7 +345,11 @@ func (s *Service) deathSaveHook(ctx context.Context, c *combatTx, who playdb.Com
 	if !ok {
 		return false, nil
 	}
-	plan, err := s.planHook(h, now, now.GetHitPointsCurrent(), now.GetHitPointsTemporary())
+	blocked, err := regainsNothing(ctx, c.q, who)
+	if err != nil {
+		return false, err
+	}
+	plan, err := s.planHook(h, now, now.GetHitPointsCurrent(), now.GetHitPointsTemporary(), blocked)
 	if err != nil {
 		return false, err
 	}
@@ -375,7 +382,11 @@ func (s *Service) dropToZeroHook(ctx context.Context, tx pgx.Tx, campaignID, cha
 	if !ok {
 		return hookPlan{}, false, nil
 	}
-	plan, err := s.planHook(h, now, 0, 0)
+	blocked, err := regainsNothing(ctx, s.queries.WithTx(tx), playdb.Combatant{Kind: kindPlayer, CharacterID: characterID})
+	if err != nil {
+		return hookPlan{}, false, err
+	}
+	plan, err := s.planHook(h, now, 0, 0, blocked)
 	if err != nil || plan.ev.Healed == 0 {
 		return plan, false, err // a hook that does not heal does not keep the character up: nothing is spent
 	}

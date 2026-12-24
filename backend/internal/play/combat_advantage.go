@@ -3,6 +3,7 @@ package play
 import (
 	"context"
 	"fmt"
+	"maps"
 	"slices"
 
 	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
@@ -18,6 +19,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/reach"
+	"github.com/PuraFome/meuRPG/backend/internal/play/rollbonus"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
@@ -72,6 +74,7 @@ func creatureFacts(c playdb.Combatant, states map[string][]playdb.CombatantState
 		// throws an effect gives and the disadvantage one gives the creature's attack rolls.
 		Exhaustion: int(c.ExhaustionLevel), Outlined: hasEffect(states, c.ID, "spell:faerie-fire"), SaveAdvantage: effectSaveAdvantage(states, c.ID), CheckAdvantage: effectCheckAdvantage(states, c.ID),
 		AttackDisadvantage: attackDisadvantage, AttackDisadvantageSpares: spares, AttackAdvantage: effectAttackAdvantage(states, c.ID),
+		AttackedAdvantage: effectAttackedAdvantage(states, c.ID),
 		SaveDisadvantage:  abilitiesOfKind(states, c.ID, rules.ModifierSaveDisadvantage),
 		CheckDisadvantage: abilitiesOfKind(states, c.ID, rules.ModifierCheckDisadvantage),
 		ArmorUntrained:    traits.ArmorUntrained,
@@ -224,7 +227,7 @@ func (f modeFacts) attackMode(attacker, target playdb.Combatant, attackerTraits 
 	for _, src := range shown.Sources {
 		out.Shown = append(out.Shown, advantage.SourceProto(src, ctx, hide))
 	}
-	out.Shown = append(out.Shown, bonusSources(rollBonusesOf(f.states, attacker.ID, rules.RollAppliesAttack), names, v.master, true)...)
+	out.Shown = append(out.Shown, rollbonus.Sources(rollBonusesOf(f.states, attacker.ID, rules.RollAppliesAttack, ""), names, v.master, true)...)
 	return out
 }
 
@@ -454,7 +457,7 @@ func d20Proto(ev actionEvent) *playv1.DiceRoll {
 	roll := diceRoll(clamp32(len(ev.d20Faces()), 1, 2), 20, ev.d20Faces(), ev.Modifier, ev.Total, ev.Physical)
 	roll.CountedIndex = ev.Counted
 	roll.Rerolled = strokeRerolls(ev.Lucky, ev.Stroke)
-	return ev.mark(roll)
+	return ev.Mark(roll)
 }
 
 // turnModes is what GetTurnOptions needs to write the mode of each attack against
@@ -558,8 +561,9 @@ type spellModes struct {
 	ask    modeAsk
 	names  func(string) string
 	traits link.Traits
-	// attack and save are the circumstances by target, as the caller may read them.
-	attack, save map[string][]*playv1.AdvantageSource
+	// attack (one for each attack roll at the target, in order) and save are the circumstances by target, as the caller may read them.
+	attack map[string][][]*playv1.AdvantageSource
+	save   map[string][]*playv1.AdvantageSource
 	// pre is the d20 of a spell attack settled before the cast spent anything, when the caster's
 	// player held a Bardic Inspiration die (inspiration_held.go); nil otherwise.
 	pre *spellAttackPre
@@ -591,7 +595,7 @@ func (s *Service) spellModes(ctx context.Context, c *combatTx, m authz.Membershi
 	return &spellModes{
 		in: in, v: v, reader: reader, names: names, traits: sheet.Traits, ask: modeAsk{want: req.GetRollMode(), reason: req.GetModeReason()},
 		spend: req.GetSpendFavor(), key: key,
-		attack: map[string][]*playv1.AdvantageSource{}, save: map[string][]*playv1.AdvantageSource{},
+		attack: map[string][][]*playv1.AdvantageSource{}, save: map[string][]*playv1.AdvantageSource{},
 	}, nil
 }
 
@@ -601,9 +605,10 @@ func (m *spellModes) attach(cast *playv1.SpellCast) {
 	if m == nil || cast == nil {
 		return
 	}
+	rays := maps.Clone(m.attack) // each ray takes the sources of its own roll, in the order they were made
 	for _, t := range cast.GetTargets() {
-		if sources := m.attack[t.GetCombatantId()]; len(sources) > 0 && t.GetAttackRoll() != nil {
-			t.AttackSources = sources
+		if of := rays[t.GetCombatantId()]; len(of) > 0 && t.GetAttackRoll() != nil {
+			t.AttackSources, rays[t.GetCombatantId()] = of[0], of[1:]
 		}
 		if sources := m.save[t.GetCombatantId()]; len(sources) > 0 && t.GetSave().GetRoll() != nil {
 			t.Save.Sources = sources

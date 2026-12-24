@@ -34,6 +34,15 @@ describe('what the casting sheet says in words', () => {
     expect(plain(replacesText('Conjurar Animais', true, []))).toBe('');
   });
 
+  it('the notice of Animate Dead says what it needs and how long the undead obey', () => {
+    const notice = (key: string) =>
+      plain(castNotice('A criatura chegou.', 'Animar Mortos', false, '1 minuto', 0, key));
+    expect(notice('spell:animate-dead')).toContain(
+      'Precisa de um cadáver ou de uma pilha de ossos de um humanoide Médio ou Pequeno. Os mortos-vivos obedecem por 24 horas; conjurar a magia de novo antes disso mantém o controle de até quatro deles.',
+    );
+    expect(notice('spell:find-familiar')).not.toContain('cadáver');
+  });
+
   it('the notice after a cast says what arrived, what it cost and what left', () => {
     expect(plain(castNotice('Nanquim chegou.', 'Convocar Familiar', true, '1 hora', 0))).toBe(
       'Nanquim chegou. Convocar Familiar, ritual de 1 hora. Nenhum espaço de magia foi gasto.',

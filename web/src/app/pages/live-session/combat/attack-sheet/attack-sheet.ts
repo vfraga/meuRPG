@@ -56,6 +56,7 @@ import { attackFavor } from './attack-favor';
 import { AttackMode } from './attack-mode';
 import { BonusChip } from '../../../../shared/bonus-chip/bonus-chip';
 import { WeaponTags } from '../../../../shared/weapon-tags/weapon-tags';
+import { SpellLines } from './spell-lines';
 import { AttackResult } from './attack-result';
 import { AttackRolls } from './attack-rolls';
 import type { AttackSheetData } from './attack-sheet-types';
@@ -101,6 +102,7 @@ export type { AttackSheetData } from './attack-sheet-types';
     OutsideRuleNote,
     RowReason,
     AttackResult,
+    SpellLines,
     WeaponTags,
     BonusChip,
     AttackSteps,

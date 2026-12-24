@@ -152,7 +152,7 @@ func ZoneSave(ability, damage string, prone, retch, restrain bool) string {
 	case retch:
 		return "Teste de resistência de " + ability + ". Se falhar, você passa a ação deste turno enjoado e cambaleando."
 	case restrain:
-		return "Teste de resistência de " + ability + ". Se falhar, você fica contido até se soltar."
+		return "Teste de resistência de " + ability + ". Se falhar, você fica impedido até se soltar."
 	}
 	return "Teste de resistência de " + ability + ". Se falhar, você sofre dano de " + damage + ". Se passar, metade do dano."
 }

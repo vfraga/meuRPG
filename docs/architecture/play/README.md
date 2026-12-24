@@ -111,6 +111,13 @@ The package `play` itself is capped in size (`.github/play-cap`, [CI](../../ci.m
 | `play/moving` | The arithmetic of movement over plain values: the speed on each surface, how a creature moves on the grid, the cost of standing up and mounting, the limits of its jumps, the squares it can go to, is placed on and is pushed to, and the area a step enters |
 | `play/freeroll` | The roll of the free dice roller: what may be asked, the dice, the formula and the log line, the roller's name, the payload of its event and its decode, and the proto of a roll |
 | `play/tvstage` | What the table screen shows, over plain values: the screen of the mirror order or of the pin with its notice, whether a map may go to the TV, whether the Conversa does, the items of the master's panel with why each cannot be picked and whether a combatant of the party waits for its initiative |
+| `play/floors` | The lowest number a die counts as (Reliable Talent and the table's `roll_minimum`): the floor of a d20 for a character's traits, what a stored roll keeps of it and how the API tells it, and the minimum on the damage dice with the dice it changed |
+| `play/lucky` | The die the halfling's Lucky rolls again, over plain values: the reroll as events keep it, its text and its proto, which die shows the 1 and the automatic reroll of a save the app rolls |
+| `play/traprolls` | What a fired trap does to the creatures it caught, over plain values: its attacks, its damage and each saving throw with the modes, the Lucky reroll and the floor, from dice the caller gives (generic over the die an effect adds to a save) |
+| `play/critdice` | The extra weapon dice Brutal Critical and Savage Attacks add to a critical hit, and the name the damage line writes for them |
+| `play/favorwords` | The words of the combat log's lines about the Inspiration (RN-43), for the master, the giver and the receiver |
+| `play/nudge` | When each character was last nudged by the master, in memory, with the cooldown between two nudges |
+| `play/rollbonus` | The fixed bonuses effects add to a roll: their sum and the sources of the roll that show them, hidden from a viewer who may not know them |
 | `play/latejoin` | What the undo of a running fight's entry and initiative keeps, as plain values, what the rolls there left about the first turns and the place of a combatant and of the turn in the order |
 | `play/loglines` | What the kind of a combat log line says, over plain values: who reads it, when the master acted for a player and its round group |
 | `play/tvline` | The sentence of a combat log entry on the table screen, which names no table content (RN-23) |

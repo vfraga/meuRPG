@@ -1,12 +1,20 @@
 package apiwords
 
 import (
+	"strings"
 	"testing"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
+
+func TestASaveThatRestrainsSaysTheConditionsName(t *testing.T) {
+	t.Parallel()
+	if text := ZoneSave("Destreza", "", false, false, true); !strings.Contains(text, "impedido até se soltar") {
+		t.Errorf("a restraining zone's save says %q, want the condition's own name", text)
+	}
+}
 
 func TestTVState(t *testing.T) {
 	for in, want := range map[playv1.CombatantState]playv1.TvState{

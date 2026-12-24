@@ -31,6 +31,7 @@ export function castExtrasBody(extras: CastExtras) {
     // Left out unless the master chose: the table rule decides then.
     ...(extras.revealHidden === undefined ? {} : { revealHidden: extras.revealHidden }),
     ...(extras.abilityKey ? { abilityKey: extras.abilityKey } : {}),
+    ...(extras.conditionKey ? { conditionKey: extras.conditionKey } : {}),
     ...(extras.sculptedIds?.length ? { sculptedIds: [...extras.sculptedIds] } : {}),
     ...(extras.destination ? { destination: { ...extras.destination } } : {}),
     ...(extras.spellOptions?.length

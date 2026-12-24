@@ -12,6 +12,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
@@ -55,12 +56,12 @@ func saveView(sr *saveRoll, v combatViewer, caster, target playdb.Combatant) *pl
 				out.Roll = diceRoll(2, 20, pairOf(sr.D20, sr.D20B, sr.Counted), sr.Bonus, sr.Total, false)
 				out.Roll.CountedIndex = sr.Counted
 			}
-			sr.mark(out.Roll)
+			sr.Mark(out.Roll)
 		}
 		out.Mode, out.AutoFailed = advantage.ModeToProto[advantage.ModeOfKey(sr.RollMode)], sr.Auto
 		if out.Roll != nil {
 			out.Roll.ExtraDice = extraDiceProto(sr.Extra, v.master, nil)
-			out.Roll.Rerolled = sr.Lucky.proto() // "Sortudo: 1 → 14": the d20 the app rolled again, with the dice
+			out.Roll.Rerolled = sr.Lucky.Proto() // "Sortudo: 1 → 14": the d20 the app rolled again, with the dice
 		}
 	}
 	if v.master {
@@ -93,13 +94,13 @@ func attackRollView(h castHit, v combatViewer, caster playdb.Combatant) *playv1.
 		roll := diceRoll(1, 20, []int32{h.D20}, h.Modifier, h.Total, h.Physical)
 		roll.ExtraDice = extraDiceProto(h.Extra, v.master, nil)
 		roll.Rerolled = strokeRerolls(h.Lucky, h.Stroke)
-		return h.mark(roll)
+		return h.Mark(roll)
 	}
 	roll := diceRoll(2, 20, pairOf(h.D20, h.D20B, h.Counted), h.Modifier, h.Total, h.Physical)
 	roll.CountedIndex = h.Counted
 	roll.ExtraDice = extraDiceProto(h.Extra, v.master, nil)
 	roll.Rerolled = strokeRerolls(h.Lucky, h.Stroke) // "Sortudo: 1 → 14", with the d20 it changed
-	return h.mark(roll)
+	return h.Mark(roll)
 }
 
 // pairOf puts the two d20 of a roll in the order they were rolled: counted is the
@@ -191,6 +192,7 @@ func (s *Service) castProto(ctx context.Context, res combatResult, ev actionEven
 	}
 	caster := byID[ev.Actor]
 	out := castHeaderProto(ev, v, caster)
+	out.ZoneLaid = zonedef.Laid(ctx, ev.Key, ev.Placed, ev.Failed, (&keyNames{s: s, campaignID: res.session.CampaignID}).rulesContent)
 	for _, h := range ev.Hits {
 		target := byID[h.Target]
 		if !v.sees(target) || (!v.master && h.HiddenAtCast) { // a retry is built from the combat as it stands: a target hidden since is not told, and one that was hidden when the area hit it never is
@@ -248,6 +250,9 @@ func targetResultProto(ev actionEvent, h castHit, v combatViewer, caster, target
 		if v.master {
 			r.NoEffectReasonMaster = h.NoEffectWhy
 		}
+	}
+	if h.NoEffectOwn {
+		r.NoEffectReasonMaster = v.noEffectReason(h, target)
 	}
 	coverKey, coverSource := h.coverFor(v, ev.CoverUsers)
 	r.Cover, r.CoverSource = apiwords.CoverDegree(coverKey), apiwords.CoverSource(coverSource)

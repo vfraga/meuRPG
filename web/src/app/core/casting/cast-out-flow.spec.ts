@@ -275,6 +275,11 @@ describe('what a cast did', () => {
     expect(out[1]).toContain('O mestre aplica o efeito');
   });
 
+  it('says what a zone spell leaves to the master: a cast outside a fight lays no zone', () => {
+    const out = resultSentences(create(OutsideCastSchema, { spellKey: 'spell:darkness' }));
+    expect(out[1]).toContain('dissipada');
+  });
+
   it('does not repeat what a player may not read: a target with no amount has no number in its sentence', () => {
     const hidden = create(OutsideCastSchema, {
       targets: [create(OutsideCastTargetSchema, { name: 'Toren', effect: CastEffect.HEAL })],

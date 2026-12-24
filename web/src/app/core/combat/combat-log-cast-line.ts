@@ -4,6 +4,7 @@ import { castCountedNotes, castTreatedNotes, rerollNote } from './combat-log-dic
 import { castText, reviveCastText } from './combat-log-attack';
 import type { LogContext, LogLine } from './combat-log-types';
 import { luckyText } from './lucky';
+import { spellNotes } from './spell-notes';
 
 /** What a cast that failed says ("A magia falhou."), with the cause when the server sends one (the master's); `''` otherwise. */
 export function castFailedText(
@@ -40,12 +41,14 @@ export function spellCastLine(
     ...castTreatedNotes(targets),
     ...castCountedNotes(targets),
   ].filter(Boolean);
+  // What the spell leaves to the table, under the line, for the master alone.
+  const notes = [...lucky, ...(ctx.master ? spellNotes(e.key, e.spell) : [])];
   const failed = castFailedText(e.spell);
   return {
     ...base,
     icon: 'auto_awesome',
     text: failed ? `${cast.text}. ${failed}` : cast.text,
     card: cast.card,
-    ...(lucky.length ? { notes: lucky } : {}),
+    ...(notes.length ? { notes } : {}),
   };
 }

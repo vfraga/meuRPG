@@ -141,7 +141,7 @@
       "subclassNamePt": "Escola de Evocação"
     }
   ],
-  "contentVersion": "srd51@a8abc93b235c+fx.72",
+  "contentVersion": "srd51@a8abc93b235c+fx.75",
   "features": [
     {
       "key": "trait:darkvision",

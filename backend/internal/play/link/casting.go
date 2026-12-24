@@ -181,7 +181,7 @@ func (sp Spell) MaxTargetsAt(slotLevel int) int {
 		return sp.DartsAt(slotLevel) // a dart each, at most
 	case sp.Key == ScorchingRay:
 		return sp.ScorchingRays(slotLevel)
-	case sp.Area:
+	case sp.Area, sp.Picked:
 		return 0
 	case sp.TargetCount > 0:
 		// What the spell says itself (a table spell's target, or an SRD spell's

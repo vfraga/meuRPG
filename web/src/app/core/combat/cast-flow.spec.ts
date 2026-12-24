@@ -127,6 +127,15 @@ describe('the target step', () => {
     expect(targetRule(st({ maxTargets: 3, targetsPerLevel: 0 }), 'me', 2, 4).max).toBe(3);
   });
 
+  it('asks at least one creature of Passos sem Pegadas alone, even when only the caster is listed', () => {
+    const two = [{ combatantId: 'me' }, { combatantId: 'g' }];
+    const trace = (targets: object[], spellKey = 'spell:pass-without-trace') =>
+      targetRule(st({ spellKey, maxTargets: 0, targets }), 'me', 2, 2);
+    expect(trace(two)).toEqual({ kind: 'multi', max: 10, min: 1 });
+    expect(trace(two.slice(0, 1))).toEqual({ kind: 'multi', max: 10, min: 1 });
+    expect(trace(two, 'spell:spirit-guardians')).toEqual({ kind: 'multi', max: 10, min: 0 });
+  });
+
   it('knows who takes one target, several, an area, only the caster and the darts', () => {
     const self = [{ combatantId: 'me' }];
     expect(targetRule(st({ maxTargets: 1 }), 'me', 1, 1)).toEqual({
@@ -397,7 +406,7 @@ describe('what a spell that reads hit points did (E8-03)', () => {
       ['Capitão Goblin', 'Sem efeito', 'block'],
     ]);
     expect(effectSentence(sleep, labels, isNpc)).toBe(
-      'O Goblin 1 adormeceu. Sem efeito no Capitão Goblin.',
+      'O Goblin 1 adormeceu por 1 minuto ou até sofrer dano. Sem efeito no Capitão Goblin.',
     );
   });
 
@@ -507,6 +516,48 @@ describe('what a spell that reads hit points did (E8-03)', () => {
     ]);
     expect(master[1].word).toBe('');
     expect(master[1].lines).toEqual([]);
+  });
+
+  it('reads "Sem efeito" over the word of the save for a target the spell refused', () => {
+    const charm = create(SpellCastSchema, {
+      spellKey: 'spell:charm-person',
+      targets: [
+        {
+          combatantId: 'g1',
+          save: { outcome: SaveOutcome.FAILED, dc: 18 },
+          lastingEffect: LastingEffectOutcome.NO_EFFECT,
+        },
+      ],
+    });
+    const [row] = castRows(charm, new Map(), labels);
+    expect([row.word, row.tone, row.icon, row.lines]).toEqual([
+      'Sem efeito',
+      'plain',
+      'block',
+      ['CD 18'],
+    ]);
+  });
+
+  it('keeps the word of the save or the attack where only the condition was refused and the damage stands', () => {
+    const blast = create(SpellCastSchema, {
+      targets: [
+        {
+          combatantId: 'g1',
+          save: { outcome: SaveOutcome.FAILED },
+          pendingDamageId: 'p1',
+          lastingEffect: LastingEffectOutcome.NO_EFFECT,
+        },
+        {
+          combatantId: 'cap',
+          outcome: AttackOutcome.HIT,
+          lastingEffect: LastingEffectOutcome.NO_EFFECT,
+        },
+      ],
+    });
+    expect(castRows(blast, new Map(), labels).map((r) => [r.word, r.icon])).toEqual([
+      ['Falhou', undefined],
+      ['Acertou', undefined],
+    ]);
   });
 
   it('reads "Sem efeito" and the master reason for a hit point spell that did not affect the target', () => {
@@ -634,5 +685,31 @@ describe('the level a cast scales at', () => {
     expect(targetRule(bless(5), 'me', 3, castLevelOf({ level: 2 }, { castLevel: 3 }, 1)).max).toBe(
       4,
     );
+  });
+});
+
+describe('the sentence says when the sleep and the blindness end', () => {
+  const labels = new Map([['g1', { label: 'Goblin 1', state: CombatantState.UNHURT }]]);
+  const cast = (spellKey: string, effectConditionKey: string) =>
+    create(SpellCastSchema, {
+      spellKey,
+      effectKind: SpellEffectKind.POOL,
+      effectConditionKey,
+      targets: [{ combatantId: 'g1', effect: { outcome: SpellEffectOutcome.AFFECTED } }],
+    });
+
+  it.each([
+    [
+      'spell:sleep',
+      'condition:unconscious',
+      'O Goblin 1 adormeceu por 1 minuto ou até sofrer dano.',
+    ],
+    [
+      'spell:color-spray',
+      'condition:blinded',
+      'O Goblin 1 ficou cego até o início do próximo turno de quem conjurou.',
+    ],
+  ])('%s', (spellKey, condition, sentence) => {
+    expect(effectSentence(cast(spellKey, condition), labels, () => true)).toBe(sentence);
   });
 });

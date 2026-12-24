@@ -145,7 +145,7 @@ The state goes `awaiting_reaction` → `awaiting_roll` → `rolled` (player char
   So the master settles a damage whose attacker is not on turn.
 - **A damage whose creature left** keeps its attacker: a dismissed combatant's row stays whole, and `withAttackers` adds it to the list only for who asks for a damage's attacker.
   Its player reads it with their character's `GetTurnOptions`, and whoever does not play it gets `not_found`.
-  A window its hit already opened still names it (`withActors`); its damage opens no new one.
+  A window its hit already opened still names it (`withActors`). A damage rolled after it left opens no reaction (`damageWindows`); the concentration save and the effects' saves it causes open as for any damage.
   A creature whose row goes (`DismissCreature`) has its damage discarded with it, and the log says "descartado" (`discardDamageOf`).
 - **A heal** is a pending damage that is a heal; `RollDamage` heals at once, up to the maximum, by NPC and by character (through `character_vitals`); whoever was at 0 rises and the death saves reset.
 - **Brutal Critical and Savage Attacks.** `pending_damages.extra_dice` carries the extra dice a melee critical adds: `Derived.BrutalCriticalDice` from the barbarian and `Derived.SavageAttacks` from the half-orc (`savage_dice` is the half-orc's share, used to name the extra die).
@@ -162,7 +162,7 @@ The state goes `awaiting_reaction` → `awaiting_roll` → `rolled` (player char
 ### The damage minimum
 
 A table's [`roll_minimum`](../rules-table-content.md#roll-minimum) on `damage` makes a die of damage that shows less than the minimum count as the minimum, and a die smaller than the minimum counts as its own highest face.
-The highest applicable minimum counts; one with a `damage_type` applies only to the dice of that type (`damage_floor.go`).
+The highest applicable minimum counts; one with a `damage_type` applies only to the dice of that type (`play/floors`).
 The minimum counts the dice of the weapon and spell damage of a player's character that the app rolls (not a heal), and the fire of Hellish Rebuke (damage-type:fire) for the reactor's minimums.
 It counts every die of every part the app rolled, whether the part counts in the total or not: a part that does not count is floored too, so a line tells nothing about the target.
 A reroll runs first, on the face that came up, and the minimum counts the dice that stay.
@@ -287,6 +287,16 @@ An area spell's damage is one roll for the whole cast: it settles every pending 
 
 The rays of Scorching Ray are not an area: each hit opens a pending damage with no `cast_id`, so several rays at one creature are several separate rolls, listed in `cast.pending_damages` in the order of the rays (the request's target order, a target's rays together).
 
+### The effect an attack leaves on whoever it hits
+
+An attack whose key has a lasting effect that applies on a hit (Ray of Frost, Shocking Grasp, Chill Touch, Guiding Bolt, Acid Arrow) puts it on the target once no reaction can turn the hit into a miss (`attack_hit_effect.go`).
+It lands as the damage opens when no window waits, else when the hit goes on (the last window closed, or a Shield or Parry that did not stop it).
+The rows' group is the id of the hit's pending damage.
+A Shield that stops an earlier hit takes its rows away with no line of its own, and the undo of the Shield gives them back.
+The undo of the attack or cast, and an undo that makes the hit wait again, delete the group.
+A wait keeps the cast's slot level and save DC in the window's trigger.
+The master discarding the damage of a hit that stands leaves the effect.
+
 ### A spell's hit effect
 
 A table spell can leave weapon damage on its caster's hits (the `weapon_hit_damage` modifier, [Table content: rules](../rules-table-content.md#the-lasting-effect-of-a-spell)).
@@ -375,7 +385,7 @@ Initiative is untouched.
 - **Physical dice.** With a real die the player types both faces (`d20_faces`, in the order rolled); the server picks the one that counts (`counted_index`).
   A call with the wrong number of faces is refused with a message saying how many.
   `RollSceneCheck`, `SearchForTraps`, `TryPuzzleHint` and `RollDeathSave` take the same field.
-- **What counts as a source.** Conditions of attacker and target (Blinded, Frightened, Invisible, Paralyzed, Poisoned, Prone with the 5 ft rule, Restrained, Stunned, Unconscious, Petrified); an attacker or target the other cannot see (a fog map hides it from the player; the master's own "hidden" mark changes no roll); long range (not for a weapon attack whose attacker has a `ranged_attack` with `no_long_range_disadvantage`) and a hostile within 5 ft for ranged attacks; Reckless Attack; Danger Sense (only against an effect the character sees); Dodge; Pack Tactics; Magic Resistance (`Creature.MagicResistance`, from a stat block's trait; advantage on a save whose `Against` holds magic, never on a check; Turn Undead's and a rider's saves list no source, so it does not apply to them); Rage on Strength checks and saves; armor or a shield without proficiency (`armor_untrained`, a player's character only: `armorTrainingOf` in `characters` gives it to no NPC, creature or beast form, and `combat.ArmorSpoilsAbility` says which rolls, Strength and Dexterity checks, saves and weapon attacks, never a Constitution save such as concentration nor a spell attack; see [Casting](casting.md#casting-in-combat) for the spells it stops); Frightened and Poisoned on ability checks; the racial advantages on saves against one kind of source (`TaggedSave`: Brave, Fey Ancestry, Gnome Cunning, Dwarven Resilience, read from the sheet's `against:` hints by `taggedSavesOf`), which apply only when the save lists what it is against (`SaveScene.Against`, worked out in `combat_against.go` for a spell's save, an effect's and a trap's; a save with no known source keeps the sheet's reminder) and read "Bravura: vantagem no teste de resistência contra ficar amedrontado" on the roll card; the Help; lasting effects (see [Lasting effects](lasting-effects.md)).
+- **What counts as a source.** Conditions of attacker and target (Blinded, Frightened, Invisible, Paralyzed, Poisoned, Prone with the 5 ft rule, Restrained, Stunned, Unconscious, Petrified); an attacker or target the other cannot see (a fog map hides it from the player; the master's own "hidden" mark changes no roll); long range (not for a weapon attack whose attacker has a `ranged_attack` with `no_long_range_disadvantage`) and a hostile within 5 ft for ranged attacks; Reckless Attack; Danger Sense (only against an effect the character sees); Dodge; Pack Tactics; Magic Resistance (`Creature.MagicResistance`, from a stat block's trait; advantage on a save whose `Against` holds magic, never on a check; Turn Undead's and a rider's saves list no source, so it does not apply to them); Rage on Strength checks and saves; armor or a shield without proficiency (`armor_untrained`, a player's character only: `armorTrainingOf` in `characters` gives it to no NPC, creature or beast form, and `combat.ArmorSpoilsAbility` says which rolls, Strength and Dexterity checks, saves and weapon attacks, never a Constitution save such as concentration nor a spell attack; see [Casting](casting.md#casting-in-combat) for the spells it stops); Frightened and Poisoned on ability checks; the racial advantages on saves against one kind of source (`TaggedSave`: Brave, Fey Ancestry, Gnome Cunning, Dwarven Resilience, read from the sheet's `against:` hints by `taggedSavesOf`), which apply only when the save lists what it is against (`SaveScene.Against`, worked out in `play/against` for a spell's save, an effect's and a trap's; a save with no known source keeps the sheet's reminder) and read "Bravura: vantagem no teste de resistência contra ficar amedrontado" on the roll card; the Help; lasting effects, on the attacker or on the target (see [Lasting effects](lasting-effects.md)); the save of a spell with `fight_advantage` (Charm Person) by a creature on the other side of the caster in an active combat (`SaveScene.FightingCaster`, "Vantagem: o alvo está lutando contra o conjurador ou seus aliados").
   A hit within 5 ft against a Paralyzed or Unconscious target is a critical hit (`critical_on_hit`).
   A ranged weapon attack made by a character with the `ignore_hostile_nearby` flag gets no disadvantage for a hostile creature within 5 ft (`combat_advantage.go`); a spell attack still does.
 - **What the player sees.** Only the sources they can see are listed; the mode counts all of them.
@@ -414,6 +424,16 @@ The log has one line for each state that begins or ends.
   It is stored on the rage's own `combatant_states` row with no new column: a frenzied rage has its own combatant as `source_id`, and the view sets `CombatantEffect.frenzy` ("Em frenesi").
   On the barbarian's turns after the one the rage began in, `combat.BonusAttack` returns `BonusFrenzy` for a melee weapon attack with no Attack action required (`BonusAttackTurn.FrenzyReady`); `ActionOption.offers_frenzy` tells the screen to ask.
   When a frenzied rage ends (`endRage`, `afterStatesEnded`, or `endEncounter` with reason `left`), `addExhaustionLevel` adds one level of exhaustion in the same transaction (level 6 goes to the death confirmation) and writes an `exhaustion` event with `Reason: "frenzy"`; the owner and master read "Frenesi: +1 nível de exaustão".
+
+## What damage ends
+
+An effect whose definition says `ends_on_damage` ends on the creature that takes damage, by `endEffectsOnDamage`, and the undo of the damage puts it back.
+`any` (Sleep) is ended by any damage; `caster_side` (Charm Person, Animal Friendship) only by damage whose dealer is on the side the effect's caster has at that moment (`harmEnds`), and never when the caster left the combat.
+The dealer is the pending damage's attacker; for a zone or an effect's damage it is the zone's owner or the effect's caster, which `afterDamage` receives, or reads from the line of the damage when a player's character's waited for the master (`dealerOf`).
+A trap's damage, a fall and the master's damage correction have none.
+A damage of 0 ends nothing; one that temporary hit points absorb does.
+An NPC's and a creature's damage passes through `landDamage`, a player's character's through `afterDamage` or, for a trap's damage settled beside the combat, `followVitalsInCombat`; the master's `AdjustCombatantHitPoints` in the damage mode does it too.
+Setting hit points, and the master's correction of a character's vitals, are not damage.
 
 ## Conditions and concentration
 

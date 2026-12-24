@@ -35,6 +35,24 @@ const (
 // magicResistanceSuffix ends the key of a monster's Magic Resistance trait.
 const magicResistanceSuffix = "#magic-resistance"
 
+// feyAncestryTrait is the elf's trait and feyAncestrySuffix ends a monster's ("monster:drow#fey-ancestry").
+const (
+	feyAncestryTrait  = "trait:fey-ancestry"
+	feyAncestrySuffix = "#fey-ancestry"
+)
+
+// feyAncestryOf is the words of the trait (races.json's) for a sheet or a stat block that has Fey Ancestry,
+// empty otherwise.
+func feyAncestryOf(content *rules.Content, d rules.Derived) string {
+	has := func(f rules.Feature) bool {
+		return f.Key == feyAncestryTrait || strings.HasSuffix(f.Key, feyAncestrySuffix)
+	}
+	if !slices.ContainsFunc(d.Features, has) {
+		return ""
+	}
+	return content.RollModeText(feyAncestryTrait)
+}
+
 // evasionFeatures are the keys of Evasion for a character (the monk's and the rogue's, and the
 // ranger's Superior Hunter's Defense choice); evasionSuffix ends a monster's trait
 // ("monster:adult-blue-dragon#evasion").
@@ -137,6 +155,7 @@ func traitsOf(content *rules.Content, d rules.Derived) link.Traits {
 	})
 	t.ArmorUntrained = d.ArmorUntrained.Any()
 	t.TaggedSaves = taggedSavesOf(d.Hints)
+	t.FeyAncestry = feyAncestryOf(content, d)
 	t.ImprovedDivineSmite = rules.HasFeature(d, "feature:improved-divine-smite")
 	t.OpenHand = rules.HasFeature(d, "feature:open-hand-technique")
 	t.StunningStrike = rules.HasFeature(d, "feature:stunning-strike")

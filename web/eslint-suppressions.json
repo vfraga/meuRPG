@@ -1474,7 +1474,7 @@
   },
   "src/app/pages/live-session/effects/effect-save-sheet/effect-save-sheet.html": {
     "@angular-eslint/template/cyclomatic-complexity": {
-      "count": 3
+      "count": 1
     }
   },
   "src/app/pages/live-session/fog-tools/familiar-row.ts": {

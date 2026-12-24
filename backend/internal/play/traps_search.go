@@ -21,6 +21,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/logging"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
 	"github.com/PuraFome/meuRPG/backend/internal/play/apiwords"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -404,7 +405,7 @@ func (s *Service) rollSearchWithMode(ts *trapSearch, r *searchTurn) (searchDice,
 		return d, nil
 	}
 	if r.cm.Mode == combat.ModeAdvantage {
-		d.totals = append(d.totals, countedFace(d.face, r.floor)+r.bonus+r.dieFace)
+		d.totals = append(d.totals, floors.CountedFace(d.face, r.floor)+r.bonus+r.dieFace)
 	} else {
 		d.totals = append(d.totals, rolled.Total)
 	}
@@ -442,7 +443,7 @@ func (s *Service) rollSearchNormal(ts *trapSearch, r *searchTurn) (searchDice, e
 		d.totals = append(d.totals, roll2.Total+r.dieFace)
 	case typed2 > 0:
 		d.face2 = typed2
-		d.totals = append(d.totals, countedFace(typed2, r.floor)+r.opt.Bonus+r.dieFace)
+		d.totals = append(d.totals, floors.CountedFace(typed2, r.floor)+r.opt.Bonus+r.dieFace)
 	}
 	return d, nil
 }
@@ -542,7 +543,7 @@ func (s *Service) tellSearchAgain(ctx context.Context, q *playdb.Queries, h *hin
 func trapSearchAnswer(ts *trapSearch) *playv1.SearchForTrapsResponse {
 	ev := ts.ev
 	out := &playv1.SearchForTrapsResponse{
-		Roll:          checkRoll(ev.D20, ev.Modifier, ev.Physical, ev.floor()),
+		Roll:          floors.CheckRoll(ev.D20, ev.Modifier, ev.Physical, ev.floor()),
 		FoundPointIds: ev.Found,
 		SpentAction:   ev.OnTurn,
 		Mode:          advantage.ModeToProto[advantage.ModeOfKey(ev.RollMode)],
@@ -552,11 +553,11 @@ func trapSearchAnswer(ts *trapSearch) *playv1.SearchForTrapsResponse {
 	if ev.RollMode != "" {
 		out.Roll = diceRoll(2, 20, []int32{ev.D20, ev.D20B}, ev.Modifier, ev.Total, ev.Physical)
 		out.Roll.CountedIndex = ev.Counted
-		markTreated(out.Roll, ev.Modifier, ev.Total, ev.floor().Source)
+		floors.MarkTreated(out.Roll, ev.Modifier, ev.Total, ev.floor().Source)
 	} else if ev.D20B != 0 {
-		out.SecondRoll = checkRoll(ev.D20B, ev.Modifier, ev.Physical, ev.floor())
+		out.SecondRoll = floors.CheckRoll(ev.D20B, ev.Modifier, ev.Physical, ev.floor())
 	}
-	out.Roll.Rerolled = ev.Lucky.proto() // "Sortudo: 1 → 14", with the d20 it changed
+	out.Roll.Rerolled = ev.Lucky.Proto() // "Sortudo: 1 → 14", with the d20 it changed
 	return out
 }
 

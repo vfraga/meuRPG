@@ -53,7 +53,7 @@ Whichever path rolls the d20 asks the same gate.
 
 One exception: a spell's save against a creature with Legendary Resistance and a use left is held for the master, whether it passed or failed, d20s kept ([Creatures](creatures.md#legendary-resistance)). A kept d20 stands: its target does not fail with no die for what changed while the cast or the hit rider waited, and a target that would now fail by itself is counted with the dice as they were drawn (`replayState.asDrawn`): a single d20 as a normal roll, a pair with the die that counted.
 
-For the saves rolled inside someone else's call, a halfling's Lucky is applied automatically: `autoLucky` (`combat_lucky.go`) rolls the first die showing a 1 again in the app, and the reroll is kept in `saveRoll.Lucky` or `actionEvent.Lucky`, shown as `DiceRoll.rerolled`.
+For the saves rolled inside someone else's call, a halfling's Lucky is applied automatically: `lucky.Auto` (`play/lucky`) rolls the first die showing a 1 again in the app, and the reroll is kept in `saveRoll.Lucky` or `actionEvent.Lucky`, shown as `DiceRoll.rerolled`.
 `luckySaver` gives it to a player's character only, never to an NPC.
 
 ## The gate
@@ -155,7 +155,7 @@ A hold that spent the master's Inspiration (`favor_spent`) and has no answer giv
 In a combat the rule is one: what each kind of roll waits for is `heldmsg.Waits` (a kind it does not know fails its test), and a question that waits for nothing any more ends, the Inspiration it spent coming back.
 A free reaction attack (no offer, no window) waits for nothing once its roller is on turn.
 A character marked dead owes no death save, so its question ends.
-Marking a character dead, a sheet save or a level-up that raises the maximum hit points, and a consumable used in a combat all settle that combat.
+Marking a character dead, a sheet save, a level-up or completed choices that raise the maximum hit points, and a consumable used in a combat all settle that combat.
 `pruneQuestions` applies it at the end of every settling: inside a combat's write, and for a change made outside that write by `settleAndTell` (run inside `SettlingSight`, see [fog](fog.md)).
 A window left to the master ends its player's question, though the window stays open (leaving a save to the master runs `pruneQuestions` itself), and the question of the master's own roll of that save, or of that contest's defense, stays.
 No delete of an `inspiration_holds` row is left to the foreign-key cascade from `combatants` and `encounters` (migration 00255): a path that deletes a combatant calls `deleteCombatant`, which forgets the holds first. An archtest fails for any other call of `DeleteCombatant`, for a query that deletes from `combatants` (other than `DeleteCombatant`) or from `encounters`, and for a `deleteCombatant` that deletes before it forgets.

@@ -51,6 +51,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/platform/wiring"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/live"
+	"github.com/PuraFome/meuRPG/backend/internal/play/nudge"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
@@ -639,7 +640,7 @@ type Service struct {
 	// free is the free dice roller's rate limit (free_roll_rpc.go).
 	free freeRollDeps
 	// nudges remembers when each character was last nudged (nudge.go), in memory.
-	nudges nudgeBook
+	nudges nudge.Book
 	// msgs is what the scene's conversation needs besides the database (messages.go).
 	msgs *messageDeps
 }

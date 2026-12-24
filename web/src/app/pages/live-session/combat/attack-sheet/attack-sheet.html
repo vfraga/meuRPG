@@ -93,6 +93,7 @@
           <span class="mr-tag">Ataque de oportunidade</span>
         }
       </div>
+      <app-spell-lines [attackKey]="attack.key" />
       @if (mode.hasMode()) {
         <app-favor-spend [control]="fav" [busy]="s.busy()" />
         <app-roll-mode-picker
@@ -202,6 +203,8 @@
         [damageLine]="dmg.line()"
         [asking]="s.asking()"
       />
+
+      <app-spell-lines [attackKey]="attack.key" />
 
       @if (s.asking() && question.offer(); as o) {
         <app-held-roll-prompt

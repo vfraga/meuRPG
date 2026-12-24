@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect, type Locator, type Page } from '@playwright/test';
 import { callRPC } from './support';
 import { pensantusCasting, type Combatant, type Encounter } from './combat-support';
+import { idOf, playRPC } from './offturn-damage-support';
 
 /** Support of the "Preparar" screens (#582): the Ready sheet, the readied card and, for the master, the order row and the fold. */
 
@@ -96,4 +97,42 @@ export async function readySpellRPC(player: Page, campaignId: string, encounter:
     slotLevel,
     ...(target ? { targetCombatantId: id(target) } : {}),
   });
+}
+
+/** The d20 a readied attack is released with: the test chooses it, so it always takes the same road. */
+export interface ReleaseDie {
+  face: number;
+  hits: boolean;
+}
+export const releaseHits: ReleaseDie = { face: 19, hits: true };
+export const releaseMisses: ReleaseDie = { face: 1, hits: false };
+
+/** The release that `page` sends goes with `die`, as `dice` d20s rolled at the table (two with advantage or disadvantage), in place of the app's own roll. */
+export async function chooseReleaseDie(page: Page, die: ReleaseDie, dice = 1): Promise<void> {
+  await page.route('**/meurpg.play.v1.CombatService/AnswerReaction', async (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    delete body['rollInApp'];
+    await route.continue({ postData: JSON.stringify({ ...body, d20Faces: Array<number>(dice).fill(die.face) }) });
+  });
+}
+
+/** The server's word on the release, and the readier's notice that goes with it: a hit leaves one damage to roll, a miss none. */
+export async function expectReleaseDamage(player: Page, campaignId: string, encounter: Encounter, who: string, die: ReleaseDie): Promise<void> {
+  const { pendingDamages = [] } = await playRPC<{ pendingDamages?: object[] }>(player, 'GetTurnOptions', { campaignId, encounterId: encounter.id, combatantId: idOf(encounter, who) });
+  expect(pendingDamages).toHaveLength(die.hits ? 1 : 0);
+  await expect(player.getByTestId('owed-damage')).toHaveCount(die.hits ? 1 : 0);
+}
+
+/**
+ * What follows the readier's own release on their page: a hit opens the damage's sheet by itself, over the page, and closing it leaves
+ * the notice; a miss opens nothing. The page is free to read after it.
+ */
+export async function settleRelease(player: Page, campaignId: string, encounter: Encounter, who: string, die: ReleaseDie, attack: string): Promise<void> {
+  const sheet = player.getByRole('dialog', { name: attack });
+  if (die.hits) {
+    await expect(sheet).toContainText('Acertou: role o dano.');
+    await sheet.getByRole('button', { name: 'Fechar' }).first().click();
+  }
+  await expectReleaseDamage(player, campaignId, encounter, who, die);
+  await expect(sheet).toHaveCount(0);
 }

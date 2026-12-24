@@ -13,6 +13,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/authz"
 	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/floors"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/zonedef"
@@ -310,7 +311,7 @@ type savedDice struct {
 // saveDice rolls the dice of a target's saving throw against a spell, or lands the dice the held cast rolled
 // for it: the replay of a window's answer never rolls a save twice.
 func (s *Service) saveDice(c *combatTx, target playdb.Combatant, save link.Save, mode combat.RollMode, sheet link.Sheet, effects []effectDie) (savedDice, error) {
-	floor := floorFor(sheet.Traits, rules.RollAppliesSave, false)
+	floor := floors.For(sheet.Traits, rules.RollAppliesSave, false)
 	if k := c.replay.keptSave(target.ID); k != nil {
 		out, ok := keptDice(k, save.Bonus, mode, effects)
 		if !ok {
@@ -531,7 +532,7 @@ func (wv *windowView) resistancePrompt(w playdb.ReactionWindow, out *playv1.Reac
 		})
 		if o.CountedAs != 0 {
 			last := p.Offers[len(p.Offers)-1]
-			last.TreatedAs, last.TreatedAsSource = new(o.CountedAs), legacySource(o.CountedBy)
+			last.TreatedAs, last.TreatedAsSource = new(o.CountedAs), floors.LegacySource(o.CountedBy)
 		}
 	}
 	out.Prompt = &playv1.ReactionWindow_LegendaryResistance{LegendaryResistance: p}

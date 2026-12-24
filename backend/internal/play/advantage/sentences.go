@@ -103,7 +103,7 @@ func HidesFromPlayers(src combat.Source) bool {
 // FromEffect says the source is the advantage or disadvantage an effect gives by itself, with no condition.
 func FromEffect(src combat.Source) bool {
 	switch src.Kind {
-	case combat.SourceOutlinedTarget, combat.SourceEffectSave, combat.SourceEffectCheck, combat.SourceEffectAttack:
+	case combat.SourceOutlinedTarget, combat.SourceEffectSave, combat.SourceEffectCheck, combat.SourceEffectAttack, combat.SourceTargetEffect:
 		return true
 	}
 	return false
@@ -181,7 +181,7 @@ func (c TextContext) situationSentence(src combat.Source) (string, bool) {
 		return "Além do alcance normal: desvantagem", true
 	case combat.SourceHostileNearby:
 		return "Um inimigo a 1,5 m de quem ataca à distância: desvantagem", true
-	case combat.SourceEffectAttack:
+	case combat.SourceEffectAttack, combat.SourceTargetEffect:
 		if src.Effect == combat.ModeAdvantage {
 			return fmt.Sprintf("%s: vantagem neste ataque", c.Names(src.Condition)), true
 		}
@@ -203,6 +203,7 @@ var staticSentences = map[string]string{
 	combat.SourceArmorUntrained:   LabelArmorUntrained + ": desvantagem em testes, ataques e testes de resistência de Força e Destreza",
 	combat.SourceOutlinedTarget:   "Alvo delineado: vantagem se o atacante o vê",
 	combat.SourceFavor:            LabelFavor,
+	combat.SourceFightingCaster:   "Vantagem: o alvo está lutando contra o conjurador ou seus aliados",
 }
 
 // otherSentence writes, in Portuguese, a source of a saving throw or an ability check, or one an
