@@ -670,5 +670,35 @@
   "evidence": "evidence/A07-noname-M.jpg, evidence/A07-removed-log.txt",
   "by_hand": "Add a new one: '+', the name, Enter, 'Escondido' off, 'Adicionar', 'Colocar', then its damage by 'Dano/Cura': about 9 taps, with a new initiative.",
   "sure": "yes"
+ },
+ {
+  "id": "p4-A07-16",
+  "area": "A07",
+  "situation": "A07 S12, the master readies for a monster",
+  "title": "The master cannot ready an action for a monster: 'Ações padrão' has no 'Preparar', and when the server holds one, 'Atacar por Goblin 4' does nothing.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": "Goblin 4's part, 'Ações padrão' and 'Mais ações': look for 'Preparar'. Then ready its bow through the API as the master ('quando alguém passar pela porta'), end its part, and on Breu's turn press 'Disparar' and 'Atacar por Goblin 4' on the laptop; again after a reload.",
+  "got": "The panel lists Disparada, Desengajar, Esquivar, Ajudar, Esconder-se and no Preparar, which the players have under 'Outras'. The API accepts it, and 'Ações preparadas' with 'Disparar' appears and opens the window. There 'Atacar por Goblin 4' opens nothing, sends nothing and says nothing. Only 'Deixar passar' ends the wait.",
+  "should": "The master readies a goblin's shot on its turn, as a player does, and the shot is made when it is fired.",
+  "source": "docs/architecture/play/combat.md:98, ReadyAction: 'The player on their own character, or the master on any combatant, on its turn'. SRD 5.1, Ready.",
+  "evidence": "evidence/A07-noready-M.jpg, evidence/A07-npc-ready-M.jpg, evidence/A07-npc-fire-2-M.jpg",
+  "by_hand": "End the goblin's turn without acting and remember it; when the trigger comes, 'Dano/Cura' on the target after dice at the table, and remember that the reaction is gone.",
+  "sure": "yes"
+ },
+ {
+  "id": "p4-A07-17",
+  "area": "A07",
+  "situation": "A07 S9, the ambush shows itself",
+  "title": "Showing ten hidden creatures takes 20 taps and as many looks for the row: there is no way to reveal all, or all of a kind.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": "Ten creatures began hidden. In 'Ordem': open Goblin 1, 'Revelar aos jogadores', and so on.",
+  "got": "Two taps for each creature, one row at a time, in a list that shows six rows. The start dialog hides or shows a whole kind with one switch; the running fight has nothing like it.",
+  "should": "The band is shown in a tap or two.",
+  "source": "How a table plays: an ambush springs at once.",
+  "evidence": "evidence/A07-reveal-M.jpg",
+  "by_hand": "2 taps for each creature: 14 for the seven that I showed.",
+  "sure": "yes"
  }
 ]
