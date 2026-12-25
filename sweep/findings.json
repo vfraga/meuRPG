@@ -628,5 +628,152 @@
   "evidence": "sweep/evidence/s17-rui-move.png, sweep/evidence/s17-rui-stand.png",
   "by_hand": "ask the master",
   "sure": "yes"
+ },
+ {
+  "id": "p9-A16-35",
+  "area": "A16",
+  "situation": 21,
+  "title": "\"A vez passou: … ficou sem resposta\" stays from every past turn and piles up over the master's fight.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Tila's class offers a rider after each hit; Rui answers none (it is a choice, \"may\").",
+   "Play three rounds.",
+   "Read the top of the master's page, 1366x768."
+  ],
+  "got": "Three lines (Lobo 2, Lobo 3, Ogro 1), one per hit, each about 86 px with its own \"Entendi\": the order and the map begin 260 px lower and the map is out of the first screen. The first is from two rounds ago.",
+  "should": "The line of a past turn goes away by itself, or they share one place.",
+  "source": "how a table plays; the same words stand on Tila's own pages too",
+  "evidence": "sweep/evidence/s21-marta.png",
+  "by_hand": "tap \"Entendi\" on each",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-36",
+  "area": "A16",
+  "situation": 22,
+  "title": "The long rest says that half of the spent hit dice return; the rule, and the app, give back half of the total.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Master: Grupo, \"Descanso longo\".",
+   "Read the second line of what returns.",
+   "Compare with GetRestPreview (hitDiceBackLimit 1 for three dice) and with Iara: 2 dice spent, 1 back."
+  ],
+  "got": "\"Metade dos dados de vida gastos (no mínimo 1) voltam.\"",
+  "should": "\"Metade do total de dados de vida\": a level 4 character who spent 2 gets 2 back, not 1.",
+  "source": "rules.md, rests: \"half of the total hit dice (at least one)\"; SRD 5.1, Long Rest",
+  "evidence": "sweep/evidence/s22-long-rest.png",
+  "by_hand": "none, the app counts right",
+  "sure": "the wording, yes; the count is checked at level 3 only, where both give 1"
+ },
+ {
+  "id": "p9-A16-37",
+  "area": "A16",
+  "situation": 23,
+  "title": "Players on the session page are not told that they got XP, nor that they can go up a level.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "Session open, no fight; players are on the session page (laptop and phone), the end-of-fight summary open or closed.",
+   "The master gives 1.740 XP to each (enough for level 4), then 3.800 to Tila, then 50 to all.",
+   "Watch the pages during the award (every change of text for 9 s) and after it."
+  ],
+  "got": "No page shows \"XP\" or a word about the level at any moment. Only the full sheet, opened by hand, says \"6.500 XP\" and \"Tila pode subir de nível\".",
+  "should": "A live notice of the XP, and that a level is waiting.",
+  "source": "rules.md, XP: \"players are told live when XP changes\"; stories.md:516 \"the level-up notice for master and player\"",
+  "evidence": "sweep/evidence/s23-olga-f-noxp.png, sweep/evidence/s23-rui-f-sheet.png",
+  "by_hand": "the master says it",
+  "sure": "yes, for three pages watched; Tila's session page read after closing the summary too"
+ },
+ {
+  "id": "p9-A16-38",
+  "area": "A16",
+  "situation": 23,
+  "title": "In the level-up, the ability step sends the player to \"passo 2\" for the hit points; it is step 3.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "Subir para o nível 4, step 2 of 5 (Habilidades).",
+   "Read the last line of the card."
+  ],
+  "got": "\"Constituição, se fosse a escolhida, também muda os pontos de vida (passo 2).\" on the page headed \"Passo 2 de 5 · Habilidades\"; Vida is step 3.",
+  "should": "\"(passo 3)\".",
+  "source": "the page's own steps: 1 Classe, 2 Habilidades, 3 Vida, 4 Magias, 5 Resumo",
+  "evidence": "sweep/evidence/s23-rui-f-lvl2.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-39",
+  "area": "A16",
+  "situation": 23,
+  "title": "The hit points of a hill dwarf's new level do not add up on the page.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "Tila, a hill dwarf, goes up to level 4; step 3, Vida."
+  ],
+  "got": "\"Média: 5\", \"5 + Constituição +3 · de 30 para 39\": 5 and 3 are 8, the page adds 9 and does not say why.",
+  "should": "The point of Tenacidade Anã named in the sum.",
+  "source": "SRD 5.1, Hill Dwarf: Dwarven Toughness, +1 hit point per level (the total 39 is right)",
+  "evidence": "sweep/evidence/s23-rui-f-hp.png",
+  "by_hand": "ask the master",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-40",
+  "area": "A16",
+  "situation": 24,
+  "title": "After a level-up the master's open session page keeps the old level in \"Grupo\", beside the new hit points.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "The master's laptop is on the session page, tab Grupo.",
+   "Tila goes up to 4 and 5, Bento and Iara to 4, on their own devices.",
+   "Read the master's page at once and again more than a minute after Iara's level."
+  ],
+  "got": "\"Tila, Engenhoqueiro 3\" with 48 de 48 PV and 2nd-level slots; \"Bento, Engenhoqueiro 3\"; \"Iara, Druida 3\". Right only after a reload.",
+  "should": "The new level with the new hit points.",
+  "source": "nothing lost, nothing twice, all pages end the same",
+  "evidence": "sweep/evidence/s23-marta.png",
+  "by_hand": "reload",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-41",
+  "area": "A16",
+  "situation": 24,
+  "title": "The campaign page says \"6 personagens subiram de nível\" in a party of five.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "Tila goes up two levels (4, then 5), the other four one each.",
+   "The master opens the campaign page."
+  ],
+  "got": "\"6 personagens subiram de nível.\" above a list headed \"Personagens 5\".",
+  "should": "5 characters (or 6 levels).",
+  "source": "the page's own count",
+  "evidence": "sweep/evidence/s23-marta-f-campaign.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-42",
+  "area": "A16",
+  "situation": 23,
+  "title": "\"O mestre foi avisado\" of a level-up, but the master's session page says nothing.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Session open; Tila confirms level 4 on the phone and reads \"Tila subiu para o nível 4. O mestre foi avisado.\"",
+   "Read the master's two devices, both on the session page."
+  ],
+  "got": "Neither has a word about it. The notice is on the campaign page alone, which the master does not open during a session.",
+  "should": "A word where the master is.",
+  "source": "stories.md:516, \"the level-up notice for master and player\"",
+  "evidence": "sweep/evidence/s23-marta.png, sweep/evidence/s23-marta-f-campaign.png",
+  "by_hand": "the player says it",
+  "sure": "read after the fact: a notice gone within seconds would have been missed"
  }
 ]
