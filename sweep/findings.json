@@ -29,12 +29,12 @@
    "Create a level 3 high elf wizard with mage armor, magic missile and shield as the whole spellbook",
    "Read the sheet's notices and the master's open choices"
   ],
-  "got": "No notice. The master's start-session list names missing cantrips and prepared spells, and not the spellbook.",
+  "got": "No notice. The master's start-session list names missing cantrips and prepared spells, and not the spellbook; the editor says \"14 magias escolhidas\" with no number to reach.",
   "should": "The app says how many spells the book still takes (6 at level 1 and 2 more per level: 10 at level 3).",
   "source": "SRD Wizard: \"At 1st level, you have a spellbook containing six 1st-level wizard spells of your choice.\" and \"Each time you gain a wizard level, you can add two\"",
-  "evidence": "sweep/evidence/a02-sem-aviso.txt",
+  "evidence": "sweep/evidence/a02-sem-aviso.txt, a02-editor-magias-maga.png",
   "by_hand": "The master adds spells in the sheet editor",
-  "sure": "yes for the sheet and the master's list; the editor's own counter was not read"
+  "sure": "yes"
  },
  {
   "id": "p2-A02-3",
@@ -48,10 +48,10 @@
    "Reload the page (or let the phone drop the tab)",
    "Look at the editor"
   ],
-  "got": "The editor is empty at step 1. The guided level up does the same with the choices of its first steps; only the die rolled in the app is kept.",
+  "got": "The editor is empty at step 1. The guided level up does the same with the choices of its first steps; only the die rolled in the app is kept. When the sheet was saved from another tab, the editor itself says \"Recarregue a página e tente de novo.\", which throws away what was typed.",
   "should": "What was chosen is still there, or can be taken up again.",
   "source": "Nothing is lost (the brief's third measure); no document decides it",
-  "evidence": "sweep/evidence/a02-after-reload-390.png",
+  "evidence": "sweep/evidence/a02-after-reload-390.png, a02-duas-abas-390.png",
   "by_hand": "none",
   "sure": "yes for the reload; a phone that drops the tab needs a device"
  },
@@ -69,9 +69,9 @@
   "got": "The sheet shows coins (\"Sem moedas\"), but only a call to the API can set them. The gold of a found treasure reaches no purse.",
   "should": "A table that plays with treasure writes gold somewhere on the sheet.",
   "source": "A table plays so: no document decides who writes the purse",
-  "evidence": "sweep/evidence/a15-ouro.txt",
+  "evidence": "sweep/evidence/a15-ouro.txt, a02-editor-equipamento-mestre.png, a02-ficha-mestre-equipamento.png, a15-moedas.txt",
   "by_hand": "Write the gold as text in the equipment items, one edit by the master per change",
-  "sure": "yes, seen on the editor of a new character; not yet on the master's editor of a locked sheet"
+  "sure": "yes: the editor of a new character and the master's editor of a locked sheet"
  },
  {
   "id": "p2-A02-5",
@@ -84,10 +84,10 @@
    "Give the druid (CON 16) an Amulet of Health and attune it",
    "Read Constitution and the maximum hit points"
   ],
-  "got": "CON 16 and the same hit points; the sheet does not say that a value must be typed.",
+  "got": "CON 16 and the same hit points; the sheet does not say that a value must be typed. Once 19 is typed it counts too when the attunement has ended.",
   "should": "CON 19 while worn, or a notice that \"Valor com item\" must be filled.",
   "source": "SRD Amulet of Health: \"Your Constitution score is 19 while you wear this amulet.\"; stories.md MR-004 leaves the value to whoever edits",
-  "evidence": "sweep/evidence/a02-druida.txt",
+  "evidence": "sweep/evidence/a02-druida.txt, a02-amuleto.txt",
   "by_hand": "The master types 19 in \"Valor com item\", and clears it when the amulet comes off",
   "sure": "yes"
  },
@@ -156,7 +156,7 @@
    "Make a Land druid with produce flame and shillelagh",
    "Choose shillelagh again as \"Truque adicional\""
   ],
-  "got": "The option is offered without a reason against it, and the character is created with 2 cantrips instead of 3.",
+  "got": "The option is offered without a reason against it, the character is created with 2 cantrips instead of 3, and the sheet says \"Até 3 truques\" at level 5 where the druid has 3 and the circle's one.",
   "should": "A cantrip already known is dotted, with the reason.",
   "source": "SRD: \"you learn one additional druid cantrip of your choice\"; stories.md MR-040 dots languages and tools \"the character already has\"",
   "evidence": "sweep/evidence/a02-druida.txt",
@@ -177,9 +177,9 @@
   "got": "The charge is spent (10, 9, 8) and nothing is said.",
   "should": "Refused, or a warning, until the staff is attuned.",
   "source": "SRD: \"Some magic items require a creature to form a bond with them before their magical properties can be used.\"",
-  "evidence": "sweep/evidence/a02-druida.txt",
+  "evidence": "sweep/evidence/a02-druida.txt, a02-cajado-sem-sintonia-390.png",
   "by_hand": "The master corrects the charges and says no",
-  "sure": "yes, twice"
+  "sure": "yes, twice by API; on the phone the sheet \"Usar\" opens with \"Gastar 1 carga\" ready"
  },
  {
   "id": "p2-A02-11",
@@ -254,6 +254,24 @@
   "sure": "yes"
  },
  {
+  "id": "p2-A02-15",
+  "area": "A02",
+  "situation": 25,
+  "title": "On a 1280 px laptop \"Rolar por Urze\" and \"Digitar pelo jogador\" are written over each other in the initiative list.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "As master start a fight on a laptop 1280 px wide",
+   "Look at the rows of players who have not rolled"
+  ],
+  "got": "The two buttons are too narrow and their words run into one another; with a longer name neither can be read.",
+  "should": "Both labels can be read.",
+  "source": "What a person sees on the page",
+  "evidence": "sweep/evidence/a02-rolagem-iniciativa.png",
+  "by_hand": "Tap by position; it works",
+  "sure": "yes, on three rows"
+ },
+ {
   "id": "p2-A15-1",
   "area": "A15",
   "situation": 7,
@@ -265,10 +283,10 @@
    "Choose \"Pele de Árvore\", which the circle always prepares",
    "Confirm"
   ],
-  "got": "The page says \"8 de 8: completo\" and the summary \"Novas: Pele de Árvore e Aprimorar Habilidade 6 → 8\"; the sheet then says \"7 de 8 preparadas\".",
+  "got": "The page says \"8 de 8: completo\" and the summary \"Novas: Pele de Árvore e Aprimorar Habilidade 6 → 8\"; the sheet then says \"7 de 8 preparadas\", and later the editor \"Preparadas 10 de 9\" beside the sheet's \"9 de 9\".",
   "should": "The circle's spells are left out of the list, or marked and not counted.",
-  "source": "The sheet itself: \"Mais 2 sempre preparadas, do Círculo da Terra, fora do limite.\"",
-  "evidence": "sweep/evidence/a15-subir-druida-pele-390.png, a15-subir-druida-5-390.png, a15-subir-druida-fim-390.png, a15-subir-druida.txt",
+  "source": "rules.md RN-01 and the page \"Preparar magias\": \"Sempre preparadas · 4. Do Círculo da Terra. Não contam no limite.\"",
+  "evidence": "sweep/evidence/a15-subir-druida-pele-390.png, a15-subir-druida-5-390.png, a15-subir-druida-fim-390.png, a15-subir-druida.txt, a02-preparar-druida-390.png",
   "by_hand": "Prepare another after the next long rest, or the master changes the list",
   "sure": "yes: on the page once and by API in a second campaign"
  },
@@ -288,7 +306,7 @@
   "source": "rules.md, table rules: \"roll, the average, or the player chooses between the two\"; no document says whether a rolled die binds. A table plays that you choose first",
   "evidence": "sweep/evidence/a15-subir-bruxo.txt",
   "by_hand": "The master sets the campaign to roll or to average only",
-  "sure": "yes for the behaviour, no for the verdict, because the documents are silent"
+  "sure": "yes for the behaviour, in two campaigns; no for the verdict, because the documents are silent"
  },
  {
   "id": "p2-A15-3",
@@ -361,5 +379,131 @@
   "evidence": "sweep/evidence/a15-desfazer-pergunta.png",
   "by_hand": "The master looks at each sheet and lowers the level in the editor",
   "sure": "yes"
+ },
+ {
+  "id": "p2-A15-7",
+  "area": "A15",
+  "situation": 14,
+  "title": "A spell scroll on the sheet does not say which spell is on it.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "As master open the wizard's sheet, \"Adicionar item mágico\", \"Pergaminho de magia\", 2nd level",
+   "As the wizard open the sheet and \"Usar\""
+  ],
+  "got": "Only \"Pergaminho de magia (2º nível)\": there is no place for the spell's name when it is given nor on the item.",
+  "should": "The scroll names its spell.",
+  "source": "SRD Spell Scroll: a scroll bears the words of a single spell",
+  "evidence": "sweep/evidence/a15-maga-pergaminho.png, a15-pergaminho.png",
+  "by_hand": "Write the name in the equipment items in the editor",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A15-8",
+  "area": "A15",
+  "situation": 11,
+  "title": "After the master takes a level back, the player's next level up asks for a cantrip and then refuses it without saying why.",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "As master put a level 4 wizard back to level 3 and leave the fourth cantrip and seventh prepared spell on the sheet",
+   "As the player level up again and fill every step",
+   "Tap \"Confirmar o nível 4\""
+  ],
+  "got": "Step 4 demands one more cantrip and does not let the player go on without it; the summary then says \"Alguma das escolhas não vale para a ficha ... Confira as magias.\"",
+  "should": "The page asks for no cantrip when the sheet already holds the level's number, or says that the sheet has one too many.",
+  "source": "rules.md RN-01, level-up exception: \"A sheet that already holds more options than the class gives may level up without going further past\" (said of options), and MR-040: the refusal names \"the field and the reason\"",
+  "evidence": "sweep/evidence/a15-recusa-sem-nome-390.png, a15-c3.txt",
+  "by_hand": "The master removes the extra cantrip and spell in the editor",
+  "sure": "yes, on two screens at once"
+ },
+ {
+  "id": "p2-A15-9",
+  "area": "A15",
+  "situation": 22,
+  "title": "An artificer with two attacks shoots a light crossbow twice in one action.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Level 5 character with a feature that gives two attacks, light crossbow and 20 bolts",
+   "On the turn attack twice with the crossbow"
+  ],
+  "got": "Both shots are accepted and two bolts spent, in each of three rounds.",
+  "should": "One shot per action.",
+  "source": "SRD Loading: \"you can fire only one piece of ammunition from it when you use an action, bonus action, or reaction to fire it\"; rules.md decides nothing about it",
+  "evidence": "sweep/evidence/a15-besta.txt",
+  "by_hand": "The master undoes the second shot",
+  "sure": "yes: three rounds in one fight and one in another; the server offers the crossbow as enabled for the second attack"
+ },
+ {
+  "id": "p2-A15-10",
+  "area": "A15",
+  "situation": 22,
+  "title": "The bolts are counted as \"6 gastas\" and \"3 virote de besta\".",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Shoot six bolts in a fight and end it",
+   "Open the sheet on the phone and tap \"Recuperar a metade\""
+  ],
+  "got": "\"6 gastas no último combate · voltam 3\", \"Recuperou 3 virote de besta deste combate.\"",
+  "should": "\"6 gastos\", \"3 virotes de besta\"",
+  "source": "Portuguese grammar",
+  "evidence": "sweep/evidence/a15-municao-ferro-390.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A15-11",
+  "area": "A15",
+  "situation": 14,
+  "title": "The list of magic items says \"1 itens.\"",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "As master search \"pergaminho\" in \"Adicionar item mágico\""
+  ],
+  "got": "\"1 itens.\"",
+  "should": "\"1 item.\"",
+  "source": "Portuguese grammar",
+  "evidence": "sweep/evidence/a15-pergaminho.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A15-12",
+  "area": "A15",
+  "situation": 5,
+  "title": "A player reads that a character has gone up a level when they only may.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "In a milestones campaign mark a milestone for five characters",
+   "Let three of them level up",
+   "As a player open the campaign page"
+  ],
+  "got": "\"Subiram de nível: Ferro, Latão, Urze, Cinza e Sálvia\", while Latão is level 3 with \"Pode subir de nível\" (and so was Sálvia when first read).",
+  "should": "\"Podem subir de nível\", or only the ones who did.",
+  "source": "rules.md RN-09: a player receives \"the day, the time and who leveled up\"",
+  "evidence": "sweep/evidence/a15-marcos-maga.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A15-13",
+  "area": "A15",
+  "situation": 24,
+  "title": "The app never says that a character carries too much.",
+  "kind": "missing",
+  "often": "rare",
+  "steps": [
+   "Give a Strength 8 wizard a chest, plate and 2,000 copper"
+  ],
+  "got": "The sheet has no weight and no limit.",
+  "should": "A total against 15 times Strength, for the table that plays with it.",
+  "source": "SRD Lifting and Carrying: carrying capacity is Strength times 15; no document of ours decides it",
+  "evidence": "sweep/evidence/a02-ficha-mestre-equipamento.png",
+  "by_hand": "Add it up on paper",
+  "sure": "yes; many tables leave it out"
  }
 ]

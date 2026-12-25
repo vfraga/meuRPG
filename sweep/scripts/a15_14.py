@@ -1,0 +1,8 @@
+exec(open('a15_13.py').read().split("show('start')")[0])
+a=lambda: P['art1']('ListCharacterInfusions',campaignId=C,characterId=ids['art1']).get('active',[])
+print('ids',[x['id'][:6] for x in a()])
+print('third with the oldest named',inf('defesa-reforcada',itemKey='equipment:chain-shirt',endInfusionId=a()[0]['id'])); show('3b')
+print('third of another kind, none chosen',inf('foco-afinado',objectNamePt='Luneta de latão')); show('3c')
+r=M('TakeRest',campaignId=C,kind='REST_KIND_LONG',idempotencyKey=key()); print('rest',not err(r)); show('after rest')
+x=a(); print('end one',short(P['art1']('EndInfusion',campaignId=C,characterId=ids['art1'],infusionId=x[0]['id'],revision=G('art1','art1')['revision']),150)); show('ended')
+print('focus with attune',inf('foco-afinado',objectNamePt='Luneta de latão',attuneNow=True)); show('focus'); d=derived(G('art1','art1')); print([(s.get('attackBonus'),s.get('saveDc')) for s in d.get('spellcasting',[])], G('mestre','art1')['sheet']['full'].get('magicItems'))

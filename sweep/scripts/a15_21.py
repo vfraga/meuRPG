@@ -1,0 +1,4 @@
+from base import *
+x=G('mestre','maga'); f=copy.deepcopy(x['sheet']['full']); print(f['cantripKeys'],len(f['preparedSpellKeys']),len(f['knownSpellKeys']))
+r=P['maga']('LevelUpCharacter',campaignId=C,characterId=ids['maga'],revision=x['revision'],choices={'classKey':'class:wizard','hitPoints':{'method':'LEVEL_UP_HIT_POINTS_METHOD_AVERAGE'},'abilityIncrease':{'intelligence':2},'cantripKeys':['spell:dancing-lights'],'knownSpellKeys':['spell:find-familiar','spell:floating-disk'],'preparedSpellKeys':['spell:detect-magic']}); print('refused',short(r,500))
+f['cantripKeys']=[k for k in f['cantripKeys'] if k!='spell:message']; f['preparedSpellKeys']=[k for k in f['preparedSpellKeys'] if k!='spell:web']; r=M('UpdateCharacter',campaignId=C,characterId=ids['maga'],revision=x['revision'],name=x['name'],sheet={'full':f}); print('master trims',not err(r))
