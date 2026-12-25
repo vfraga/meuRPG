@@ -1,0 +1,459 @@
+[
+ {
+  "id": "p6-A07-1",
+  "area": "A07",
+  "situation": 2,
+  "title": "The master taps \"Surpreso\" on four creatures in a row and only some of the marks stay",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Set up a fight with four goblins and five characters",
+   "Tap the surprise mark of four creatures one after another, about 150 ms apart",
+   "Read the marks"
+  ],
+  "got": "Two of the four marks stayed; the others went back to unmarked with no word. The same on a second run.",
+  "should": "Every tap stays.",
+  "source": "docs/product/rules.md:1680 \"The master marks, one by one, who is surprised\"",
+  "evidence": "sweep/evidence/A07-02-surprise-quick-taps.png",
+  "by_hand": "Tap the lost ones again, one tap each, if the master notices.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A07-2",
+  "area": "A07",
+  "situation": 2,
+  "title": "A surprised player reads \"Sua reação: Disponível\" and sees opportunity attacks, and nobody but the master can tell who is surprised",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Mark the wizard as surprised and begin the fight",
+   "Before the wizard's first turn, read the wizard's phone",
+   "Read the order on another player's page",
+   "On the wizard's own turn the page does say it"
+  ],
+  "got": "The phone says the reaction is available and lists the opportunity attack; no word of surprise until the wizard's own turn. The server does refuse the reaction (no Shield is offered). The order shows no mark.",
+  "should": "The page says the character is surprised and has no reaction until its first turn ends.",
+  "source": "docs/product/rules.md:1680 \"A surprised creature cannot move, act or react until its first turn ends\"",
+  "evidence": [
+   "sweep/evidence/A07-02-surprised-phone.png",
+   "sweep/evidence/A07-02-surprised-reaction-available.png",
+   "sweep/evidence/A07-03-shield-after-surprise.txt"
+  ],
+  "by_hand": "The master says it aloud.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A07-3",
+  "area": "A07",
+  "situation": 14,
+  "title": "The sheet of the last reaction stays on the phone and hides the next question while its 30 seconds run",
+  "kind": "stuck",
+  "often": "each fight",
+  "steps": [
+   "A window on the wizard's phone closes without a tap on \"Fechar\": it passed, the master answered it, it was answered, or the fight went on while the phone was off",
+   "A new window opens for the same player",
+   "Look at the phone: the old sheet is still on top",
+   "Other appearances: a readied shot after \"Passou sozinho\" (A07 14); Shield on the second goblin (A13 3); Counterspell of round 2 behind \"Contramágica usada\" of round 1 (A13 6); a new Hellish Rebuke behind the old one after a drop-out (A13 30); Feather Fall behind a Counterspell the master had passed (A13 21)"
+  ],
+  "got": "The master's bar counts the seconds down while the phone shows only the old result with \"Fechar\". The new question comes about a second after \"Fechar\".",
+  "should": "The new question is on the screen as soon as it opens.",
+  "source": "docs/product/stories.md:407 \"when the window opens, then the turn waits and the player answers in a dialog\"",
+  "evidence": [
+   "sweep/evidence/A13-03-second-window-hidden.png",
+   "sweep/evidence/A07-14-stale-passed-sheet.png",
+   "sweep/evidence/A07-14-reopened-1s.png",
+   "sweep/evidence/A13-30-back-online-phone.png",
+   "sweep/evidence/A13-21-feather-fall-phone.png"
+  ],
+  "by_hand": "One tap on \"Fechar\", but nothing on the phone says that a question waits behind it.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A07-4",
+  "area": "A07",
+  "situation": 18,
+  "title": "A reaction window that closes for any reason tells the player \"O mestre respondeu por você\", also when the master did not",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Open a Shield window on the wizard's phone",
+   "Close it in one of these ways: the master ends the fight; the wizard's player answers it on their own laptop at the same moment; its time runs out",
+   "Read the phone"
+  ],
+  "got": "In all three cases: \"O mestre respondeu por você: esta reação já não espera a sua resposta.\" In the first nobody answered, in the second the player did.",
+  "should": "The sheet says what happened; the loser of two answers reads \"Já respondido\".",
+  "source": "docs/product/stories.md:1728 \"The first answer wins (the player's or the master's); the other reads \\\"Já respondido\\\"\"",
+  "evidence": [
+   "sweep/evidence/A07-18-ended-phone.png",
+   "sweep/evidence/A13-23-two-devices-phone.png",
+   "sweep/evidence/A13-23-two-devices-laptop.png",
+   "sweep/evidence/A13-03-shield-passed-phone.png"
+  ],
+  "by_hand": "none; the table talks it over",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A07-5",
+  "area": "A07",
+  "situation": 16,
+  "title": "A character who flees or whose player goes home cannot leave a running fight",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Start a fight with five characters",
+   "In round 1 the druid runs off the map: the master looks for a way to take the druid out (row menu, remove)",
+   "Try it on and off the druid's turn"
+  ],
+  "got": "The master's menu has nothing for a player's character and the server refuses with PLAYER_IN_COMBAT. The druid keeps getting a turn every round.",
+  "should": "The master takes the character out and the order goes on without it.",
+  "source": "How a table plays: people flee and go home early. docs/product/rules.md:592 speaks of it (\"Whoever leaves, dies or is defeated no longer holds the turn\").",
+  "evidence": [
+   "sweep/evidence/A07-15-16-join-leave.txt",
+   "sweep/evidence/A07-16-druid-menu.png",
+   "sweep/evidence/A07-16-druid-row.png"
+  ],
+  "by_hand": "\"Próximo turno\" on the druid's turn, one or two taps every round.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A07-6",
+  "area": "A07",
+  "situation": 9,
+  "title": "On a second device the opportunity attack stays open and says \"O combate mudou… tente de novo\" for ever",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "The artificer's player has the session open on phone and laptop",
+   "A goblin leaves the reach; answer the opportunity attack on the laptop",
+   "On the phone, tap in the sheet that is still open, more than once"
+  ],
+  "got": "The phone's sheet stays and each tap repeats the same error; only closing it helps. Nothing is spent twice.",
+  "should": "The phone's sheet closes, or says that the question was answered.",
+  "source": "docs/product/stories.md:1724 \"the second answer to the same question reads \\\"Já respondido\\\"\"",
+  "evidence": [
+   "sweep/evidence/A07-09-two-devices-phone.png",
+   "sweep/evidence/A07-09-two-devices-laptop.png"
+  ],
+  "by_hand": "Close the sheet, one tap.",
+  "sure": "no, because the shot was taken in one run only"
+ },
+ {
+  "id": "p6-A07-7",
+  "area": "A07",
+  "situation": 15,
+  "title": "Taking the wrong monster out of a fight cannot be undone",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "Add orcs to a running fight",
+   "Remove one of them",
+   "Undo the last action"
+  ],
+  "got": "There is nothing to undo; the orc is gone with its hit points, place and initiative.",
+  "should": "The orc comes back.",
+  "source": "docs/product/rules.md:246 \"The master's \\\"Desfazer última ação\\\" undoes the last action\"",
+  "evidence": "sweep/evidence/A07-15-reinforce.txt",
+  "by_hand": "Add a new one with \"Adicionar combatente\" (about 5 taps), place it, and correct its hit points.",
+  "sure": "no, because the documents do not say whether taking a creature out is an action"
+ },
+ {
+  "id": "p6-A13-1",
+  "area": "A13",
+  "situation": 6,
+  "title": "Whoever casts a spell that somebody may counter reads \"Não deu para conjurar a magia: o servidor não respondeu\", though it was cast",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "An enemy mage or a player casts a spell while a creature that may counter it is within 60 ft",
+   "The other side is asked; wait for its answer",
+   "Read the caster's sheet",
+   "Tap \"Conjurar\" again",
+   "Seen for the master's Fireball (three taps) and for the warlock's Hold Person on the phone"
+  ],
+  "got": "The sheet says that the server did not answer and to try again, and keeps saying it after the spell landed. The server had accepted the cast in under a second. A second tap shows the same error and casts nothing more: one slot was spent.",
+  "should": "The caster reads that the spell waits for the others' reactions, then what it did. A released readied spell says exactly that.",
+  "source": "docs/product/rules.md:1448 \"When something happens that a reaction can change, the game waits for the one who may react.\"",
+  "evidence": [
+   "sweep/evidence/A13-08-player-cast-waits.png",
+   "sweep/evidence/A13-08-player-cast-done.png",
+   "sweep/evidence/A13-06-fireball-after-pass.png",
+   "sweep/evidence/A13-06-fireball-third-tap.png"
+  ],
+  "by_hand": "Close the sheet and read the log.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A13-2",
+  "area": "A13",
+  "situation": 22,
+  "title": "After Counterspell or Cutting Words was asked, even if everybody passed, the master can no longer undo that spell or attack",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "An enemy mage casts Misty Step or Fireball with the wizard and the warlock within 60 ft",
+   "Both let it pass (or one counters)",
+   "Look for \"Desfazer última ação\", or call the undo",
+   "The same after the warlock's Hold Person that an enemy mage let pass, and after a goblin's attack for which a bard was asked Cutting Words (used or passed)",
+   "Control: the same Misty Step from 80 ft, where nobody is asked, is undone"
+  ],
+  "got": "The button is gone from the log, also for the actions before that one (\"nothing to undo\"). Slot, action and reaction stay spent.",
+  "should": "The master undoes the spell, or the counter and then the spell, as with Shield, where each step comes back.",
+  "source": "docs/product/rules.md:246 \"The master's \\\"Desfazer última ação\\\" undoes the last action\"; docs/product/rules.md:1772 \"Undoing an attack, a spell attack or a Counterspell gives the use back.\"",
+  "evidence": [
+   "sweep/evidence/A13-08-no-undo-after-counter-master.png",
+   "sweep/evidence/A13-08-undo-counter-passed.txt",
+   "sweep/evidence/A13-08-undo-counter-used.txt",
+   "sweep/evidence/A13-08-undo-counter-ball-passed.txt",
+   "sweep/evidence/A13-08-undo-control-player.txt",
+   "sweep/evidence/A13-08-undo-control-far.txt",
+   "sweep/evidence/A13-16-undo-passed.txt",
+   "sweep/evidence/A13-16-undo-used.txt",
+   "sweep/evidence/A13-16-undo-nobard.txt"
+  ],
+  "by_hand": "Hit points by \"Dano/Cura\", one creature at a time; I found no way in the fight to give the slot and the reaction back.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A13-3",
+  "area": "A13",
+  "situation": 3,
+  "title": "A reaction nobody answers does not pass after 30 seconds: the phone stands at \"passa sozinho em 0 s\" and the table waits",
+  "kind": "stuck",
+  "often": "each session",
+  "steps": [
+   "A goblin hits the wizard, who can cast Shield; nobody touches the phone",
+   "Watch the master's bar and the phone for 40 s and more",
+   "Three runs on screen: Shield twice, Hellish Rebuke once with the phone off"
+  ],
+  "got": "At about 21 to 26 s the master's bar changes from the clock to \"Falta responder por Pena\" and nothing passes any more; the phone stands at 0 s. The hand-over comes at about 21 s; at 12 s the master still had only the clock. In one earlier run the window did pass.",
+  "should": "The question goes to the master after 10 s, and passes by itself after 30 s if nobody answers.",
+  "source": "docs/product/rules.md:1492 \"An optional reaction a player does not answer passes after 30 seconds\"; docs/product/stories.md:1728 \"nobody answered in 10 s, then the question goes to the master\"",
+  "evidence": [
+   "sweep/evidence/A13-03-no-autopass-master.png",
+   "sweep/evidence/A13-03-master-waiting.png",
+   "sweep/evidence/A13-30-dropout.txt",
+   "sweep/evidence/A13-screens.txt"
+  ],
+  "by_hand": "The master taps \"Não usar\", one tap each time.",
+  "sure": "yes for three runs of four; the fourth passed by itself"
+ },
+ {
+  "id": "p6-A13-4",
+  "area": "A13",
+  "situation": 2,
+  "title": "The master's Shield card promises that a hit will miss when it will not",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "An artificer hits the enemy mage with a total of 21 against armor class 14 (12 and half cover), 19 with Shield",
+   "Read the card offered to the master",
+   "Use Shield"
+  ],
+  "got": "\"o Mago pode conjurar Escudo Arcano (+5 na CA: 19 contra 21 viraria erro)\". The hit stood and the slot was spent.",
+  "should": "The card says that the attack still hits.",
+  "source": "docs/product/stories.md:1728 \"with what it changes in numbers (the attack against the armor class, with and without the spell)\"",
+  "evidence": "sweep/evidence/A13-02-master-shield-false-miss.png",
+  "by_hand": "The master does the sum.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A13-5",
+  "area": "A13",
+  "situation": 6,
+  "title": "After a Fireball that waited for a Counterspell the master gets a pile of damage cards with no name and no damage type",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "The enemy mage casts Fireball (or Ice Storm) at the party; the players let it pass",
+   "Read the master's \"Turno\"",
+   "Tap \"Rolar dano\" on one card, then apply"
+  ],
+  "got": "Six cards for Fireball, fourteen for Ice Storm, each only \"Rolar dano\" and \"Digitar o resultado\". One tap rolls that part for everybody, which nothing announces; then each target and part is applied by itself. \"Próximo turno\" stays filled meanwhile.",
+  "should": "One roll for the area with its damage type, and each card says whose damage it is.",
+  "source": "How a table plays: one roll of the dice for the whole area, then who takes how much. SRD 5.1, Damage Rolls: one roll for all the targets of the same effect.",
+  "evidence": [
+   "sweep/evidence/A13-06-fireball-nameless-cards.png",
+   "sweep/evidence/A13-20-ice-storm-damage.png",
+   "sweep/evidence/A13-20-ice-storm-both-rolled.png"
+  ],
+  "by_hand": "Roll one card and see what the others become; up to 14 applications.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A13-6",
+  "area": "A13",
+  "situation": 20,
+  "title": "Two players may counter the same spell; the second one's buttons are live but answer \"Essa reação não espera a sua resposta agora\"",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "The enemy mage casts with the wizard and the warlock within 60 ft",
+   "On the warlock's phone tap \"Usar Contramágica\" while the wizard has not answered",
+   "The same for two artificers with the table's own reaction feature"
+  ],
+  "got": "Both phones show the question and the clock; the warlock's tap is refused with \"Essa reação não espera a sua resposta agora. A tela foi atualizada.\" and the same buttons stay.",
+  "should": "Whoever is asked can answer, or reads whose answer comes first.",
+  "source": "docs/product/rules.md:1448 \"When something happens that a reaction can change, the game waits for the one who may react.\"",
+  "evidence": [
+   "sweep/evidence/A13-20-second-player-not-yet-phone.png",
+   "sweep/evidence/A13-20-second-counter-waits-phone.png",
+   "sweep/evidence/A13-13-guard.txt"
+  ],
+  "by_hand": "Wait for the other player and tap again.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A13-7",
+  "area": "A13",
+  "situation": 4,
+  "title": "A critical hit never offers Shield, so the wizard cannot raise the armor class against the next goblin",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "A goblin rolls a natural 20 against the wizard, who has Shield, a slot and the reaction",
+   "Read the wizard's page",
+   "Compare: a hit of 21 against 13, which Shield cannot stop either, is offered"
+  ],
+  "got": "No window and no word; the damage waits at once. Twice.",
+  "should": "The window, as for any hit that Shield does not stop; it still adds 5 until the wizard's next turn.",
+  "source": "SRD 5.1, Shield: \"1 reaction, which you take when you are hit by an attack or targeted by the magic missile spell … Until the start of your next turn, you have a +5 bonus to AC\". The documents do not speak of a critical hit.",
+  "evidence": [
+   "sweep/evidence/A13-04-crit.txt",
+   "sweep/evidence/A13-05-missile.txt"
+  ],
+  "by_hand": "none found on the player's page",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A13-8",
+  "area": "A13",
+  "situation": 10,
+  "title": "At a table with physical dice the app rolls the 4d10 of Hellish Rebuke itself, and the warlock never reads the damage",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Set the campaign to \"Everyone rolls their own dice\"",
+   "The ogre hits the warlock; the warlock answers with Hellish Rebuke",
+   "The master types the ogre's save",
+   "Read the warlock's phone and the logs"
+  ],
+  "got": "The moment the save is typed, 25 fire damage is rolled by the app and applied. The warlock is never asked for dice; the sheet says only \"Reação usada\" and the log \"falhou no teste de resistência e sofreu fogo\", with no number, while every other damage has one. Only the master reads \"25 de fogo\". Cutting Words asks for its die at the same table.",
+  "should": "The warlock's player types the 4d10 and reads what it did.",
+  "source": "docs/product/rules.md:565 \"The rule covers initiative, attack and damage rolls, spell attacks, spell damage and healing\"; the table above it: \"Everyone rolls their own dice | The app roll is refused\"",
+  "evidence": [
+   "sweep/evidence/A13-10-physical-rebuke-2-phone.png",
+   "sweep/evidence/A13-10-physical-rebuke-4-phone.png",
+   "sweep/evidence/A13-10-physical-screen.txt",
+   "sweep/evidence/A13-10-rebuke-log-phone.png"
+  ],
+  "by_hand": "The master tells the number aloud, or corrects the hit points by \"Dano/Cura\".",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A13-9",
+  "area": "A13",
+  "situation": 21,
+  "title": "The wizard casts Feather Fall into a pit and still lies there \"Derrubado\"",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "In a fight fire a \"Fosso simples\" under the wizard",
+   "On the phone use Feather Fall",
+   "Read the order on any page"
+  ],
+  "got": "\"Pena desce devagar e não sofreu dano de queda\", and the wizard stays Derrubado in the order, on the sheet and on the map. Getting up costs half the movement.",
+  "should": "The wizard stands.",
+  "source": "SRD 5.1, Feather Fall: \"it takes no falling damage and can land on its feet\"; docs/product/rules.md:1474 speaks only of the damage.",
+  "evidence": [
+   "sweep/evidence/A13-21-feather-fall-still-prone-phone.png",
+   "sweep/evidence/A13-21-feather-fall-used-phone.png",
+   "sweep/evidence/A13-21-trap.txt"
+  ],
+  "by_hand": "The master takes the condition off in \"Condições…\", about 4 taps.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A13-10",
+  "area": "A13",
+  "situation": 21,
+  "title": "Darts from a trap that hit the wizard offer no Shield",
+  "kind": "missing",
+  "often": "rare",
+  "steps": [
+   "In a fight fire \"Dardos envenenados\" at the wizard (armor class 13, Shield ready)",
+   "Darts hit with 17 to 25",
+   "Read the wizard's page"
+  ],
+  "got": "No window; the damage waits for the master at once.",
+  "should": "The wizard is asked: a dart of 17 misses armor class 18.",
+  "source": "SRD 5.1, Shield: \"when you are hit by an attack\"; the trap rolls attacks with +8. The documents do not speak of it.",
+  "evidence": [
+   "sweep/evidence/A13-21-darts.txt",
+   "sweep/evidence/A13-21-darts2.txt"
+  ],
+  "by_hand": "The master discards the damage that Shield would have stopped; the slot and the reaction are not taken by the app.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A13-11",
+  "area": "A13",
+  "situation": 9,
+  "title": "With the fog off, casters are asked to counter a mage who stands behind a closed wall",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "Paint a wall from edge to edge between the mage and the party, fog off",
+   "The mage casts Misty Step 40 ft away",
+   "Read the wizard's page; try the goblin's bow over the same wall",
+   "Turn the fog on and repeat: nobody is asked"
+  ],
+  "got": "Wizard and warlock are both asked. The bow over the same wall is stopped by total cover.",
+  "should": "Nobody is asked: they cannot see the mage.",
+  "source": "docs/product/rules.md:1450 \"A reaction that asks for sight asks the reactor's own eyes and senses\" and :1453, which names Counterspell; docs/archive/decisions.md:426 \"painted walls block movement and sight\"",
+  "evidence": [
+   "sweep/evidence/A13-09-wall-check.txt",
+   "sweep/evidence/A13-09-counter-limits-wall.txt",
+   "sweep/evidence/A13-09-wall-fog.txt"
+  ],
+  "by_hand": "The player taps \"Deixar passar\".",
+  "sure": "no, because docs/product/rules.md:1837 says that \"a map with the fog off\" is not ruled"
+ },
+ {
+  "id": "p6-A13-12",
+  "area": "A13",
+  "situation": 8,
+  "title": "When an enemy mage counters the warlock's spell, nobody is offered to counter the mage",
+  "kind": "missing",
+  "often": "rare",
+  "steps": [
+   "The warlock casts Hold Person with the wizard beside, both with Counterspell",
+   "The master has the mage counter it",
+   "Read the wizard's page"
+  ],
+  "got": "The spell is stopped at once; the wizard has the slot, the reaction and the sight, and gets no window.",
+  "should": "The wizard is asked about the mage's Counterspell.",
+  "source": "SRD 5.1, Counterspell: \"1 reaction, which you take when you see a creature within 60 feet of you casting a spell\". The documents do not speak of a counter to a counter.",
+  "evidence": "sweep/evidence/A13-08-counter-counter.txt",
+  "by_hand": "none: the cast is over, and it cannot be undone (p6-A13-2)",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A13-13",
+  "area": "A13",
+  "situation": 17,
+  "title": "A readied Magic Missile that Shield stops ends with an empty sheet on the caster's phone",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "The wizard readies Magic Missile and the master fires it",
+   "The enemy mage answers with Shield",
+   "Read the wizard's sheet"
+  ],
+  "got": "The sheet ends as \"Mago · Mísseis Mágicos\" with no result.",
+  "should": "It says that the Shield stopped the darts.",
+  "source": "How a table plays: whoever spent a slot hears what became of it.",
+  "evidence": "sweep/evidence/A13-17-readied-after-shield.png",
+  "by_hand": "Read the log.",
+  "sure": "no, because it was seen in one run"
+ }
+]

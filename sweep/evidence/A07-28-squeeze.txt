@@ -1,0 +1,93 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:ogre", "count": 1, "name": "Ogro", "hidden": false}, {"creatureKey": "monster:goblin", "count": 1, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 5, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 12, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 20, "row": 15}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Ogro>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin>", "d20Face": 6}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> PaintMapCells {"mapId": "fdda598e-2b10-473b-b75d-320f80c2c392", "layer": "MAP_LAYER_WALL", "value": 1, "squares": [{"col": 10, "row": 0}, {"col": 10, "row": 1}, {"col": 10, "row": 2}, {"col": 10, "row": 3}, {"col": 10, "row": 4}, {"col": 10, "row": 5}, {"col": 10, "row": 6}, {"col": 10, "row": 7}, {"col": 10, "row": 8}, {"col": 10, "row": 10}, {"col": 10, "row": 11}, {"col": 10, "row": 12}, {"col": 10, "row": 13}, {"col": 10, "row": 14}, {"col": 10, "row": 15}, {"col": 10, "row": 16}, {"col": 10, "row": 17}, {"col": 10, "row": 18}, {"col": 10, "row": 19}]}
+   200 {"layersRevision": 1, "changed": 19}
+# fresta de 1 quadrado
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 10, "row": 9}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Ogro 19 (10,9) PV59 CA11+0 mov25 ef:?
+#     Pena 11 (5,9) PV32 CA13+0 mov30
+#     Goblin 8 (20,15) PV7 CA15+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 7, "row": 9}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Ogro 19 (7,9) PV59 CA11+0 mov5
+#     Pena 11 (5,9) PV32 CA13+0 mov30
+#     Goblin 8 (20,15) PV7 CA15+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Ogro espera=-
+#     Pena 11 (5,9)  mov30
+Mestre -> RollAttack {"attackerId": "<Ogro>", "attackKey": "basic:0", "targetId": "<Pena>", "d20Face": 12}
+   400 {"code": "failed_precondition", "message": "the call breaks rules that the master has not confirmed", "details": [{"type": "meurpg.play.v1.MasterRuleWarning", "value": "CgECEioIAhAFGiRhNGUyYjRkOS00ZTM2LTRkNTEtYTRiNi1hZGQ3MzVkMzMyMjM", "debug": {"rules": ["MASTER_RULE_REACH"], "breaks": [{"rule": "MASTER_RULE_REACH", "missingFt": 5, "targetId": "<Pena>"}]}}]}
+#   !! Mestre RollAttack: "failed_precondition: the call breaks rules that the master has not confirmed [{\"rules\": [\"MASTER_RULE_REACH\"], \"breaks\": [{\"rule\": \"MASTER_RULE_REACH\", \"missingFt\": 5, \"targetId\": \"<Pena>\"}]}]"
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "49558e57-eed7-4f4b-bc82-33115b58e03c", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-25T00:19:27.207505Z", "round": 1, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 15, "undoable": true, "distanceDft": 150, "spentDft": 200, "seq": "19"}, {"id": "1f87d841-9e09-48b0-950c-72e09f787cc9", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-25T00:19:26.836299Z", "round": 1, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 10, "distanceDft": 100, "spentDft": 150, "seq": "18"}, {"id": "936bc7c4-6f17-43f4-a6cc-baa1437cd992", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:19:26.478309Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "29e3bb18-a08f-4d46-aed5-6a56425d5416", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:19:24.186718Z", "hidden": true, "monsters": [{"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}, {"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "49558e57-eed7-4f4b-bc82-33115b58e03c", "lastSeq": "19", "full": true}
+#   desfazer -> MOVED Ogro
+Mestre -> UndoLastAction {"expectedEventId": "49558e57-eed7-4f4b-bc82-33115b58e03c"}
+   200 {}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "1f87d841-9e09-48b0-950c-72e09f787cc9", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-25T00:19:26.836299Z", "round": 1, "actorId": "<Ogro>", "actorLabel": "Ogro", "distanceFt": 10, "undoable": true, "distanceDft": 100, "spentDft": 150, "seq": "18"}, {"id": "936bc7c4-6f17-43f4-a6cc-baa1437cd992", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:19:26.478309Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "29e3bb18-a08f-4d46-aed5-6a56425d5416", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:19:24.186718Z", "hidden": true, "monsters": [{"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}, {"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "1f87d841-9e09-48b0-950c-72e09f787cc9", "lastSeq": "20", "full": true}
+#   desfazer -> MOVED Ogro
+Mestre -> UndoLastAction {"expectedEventId": "1f87d841-9e09-48b0-950c-72e09f787cc9"}
+   200 {}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "936bc7c4-6f17-43f4-a6cc-baa1437cd992", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:19:26.478309Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "29e3bb18-a08f-4d46-aed5-6a56425d5416", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:19:24.186718Z", "hidden": true, "monsters": [{"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}, {"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}], "seq": "1"}]}], "lastSeq": "21", "full": true}
+#   desfazer -> NADA PARA DESFAZER
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Ogro 19 (12,9) PV59 CA11+0 mov40
+#     Pena 11 (5,9) PV32 CA13+0 mov30
+#     Goblin 8 (20,15) PV7 CA15+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> EndGameSession {"gameSessionId": "aa771548-515c-4ef8-ad05-97a97969ed43"}
+   200 {"gameSession": {"id": "aa771548-515c-4ef8-ad05-97a97969ed43", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:19:24.130667Z", "endedAt": "2026-12-25T00:19:28.126488Z"}}

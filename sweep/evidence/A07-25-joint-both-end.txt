@@ -1,0 +1,75 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 1, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 20, "row": 15}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 15}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 12}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 18}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 20}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Cinza espera=-
+#     Cinza 20 (4,10) PV38 CA13+0 mov30
+#     Rebite 20 (6,5) PV30 CA17+0 mov25
+#     Pena 18 (8,9) PV32 CA13+0 mov30
+#     Musgo 14 (4,8) PV31 CA13+0 mov30
+#     Faisca 12 (5,5) PV38 CA16+0 mov25
+#     Goblin 5 (20,15) PV7 CA15+0 mov30
+Mestre -> GetEncounter {}
+   200 {}
+# grupo ['Cinza', 'Rebite']
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Cinza -> EndTurn {"expectedCombatantId": "<Cinza>", "expectedRound": 1}
+   200 {}
+Cinza -> EndTurn {"expectedCombatantId": "<Cinza>", "expectedRound": 1}
+   409 {"code": "aborted", "message": "that combatant's part of the turn is not the one running"}
+#   !! Cinza EndTurn: "aborted: that combatant's part of the turn is not the one running []"
+Rebite -> EndTurn {"expectedCombatantId": "<Rebite>", "expectedRound": 1}
+   409 {"code": "aborted", "message": "that combatant's part of the turn is not the one running"}
+#   !! Rebite EndTurn: "aborted: that combatant's part of the turn is not the one running []"
+Rebite -> EndTurn {"expectedCombatantId": "<Rebite>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera=-
+#     Cinza 20 (4,10) PV38 CA13+0 mov30
+#     Rebite 20 (6,5) PV30 CA17+0 mov25
+#     Pena 18 (8,9) PV32 CA13+0 mov30
+#     Musgo 14 (4,8) PV31 CA13+0 mov30
+#     Faisca 12 (5,5) PV38 CA16+0 mov25
+#     Goblin 5 (20,15) PV7 CA15+0 mov30
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Pena espera=-
+#     Pena 18 (8,9)  mov30
+Mestre -> EndGameSession {"gameSessionId": "cbbf3ff2-8e89-4d88-8b0b-23362e78460e"}
+   200 {"gameSession": {"id": "cbbf3ff2-8e89-4d88-8b0b-23362e78460e", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:20:56.657917Z", "endedAt": "2026-12-25T00:20:59.611804Z"}}

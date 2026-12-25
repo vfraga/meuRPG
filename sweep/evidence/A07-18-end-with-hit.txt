@@ -1,0 +1,53 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:ogre", "count": 1, "name": "Ogro", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 5, "row": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Ogro>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 6}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# ogro ao lado
+Mestre -> RollAttack {"attackerId": "<Ogro>", "attackKey": "basic:0", "targetId": "<Musgo>", "d20Face": 12}
+   200 {"roll": {"attackerId": "<Ogro>", "targetId": "<Musgo>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 6, "total": 18, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 13, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "fabb60c3-480c-44a3-9b76-cf372c765579", "attackerId": "<Ogro>", "targetId": "<Musgo>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 2, "diceSides": 8, "bonus": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}
+#   Ogro ataca Musgo: ATTACK_OUTCOME_HIT total=None pend=sim
+Mestre -> RollDamage {"pendingDamageId": "fabb60c3-480c-44a3-9b76-cf372c765579", "rollInApp": true}
+   200 {"pendingDamage": {"id": "fabb60c3-480c-44a3-9b76-cf372c765579", "attackerId": "<Ogro>", "targetId": "<Musgo>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_ROLLED", "diceCount": 2, "diceSides": 8, "bonus": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "roll": {"diceCount": 2, "diceSides": 8, "faces": [3, 8], "modifier": 4, "total": 15}, "amount": 15, "instantDeath": {"fromAmount": 62, "hitPointsMax": 31}}}
+Mestre -> ApplyPendingDamage {"pendingDamageId": "fabb60c3-480c-44a3-9b76-cf372c765579"}
+   200 {"pendingDamage": {"id": "fabb60c3-480c-44a3-9b76-cf372c765579", "attackerId": "<Ogro>", "targetId": "<Musgo>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 2, "diceSides": 8, "bonus": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "roll": {"diceCount": 2, "diceSides": 8, "faces": [3, 8], "modifier": 4, "total": 15}, "amount": 15}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Ogro>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 40, "leftFt": 40, "speedDft": 400, "leftDft": 400}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Clava grande", "namePt": "Clava grande", "attackBonus": 6, "damage": "2d8+4", "damageTypePt": "concussão", "kind": "ATTACK_KIND_WEAPON", "damageDice": {"count": 2, "sides": 8, "bonus": 4}, "damageTypeKey": "damage-type:bludgeoning", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"attack": {"key": "basic:1", "name": "Azagaia", "namePt": "Azagaia", "attackBonus": 6, "damage": "2d6+4", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 30, "longRangeFt": 120, "damageDice": {"count": 2, "sides": 6, "bonus": 4}, "damageTypeKey": "damage-type:piercing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "standardActions": [{"action": {"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "viaReadyAction": true}, {"action": {"key": "standard:search", "namePt": "Procurar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:use-an-object", "namePt": "Usar um objeto", "economy": "ACTION_ECONOMY_ACTION"}, "rea
+# dano esperando []
+Mestre -> EndEncounter {}
+   200 {}
+# {"encounter": {"id": "<enc>", "name": "Luta", "status": "ENCOUNTER_STATUS_ENDED", "round": 1, "mapId": "b76ef56e-5047-45fe-b53f-ce27367586fb", "gridColumns": 28, "gridRows": 20, "combatants": [{"id": "<Ogro>", "label": "Ogro", "kind": "COMBATANT_KIND_NPC", "characterId": "973ddcf7-245f-4209-8076-e72
+Mestre -> GetEncounter {}
+   200 {}
+Musgo -> GetCharacter {"characterId": "f7f5a570-c4e2-485d-9ea7-4360a7a183c2"}
+   200 {"character": {"id": "f7f5a570-c4e2-485d-9ea7-4360a7a183c2", "campaignId": "<camp>", "kind": "CHARACTER_KIND_PLAYER", "state": "CHARACTER_STATE_LOCKED", "name": "Musgo", "playerUserId": "bfb1cdbb-4bcf-4f0a-a061-ecb7e62700fd", "sheet": {"full": {"baseScores": {"strength": 10, "dexterity": 14, "constitution": 12, "intelligence": 10, "wisdom": 16, "charisma": 8}, "raceKey": "race:human", "classes": [{"classKey": "class:druid", "level": 4, "subclassKey": "subclass:land"}], "customBackground": {"name": "Aventureiro", "skillKeys": ["skill:insight", "skill:animal-handling"]}, "skillProficiencyKeys": ["skill:nature", "skill:perception"], "extraAbilityBonuses": {"constitution": 2}, "hitPoints": {"method": "HIT_POINTS_METHOD_AVERAGE"}, "armorKey": "equipment:leather-armor", "weaponKeys": ["equipment:quarterstaff"], "cantripKeys": ["spell:produce-flame", "spell:shillelagh", "spell:guidance"], "knownSpellKeys": ["spell:healing-word", "spell:entangle", "spell:faerie-fire", "spell:cure-wounds", "spell:thunderwave", "spell:moonbeam"], "preparedSpellKeys": ["spell:healing-word", "spell:entangle", "spell:faerie-fire", "spell:cure-wounds", "spell:thunderwave", "spell:moonbeam"], "featureChoiceKeys": ["race:human#language=language:abyssal", "feature:bonus-cantrip=spell:shillelagh", "feature:circle-of-the-land-arctic"], "contentRevision": 1}}, "story": {}, "derived": {"contentVersion": "srd51@a8abc93b235c+fx.78+mesa.1", "raceNamePt": "Humano", "backgroundNamePt": "Aventureiro", "classes": [{"classKey": "class:druid", "namePt": "Druida", "level": 4, "subclassNamePt": "Círculo da Terra"}], "totalLevel": 4, "proficiencyBonus": 2, "abilities": [{"ability": "ABILITY_STRENGTH", "namePt": "Força", "base": 10, "bonus": 1, "score": 11, "ownScore": 11}, {"ability": "ABILITY_DEXTERITY", "namePt": "Destreza", "base": 14, "bonus": 1, "score": 15, "modifier": 2, "ownScore": 15}, {"ability": "ABILITY_CONSTITUTION", "namePt": "Constituição", "base": 12, "bonus": 3, "score": 15, "modifier": 2, "ownScore": 15}, {"ability": "ABILITY_INTELLIGENCE", "namePt": "Inteligência", "base": 10, "bonus": 1, "score": 11, "ownScore": 11}, {"ability": "ABILITY_WISDOM", "namePt": "Sabedoria", "base": 16, "bonus": 1, "score": 17, "modifier": 3, "ownScore": 17}, {"ability": "ABILITY_CHARISMA", "namePt": "Carisma", "base": 8, "bonus": 1, "score": 9, "modifier": -1, "ownScore": 9}], "savingThrows": [{"ability": "ABILITY_STRENGTH", "namePt": "Força"}, {"ability": "ABILITY_DEXTERITY", "namePt": "Destreza", "bonus":
+# Musgo PV null
+Mestre -> EndGameSession {"gameSessionId": "192cbc55-d4d3-4242-9739-74b3d0764357"}
+   200 {"gameSession": {"id": "192cbc55-d4d3-4242-9739-74b3d0764357", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:21:04.753720Z", "endedAt": "2026-12-25T00:21:08.211635Z"}}

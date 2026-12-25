@@ -71,4 +71,27 @@ def ctl(mode):
     T.show(['Mestre']); T.res('Cinza')
     for i in (1,2): T.say('desfazer',i); T.undo()
     T.show(['Mestre']); T.res('Cinza'); T.close()
+def squeeze():
+    T=Table(EV+'A07-28-squeeze.txt'); T.fight([('ogre',1,'Ogro'),('goblin',1,'Goblin')],{**POS,'Ogro':(12,9),'Goblin':(20,15),'Pena':(5,9)},{'Ogro':20,'Pena':8,'Goblin':6,**LOW})
+    T.M.call('PaintMapCells',campaignId=T.cid,mapId=T.map,layer='MAP_LAYER_WALL',value=1,squares=[{'col':10,'row':r} for r in range(20) if r!=9])
+    T.say('fresta de 1 quadrado'); T.move('Mestre','Ogro',10,9); T.show(['Mestre']); T.move('Mestre','Ogro',7,9); T.show(['Mestre','Pena'])
+    r=T.t('Mestre','RollAttack',attackerId=T.id('Ogro'),attackKey='basic:0',targetId=T.id('Pena'),d20Face=12); T.undo(); T.undo(); T.undo(); T.show(['Mestre']); T.close()
+def forced():
+    "the master pushes the wizard out of the ogre's reach by hand: no opportunity; a jump over a gap"
+    T=Table(EV+'A07-10-forced-jump.txt'); T.fight([('ogre',1,'Ogro')],{**POS,'Ogro':(9,9)},{'Pena':20,'Ogro':9,**LOW})
+    T.move('Mestre','Pena',4,3,forced=True); T.show(['Mestre']); T.undo(); T.show(['Mestre'])
+    T.move('Pena','Pena',6,9); T.show(['Mestre','Pena']); T.undo(); T.show(['Mestre']); T.close()
+def joint():
+    from threading import Thread
+    T=Table(EV+'A07-25-joint-both-end.txt'); T.fight([('goblin',1,'Goblin')],{**POS,'Goblin':(20,15)},{'Goblin':3,'Pena':15,'Musgo':12,'Faisca':9,'Cinza':18,'Rebite':20}); T.show(['Mestre'])
+    for _ in range(6):
+        e=T.e(); g=[c['label'] for c in e['combatants'] if c.get('initiative')==next(x for x in e['combatants'] if x['id']==e['currentCombatantId']).get('initiative')]
+        if len(g)>1: break
+        T.end()
+    T.say('grupo',g); th=[Thread(target=lambda n=n: T.t(n if n!='Goblin' else 'Mestre','EndTurn',expectedCombatantId=T.id(n),expectedRound=T.e()['round'])) for n in g for _ in (1,2)]
+    [t.start() for t in th]; [t.join() for t in th]; T.show(['Mestre','Pena']); T.close()
+def endhit():
+    T=Table(EV+'A07-18-end-with-hit.txt'); T.fight([('ogre',1,'Ogro')],{**POS,'Ogro':(5,8)},{'Ogro':20,'Musgo':8,'Pena':6,'Faisca':4,'Rebite':3,'Cinza':1}); T.say('ogro ao lado')
+    T.hit('Mestre','Ogro','basic:0','Musgo',12); P=T.pend(); T.say('dano esperando',[(p['status'],p.get('amount')) for p in P]); 
+    r=T.t('Mestre','EndEncounter'); T.say(T.sub(r)[:300]); c=T.do('Musgo','GetCharacter',characterId=T.c('Musgo')['characterId']); T.say('Musgo PV',json.dumps(c['character'].get('vitals',c['character'].get('hitPoints')))[:200]); T.close()
 if __name__=="__main__": globals()[sys.argv[1]](*sys.argv[2:])

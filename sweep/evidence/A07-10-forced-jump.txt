@@ -1,0 +1,89 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:ogre", "count": 1, "name": "Ogro", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 9, "row": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Ogro>", "d20Face": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 4, "row": 3, "forced": true}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera=-
+#     Pena 23 (4,3) PV32 CA13+0 mov30
+#     Ogro 8 (9,9) PV59 CA11+0 mov40
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "c9f47911-07c0-4a13-9c1d-e7bbd4fea54f", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-25T00:19:26.451314Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "distanceFt": 36, "undoable": true, "distanceDft": 361, "byMaster": true, "seq": "16"}, {"id": "c320d89c-29ca-4dc2-81e1-ff77650a351e", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:19:26.150587Z", "round": 1, "seq": "15"}]}, {"entries": [{"id": "da00b0bf-e4ef-44d8-a991-c5d667078166", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:19:24.190635Z", "hidden": true, "monsters": [{"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}], "seq": "1"}]}], "undoableEventId": "c9f47911-07c0-4a13-9c1d-e7bbd4fea54f", "lastSeq": "16", "full": true}
+#   desfazer -> MOVED Pena
+Mestre -> UndoLastAction {"expectedEventId": "c9f47911-07c0-4a13-9c1d-e7bbd4fea54f"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera=-
+#     Pena 23 (8,9) PV32 CA13+0 mov30
+#     Ogro 8 (9,9) PV59 CA11+0 mov40
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> MoveCombatant {"combatantId": "<Pena>", "col": 6, "row": 9}
+   200 {"provoked": true}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera={"titlePt": "Esperando a sua reação"}
+#     Pena 23 (6,9) PV32 CA13+0 mov20
+#     Ogro 8 (9,9) PV59 CA11+0 mov40
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela OPPORTUNITY OPEN para Ogro minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Pena>", "actorLabel": "Pena", "targetId": "<Ogro>", "targetLabel": "Ogro"}}
+#     oportunidade Pena -> Ogro minha ['Clava grande', 'Azagaia']
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Pena espera={"titlePt": "Esperando o mestre", "detailPt": "O turno continua quando ele responder."}
+#     Pena 23 (6,9)  mov20
+#     oportunidade Pena -> Ogro  []
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "973a7c20-be2b-4d47-92d4-5d1d1e916931", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-25T00:19:27.006871Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "distanceFt": 10, "undoable": true, "distanceDft": 100, "spentDft": 100, "seq": "19"}, {"id": "c320d89c-29ca-4dc2-81e1-ff77650a351e", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:19:26.150587Z", "round": 1, "seq": "15"}]}, {"entries": [{"id": "da00b0bf-e4ef-44d8-a991-c5d667078166", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:19:24.190635Z", "hidden": true, "monsters": [{"combatantId": "<Ogro>", "label": "Ogro", "hitPoints": 59}], "seq": "1"}]}], "undoableEventId": "973a7c20-be2b-4d47-92d4-5d1d1e916931", "lastSeq": "19", "full": true}
+#   desfazer -> MOVED Pena
+Mestre -> UndoLastAction {"expectedEventId": "973a7c20-be2b-4d47-92d4-5d1d1e916931"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera=-
+#     Pena 23 (8,9) PV32 CA13+0 mov30
+#     Ogro 8 (9,9) PV59 CA11+0 mov40
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> EndGameSession {"gameSessionId": "655e7ae4-69b3-422c-bfa4-8b0c57ef96a1"}
+   200 {"gameSession": {"id": "655e7ae4-69b3-422c-bfa4-8b0c57ef96a1", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:19:24.131543Z", "endedAt": "2026-12-25T00:19:27.627950Z"}}
