@@ -1,0 +1,7 @@
+Dara [{'level': 1, 'total': 4}, {'level': 2, 'total': 3, 'used': 1}, {'level': 3, 'total': 2}]
+
+WARN Conjurar Fogo das Fadas | help_outline | close | Ação · alcance 18 m · resistência de Destreza | Espaço de magia a gastar | 1º nível | 4 livres de 4 | check_circle | 2º nível | 2 livres de 3 | radio_button_unchecked | 3º nível | 2 livres de 2 | radio_button_unchecked | Quem a magia atinge (pode ser ninguém) | P | Pensa | a 3,0 m | radio_button_unchecked | K | Kael | a 6,0 m | Meia cobertura (do mapa) | radio_button_unchecked | B | Brasa | a 6,0 m | radio_button_unchecked | O | Orc | Ileso · a 6,0 m | radio_button_unchecked | O | Ogro | Ferido · a 12,0 m | radio_button_unchecked | hourglass_empty | Fogo das Fadas encerra a concentração em Raio Lunar. | auto_awesome | Conjurar Fogo das Fadas | Cancelar
+AFTER Você conjurou Fogo das Fadas | close | 1º nível | Orc | check | Falhou | Ileso | CD 14 | Espaços de 1º nível: 3 livres de 4 | Você está concentrado em Fogo das Fadas. | A sua concentração anterior acabou. | Sua ação foi usada. | Voltar à sua vez
+[{'level': 1, 'total': 4, 'used': 1}, {'level': 2, 'total': 3, 'used': 1}, {'level': 3, 'total': 2}] spell:faerie-fire [] 2
+
+BONUS x_high | Conjurar | Palavra Curativa | Bônus | 1º nível · Alcance 18 m · cura 1d4 + mod. | block | Você já conjurou outra magia neste turno: junto com Palavra Curativa, uma magia de ação bônus, só cabe um truque de 1 ação. | auto_fix_high | Conjurar | Ação · Usada | expand_more | D | Vez | Dara | Jogador | hourglass_empty | Fogo das Fadas | Concent

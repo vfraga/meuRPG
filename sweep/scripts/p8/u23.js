@@ -1,0 +1,7 @@
+const u = require('./ui'); const { table, open, shot, text, cast, dlg, dbtn, tap, tab, api, square, logs, run, nt } = u;
+// the plants of the fight before: what the player and the master find between the fights, and in the next one how the master ends it
+run(async () => { console.log(api('y', "r=t.M.raw(C,'GetEncounter',dict(campaignId=t.camp))[1].get('encounter')\nif r and not r.get('endedAt') and r.get('id'): t.end()\nprint(len(t.M('play.v1.LastingEffectService','ListCharacterEffects',campaignId=t.camp).get('effects',[])))"));
+ const tb = table('y'); const [m, b] = await Promise.all([open(tb, 'M', 0), open(tb, 'B', 1)]);
+ await m.getByRole('button', { name: /Agora não/ }).click().catch(() => 0); await m.waitForTimeout(500); await m.getByRole('button', { name: /Voltar à sessão/ }).or(m.getByRole('link', { name: /Voltar à sessão/ })).first().click().catch(e => console.log(String(e).slice(0, 80))); await m.waitForTimeout(1500); console.log('M', (await text(m, 'main')).slice(0, 1800)); await shot(m, 'ui-M-plants-session', 1);
+ await b.getByRole('button', { name: /^Fechar/ }).first().click().catch(() => 0); await b.waitForTimeout(500); console.log('B', (await text(b, 'main')).slice(0, 700)); await shot(b, 'ui-B-plants-session', 1);
+ await b.getByRole('link', { name: /Ficha/ }).or(b.getByRole('button', { name: /Ficha/ })).last().click().catch(() => 0); await b.waitForTimeout(1200); const s = await text(b, 'body'); console.log('SHEET', /planta|Impedid/.test(s), s.slice(Math.max(0, s.search(/planta|Impedid/) - 100), s.search(/planta|Impedid/) + 300)); });

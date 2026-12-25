@@ -1,0 +1,56 @@
+Og ['condition:restrained']
+
+## before the blow
+  M log | SPELL_CAST Pensa -> Teia <Ogro:   dc-   {}> {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro"]}}
+  M log | EFFECT Ogro -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "dex", "d20": 5, "total": 4, "dc": 15}}
+  M ord | Pensa (4,8) hp 2 CONC:spell:web
+  M ord | Ogro (12,9) hp 59 UNHURT ['condition:restrained'] ['Preso numa teia']
+
+## 11 W falls
+  M log | EFFECT Pensa -> spell:web {"effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Pensa"], "reason": "concentration"}}
+  M log | EFFECT Pensa -> Ogro {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "concentration"}}
+  M log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "concentration"}}
+  M log | CONDITIONS_CHANGED -> Pensa {"concentrationEndedKey": "spell:web", "concentrationEnded": true}
+  M log | ATTACK Orc -> Pensa Machado grande HIT [19+5=24] 7 cortante[4+3=7] APPLIED {"hitPointsAfter": 0, "targetArmorClass": 12, "fell": ["Pensa"]}
+  M ord | Pensa (4,8) hp 0 DOWN ['condition:prone']
+  M ord | Orc (5,8) hp 15 UNHURT A
+  M ord | Ogro (12,9) hp 59 UNHURT
+  W log | SPELL_CAST Pensa -> Teia <Ogro:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  W log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro"]}}
+  W log | ATTACK Orc -> Pensa Machado grande HIT 7 cortante APPLIED {"fell": ["Pensa"]}
+  W log | EFFECT Pensa -> spell:web {"effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Pensa"], "reason": "concentration"}}
+  W log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "concentration"}}
+  W log | CONDITIONS_CHANGED -> Pensa {"concentrationEndedKey": "spell:web", "concentrationEnded": true}
+  W ord | Pensa (4,8) DOWN ['condition:prone']
+  B log | SPELL_CAST Pensa -> Teia <Ogro:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  B log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro"]}}
+  B log | ATTACK Orc -> Pensa Machado grande HIT 7 cortante APPLIED {"fell": ["Pensa"]}
+  B log | EFFECT Pensa -> spell:web {"effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Pensa"], "reason": "concentration"}}
+  B log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "concentration"}}
+  B log | CONDITIONS_CHANGED -> Pensa {"concentrationEnded": true}
+  B ord | Pensa (4,8) DOWN ['condition:prone']
+W COMBATANT_STATE_DOWN Og None
+['spell:sacred-flame', 'spell:light', 'spell:thaumaturgy', 'spell:cure-wounds', 'spell:guiding-bolt', 'spell:sanctuary', 'spell:spiritual-weapon', 'spell:lesser-restoration', 'spell:dispel-magic', 'spell:spirit-guardians']
+Pr spell:spirit-guardians []
+after the dispel: spell:spirit-guardians []
+
+## 32 dispel
+  M log | SPELL_CAST Sacerdote -> Espíritos Guardiões {"slot": {"level": 3}, "concentrating": true}
+  M log | DEATH_SAVE Pensa -> {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "total": 11, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1, "mode": "ROLL_MODE_NORMAL"}, "byMaster": true}
+  M log | SPELL_CAST Dara -> Dissipar Magia <Sacerdote:   dc-   {}> {"slot": {"level": 3}}
+  M ord | Dara (4,10) hp 38 A
+  M ord | Sacerdote (14,12) hp 27 UNHURT CONC:spell:spirit-guardians A
+  D log | SPELL_CAST Pensa -> Teia <Ogro:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  D log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro"]}}
+  D log | ATTACK Orc -> Pensa Machado grande HIT 7 cortante APPLIED {"fell": ["Pensa"]}
+  D log | EFFECT Pensa -> spell:web {"effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Pensa"], "reason": "concentration"}}
+  D log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "concentration"}}
+  D log | CONDITIONS_CHANGED -> Pensa {"concentrationEnded": true}
+  D log | SPELL_CAST Sacerdote -> Espíritos Guardiões {"slot": {"level": 3}, "concentrating": true}
+  D log | DEATH_SAVE Pensa -> {"deathSave": {"outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1}, "byMaster": true}
+  D log | SPELL_CAST Dara -> Dissipar Magia <Sacerdote:   dc-   {}> {"slot": {"level": 3}}
+  D ord | Pensa (4,8) DOWN ['condition:prone']
+  D ord | Dara (4,10) A
+  D ord | Sacerdote (14,12) UNHURT CONC:?
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]

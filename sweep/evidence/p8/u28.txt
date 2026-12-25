@@ -1,0 +1,28 @@
+Pr
+
+TXT Ações do Sacerdote | ND 2 | more_vert | Mais ações | Pontos de vida | 27 de 27 | CA | 13 | Deslocamento | 7,5 m | Ação | Disponível | Ação bônus | Disponível | Reação | Disponível | Movimento | 7,5 m · 5 quadrados | Ataques e ações | Magias | 10 | Truques, | 3 magias: | Chama Sagrada, | · | Luz, | · | Taumaturgia | expand_more | 1º | nível, | 4 livres de 4, 3 magias: | Curar Ferimentos, | · | Raio Guiador, | · | Santuário | (ação bônus) | expand_more | 2º | nível, | 3 livres de 3, 2 magias: | Arma Espiritual | (ação bônus), | · | Restauração Menor | expand_more | 3º | nível, | 2 livres de 2, 2 magias: | Dissipar Magia, | · | Espíritos Guardiõeshourglass_empty | (concentração) | expand_more | ação bônus | hourglass_empty | concentração | sem marca: 1 ação | Agarrões | Agarrar ou empurrar por um NPC | more_horiz | Mais do combate | history | Registro | expand_more | hourglass_empty | Efeitos | expand_more | warning | Armadilhas | expand_more | star_outline | Tesouro | expand_more | Rolagens da mesa | Ninguém rolou dados nesta sessão ainda. As rolagens da mesa aparecem aqui. | © 2026 MeuRPG | Termos de uso | Privacidade | Créditos
+n 1 ["Encerrar a parte do Sacerdote","Mais ações de Sacerdote","Ataques e ações","Magias 10, 10 magias","Truques, / 3 magias: / Chama Sagrada, / · / Luz, / · / Taumaturgia / e","1º / nível, / 4 livres de 4, 3 magias: / Curar Ferimentos, / · / Raio ","2º / nível, / 3 livres de 3, 2 magias: / Arma Espiritual / (ação bônus","3º / nível, / 2 livres de 2, 2 magias: / Dissipar Magia, / · / Espírit","Agarrar ou empurrar por um NPC","history / Registro / expand_more","hourglass_empty / Efeitos / expand_more","warning / Armadilhas / expand_more","star_outline / Tesouro / expand_more"]
+["Conjurar / Dissipar Magia, / 3º nível, 1 ação / Ação / chevron_right","Conjurar / Espíritos Guardiões, / 3º nível, 1 ação, concentração / hou"]
+D2 Sacerdote conjura Espíritos Guardiões | close | NPC · Ação · pessoal · esfera de 4,5 m de raio · resistência de Sabedoria · 3d8 de radiante, metade se resistir · espaço de 3º nível | Espaço de magia a gastar | 3º nível | 2 livres de 2 | check_circle | 1 | Onde ela aparece | P | S | D | K | B | O | Pensa, coluna 5, linha 9 | Sacerdote, coluna 9, linha 10 | Dara, coluna 5, linha 11 | Kael, coluna 5, linha 7 | Brasa, coluna 10, linha 11 | Ogro, coluna 15, linha 15 | Área da magia | Ponto de origem | 2 | Quem está na área (você vê todos) | Na área | 2 criaturas | S | Sacerdote (você) | Ileso | B | Brasa | a 1,5 m de você | 2 criaturas na área | info | A conjuração não atinge ninguém. | Cancelar | auto_awesome | Conjurar Espíritos Guardiões
+D3 Sacerdote conjura Espíritos Guardiões | close | NPC · Ação · pessoal · esfera de 4,5 m de raio · resistência de Sabedoria · 3d8 de radiante, metade se resistir · espaço de 3º nível | Espaço de magia a gastar | 3º nível | 2 livres de 2 | check_circle | 1 | Onde ela aparece | P | S | D | K | B | O | Pensa, coluna 5, linha 9 | Sacerdote, coluna 9, linha 10 | Dara, coluna 5, linha 11 | Kael, coluna 5, linha 7 | Brasa, coluna 10, linha 11 | Ogro, coluna 15, linha 15 | Área da magia | Ponto de origem | 2 | Quem está na área (você vê todos) | Na área | 2 criaturas | S | Sacerdote (você) | Ileso | B | Brasa | a 1,5 m de você | 2 criaturas na área | info | A conjuração não atinge ninguém. | error | Não deu para conjurar a magia: o servidor não respondeu. Tente de novo. | Cancelar | auto_awesome | Conjurar Espíritos Guardiões
+[] None
+
+## B begins inside
+  M log | MONSTERS_ADDED -> {"hidden": true, "monsters": [{"combatantId": "cb3a44a6-91e0-4e1a-af1e-48ed60f25da4", "label": "Sacerdote", "hitPoints": 27}, {"combatantId": "690ff87e-772f-453b-bbf0-e3c0b8e18528", "label": "Ogro", "hitPoints": 59}]}
+  M log | COMBAT_BEGUN ->
+  M log | MOVED Pensa -> {"byMaster": true}
+  M log | MOVED Sacerdote ->
+  M log | MOVED Sacerdote ->
+  M log | MOVED Pensa -> {"byMaster": true}
+  M log | TURN_PART_ENDED Pensa -> {"byMaster": true}
+  M log | SPELL_CAST Sacerdote -> Espíritos Guardiões {"slot": {"level": 3}, "concentrating": true, "zoneLaid": true}
+  M log | EFFECT Sacerdote -> Brasa {"effect": {"sourceKey": "effect:spirit-guardians-slowed", "sourceNamePt": "Reduzido pelos espíritos", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Brasa"]}}
+  M log | EFFECT Sacerdote -> Brasa spell:spirit-guardians {"effect": {"sourceKey": "spell:spirit-guardians", "sourceNamePt": "Espíritos Guardiões", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Brasa"], "ability": "wis", "d20": 17, "total": 18, "dc": 13, "amount": 5, "reason": "zone_start"}}
+  M ord | Pensa (4,8) hp 32
+  M ord | Sacerdote (8,9) hp 27 UNHURT CONC:spell:spirit-guardians A
+  M ord | Dara (4,10) hp 38
+  M ord | Kael (4,6) hp 38
+  M ord | Brasa (9,10) hp 49 ['Reduzido pelos espíritos']
+  M ord | Ogro (14,14) hp 59 UNHURT
+
+B chevron_left | Sessão 1 | Ao vivo | casino | Dados | B | Sua vez, Brasa | Rodada 1 · Luta · em seguida: Ogro | favorite_border | PV 49 de 49 | shield | CA 16 | O que você pode fazer | Ação | Bônus | Reação | 4,5 m | open_with | Mover | swords | Ataques | 6 | shield | Guerreiro | 2 | more_horiz | Out

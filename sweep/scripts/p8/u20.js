@@ -1,0 +1,6 @@
+const u = require('./ui'); const { table, open, shot, text, cast, dlg, dbtn, tap, tab, api, square, logs, run, nt } = u;
+// 31 again: the second turn of call lightning, from a page opened on that turn
+run(async () => { console.log(api('t', "t.fight([('ogre','Og',(12,9)),('orc','O1',(15,12))], first=['D','W','K','B','Og','O1'], pos={'W':(3,8),'D':(4,10),'K':(2,6),'B':(3,12)}); tr(t.cast,'D','call-lightning',lvl=3,at=(12,9)); t.dmg(); t.nt('D'); print(t.cur(), t.vit('D')['spellSlots'], t.cb('D').get('concentrationSpell'))"));
+ const tb = table('t'); const [d, m] = await Promise.all([open(tb, 'D', 1), open(tb, 'M', 0)]);
+ console.log('B', JSON.stringify((await u.btns(d)).filter(x => /elâmp|Convocar|raio|Magias|zona|Mover/i.test(x)))); await cast(d, 'Convocar Relâmpagos'); console.log('AGAIN', (await dlg(d)).slice(0, 700)); await shot(d, 'ui-D-call-lightning-again'); await square(d, 12, 9); await tap(d, /^Confirmar local/).catch(() => 0); console.log('CONF', (await dlg(d)).slice(-500)); await tap(d, /^Conjurar /, 1); await d.waitForTimeout(800); console.log('AFTER', (await dlg(d)).slice(0, 900)); await shot(d, 'ui-D-call-lightning-second');
+ console.log(api('t', "print(t.vit('D')['spellSlots'])")); console.log('M', (await text(m, 'main')).split('Ações d').pop().slice(0, 1500)); });

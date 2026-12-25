@@ -1,0 +1,12 @@
+O1
+
+ATTACK_OUTCOME_HIT 1
+
+PHONE shield | Você foi atingido | Orc · Machado grande · Rodada 1 | Usar Escudo Arcano? A sua CA sobe 5 até o começo do seu próximo turno, e o ataque pode virar erro. Gasta a sua reação e um espaço de magia. | Espaço de magia a gastar | 1º nível | 4 livres de 4 | check_circle | 2º nível | 3 livres de 3 | radio_button_unchecked | 3º nível | 2 livres de 2 | radio_button_unchecked | Conjurar Escudo Arcano | Deixar passar | info | Se você não responder, passa sozinho em 29 s.
+LAPTOP shield | Você foi atingido | Orc · Machado grande · Rodada 1 | Usar Escudo Arcano? A sua CA sobe 5 até o começo do seu próximo turno, e o ataque pode virar erro. Gasta a sua reação e um espaço de magia. | Espaço de magia a gastar | 1º nível | 4 livres de 4 | check_circle | 2º nível | 3 livres de 3 |
+PHONE2 shield | Escudo Arcano conjurado | check | Errou | O Escudo Arcano segurou o ataque do Orc. | Sua CA é 17 até o começo do seu próximo turno. | Reação usada | Espaços de 1º nível: 3 livres de 4 | Fechar ["Fechar"]
+PHONE3 shield | Escudo Arcano conjurado | check | Errou | O Escudo Arcano segurou o ataque do Orc. | Sua CA é 17 até o começo do seu próximo turno. | Reação usada | Espaços de 1º nível: 3 livres de 4 | Fechar
+LAPTOP3 shield | Você foi atingido | Orc · Machado grande · Rodada 1 | O mestre respondeu por você: esta reação já não espera a sua resposta. | Fechar chevron_left | A09 | Sessão 1 | Ao vivo | desde 24/12 às 23:42 | casino | Dados | Combate · Rodada 1 | O | Vez do Orc | Você é o próximo: depois dele, Pensa. | Sua reação: Usada até o começo do seu próximo turno. | checklist | Ordem | 1 | O | Orc | Vez | Ileso | 2 | P | Pensa | Você · 32 de 32 PV | 3 | D | Dara | Jogador | 4 | K | Kael | Jogador | 5 | B | Brasa | Jogador | swords | Ações | chat_bubble_outline | Conversa | Reação · Usada | Volta no começo da sua próxima vez. | map | Mapa | Masmor
+{'level': 1, 'total': 4, 'used': 1} 12 32
+
+

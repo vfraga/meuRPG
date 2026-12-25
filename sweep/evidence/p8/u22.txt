@@ -1,0 +1,14 @@
+Pensa
+
+["history / Registro / expand_less","undo / Desfazer última ação"]
+ASK Desfazer a magia Bola de Fogo da Pensa? | Voltar | Desfazer
+STEP 0 W sees Bola de Fogo conjurada | close | 3º nível · 2 criaturas · teste de resistência de Destreza (CD 15) | Orc | check | Falhou | Ileso | CD 15 | 8d6 (1, 4, 5, 3, 6, 3, 2, 5) = 29 | 29 de fogo | Ogro | check | Falhou | Ileso | CD 15 | 8d6 (1, 4, 5, 3, 6, 3, 2, 5) = 29 | 29 de fogo | Espaços de 3º nível: 1 livre de 2 | Sua ação foi usada. | Objetos inflamáveis na área que ninguém veste nem carrega pegam fogo: o mestre aplic
+[{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2, 'used': 1}] [15, 59] True
+
+ASK Desfazer a magia Bola de Fogo da Pensa? | Voltar | Desfazer
+STEP 1 W sees Bola de Fogo conjurada | close | 3º nível · 2 criaturas · teste de resistência de Destreza (CD 15) | Orc | check | Falhou | Ileso | CD 15 | 8d6 (1, 4, 5, 3, 6, 3, 2, 5) = 29 | 29 de fogo | Ogro | check | Falhou | Ileso | CD 15 | 8d6 (1, 4, 5, 3, 6, 3, 2, 5) = 29 | 29 de fogo | Espaços de 3º nível: 1 livre de 2 | Sua ação foi usada. | Objetos inflamáveis na área que ninguém veste nem carrega pegam fogo: o mestre aplic
+[{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}] [15, 59] None
+
+no undo 2
+W chevron_left | Sessão 1 | Ao vivo | casino | Dados | P | Sua vez, Pensa | Rodada 1 · Luta · em seguida: Kael | favorite_border | PV 32 de 32 | shield | CA 12 | auto_fix_high | 1º | 4/4 | 2º | 3/3 | 3º | 2/2 | O que você pode fazer | Ação | Bônus | Reação | 7,5 m | open_with | Mover | swords | Ataque
+LOG B  | Luta · só o que seu personagem vê | close | Rodada 1 | em andamento | arrow_forward | Pensa anda 15,7 m (pelo mestre) | arrow_forward | Pensa anda 15,7 m (pelo mestre) | flag | Combate iniciado: Luta

@@ -1,0 +1,18 @@
+Aço
+
+DLG no dialog chevron_left | Sessão 1 | Ao vivo | casino | Dados | A | Sua vez, Aço | Rodada 1 · Luta · em seguida: Zinco | favorite_border | PV 38 de 38 | shield | CA 12 | auto_fix_high | 1º | 4/4 | 2º | 2/2 | O q
+slot TimeoutError: locator.click: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting 
+slot TimeoutError: locator.click: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting 
+PICK Conjurar Faísca Guiada | help_outline | close | Ação · alcance 18 m · resistência de Destreza · 2d6 de elétrico, metade se resistir | Espaço de magia a gastar | 1º nível | 4 livres de 4 | check_circle | 2º nível | 2 livres de 2 | radio_button_unchecked | Escolha o alvo (só quem você vê) | Z | Zinco | a 4,5 m | Meia cobertura (do mapa) | radio_button_unchecked | K | Kael | a 3,0 m | radio_button_unchecked | P | Pensa | a 13,5 m | radio_button_unchecked | O | Orc | Ileso · a 15,0 m | Meia cobertura (do mapa) | radio_button_unchecked | O | Ogro | Ileso · a 6,0 m | check_circle | auto_awesome | Conjurar Faísca Guiada | Cancelar
+CAST Você conjurou Faísca Guiada | close | 1º nível | Ogro | check | Falhou | Ileso | CD 15 | Falta rolar o dano. | Dano em Ogro. | casino | Rolar 2d6 no app | Digitar o resultado | Espaços de 1º nível: 3 livres de 4 | Sua ação foi usada.
+ROLL Você conjurou Faísca Guiada | close | 1º nível | Ogro | check | Falhou | Ferido | CD 15 | 2d6 (1, 4) = 5 | 5 de elétrico | Espaços de 1º nível: 3 livres de 4 | Sua ação foi usada. | Voltar à sua vez
+True
+Kael
+
+K chevron_left | Sessão 1 | Ao vivo | casino | Dados | K | Sua vez, Kael | Rodada 1 · Luta · em seguida: Pensa | favorite_border | PV 38 de 38 | shield | CA 13 | auto_fix_high | 3º pacto | 2/2 | O que você pode fazer | Ação | Bônus | Reação | 9,0 m | open_with | Mover | swords | Ataques | 7 | auto_fix_high | Magias | 9 | more_horiz | Outras | 8 | Adaga | Ação | +5 para acertar · 1d4 + 2 perfurante · alcance 6 m | swords | Atacar | Rajada Mística | Ação | Truque · +7 para acertar · 1d10 + 4 energia
+ef 0 []
+ATK no dialog null
