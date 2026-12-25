@@ -1,0 +1,7 @@
+const u = require('./ui'); const { table, open, shot, text, cast, dlg, dbtn, tap, tab, api, square, logs, run, nt, pick } = u;
+run(async () => { console.log(api('u', "t.fight([('orc','O1',(12,9)),('goblin','G1',(9,3)),('knight','Kn',(6,11))], first=['W','B','K','D','O1','G1','Kn'], pos={'W':(3,8),'D':(4,10),'K':(2,6),'B':(4,9)})"));
+ const tb = table('u'); const [w, b, m] = await Promise.all([open(tb, 'W', 1), open(tb, 'B', 1), open(tb, 'M', 0)]);
+ await cast(w, 'Voo'); console.log('HINT', (await text(w)).split('Escolha o alvo').pop().slice(0, 200)); await pick(w, /Brasa/); console.log('FLY', await dlg(w)); await tap(w, /Conjurar Voo/, 1); await w.waitForTimeout(700); console.log('FLY AFTER', await dlg(w)); await shot(w, 'ui-W-fly-after');
+ console.log(nt('u', 'B')); await b.waitForTimeout(1300); console.log('B turn', (await text(b, 'main')).slice(0, 600)); await b.getByRole('button', { name: /Mover/ }).first().click(); await b.waitForTimeout(800); await shot(b, 'ui-B-fly-move'); console.log('B move', (await text(b, 'main')).slice(0, 500), JSON.stringify((await u.btns(b)).slice(-14)));
+ console.log(nt('u', 'W')); await w.waitForTimeout(1300); await w.keyboard.press('Escape'); await cast(w, 'Velocidade'); await pick(w, /Brasa/); await tap(w, /Conjurar Velocidade/, 1); await w.waitForTimeout(700); console.log('HASTE', await dlg(w)); await shot(w, 'ui-W-haste');
+ console.log(nt('u', 'B')); await b.waitForTimeout(1300); console.log('B hasted', (await text(b, 'main')).slice(0, 1100)); await shot(b, 'ui-B-haste', 1); });

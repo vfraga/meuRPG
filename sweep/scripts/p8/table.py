@@ -97,7 +97,7 @@ class T:
                 if c.get('characterId') == v: t.lab[k] = c['id']
         order = first or list(t.ch) + [n for _, n, _ in mons]
         for i, k in enumerate(order):
-            t.M(C, 'SubmitInitiative', campaignId=t.camp, encounterId=t.enc, combatantId=t.id(k), idempotencyKey=idk(), d20Face=max(1, 20 - i))
+            t.M(C, 'SubmitInitiative', campaignId=t.camp, encounterId=t.enc, combatantId=t.id(k), idempotencyKey=idk(), d20Face=max(1, 20 - 2 * i))
         for c in t.E()['combatants']:
             if 'initiative' not in c: t.M(C, 'SubmitInitiative', campaignId=t.camp, encounterId=t.enc, combatantId=c['id'], idempotencyKey=idk(), d20Face=1)
         g = {}
@@ -175,7 +175,7 @@ class T:
         for _ in range(n):
             t.settle()
             if t.cur() == k or t.lab.get(k) == t.id(t.cur()) or t.id(k) in t.E().get('turnGroupIds', []): return
-            t.endturn()
+            t.dmg(); t.settle(); t.endturn()
         raise Exception('never ' + k)
     def nt(t, k):
         """the next turn of k: ends the one that runs, then goes on to k"""
