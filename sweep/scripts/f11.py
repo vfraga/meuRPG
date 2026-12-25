@@ -1,0 +1,51 @@
+import json, pathlib
+F = pathlib.Path(__file__).parent.parent / 'findings.json'; E = 'sweep/evidence/'
+def f(id, area, sit, title, kind, often, steps, got, should, source, ev, by, sure):
+    return dict(id=id, area=area, situation=sit, title=title, kind=kind, often=often, steps=steps, got=got, should=should, source=source, evidence=ev, by_hand=by, sure=sure)
+A = 'A11'
+L = [
+ f('p5-A11-1',A,14,'A creature that can attack has nothing else to do with its action on its owner\'s page: no Dodge, Dash, Disengage or Help for an imp or a called wolf.','by-hand','each fight',
+  ['A warlock with the Pact of the Chain has an imp in a fight; the druid beside her called two dire wolves.','On the imp\'s own turn open its card on the phone (390 px).','Do the same on the wolves\' turn.','Look at the master\'s page on the same turn.'],
+  'The imp: "Ação: Disponível", the sting greyed with "Só na vez de Sombra", "Mover o Diabrete", "Encerrar a vez do Diabrete". The wolves: "Atacar com Mordida" and "Mover". No page has another action, the master\'s neither. The owl, which cannot attack, has all eight. The server lists the eight for the imp as enabled and accepted "Esquivar" when asked directly.',
+  'The other actions beside the attack, as the owl has them. For the imp this is all its own turn is for.',
+  'SRD 5.1, Find Familiar: "A familiar can\'t attack, but it can take other actions as normal."; the app\'s own creatures.md: "attacks ..., Dash and the standard actions".',E+'a11-sombra-imp-turn-2.png, a11-m-imp-turn.png, a11-folha-dire-wolves.png, a11-pensa-owl.png, a11-22-standard.txt','The player says "it dodges"; the master remembers it and picks disadvantage on each attack.','yes, two fights with the imp, one with the wolves'),
+ f('p5-A11-2',A,10,'The owl flies off after helping and the ogre is offered an opportunity attack: its trait Flyby is not counted.','false','each fight',
+  ['The wizard\'s owl stands beside an ogre and helps the rogue.','On the same turn the owl flies away.'],
+  'The turn stops on a question to the master: opportunity attack of the ogre on the owl. The same comes for the imp, which has no such trait.','No question: the owl leaves freely.',
+  'SRD 5.1, Owl: "Flyby. The owl doesn\'t provoke opportunity attacks when it flies out of an enemy\'s reach."',E+'a11-11-owl-help.txt','The master knows the trait and lets it pass (1 tap each time); if they do not, the owl, with 1 hit point, dies.','yes, twice, once with the flight asked for by name; through the API'),
+ f('p5-A11-3',A,19,'The horse dies under its rider: the master reads "Respondendo no celular" and the rider\'s phone asks nothing.','false','now and then',
+  ['Rocha rides her horse Pingo, her page open on the phone.','The ogre brings the horse to 0.','Wait, and reload Rocha\'s page.'],
+  'The master: "Esperando a reação de Rocha", "Desmontar · a montaria (Pingo) caiu ou morreu", "Respondendo no celular · vez de responder"; "Próximo turno" is off. Rocha: "Vez do Ogro", "Sua reação: Disponível", the horse struck out, and no question. The answer sent for her directly is accepted.',
+  'The question on the rider\'s phone, or a master\'s card that says the answer is the master\'s to give.',
+  'rules.md, RN-21: "A mount knocked prone or defeated opens a reaction window for its rider (RN-31): the rider spends its reaction to land on its feet, or falls prone within 1.5 m."',E+'a11-m-horse-dead.png, a11-rocha-horse-dead.png, a11-rocha-horse-dead2.png, a11-18-rider-window.txt','After a wait the master asks aloud and presses "Usar pelo jogador" (1 tap).','yes, three times, also after a reload'),
+ f('p5-A11-4',A,12,'A touch spell cannot go through the familiar.','by-hand','now and then',
+  ['The owl stands beside the ogre, the wizard 10 squares away.','The wizard casts Shocking Grasp at the ogre.','The wizard casts Invisibility on a friend beside the owl.'],
+  'Both refused as out of reach. The master can go on past the warning in the wizard\'s name; the owl\'s reaction stays unspent.','The familiar offered as the one who touches, the distance counted from it, its reaction spent.',
+  'SRD 5.1, Find Familiar: "when you cast a spell with a range of touch, your familiar can deliver the spell as if it had cast the spell. Your familiar must be within 100 feet of you, and it must use its reaction to deliver the spell when you cast it."',E+'a11-12-sight-touch.txt, a11-13-touch-pocket.txt','The master acts for the wizard, confirms the warning about the distance, and keeps the owl\'s reaction in mind.','yes, two spells, through the API'),
+ f('p5-A11-5',A,13,'Dismissing the familiar loses it: there is no pocket to put it in and call it back from.','by-hand','now and then',
+  ['The wizard dismisses the owl.','Look for a way to bring it back.'],
+  'The owl leaves the list of creatures for good. The only way back is the whole spell again, with its hour and its cost.','Dismissed for now or for ever, and back with an action within 30 feet.',
+  'SRD 5.1, Find Familiar: "As an action, you can temporarily dismiss your familiar. It disappears into a pocket dimension where it awaits your summons."',E+'a11-13-touch-pocket.txt','The master moves the token to a corner of the map and back, and everybody knows it is not there; or the player calls it again and the table ignores the hour.','yes, through the API'),
+ f('p5-A11-6',A,3,'A black bear bites twice with one action; its routine is one bite and one claws.','false','now and then',
+  ['A druid of level 5 becomes a black bear.','Bite, and bite again with the same action.','The same with a black bear called by Conjure Animals.'],
+  'Both bites roll and do damage. Only the third attack is refused.','The second attack is the claws.',
+  'SRD 5.1, Black Bear: "Multiattack. The bear makes two attacks: one with its bite and one with its claws." rules.md: "Multiattack follows SRD 5.1: the master plays the creature\'s routine, one attack after another".',E+'a11-5-held-spell.txt, a11-26-chain1.txt','The table knows the stat block and corrects the player.','yes, once in the form and once with the called one, through the API'),
+ f('p5-A11-7',A,7,'Nobody can ride the druid who became a horse, not even by the master\'s hand.','by-hand','rare',
+  ['The druid becomes a riding horse (large, 18 m).','The halfling beside her mounts; then the master tries it for them.','The master marks the druid as a mount.'],
+  '"that combatant is not a willing mount", for both; the mark is refused: "a player\'s character is not a mount".','The rider up, by the druid\'s leave, or at least by the master\'s hand.',
+  'SRD 5.1, Mounted Combat: "A willing creature that is at least one size larger than you and that has an appropriate anatomy can serve as a mount". rules.md, RN-21: "the master mounts any creature."',E+'a11-15-ride.txt, a11-16-mounts.txt','The master drags the rider beside the horse after each of its moves (1 drag a turn) and forgets the rider\'s own movement.','yes, in two fights, through the API'),
+ f('p5-A11-8',A,7,'A druid becomes a large beast where there is no room and covers the others: two tokens disappear under hers, with no word to anyone.','confusing','rare',
+  ['The druid stands with a friend on one side and goblins on two others.','She becomes a riding horse.','Look at the master\'s map.'],
+  'The form is taken on the same square and now spreads over the friend\'s and a goblin\'s. On the map her disc hides both. No line, no warning, no choice of the squares.','A word to the master that it does not fit, and a choice of the squares, as a move or a call onto a taken square is refused.',
+  'How a table plays: the druid looks for room, or the others give way. The SRD 5.1 does not say. The app itself keeps creatures apart elsewhere: "another combatant is on that square".',E+'a11-m-no-room.png, a11-lia-no-room.png, a11-28-no-room.txt','The master drags one of them away (1 or 2 drags).','yes, twice'),
+ f('p5-A11-9',A,16,'Eight called wolves are eight separate attacks on the phone, about 40 taps a round, with no way to roll them together.','by-hand','now and then',
+  ['The druid calls eight wolves with Conjure Animals.','On their joint turn, on a 390 px phone, let the first one in place attack.','Count the taps.'],
+  '"Atacar", the target, "Rolar 2d20", "Rolar 2d4", close: 5 taps, about 40 for the pack, and some 3 more for each wolf that moves. Each time the target is chosen anew.','One roll for several of the same creature at the same target, as the damage of a fireball on the eight is one roll.',
+  'How a table plays: the player rolls eight pairs of dice at once and reads the hits. The SRD 5.1 gives the pack one initiative: "Roll initiative for the summoned creatures as a group, which has its own turns."',E+'a11-folha-pack.png, a11-folha-wolf-attack.png, a11-7-pack.txt','About 40 taps; or real dice and the master takes the sum off the ogre.','yes, for one wolf played whole; the 40 is counted from it'),
+ f('p5-A11-10',A,14,'The imp cannot turn invisible or change its shape: nobody finds the action, the master neither.','by-hand','each fight',
+  ['On the imp\'s turn look for its Invisibility on the warlock\'s phone and on the master\'s page.','Ask the server for it as the player and as the master.'],
+  'The card has the sting and the move alone. The server: "only the master uses the actions of a stat block" to the player, "only an NPC uses the actions of a stat block" to the master.','The action offered to the owner, with its condition on the token.',
+  'SRD 5.1, Imp: "Invisibility. The imp magically turns invisible until it attacks or until its concentration ends".',E+'a11-sombra-imp-turn-2.png, a11-m-imp-turn.png, a11-21-imp.txt, a11-29-imp-by-hand.txt','The master puts the condition "Invisível" on the imp and takes it off when it stings.','yes, for player and master; the way by hand was tried too'),
+]
+if __name__ == '__main__':
+    old = [x for x in json.loads(F.read_text()) if x['area'] != A]; F.write_text(json.dumps(old + L, ensure_ascii=False, indent=1) + '\n'); print(len(old) + len(L))
