@@ -847,7 +847,7 @@
   "source": "brief: two at once; nothing lost",
   "evidence": "sweep/evidence/s27-davi-f-refused.png",
   "by_hand": "tap again",
-  "sure": "yes for the same instant; how far apart taps must be to pass is not measured"
+  "sure": "yes for the same instant; four taps 120 to 150 ms apart in a later fight all went in"
  },
  {
   "id": "p9-A16-47",
@@ -865,7 +865,7 @@
   "source": "how a table plays; the app itself refuses a walk through a wall (\"a wall, a column or a squeeze is in the way\")",
   "evidence": "sweep/evidence/s28-helper3.png",
   "by_hand": "move it out, which costs the bonus action, or the master moves it",
-  "sure": "yes, once"
+  "sure": "yes, twice: in the next session's fight the same helper is put on the same wall square again"
  },
  {
   "id": "p9-A16-48",
@@ -884,5 +884,80 @@
   "evidence": "sweep/evidence/s27-breath2.png",
   "by_hand": "tap \"Usar Sopro de frio\"",
   "sure": "yes; no element with that name for a button was found on the page"
+ },
+ {
+  "id": "p9-A16-49",
+  "area": "A16",
+  "situation": 30,
+  "title": "The players' end of the fight counts the party's own helper among the enemies (\"0 de 2 derrotados\"); the master's page says \"0 de 1\".",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Fight against one young dragon; Tila calls her Ajudante de Barro.",
+   "The dragon flees; the master ends the fight.",
+   "Read the summary."
+  ],
+  "got": "\"3 rodadas · 0 de 2 derrotados\"; the only other creature was Tila's helper, alive and on the party's side. The master's page of the same fight says \"Derrotados 0 de 1\".",
+  "should": "\"0 de 1\".",
+  "source": "rules.md:368, a creature of a character is on the group's side; the earlier fights counted only the monsters (3 de 5)",
+  "evidence": "sweep/evidence/s30-end.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-50",
+  "area": "A16",
+  "situation": 32,
+  "title": "\"Desfazer o ataque do Bento ao Goblin 1 (6 de dano)?\" takes back the damage alone; the attack stays.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Bento attacks and damages the wrong goblin (6).",
+   "Master: Registro, \"Desfazer última ação\", confirm \"Desfazer\".",
+   "Read Bento's action and the header; try to attack the right goblin."
+  ],
+  "got": "Goblin 1 has 7 of 7 again, but Bento's action is still spent (the right attack is refused), the header says \"Falta rolar o dano\", and Goblin 1's hit stands. A second \"Desfazer última ação\" asks \"Desfazer o ataque do Bento ao Goblin 1?\" and then gives the action back.",
+  "should": "What the dialog names is undone, or it says \"o dano do ataque\".",
+  "source": "rules.md:246, \"Desfazer última ação\" undoes the last action; the dialog's own words",
+  "evidence": "sweep/evidence/s32-after-undo.png",
+  "by_hand": "undo a second time",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-51",
+  "area": "A16",
+  "situation": 33,
+  "title": "A turn passed too soon cannot be taken back, and the player's unused action is lost.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Bento's turn: he has moved 1,5 m and not acted.",
+   "The master taps \"Próximo turno\" and, without reading, \"Passar a vez\" on the question \"Passar a vez de Bento, que ainda não agiu?\".",
+   "Look for a way back; act for Bento."
+  ],
+  "got": "\"Desfazer última ação\" is gone with the turn; nothing on the page goes back. Acting for Bento is refused as not his turn, and it is not one of the refusals the master may go past.",
+  "should": "The master can give the turn back, with what was left of it.",
+  "source": "how a table plays; no sentence about it was found in rules.md or stories.md",
+  "evidence": "sweep/evidence/s33-passed.png",
+  "by_hand": "roll on the table and put the damage in by \"Dano/Cura\"; the ammunition and the uses too",
+  "sure": "yes; the question before it does warn"
+ },
+ {
+  "id": "p9-A16-52",
+  "area": "A16",
+  "situation": 34,
+  "title": "On a 1366 px laptop the \"Ainda não\" beside \"Confirmar a morte\" is cut off, and the other answer cannot be undone.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "1366x768, master, in a fight; a character has three failures (here a mistyped 80 of damage).",
+   "Read the red card in the panel Turno."
+  ],
+  "got": "\"Confirmar a morte\" is whole; the second button runs from 1252 to 1452 px on a screen 1366 wide: \"Ain\" is all that can be read. The card says \"Isso não se desfaz.\"",
+  "should": "Both answers whole.",
+  "source": "the page itself",
+  "evidence": "sweep/evidence/s34-dead.png",
+  "by_hand": "do nothing, or guess the button",
+  "sure": "yes"
  }
 ]
