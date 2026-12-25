@@ -1,0 +1,5 @@
+door menu ["ermos de uso ¦ Privacidade ¦ Créditos ¦ Porta secreta ¦ close ¦ Coluna 16, linha 11 ¦ Só você vê esta porta: os jogadores veem uma parede. Revelada, ela vira uma porta fechada para todos. ¦ Revelar a porta secreta"]
+menu items []
+dialog ["Porta secreta ¦ close ¦  ¦ Coluna 16, linha 11 ¦  ¦ Só você vê esta porta: os jogadores veem uma parede. Revelada, ela vira uma porta fechada para todos. ¦  ¦ Revelar a porta secreta"]
+after a drag Orfeu@5,4 Folha@6,5 Zoraide@5,5 Pilar@5,6 Bento@5,10 Goblin@10,5 | pts: Fosso escondido:TRAP_STATE_TRIGGERED,Segundo fosso:TRAP_STATE_TRIGGERED,Segundo fosso:TRAP_STATE_TRIGGERED,Segundo fosso:TRAP_STATE_TRIGGERED,Baú de ferro,Baú de ferro,Cripta do rei,O mercador,O mercador
+says null

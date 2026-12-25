@@ -203,5 +203,263 @@
     "evidence": "sweep/evidence/a01-roles.txt",
     "by_hand": "The master makes the whole sheet again as reserved and marks the old one dead.",
     "sure": "yes"
+  },
+  {
+    "id": "p1-A05-1",
+    "area": "A05",
+    "situation": 1,
+    "title": "On a phone, outside a fight, a player moves their character without seeing the map",
+    "kind": "confusing",
+    "often": "each session",
+    "steps": [
+      "The master turns on \"Os jogadores movem os próprios personagens\" on a map with fog",
+      "A player on a phone (390 px) taps \"Mover Folha\"",
+      "The same player taps \"Ver mapa\""
+    ],
+    "got": "The session page shows only a bar, \"Mapa · Térreo\". \"Mover Folha\" opens a sheet with eight arrows and a number of squares, with no map. \"Ver mapa\" is another page, with the map and no way to move. The player goes back and forth for every step, or counts squares from memory. In a fight the same phone has the map at the top.",
+    "should": "The map and the arrows on one screen, as in a fight.",
+    "source": "How a table plays. stories.md, MR-012: in a combat \"the player's screen is the map first, with the movement under it\"; for outside one it only names the button \"Mover Brisa\".",
+    "evidence": "sweep/evidence/113-B-plan.png, sweep/evidence/120-C-map.png, sweep/scripts/ui21.mjs, sweep/scripts/ui22.mjs",
+    "by_hand": "The player asks the master to drag the token, or plays on a computer, where the token can be dragged on the map.",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A05-2",
+    "area": "A05",
+    "situation": 1,
+    "title": "The plan of a diagonal move says 4,5 m and the answer says 6 m for the same three squares",
+    "kind": "false",
+    "often": "each session",
+    "steps": [
+      "Outside a fight, \"Mover Folha\", 3 squares, the arrow down and right: \"Distância: 4,5 m\"",
+      "\"Mover Folha\""
+    ],
+    "got": "\"Folha andou 4 (6 m).\" for the 3 squares just planned. A straight move says the same number both times.",
+    "should": "One distance, the one the rules use.",
+    "source": "rules.md, RN-21: \"a diagonal step costs about 2.1 m, not 1.5 m\". The plan counts 1.5 m for it.",
+    "evidence": "sweep/evidence/220-B-plan.png, sweep/evidence/221-B-walked.png, sweep/evidence/a05-diagonal.txt",
+    "by_hand": "none needed: outside a fight no movement is counted.",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A05-3",
+    "area": "A05",
+    "situation": 15,
+    "title": "When the party splits over two floors, whoever is not on the floor the master chose can do nothing on their screen",
+    "kind": "by-hand",
+    "often": "now and then",
+    "steps": [
+      "Two characters go down; the master chooses \"Porão\" as the current map; three stay on \"Térreo\"",
+      "Zoraide, upstairs, looks at the phone",
+      "She taps \"Procurar armadilhas\"; she opens \"Ver mapa\" and \"Térreo\""
+    ],
+    "got": "The page shows the cellar, with no \"Mover Zoraide\"; the search is refused (\"your character is not on a map with a grid\"); the page of \"Térreo\" shows her and has no control. With a fight below she reads its whole order and log. The server itself accepts her move upstairs: only the screen has no way to ask for it.",
+    "should": "Each player acts on the floor where their character stands.",
+    "source": "rules.md, RN-10: \"a player moves only their own, alone, and only on a map where the master turned on\" the switch: it does not ask for the current map. MR-012: \"the player's map follows\" the current map.",
+    "evidence": "sweep/evidence/150-C-split.png, sweep/evidence/152-C-terreo.png, sweep/evidence/a05-split.txt, sweep/evidence/a05-split-ui.txt",
+    "by_hand": "The master changes \"Mapa atual\" back and forth (2 taps each time), and everybody's page changes with it; or drags for those upstairs in the map editor.",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A05-4",
+    "area": "A05",
+    "situation": 14,
+    "title": "The concentration save that a trap's damage calls for is shown once: after a reload the master cannot find it or its DC any more",
+    "kind": "stuck",
+    "often": "now and then",
+    "steps": [
+      "A druid concentrates on Constrição, outside a fight, and falls into a pit",
+      "The master taps \"Aplicar 8 de dano\": the card says \"Folha se concentra em Constrição. Teste de Constituição, CD 10. A mesa rola o teste.\" with \"Perdeu a concentração\"",
+      "The master reloads the page and opens \"Armadilhas\" again"
+    ],
+    "got": "The line and its DC are gone, and nothing else in the app says that a save is due; the spell simply goes on.",
+    "should": "The line stays until the master answers it.",
+    "source": "Nothing lost. rules.md, on concentration: \"Outside a combat there is no save window: the master's hit point correction and a trap's damage he applies give him the DC [...] and nobody else reads it.\" So the player reading nothing is decided; losing the DC is not spoken of.",
+    "evidence": "sweep/evidence/a05-conc-ui.txt, sweep/evidence/a05-conc.txt, sweep/scripts/ui24.mjs",
+    "by_hand": "The table remembers; if it is failed, \"Grupo\", \"Magias ativas\", \"Encerrar\" (3 taps).",
+    "sure": "yes that it is gone; no on the kind, because \"no save window\" may mean that nothing is kept"
+  },
+  {
+    "id": "p1-A05-5",
+    "area": "A05",
+    "situation": 5,
+    "title": "The spell Luz and the light on the map know nothing of each other: casting it lights nothing, and the light stays on after the hour and after a long rest",
+    "kind": "by-hand",
+    "often": "each session",
+    "steps": [
+      "On a dark map the wizard casts \"Luz\" from the sheet",
+      "Look at the map: still dark; the page says only \"conjuração registrada\"",
+      "Set \"Luz que você carrega\" to \"Luz\"",
+      "The master takes a short rest (1 hour), then a long one (8 hours)"
+    ],
+    "got": "The spell is in \"Magias ativas\" and the map is dark until somebody also changes \"Luz que você carrega\". After the rests the spell has ended and the token still carries \"Luz\". A torch never burns out either.",
+    "should": "The cast offers to light who carries it, and the end of the spell (or of the hour) tells the table or puts the light out.",
+    "source": "SRD 5.1, Light: \"Duration: 1 hour\". rules.md, RN-10, counts with it: \"for example when a carried light goes out\". Nothing says who puts it out.",
+    "evidence": "sweep/evidence/a05-conc.txt (\"carried after the hour\"), sweep/evidence/a05-light-ui.txt, sweep/evidence/201-A-luz.png",
+    "by_hand": "The player or the master changes \"Luz que você carrega\" (3 taps), if somebody remembers.",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A05-6",
+    "area": "A05",
+    "situation": 5,
+    "title": "Casting Luz again does not end the first one: five of them ran at the same time",
+    "kind": "false",
+    "often": "now and then",
+    "steps": [
+      "Outside a fight the wizard casts \"Luz\" five times",
+      "Read the running spells"
+    ],
+    "got": "Five running \"Luz\", each with its own hour.",
+    "should": "One: the earlier ends when the wizard casts it again.",
+    "source": "SRD 5.1, Light: \"The spell ends if you cast it again or dismiss it as an action.\"",
+    "evidence": "sweep/evidence/a05-conc.txt (\"active\")",
+    "by_hand": "\"Encerrar\" on each old one.",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A05-7",
+    "area": "A05",
+    "situation": 19,
+    "title": "Fog Cloud cast outside a fight is only a line on the sheet: nothing is on the map and everybody sees through it",
+    "kind": "missing",
+    "often": "now and then",
+    "steps": [
+      "A dark map with fog; the druid sees a goblin in the corridor",
+      "The wizard casts \"Névoa Obscurecente\" outside the fight: the screen asks for the slot and never for a place"
+    ],
+    "got": "The slot is spent, the concentration runs, the map has no cloud and the druid still sees the goblin.",
+    "should": "The caster puts the cloud on the map, or the page says that outside a fight the master has to describe it.",
+    "source": "rules.md, RN-10: the player sees by \"the clouds and Darkness that spells leave on the map\". RN-32 says only that an area of a fight \"leaves the map with the combat\"; it does not speak of one cast outside.",
+    "evidence": "sweep/evidence/a05-cloud.txt, sweep/evidence/a05-cast-ui.txt, sweep/scripts/ui27.mjs",
+    "by_hand": "The master paints walls around the place in the map editor and erases them later.",
+    "sure": "no, because RN-32 may mean that no area lives outside a fight"
+  },
+  {
+    "id": "p1-A05-8",
+    "area": "A05",
+    "situation": 15,
+    "title": "A character taken down to the cellar also stays on the ground floor, on everybody's map",
+    "kind": "by-hand",
+    "often": "now and then",
+    "steps": [
+      "The master places Orfeu and Folha on \"Porão\"",
+      "Look at \"Térreo\"",
+      "Later the party is put together again on \"Térreo\" with \"Pôr o grupo no mapa\""
+    ],
+    "got": "Both stand on both maps. After the party is together again, three of them still stand in the cellar. A player who looks at the other floor sees a companion where nobody is.",
+    "should": "A character is in one place, or the app asks whether to take them from the other map.",
+    "source": "Nothing twice. No sentence of rules.md says that a character may stand on two maps.",
+    "evidence": "sweep/evidence/a05-split.txt (\"Orfeu upstairs still\", \"left below\")",
+    "by_hand": "The master removes each token on the other map (about 3 taps each, after changing the map).",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A05-9",
+    "area": "A05",
+    "situation": 16,
+    "title": "After a fight the master's page opens on the \"Combate encerrado\" summary at every reload, with the map and the group out of sight",
+    "kind": "confusing",
+    "often": "each fight",
+    "steps": [
+      "A fight ends; the master taps \"Voltar à sessão\" and goes on exploring",
+      "The master reloads, or opens the page on another device"
+    ],
+    "got": "The summary of the old fight covers the page again, with its XP card, until \"Voltar à sessão\" is tapped once more. No tab, map or trap card is there meanwhile.",
+    "should": "Once dismissed, it stays dismissed; the page opens on the map.",
+    "source": "How a table plays. MR-012: \"Given a combat ends, when it ends, then both see \"Combate encerrado\"\": at the end, not at each opening of the page.",
+    "evidence": "sweep/evidence/a05-conc-ui.txt (\"after the reload the page opens on\"), sweep/scripts/ui24.mjs",
+    "by_hand": "1 tap at every reload.",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A05-10",
+    "area": "A05",
+    "situation": 20,
+    "title": "The owner of a familiar cannot move it outside a fight, not even with the switch on",
+    "kind": "by-hand",
+    "often": "now and then",
+    "steps": [
+      "The wizard calls an owl; the master puts it on the map; \"Os jogadores movem os próprios personagens\" is on",
+      "The wizard looks for a way to send it down the corridor"
+    ],
+    "got": "The wizard can see through its eyes (\"Ver pelos olhos do familiar\"), and only the master can drag it. The move of a token takes characters only, and the page has \"Mover Orfeu\" alone.",
+    "should": "The owner moves the creature, as in a fight (\"Mover o Lobo atroz 1\").",
+    "source": "rules.md, RN-10: \"a player moves only their own\". It speaks of the character and is silent on a creature of theirs; scouting is what a familiar is for.",
+    "evidence": "sweep/evidence/a05-familiar.txt, sweep/scripts/a05-familiar.mjs",
+    "by_hand": "The master drags it, one drag for each step the player asks for.",
+    "sure": "yes that it cannot be done; whether \"their own\" was meant to include it is open"
+  },
+  {
+    "id": "p1-A05-11",
+    "area": "A05",
+    "situation": 26,
+    "title": "An ogre standing in a narrow passage jumps two squares away when the fight starts",
+    "kind": "by-hand",
+    "often": "rare",
+    "steps": [
+      "Outside a fight the master leaves the ogre (Large) in a passage one square wide, where it fits squeezed",
+      "\"Iniciar combate\" with it, then \"Começar o combate\""
+    ],
+    "got": "The setup lists \"Sem quadrado no mapa. Coloque cada um onde ele começa. Colocar Ogro\", although the map shows it there. If the master begins without looking, the ogre stands in the open two squares farther.",
+    "should": "It starts where it stood, squeezed, or the page says why it cannot.",
+    "source": "SRD 5.1, \"Squeezing into a Smaller Space\"; rules.md, RN-21: \"The master may put it there too\". The same row says that \"an automatic placement choose[s] only a whole free space\".",
+    "evidence": "sweep/evidence/a05-large.txt, sweep/evidence/a05-large-ui.txt, sweep/evidence/211-M-fight.png",
+    "by_hand": "\"Colocar Ogro\" in the setup, 2 taps.",
+    "sure": "no, because RN-21 may count the start of the fight as an automatic placement"
+  },
+  {
+    "id": "p1-A05-12",
+    "area": "A05",
+    "situation": 11,
+    "title": "The end-of-fight page writes \"está caída\" of every character, a man too",
+    "kind": "confusing",
+    "often": "now and then",
+    "steps": [
+      "Orfeu is at 0 hit points",
+      "The master looks at \"Combate encerrado\""
+    ],
+    "got": "\"Orfeu está caída: 0 sucessos, 0 falhas. Precisa de cura.\" The turn card says \"está caído\".",
+    "should": "\"Orfeu está caído\", or a wording with no gender, as the badge \"Caído\".",
+    "source": "Wrong Portuguese for the master who reads it.",
+    "evidence": "sweep/evidence/a05-down.txt",
+    "by_hand": "none needed",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A05-13",
+    "area": "A05",
+    "situation": 2,
+    "title": "\"Pôr o grupo no mapa\" answers \"5 no mapa. 3 foi para o quadrado livre mais perto.\"",
+    "kind": "confusing",
+    "often": "rare",
+    "steps": [
+      "The master puts five characters where three do not fit in the block"
+    ],
+    "got": "The verb stays in the singular for three.",
+    "should": "\"3 foram para o quadrado livre mais perto.\"",
+    "source": "Wrong Portuguese for the master who reads it.",
+    "evidence": "sweep/evidence/a05-group-ui.txt, sweep/evidence/181-M-placed.png",
+    "by_hand": "none needed",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A05-14",
+    "area": "A05",
+    "situation": 23,
+    "title": "The long rest says that half of the spent hit dice come back; the app gives back up to half of all of them",
+    "kind": "confusing",
+    "often": "each session",
+    "steps": [
+      "A druid of level 4 has used 2 of 4 hit dice",
+      "The master opens \"Descanso longo\" and reads the list",
+      "\"Descansar\""
+    ],
+    "got": "The list says \"Metade dos dados de vida gastos (no mínimo 1) voltam.\" Both dice come back, not one.",
+    "should": "The words say what the app does.",
+    "source": "rules.md: \"half of the total hit dice (at least one)\". The app counts right; the sentence is wrong.",
+    "evidence": "sweep/evidence/a05-dice.txt, sweep/evidence/190-M-rest.png",
+    "by_hand": "none needed",
+    "sure": "yes"
   }
 ]

@@ -1,0 +1,14 @@
+summon {"creatureIds":["3f416af0-ab15-402d-ab3f-506dffe5b591"],"dismissedCreatureIds":["9e5f2a7a-ed52-40b6-a8d7-28bcc2b2ea72"]}
+owl true
+put on the map by A only the campaign's master can do this
+put on the map by M ok
+druida moves the owl character_ids must have 1 to 40 characters
+mago moves the owl character_ids must have 1 to 40 characters
+M moves it for A character_ids must have 1 to 40 characters
+A before #dBBBBBBBrrrrrrr........
+sight {"vitals":{"characterId":"3dbc9cef-706c-4086-9ded-901fba582d1c","name":"Orfeu","playerUserId":"bbb0c73a-0b05-4d09-9036-7f9d83e19ed0","hitPointsCurrent":26,"hitPointsMax":26,"spellSlots":[{"level":1,"t
+A through the owl #BBBBBBBrrrrrrrr........
+B #BBBBBBBBBBBBBB#........
+A walks while blind ok
+A after #dBBBBBBBrrrrrrr........
+tokens B Orfeu@5,4 Folha@6,5 Zoraide@5,5 Pilar@5,6 Bento@5,10 Goblin@10,5 Pena@6,6 | pts: Fosso escondido:TRAP_STATE_TRIGGERED,Segundo fosso:TRAP_STATE_TRIGGERED,Segundo fosso:TRAP_STATE_TRIGGERED,Segundo fosso:TRAP_STATE_TRIGGERED

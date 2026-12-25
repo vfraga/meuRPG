@@ -1,0 +1,16 @@
+place ok
+passage of one square, hidden false rundefined vez:? | Ogro@0,0 59 (esc) ; Pilar@3,5 39
+tokens on the map Orfeu@2,5 Folha@3,5 Pilar@3,5 Ogro@9,5 | pts: 
+raw [null,null,true,null]
+place ok
+passage of one square, hidden true rundefined vez:? | Ogro@0,0 59 (esc) ; Pilar@3,5 39
+tokens on the map Orfeu@2,5 Folha@3,5 Pilar@3,5 Ogro@9,5(escondido) | pts: 
+raw [null,null,true,null]
+place ok
+open floor, hidden false rundefined vez:? | Ogro@18,8 59 (esc) ; Pilar@3,5 39
+tokens on the map Orfeu@2,5 Folha@3,5 Pilar@3,5 Ogro@18,8 | pts: 
+raw [null,null,true,null]
+place ok
+open floor, hidden true rundefined vez:? | Ogro@18,8 59 (esc) ; Pilar@3,5 39
+tokens on the map Orfeu@2,5 Folha@3,5 Pilar@3,5 Ogro@18,8(escondido) | pts: 
+raw [null,null,true,null]

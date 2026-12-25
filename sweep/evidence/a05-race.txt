@@ -1,0 +1,16 @@
+before Folha 5/31 dados usados [0]
+one hit die, tapped on two devices [["faces must be the size of one of the character's hit dice",null],["faces must be the size of one of the character's hit dice",null]]
+after Folha 5/31 dados usados [0]
+long rest from two tabs of the master ["ok","ok"]
+after Folha 31/31 dados usados [0]
+the same rest sent again with one key ["ok","ok"]
+A walks while the master drags A ["ok","ok"]
+all read the same ["Orfeu@6,2","Orfeu@6,2","Orfeu@6,2"]
+two walk into one pit at once ["ok","ok"]
+damage waits for ["Pilar 7","Zoraide 10"]
+tokens Orfeu@6,2 Folha@6,5 Zoraide@4,9 Pilar@3,9 Bento@5,10 Pena@6,6 | pts: Fosso escondido:TRAP_STATE_TRIGGERED,Segundo fosso:TRAP_STATE_TRIGGERED,Segundo fosso:TRAP_STATE_TRIGGERED,Segundo fosso:TRAP_STATE_TRIGGERED,Fosso duplo:TRAP_STATE_TRIGGERED
+rest with the damage waiting ok
+still waits 2
+apply and discard at once ["ok",["the damage was applied or discarded already","ENCOUNTER_BLOCKED_REASON_DAMAGE_RESOLVED"]]
+after Pilar 32/39 dados usados [0]
+the map changes while B walks ["ok","ok"]

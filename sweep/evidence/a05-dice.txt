@@ -1,0 +1,5 @@
+level 4, 1 used before the rest, after it 0
+level 4, 2 used before the rest, after it 0
+preview {"characters":[{"characterId":"3dbc9cef-706c-4086-9ded-901fba582d1c","name":"Orfeu","hitPointsCurrent":26,"hitPointsMax":26,"hitDiceBackLimit":2},{"characterId":"b62c4e4a-c3d3-41c5-8cf7-90842d5eaf9f","name":"Folha","hitPointsCurrent":31,"hitPointsMax":31,"hitDiceSpent":[{"faces":8,"count":2}],"hitDiceBack":[{"faces":8,"count":2}],"hitDiceBackLimit":2},{"characterId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4","name":"Zoraide","hitPointsCurrent":31,"hitPointsMax":31,"hitDiceBackLimit":2},{"characterId
+level 4, 3 used before the rest, after it 1
+level 4, 4 used before the rest, after it 2

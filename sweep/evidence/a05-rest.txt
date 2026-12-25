@@ -1,0 +1,23 @@
+before Folha PV 5/31 dados usados 0 ""
+one hit die on two devices ["ok","ok"]
+after Folha PV 21/31 dados usados 2 {"8":2}
+all four dice used Folha PV 5/31 dados usados 4 {"8":4}
+long rest from two tabs at once ["ok","ok"]
+after (one rest gives back 2) Folha PV 31/31 dados usados 0 ""
+dialog []
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.innerText: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('dialog').getByRole('button').filter({ hasText: /[Dd]escans|Confirmar/ }).last()[22m
+
+    at /home/user/meuRPG/sweep/scripts/a05-rest.mjs:5:641 {
+  log: [
+    "  - waiting for getByRole('dialog').getByRole('button').filter({ hasText: /[Dd]escans|Confirmar/ }).last()"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0

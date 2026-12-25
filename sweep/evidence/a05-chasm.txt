@@ -1,0 +1,6 @@
+chasm ok
+water ok
+mago to 2,7 [["2,7",null]]
+mago to 2,12 [["2,8","MAP_MOVE_STOP_NO_PASS"]]
+mestre to 2,12 [["2,8","MAP_MOVE_STOP_NO_PASS"]]
+M places it on the other side ok

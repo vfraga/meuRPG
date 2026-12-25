@@ -1,0 +1,4 @@
+plan Folha vai 3 quadrados na diagonal, para baixo e para a direita ¦ Distância: 4,5 m ¦ Mover Folha ¦ Cancelar
+walked Folha andou 4 (6 m). ¦ Mover Fo
+plan Folha vai 5 quadrados para cima ¦ Distância: 7,5 m ¦ Mover Folha ¦ Cancelar ¦ Folha andou 4 (6 m).
+walked Folha andou 5 (7,5 m). ¦ Mover 
