@@ -202,5 +202,96 @@
   "evidence": "sweep/evidence/A04-encounters-own-beast.jpg",
   "sure": "yes",
   "by_hand": "none"
+ },
+ {
+  "id": "p4-A14-1",
+  "area": "A14",
+  "situation": "S17",
+  "title": "Once the player taps 'Deixar passar' on the Shield prompt, the master can no longer undo that attack, although a Shield that was used can be undone.",
+  "kind": "by-hand",
+  "often": "each fight",
+  "steps": [
+   "Goblin 1 attacks Sálvia and hits; the Shield prompt opens",
+   "While it is open 'Desfazer' is offered; after 'Conjurar Escudo Arcano' it is offered too",
+   "Sálvia's player passes instead; the master opens 'Registro'"
+  ],
+  "got": "No 'Desfazer' (NOTHING_TO_UNDO). After the damage is rolled and applied, 'Desfazer' takes back the damage alone and stops at the pass: the attack stays as a hit, with the action spent.",
+  "should": "The attack at the wrong target can be taken back, as with the Shield used.",
+  "source": "docs/architecture/play/undo.md, 'What can be undone': 'a Shield used or declined'",
+  "evidence": "sweep/evidence/A14-undo-shield-answers.txt, sweep/evidence/A14-undo-and-shield-wait-2.txt",
+  "by_hand": "'Não aplicar' the damage, then attack the right target with 'Isso quebra uma regra' > 'Fazer mesmo assim': 4 taps.",
+  "sure": "yes"
+ },
+ {
+  "id": "p4-A14-2",
+  "area": "A14",
+  "situation": "S14",
+  "title": "A turn ended by mistake cannot be given back: not by 'Desfazer', and the master's attack in that player's name is refused without 'Fazer mesmo assim'.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Breu's player ends the turn before attacking",
+   "The master looks for a way back, then attacks as Breu"
+  ],
+  "got": "Nothing to undo; the attack is refused with 'it is not this combatant's turn' (NOT_YOUR_TURN) for the player and for the master, with no rule to confirm. Only the move is possible.",
+  "should": "The turn is Breu's again, or the master may play the forgotten attack over the rule, as they may over reach or a spent action.",
+  "source": "how a table plays. RN-19 says of the undo only: 'it closes at the end of a turn, as for every action'",
+  "evidence": "sweep/evidence/A14-early-turn.txt",
+  "by_hand": "Roll real dice, write the damage on the target by hand and take the slot off the caster's sheet: about 6 taps and two numbers typed.",
+  "sure": "yes"
+ },
+ {
+  "id": "p4-A14-3",
+  "area": "A14",
+  "situation": "S15",
+  "title": "An initiative typed wrong cannot be corrected once the fight has begun, not even by the master.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Breu's initiative is 11 and should have been 20",
+   "In the first round the master types it again, then moves Breu in the order, then takes Breu out to bring them back in"
+  ],
+  "got": "'your initiative is already set'; the order changes only among equal totals; 'a player's combatant cannot leave a combat that is running'.",
+  "should": "The master changes the total or the place in the order.",
+  "source": "how a table plays; rules.md RN-19 refuses a second roll ('In a running fight a second roll is refused, the master's too') and says nothing of a correction",
+  "evidence": "sweep/evidence/A14-typed-early-turn-death.txt, sweep/evidence/A14-early-turn.txt",
+  "by_hand": "none, short of ending the combat and starting it again",
+  "sure": "yes"
+ },
+ {
+  "id": "p4-A14-4",
+  "area": "A14",
+  "situation": "S16",
+  "title": "A character that the master marks as dead during a fight stays in it as if alive: standing on the map, 'Ainda age', with action and movement left, and the fight waits for their turn.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "In a running fight the master opens Pavio's sheet, 'Marcar como morto' > 'Confirmar morte'",
+   "Master and Urze's player look at the fight"
+  ],
+  "got": "The sheet says 'Morto'. In the order the master reads 'Pavio · Ainda age' without hit points, and Urze reads 'Pavio · Ainda tem: Ação…'. No line in the log says that Pavio died, and the shared turn passes only when Pavio's part is ended.",
+  "should": "The fight says that Pavio is dead and asks no turn of them, as after three failed death saves.",
+  "source": "rules.md RN-03 and how a table plays",
+  "evidence": "sweep/evidence/A14-dead-in-order-M.jpg, sweep/evidence/A14-dead-in-order-J2-390.jpg, sweep/evidence/A14-dead-by-decree.txt",
+  "by_hand": "The master ends Pavio's part every round (1 tap).",
+  "sure": "yes"
+ },
+ {
+  "id": "p4-A14-5",
+  "area": "A14",
+  "situation": "S16",
+  "title": "The sheet asks 'A morte não se desfaz. Marcar Pavio como morto?', and right after offers the button 'Reviver'.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "Open a character's sheet as the master, 'Marcar como morto'",
+   "Confirm and read the sheet"
+  ],
+  "got": "'A morte não se desfaz', then a button 'Reviver' that brings the character back with 1 hit point ('Voltou à vida em 24/12/2026').",
+  "should": "A question that says what the app does.",
+  "source": "the app itself",
+  "evidence": "sweep/evidence/A14-mark-dead-dialog.jpg",
+  "by_hand": "none needed",
+  "sure": "yes"
  }
 ]

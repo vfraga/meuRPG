@@ -1,0 +1,15 @@
+old window: NO undo
+  window SHIELD Sálvia
+[M] AnswerReaction {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "windowId": "017aca5b-e154-4a15-b9d9-ed4dc9263e1e", "answer": "REACTION_CHOICE_PASS"}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 3, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "d447629c-927f-44df-92e1-5cc6867caf27", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 7, "hitPointsTempora
+   master answers ok
+after the pass: NO undo
+[M] UndoLastAction {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "expectedEventId": "00000000-0000-4000-8000-000000000000"}
+  -> 400 {"code": "failed_precondition", "message": "there is no action to undo", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CBY", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_NOTHING_TO_UNDO"}}]}
+UNDO M {"ERR": 400, "code": "failed_precondition", "msg": "there is no action to undo", "details": [{"reason": "ENCOUNTER_BLOCKED_REASON_NOTHING_TO_UNDO"}]}
+NO undo
+[M] RollAttack {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "attackerId": "d447629c-927f-44df-92e1-5cc6867caf27", "attackKey": "basic:0", "targetId": "b866efbf-40e4-49bb-b858-e175ebdeb7e0", "rollInApp": true}
+  -> 400 {"code": "failed_precondition", "message": "the call breaks rules that the master has not confirmed", "details": [{"type": "meurpg.play.v1.MasterRuleWarning", "value": "CgEEEgIIBA", "debug": {"rules": ["MASTER_RULE_ACTION_USED"], "breaks": [{"rule": "MASTER_RULE_ACTION_USED"}]}}]}
+[M] UndoLastAction {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "expectedEventId": "00000000-0000-4000-8000-000000000000"}
+  -> 400 {"code": "failed_precondition", "message": "there is no action to undo", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CBY", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_NOTHING_TO_UNDO"}}]}
+UNDO M {"ERR": 400, "code": "failed_precondition", "msg": "there is no action to undo", "details": [{"reason": "ENCOUNTER_BLOCKED_REASON_NOTHING_TO_UNDO"}]}

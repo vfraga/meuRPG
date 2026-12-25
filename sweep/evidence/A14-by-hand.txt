@@ -1,0 +1,55 @@
+### S5 HP and temporary HP
+[M] AdjustCharacterVitals {"characterId": "80a175f4-c5fc-45b5-9ac2-7ddb938610cf", "expectedRevision": 0, "hitPointsCurrent": 12}
+  -> 200 {"vitals": {"characterId": "80a175f4-c5fc-45b5-9ac2-7ddb938610cf", "name": "Breu", "playerUserId": "4267f164-b067-4d60-aba4-caf00df82bd0", "hitPointsCurrent": 12, "hitPointsMax": 38, "pactSlots": {"slotLevel": 3, "total": 2}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 1, "updatedAt": "2026-12-24T23:57:57.391260Z", "resources": [{"key": "infernal_legacy_hellish_rebuke", "namePt": "Legado Infernal: Repreensão Infernal", "total": 1, "recharge": "RECHARGE_LONG_REST"}, {"key": "infernal_legacy_darkness", "namePt": "Legado Infernal: Escuridão", "total": 1, "recharge": "RECHARGE_LONG_REST"}]}}
+[M] AdjustCharacterVitals {"characterId": "80a175f4-c5fc-45b5-9ac2-7ddb938610cf", "expectedRevision": 1, "hitPointsTemporary": 8}
+  -> 200 {"vitals": {"characterId": "80a175f4-c5fc-45b5-9ac2-7ddb938610cf", "name": "Breu", "playerUserId": "4267f164-b067-4d60-aba4-caf00df82bd0", "hitPointsCurrent": 12, "hitPointsMax": 38, "hitPointsTemporary": 8, "pactSlots": {"slotLevel": 3, "total": 2}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 2, "updatedAt": "2026-12-24T23:57:57.664726Z", "resources": [{"key": "infernal_legacy_hellish_rebuke", "namePt": "Legado Infernal: Repreensão Infernal", "total": 1, "recharge": "RECHARGE_LONG_REST"}, {"key": "infernal_legacy_darkness", "namePt": "Legado Infernal: Escuridão", "total": 1, "recharge": "RECHARGE_LONG_REST"}]}}
+ok ok {"Breu": [12, 8]}
+[M] AdjustCharacterVitals {"characterId": "80a175f4-c5fc-45b5-9ac2-7ddb938610cf", "expectedRevision": 2, "hitPointsTemporary": 5}
+  -> 200 {"vitals": {"characterId": "80a175f4-c5fc-45b5-9ac2-7ddb938610cf", "name": "Breu", "playerUserId": "4267f164-b067-4d60-aba4-caf00df82bd0", "hitPointsCurrent": 12, "hitPointsMax": 38, "hitPointsTemporary": 5, "pactSlots": {"slotLevel": 3, "total": 2}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 3, "updatedAt": "2026-12-24T23:57:58.161101Z", "resources": [{"key": "infernal_legacy_hellish_rebuke", "namePt": "Legado Infernal: Repreensão Infernal", "total": 1, "recharge": "RECHARGE_LONG_REST"}, {"key": "infernal_legacy_darkness", "namePt": "Legado Infernal: Escuridão", "total": 1, "recharge": "RECHARGE_LONG_REST"}]}}
+5 temp over 8: ok {"Breu": [12, 5]} NO undo
+J3 own [[12, 5]] J1 about Breu []
+[M] AdjustCharacterVitals {"characterId": "80a175f4-c5fc-45b5-9ac2-7ddb938610cf", "expectedRevision": 3, "hitPointsCurrent": 99}
+  -> 400 {"code": "invalid_argument", "message": "hit_points_current must be 0 to 38", "details": [{"type": "meurpg.characters.v1.InvalidField", "value": "ChJoaXRfcG9pbnRzX2N1cnJlbnQ", "debug": {"field": "hit_points_current"}}]}
+over the maximum: {"ERR": 400, "code": "invalid_argument", "msg": "hit_points_current must be 0 to 38", "details": [{"field": "hit_points_current"}]} {"Breu": [12, 5]}
+[M] AdjustCharacterVitals {"characterId": "80a175f4-c5fc-45b5-9ac2-7ddb938610cf", "expectedRevision": 3, "hitPointsCurrent": 38, "hitPointsTemporary": 0}
+  -> 200 {"vitals": {"characterId": "80a175f4-c5fc-45b5-9ac2-7ddb938610cf", "name": "Breu", "playerUserId": "4267f164-b067-4d60-aba4-caf00df82bd0", "hitPointsCurrent": 38, "hitPointsMax": 38, "pactSlots": {"slotLevel": 3, "total": 2}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 4, "updatedAt": "2026-12-24T23:57:59.097787Z", "resources": [{"key": "infernal_legacy_hellish_rebuke", "namePt": "Legado Infernal: Repreensão Infernal", "total": 1, "recharge": "RECHARGE_LONG_REST"}, {"key": "infernal_legacy_darkness", "namePt": "Legado Infernal: Escuridão", "total": 1, "recharge": "RECHARGE_LONG_REST"}]}}
+### S6 frightened by hand
+[M] SetCombatantConditions {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "combatantId": "b866efbf-40e4-49bb-b858-e175ebdeb7e0", "conditions": {"keys": ["condition:frightened"]}}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 5, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "d447629c-927f-44df-92e1-5cc6867caf27", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 7, "hitPointsTempora
+ok
+M ["Amedrontado"] null
+J1 ["Amedrontado"] null
+J2 null null
+undo offered
+[M] UndoLastAction {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "expectedEventId": "f9c5a77e-c817-47df-9ea8-6205b54c5153"}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 5, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "d447629c-927f-44df-92e1-5cc6867caf27", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 7, "hitPointsTempora
+UNDO M ok
+null
+### S9 hidden skeleton moves
+[M] MoveCombatant {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "combatantId": "4590068f-683d-4b07-abd8-dd4ae23f7531", "col": 13, "row": 9, "forced": true}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 5, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "d447629c-927f-44df-92e1-5cc6867caf27", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 7, "hitPointsTempora
+J1 sees ["Goblin 2", "Sálvia", "Urze", "Pavio", "Ogro", "Breu", "Goblin 1", "Rocha"]
+   log EFFECT Sálvia > Ogro {} {}
+   log ATTACK Goblin 1 > Sálvia {"keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT"} {}
+### S20 master puts Sálvia elsewhere by hand (concentrating, near goblin)
+[M] MoveCombatant {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "combatantId": "b866efbf-40e4-49bb-b858-e175ebdeb7e0", "col": 5, "row": 9, "forced": true}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 5, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "d447629c-927f-44df-92e1-5cc6867caf27", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 7, "hitPointsTempora
+[5, 9] 30 30 Teia offers null
+   log ATTACK Goblin 1 > Sálvia {"keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT"} {}
+undo offered
+[M] UndoLastAction {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "expectedEventId": "8b31f78f-de6c-403c-acf4-2e596799ea7f"}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 5, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "d447629c-927f-44df-92e1-5cc6867caf27", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 7, "hitPointsTempora
+UNDO M ok
+10
+### S22 reveal and hide again
+[M] SetCombatantHidden {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "combatantId": "4590068f-683d-4b07-abd8-dd4ae23f7531", "hidden": false}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 5, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "d447629c-927f-44df-92e1-5cc6867caf27", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 7, "hitPointsTempora
+ok
+J1 ["Esqueleto"] NO undo
+[M] SetCombatantHidden {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "combatantId": "4590068f-683d-4b07-abd8-dd4ae23f7531", "hidden": true}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 5, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "d447629c-927f-44df-92e1-5cc6867caf27", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 7, "hitPointsTempora
+ok
+J1 []
+   log TURN_PART_ENDED Urze >  {"byMaster": true} {}
+   log EFFECT Sálvia > Ogro {} {}
+   log ATTACK Goblin 1 > Sálvia {"keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT"} {}

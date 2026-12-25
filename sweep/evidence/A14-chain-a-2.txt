@@ -1,0 +1,82 @@
+## Goblin 2 true
+[M] RollAttack {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "attackerId": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "attackKey": "basic:0", "targetId": "076d5c74-2922-42e4-9b57-40af408a7718", "rollInApp": true}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "actionUsed": true, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 
+Goblin 2 > Urze HIT [13] 17 PENDING_DAMAGE_STATUS_AWAITING_ROLL
+{"Urze": [31, 0]}
+[M] EndTurn {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "expectedCombatantId": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "expectedRound": 1, "discardPendingDamage": true}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "4590068f-683d-4b07-abd8-dd4ae23f7531", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "actionUsed": true, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 
+[M] EndTurn {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "expectedCombatantId": "4590068f-683d-4b07-abd8-dd4ae23f7531", "expectedRound": 1, "discardPendingDamage": true}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "b866efbf-40e4-49bb-b858-e175ebdeb7e0", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "actionUsed": true, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 
+## Sálvia true
+[J1] CastSpell {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "casterId": "b866efbf-40e4-49bb-b858-e175ebdeb7e0", "spellKey": "spell:magic-missile", "slot": {"level": 1}, "targets": [{"combatantId": "d447629c-927f-44df-92e1-5cc6867caf27", "darts": 3}], "rollInApp": true}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "b866efbf-40e4-49bb-b858-e175ebdeb7e0", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "placed": true, "col": 8, "row": 10, "state": "COMBATANT_STATE_UNHURT", "side": "COMBATANT_SIDE_ENEMY", "size": "CREATURE_SIZE_SMALL", "coverMark": "COVER_DEGREE_NONE"}, {"id": "b866efbf-40e4-49bb-b858-e175ebdeb7e0", "label": "Sálvia", "kind": "COMBATANT_KIND_PLAYER", "mine": true, "characterId": "398674ea-
+Sálvia casts spell:magic-missile ok {"slot": {"level": 1}, "targets": [{"targetId": "d447629c-927f-44df-92e1-5cc6867caf27", "targetLabel": "Goblin 1", "darts": 3, "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}, "cover": "COVER_DEGREE_NONE"}]}
+COMBATANT_STATE_UNHURT 7
+[M] EndTurn {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "expectedCombatantId": "b866efbf-40e4-49bb-b858-e175ebdeb7e0", "expectedRound": 1, "discardPendingDamage": true}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "076d5c74-2922-42e4-9b57-40af408a7718", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "actionUsed": true, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 
+## Urze true
+[J2] CastSpell {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "casterId": "076d5c74-2922-42e4-9b57-40af408a7718", "spellKey": "spell:faerie-fire", "slot": {"level": 1}, "targets": [], "rollInApp": true, "origin": {"col": 9, "row": 5}}
+  -> 400 {"code": "invalid_argument", "message": "this spell has no area to place on this map: list its targets"}
+Urze casts spell:faerie-fire {"ERR": 400, "code": "invalid_argument", "msg": "this spell has no area to place on this map: list its targets", "details": []} {"slot": {"level": 1}, "targets": [{"targetId": "d447629c-927f-44df-92e1-5cc6867caf27", "targetLabel": "Goblin 1", "darts": 3, "damage": {"status": "PENDING_DAMAGE_STATUS_DISCARDED"}, "cover": "COVER_DEGREE_NONE"}]}
+conc null []
+[M] EndTurn {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "expectedCombatantId": "076d5c74-2922-42e4-9b57-40af408a7718", "expectedRound": 1, "discardPendingDamage": true}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "f4d37ae3-6762-46e1-b69f-5bc53261c0de", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "actionUsed": true, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 
+## Pavio true
+["equipment:warhammer", "spell:sacred-flame", "attack:unarmed-strike"]
+[M] EndTurn {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "expectedCombatantId": "f4d37ae3-6762-46e1-b69f-5bc53261c0de", "expectedRound": 1, "discardPendingDamage": true}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "6082e3e8-776d-48a3-9f4c-8b9c0dfff1b0", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "actionUsed": true, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 
+## Ogro true
+[M] RollAttack {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "attackerId": "6082e3e8-776d-48a3-9f4c-8b9c0dfff1b0", "attackKey": "basic:0", "targetId": "9b65e4b2-afe2-49e2-8d07-9ab2496e1c02", "rollInApp": true}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "6082e3e8-776d-48a3-9f4c-8b9c0dfff1b0", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "actionUsed": true, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 
+Ogro > Rocha MISS [8] 14 null
+ROCHA HIT (should have been Pavio) {"Rocha": [36, 0], "Pavio": [30, 0]}
+[M] MoveCombatant {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "combatantId": "6082e3e8-776d-48a3-9f4c-8b9c0dfff1b0", "col": 12, "row": 5}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "6082e3e8-776d-48a3-9f4c-8b9c0dfff1b0", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "actionUsed": true, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 
+ogre moves ok
+12 5
+offers ["f4d37ae3-6762-46e1-b69f-5bc53261c0de", "9b65e4b2-afe2-49e2-8d07-9ab2496e1c02"]
+[M] EndTurn {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "expectedCombatantId": "6082e3e8-776d-48a3-9f4c-8b9c0dfff1b0", "expectedRound": 1, "discardPendingDamage": true}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "022b6607-e961-4966-8fed-ac2eac23e47f", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "actionUsed": true, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 
+## Breu true
+Breu
+["equipment:crossbow-light", "equipment:crossbow-light:melee", "equipment:dagger", "spell:eldritch-blast", "spell:chill-touch", "attack:unarmed-strike"]
+[J3] RollAttack {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "attackerId": "022b6607-e961-4966-8fed-ac2eac23e47f", "attackKey": "equipment:crossbow-light", "targetId": "6082e3e8-776d-48a3-9f4c-8b9c0dfff1b0", "rollInApp": true}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "022b6607-e961-4966-8fed-ac2eac23e47f", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "placed": true, "col": 8, "row": 10, "state": "COMBATANT_STATE_UNHURT", "side": "COMBATANT_SIDE_ENEMY", "size": "CREATURE_SIZE_SMALL", "coverMark": "COVER_DEGREE_NONE"}, {"id": "b866efbf-40e4-49bb-b858-e175ebdeb7e0", "label": "Sálvia", "kind": "COMBATANT_KIND_PLAYER", "characterId": "398674ea-313b-4854-b97d
+Breu > Ogro HIT [15] 20 PENDING_DAMAGE_STATUS_AWAITING_ROLL
+ogre {"Ogro": [59, 0]}
+## now the master sees that the ogre hit the wrong one
+[M] UndoLastAction {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "expectedEventId": "4d244dc2-8084-497b-8134-c77128e09b68"}
+  -> 200 {"encounter": {"id": "3d6d83c0-f920-411b-987d-da42175100c1", "name": "Ponte velha", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "022b6607-e961-4966-8fed-ac2eac23e47f", "combatants": [{"id": "e395c59a-f695-4701-b3ef-3f9e6cc741b0", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "characterId": "cc5fe898-8206-4db6-a640-6ea483ec6731", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "tieUnresolved": true, "placed": true, "col": 8, "row": 10, "speedFt": 30, "movementLeftFt": 30, "actionUsed": true, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 7, "hitPointsMax": 
+UNDO M ok
+Breu {"Ogro": [59, 0], "Rocha": [36, 0]} [12, 5]
+[M] UndoLastAction {"encounterId": "3d6d83c0-f920-411b-987d-da42175100c1", "expectedEventId": "00000000-0000-4000-8000-000000000000"}
+  -> 400 {"code": "failed_precondition", "message": "there is no action to undo", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CBY", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_NOTHING_TO_UNDO"}}]}
+UNDO M {"ERR": 400, "code": "failed_precondition", "msg": "there is no action to undo", "details": [{"reason": "ENCOUNTER_BLOCKED_REASON_NOTHING_TO_UNDO"}]}
+Breu {"Ogro": [59, 0], "Rocha": [36, 0]} [12, 5]
+M ACTIVE r 1 cur Breu
+   Goblin 2  (8,10) PV 7/7 t0 CA 15+0 ini 21 UNHURT []  A   mov 30 
+   Esqueleto HID (12,8) PV 13/13 t0 CA 13+0 ini 21 UNHURT []     mov 30 
+   Sálvia  (10,9) PV 32/32 t0 CA 13+0 ini 16  []  A   mov 30 
+   Urze  (9,9) PV 31/31 t0 CA 13+0 ini 16  []     mov 30 
+   Pavio  (9,8) PV 30/30 t0 CA 18+0 ini 16  []     mov 25 
+   Ogro  (12,5) PV 59/59 t0 CA 11+0 ini 14 UNHURT []  A   mov 28 
+   Breu  (11,10) PV 38/38 t0 CA 13+0 ini 11  []     mov 30 
+   Goblin 1  (8,8) PV 7/7 t0 CA 15+0 ini 9 UNHURT []     mov 30 
+   Rocha  (10,8) PV 36/36 t0 CA 18+0 ini 9  []     mov 30 
+J1 ACTIVE r 1 cur Breu
+   Goblin 2  (8,10) PV None/None tNone CA None+0 ini None UNHURT []     mov 0 
+   Sálvia  (10,9) PV None/None tNone CA None+0 ini 16  []  A   mov 30 
+   Urze  (9,9) PV None/None tNone CA None+0 ini 16  []     mov 0 
+   Pavio  (9,8) PV None/None tNone CA None+0 ini 16  []     mov 0 
+   Ogro  (12,5) PV None/None tNone CA None+0 ini None UNHURT []     mov 0 
+   Breu  (11,10) PV None/None tNone CA None+0 ini 11  []     mov 0 
+   Goblin 1  (8,8) PV None/None tNone CA None+0 ini None UNHURT []     mov 0 
+   Rocha  (10,8) PV None/None tNone CA None+0 ini 9  []     mov 0 
+   log COMBAT_BEGUN  >  {} {}
+   log ATTACK Goblin 2 > Urze {"keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT"} {}
+   log TURN_PART_ENDED Goblin 2 >  {"hidden": true} {}
+   log SPELL_CAST Sálvia >  {"keyNamePt": "Mísseis Mágicos"} {}
+   log TURN_PART_ENDED Sálvia >  {"byMaster": true} {}
+   log TURN_PART_ENDED Urze >  {"byMaster": true} {}
+   log ATTACK Ogro > Rocha {"keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_MISS"} {}
+   log MOVED Ogro >  {} {}

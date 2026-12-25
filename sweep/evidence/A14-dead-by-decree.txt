@@ -1,0 +1,17 @@
+ ACTIVE r 7 cur Goblin 1
+   Goblin 2  (8,10) PV 5/7 t0 CA 15+0 ini 21 HURT []     mov 30 
+   Esqueleto HID (13,9) PV 13/13 t0 CA 13+0 ini 21 UNHURT []     mov 30 
+   Sálvia  (10,9) PV 24/32 t0 CA 13+0 ini 16  [] Teia    mov 30 
+   Urze  (9,9) PV 19/31 t0 CA 13+0 ini 16  []     mov 30 
+   Pavio  (9,8) PV None/None tNone CA 18+0 ini 16  []     mov 25 
+   Ogro  (12,4) PV 59/59 t0 CA 11+0 ini 14 UNHURT ["Impedido"]     mov 0 [null]
+   Breu  (14,12) PV 38/38 t0 CA 13+0 ini 11  []     mov 30 
+   Goblin 1  (11,8) PV 7/7 t0 CA 15+0 ini 9 UNHURT []     mov 30 
+   Rocha  (10,8) PV 36/36 t0 CA 18+0 ini 9  []     mov 30 
+M {"kind": "CHARACTER_KIND_PLAYER", "state": "CHARACTER_STATE_DEAD", "name": "Pavio", "diedAt": "2026-12-24T23:59:04.534944Z"}
+J5 {"kind": "CHARACTER_KIND_PLAYER", "state": "CHARACTER_STATE_DEAD", "name": "Pavio", "diedAt": "2026-12-24T23:59:04.534944Z"}
+[J5] GetLiveSession {}
+  -> 200 {"gameSession": {"id": "a879d966-4e2a-43e9-bf0f-7fd2c64ee383", "campaignId": "40be3ae1-1a04-425b-832f-9c04c3e7ed91", "sessionNumber": 1, "startedAt": "2026-12-24T23:53:43.044661Z"}, "currentMapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2"}
+J5 session {'gameSession': {'id': 'a879d966-4e2a-43e9-bf0f-7fd2c64ee383', 'campaignId': '40be3ae1-1a04-425b-832f-9c04c3e7ed91', 'sessionNumber': 1, 'startedAt': '2026-12-24T23:53:43.044661Z'}, 'currentMapId': 'a
+   log TURN_PART_ENDED Urze >  {"byMaster": true} {}
+   log EFFECT Sálvia > Ogro {} {}
