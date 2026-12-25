@@ -964,20 +964,20 @@
   "id": "p9-A16-53",
   "area": "A16",
   "situation": 35,
-  "title": "When the master ends a fight that began, or saw a restart of the server, seconds before, the players' pages go on showing it for 8 to 25 seconds, with the turn and its buttons.",
+  "title": "When the master ends a fight, the players' pages often go on showing it for 8 to 25 seconds, with the turn and its buttons.",
   "kind": "false",
-  "often": "now and then",
+  "often": "each session",
   "steps": [
-   "Five players, each on a laptop and a phone; a fight begins, Tila's turn.",
-   "About 5 to 15 s after its beginning, or after a restart of the server, the master ends the fight.",
-   "Read all pages after 3 s; time when \"O combate acabou\" shows."
+   "Two to five players, each on a laptop and a phone, in a fight.",
+   "The master ends the fight.",
+   "Read the pages after 3 s; time when \"O combate acabou\" shows; do it again with other fights."
   ],
-  "got": "The master's two pages change in 0,6 s. After 3 s the six player pages read (two laptops, four phones) still showed the fight; Tila reads \"Sua vez, Tila\", \"Atacar\", \"Encerrar turno\", and the button still asks \"Encerrar mesmo?\". On the laptops the summary came after 11,4-12,1 s; after 20,3-24,6 s with the restart. In the third fight, an ordinary one, it took 7,6-8,9 s. Three other fights, ended a minute or more after their beginning or the restart, ended in 0,7-1,0 s on all pages.",
+  "got": "The master's pages change in 0,6 s. In 9 of 13 ends the players' did not: 7,6-8,9 s, 11,4-12,1 s, 20,3-24,6 s, 23,1-24,6 s; in 4 ends all changed in 0,4-1,0 s. Meanwhile Tila reads \"Sua vez, Tila\", \"Atacar\", \"Encerrar turno\", and the button still asks \"Encerrar mesmo?\". Turn changes arrived in under 1 s all evening.",
   "should": "The end reaches the players as fast as a turn does (under 1 s).",
   "source": "nothing lost, nothing twice, all pages end the same",
   "evidence": "sweep/evidence/s35-3s.png, sweep/evidence/s35-3s-f.png",
   "by_hand": "the master says it aloud, or the player reloads",
-  "sure": "yes for the delay (five ends of eight); that it hangs on how old the fight or the connection is, is a guess from those eight"
+  "sure": "yes for the delay; not what makes it come: a restart, a fight just begun and a quiet half minute were each tried, and each had late and quick ends"
  },
  {
   "id": "p9-A16-54",
@@ -1153,13 +1153,68 @@
   "steps": [
    "Fight without a map, Bento's player on a phone (390x844) on \"Cena\", not his turn.",
    "A wolf hits Bento for 7, another for 6; the master applies both.",
-   "Look at the phone without scrolling."
+   "Look at the phone without scrolling.",
+   "The same on a map: a wolf hits Bento for 6."
   ],
   "got": "Nothing on the visible screen changes. \"O Lobo 1 acertou você: 6 de dano perfurante. 18 de 31 pontos de vida\" is on the page one pixel high; the number 18 stands about 930 px down, the log line about 850 px down.",
   "should": "The player sees that they were hit and what is left.",
   "source": "how a table plays; the page has the sentence, and only some can read it",
-  "evidence": "sweep/evidence/s44-bia-f.png, sweep/evidence/s44-bia-f2.png",
+  "evidence": "sweep/evidence/s44-bia-f.png, sweep/evidence/s44-bia-f2.png, sweep/evidence/s44-map-f.png, sweep/evidence/s44-map-laptop.png",
   "by_hand": "scroll, open \"Ficha\", or be told",
-  "sure": "yes in a fight without a map; on a map the same place was not measured"
+  "sure": "yes, with a map and without; on the laptop the order shows \"Você · 12 de 31 PV\""
+ },
+ {
+  "id": "p9-A16-64",
+  "area": "A16",
+  "situation": 45,
+  "title": "Turning into a beast, the sheet says \"O app não conta o tempo: o mestre encerra a forma\"; the app does count it (2 h).",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Iara (druid 4), phone, in a fight: Druida, \"Transformar\", \"Urso negro\".",
+   "Read the line above \"Virar Urso negro\"; go on; read the turn card."
+  ],
+  "got": "Before: \"O app não conta o tempo: o mestre encerra a forma.\" After: \"Na forma de Urso negro · 2 h\", an effect with 1200 rounds, and \"Permanecer na forma: ... o tempo volta a 2 h\".",
+  "should": "The line before says two hours, as the page after it.",
+  "source": "the page itself; SRD 5.1, Wild Shape: half the druid's level in hours",
+  "evidence": "sweep/evidence/s45-cut.png, sweep/evidence/s45-bear.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-65",
+  "area": "A16",
+  "situation": 45,
+  "title": "In \"Forma Selvagem\", with one beast found, its attacks are cut off though half the sheet is empty.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "Phone 390x844, search \"urso\", choose \"Urso negro\"."
+  ],
+  "got": "The list is a box 112 px high over 174 px of text: the claws are out of sight, nothing shows that it scrolls, and 300 px below it are blank.",
+  "should": "The one card reads whole.",
+  "source": "the page itself",
+  "evidence": "sweep/evidence/s45-cut.png",
+  "by_hand": "scroll inside the small box",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-66",
+  "area": "A16",
+  "situation": 45,
+  "title": "After the master undoes the bite, the druid's page goes on saying \"O Urso negro caiu a 0 PV e você voltou à forma normal\".",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "Iara as a bear takes 25; the bear falls and 6 pass to her; the notice comes.",
+   "The master undoes the attack: Iara is a bear of 19 again.",
+   "Read Iara's phone."
+  ],
+  "got": "The yellow notice stays, above a card with \"Na forma de Urso negro\" and the attacks \"Mordida\" and \"Garras\".",
+  "should": "The notice goes with what it told.",
+  "source": "nothing lost, nothing twice, all pages end the same",
+  "evidence": "sweep/evidence/s45-stale-notice.png",
+  "by_hand": "\"Entendi\"",
+  "sure": "yes"
  }
 ]
