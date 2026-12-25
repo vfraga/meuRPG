@@ -1,0 +1,120 @@
+mage-armor {"cast": {"id": "b264439d-8570-43ab-ab85-a97192c3aa41", "spellKey": "spell:mage-armor", "spellNamePt": "Armadura Arcana", "casterId": "3bb4a625-5200-472f-b556-8095f4cc6b02", "casterName": "Pensa", "status": "OUTSIDE_CAST_STATUS_ACTIVE", "slotLevel": 1, "lasts": true, "durationSeconds": 28800, "restE
+barkskin {"cast": {"id": "d0e3da3e-03e4-4069-97c6-9a502f1076cd", "spellKey": "spell:barkskin", "spellNamePt": "Pele de Árvore", "casterId": "798da6a5-7421-443d-b382-2120dd616dfa", "casterName": "Dara", "status": "OUTSIDE_CAST_STATUS_ACTIVE", "slotLevel": 2, "concentrating": true, "lasts": true, "durationSeco
+30 in the fight W {'armorClass': 15} None
+30 in the fight D {'concentrationSpell': 'spell:barkskin', 'armorClass': 14, 'concentrationSpellNamePt': 'Pele de Árvore', 'armorClassMin': 16, 'concentrating': True, 'concentrationNameSeen': True} [{'effectId': 'f3b11c7b-f0ea-4af4-a2bf-032da0167aeb', 'textPt': 'Preso pelas plantas'}, {'effectId': '7bc4451e-a310-4366-bcee-f0765501f4fa', 'textPt': 'Pele de Árvore'}]
+
+## 34 druid entangles
+
+## 34 druid entangles
+  M log | EFFECT Druida -> Dara {"effect": {"sourceKey": "effect:entangle-restrained", "sourceNamePt": "Preso pelas plantas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  M log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: FAILED [3+3=6] dc12   {}> {"slot": {"level": 1}, "concentrating": true, "zoneLaid": true}
+  M log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Orc"], "ability": "str", "d20": 3, "total": 6, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Pensa"], "ability": "str", "d20": 18, "total": 17, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Dara"], "ability": "str", "d20": 10, "total": 10, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Brasa"], "ability": "str", "d20": 13, "total": 19, "dc": 12, "reason": "zone_cast"}}
+  M ord | Druida (9,14) hp 27 UNHURT CONC:spell:entangle
+  M ord | Dara (4,10) hp 38 ['condition:restrained'] CONC:spell:barkskin ['Pele de Árvore', 'Preso pelas plantas']
+  M ord | Orc (5,9) hp 15 UNHURT ['condition:restrained'] ['Preso pelas plantas']
+
+## 34 druid entangles
+  M log | EFFECT Druida -> spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Druida"], "reason": "concentration_replaced"}}
+  M log | EFFECT Druida -> Orc {"effect": {"sourceKey": "effect:entangle-restrained", "sourceNamePt": "Preso pelas plantas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Orc", "Dara"], "reason": "concentration"}}
+  M log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: SAVED [14+3=17] dc12   {}> {"slot": {"level": 1}, "concentrating": true, "concentrationEndedKey": "spell:entangle", "concentrationEnded": true, "zoneLaid": true}
+  M log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Orc"], "ability": "str", "d20": 14, "total": 17, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Pensa"], "ability": "str", "d20": 15, "total": 14, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Dara"], "ability": "str", "d20": 7, "total": 7, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Brasa"], "ability": "str", "d20": 12, "total": 18, "dc": 12, "reason": "zone_cast"}}
+  M ord | Orc (5,9) hp 15 UNHURT
+
+## 34 druid entangles
+  M log | EFFECT Druida -> spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Druida"], "reason": "concentration_replaced"}}
+  M log | EFFECT Druida -> Dara {"effect": {"sourceKey": "effect:entangle-restrained", "sourceNamePt": "Preso pelas plantas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  M log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: SAVED [20+3=23] dc12   {}> {"slot": {"level": 1}, "concentrating": true, "concentrationEndedKey": "spell:entangle", "concentrationEnded": true, "zoneLaid": true}
+  M log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Orc"], "ability": "str", "d20": 20, "total": 23, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Pensa"], "ability": "str", "d20": 19, "total": 18, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Dara"], "ability": "str", "d20": 10, "total": 10, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Brasa"], "ability": "str", "d20": 2, "total": 8, "dc": 12, "reason": "zone_cast"}}
+  M ord | Brasa (6,10) hp 49 ['condition:restrained'] ['Preso pelas plantas']
+W ['condition:restrained']
+
+## 34 W steps out
+  M log | EFFECT Druida -> spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Druida"], "reason": "concentration_replaced"}}
+  M log | EFFECT Druida -> Dara {"effect": {"sourceKey": "effect:entangle-restrained", "sourceNamePt": "Preso pelas plantas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara", "Brasa"], "reason": "concentration"}}
+  M log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: FAILED [6+3=9] dc12   {}> {"slot": {"level": 1}, "concentrating": true, "concentrationEndedKey": "spell:entangle", "concentrationEnded": true, "zoneLaid": true}
+  M log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Orc"], "ability": "str", "d20": 6, "total": 9, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Pensa"], "ability": "str", "d20": 1, "total": 0, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Dara"], "ability": "str", "d20": 17, "total": 17, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Brasa"], "ability": "str", "d20": 5, "total": 11, "dc": 12, "reason": "zone_cast"}}
+  M log | SPELL_CAST Pensa -> Passo Nebuloso <Pensa:   dc-   {}> {"slot": {"level": 2}}
+  M ord | Pensa (9,4) hp 32 ['condition:restrained'] ['Preso pelas plantas'] B
+  M ord | Dara (4,10) hp 38 CONC:spell:barkskin ['Pele de Árvore']
+  M ord | Orc (5,9) hp 15 UNHURT ['condition:restrained'] ['Preso pelas plantas']
+  W log | EFFECT Druida -> Dara {"effect": {"sourceKey": "effect:entangle-restrained", "sourceNamePt": "Preso pelas plantas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  W log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: FAILED  dc-   {}> {"slot": {"level": 1}, "concentrating": true}
+  W log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Orc"], "ability": "str", "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Pensa"], "ability": "str", "d20": 18, "total": 17, "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Dara"], "ability": "str", "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Brasa"], "ability": "str", "reason": "zone_cast"}}
+  W log | EFFECT Druida -> spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Druida"], "reason": "concentration_replaced"}}
+  W log | EFFECT Druida -> Orc {"effect": {"sourceKey": "effect:entangle-restrained", "sourceNamePt": "Preso pelas plantas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Orc", "Dara"], "reason": "concentration"}}
+  W log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: SAVED  dc-   {}> {"slot": {"level": 1}, "concentrating": true, "concentrationEnded": true}
+  W log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Orc"], "ability": "str", "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Pensa"], "ability": "str", "d20": 15, "total": 14, "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Dara"], "ability": "str", "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Brasa"], "ability": "str", "reason": "zone_cast"}}
+  W log | EFFECT Druida -> spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Druida"], "reason": "concentration_replaced"}}
+  W log | EFFECT Druida -> Dara {"effect": {"sourceKey": "effect:entangle-restrained", "sourceNamePt": "Preso pelas plantas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  W log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: SAVED  dc-   {}> {"slot": {"level": 1}, "concentrating": true, "concentrationEnded": true}
+  W log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Orc"], "ability": "str", "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Pensa"], "ability": "str", "d20": 19, "total": 18, "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Dara"], "ability": "str", "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Brasa"], "ability": "str", "reason": "zone_cast"}}
+  W log | EFFECT Druida -> spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Druida"], "reason": "concentration_replaced"}}
+  W log | EFFECT Druida -> Dara {"effect": {"sourceKey": "effect:entangle-restrained", "sourceNamePt": "Preso pelas plantas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara", "Brasa"], "reason": "concentration"}}
+  W log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: FAILED  dc-   {}> {"slot": {"level": 1}, "concentrating": true, "concentrationEnded": true}
+  W log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Orc"], "ability": "str", "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Pensa"], "ability": "str", "d20": 1, "total": 0, "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Dara"], "ability": "str", "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Brasa"], "ability": "str", "reason": "zone_cast"}}
+  W log | SPELL_CAST Pensa -> Passo Nebuloso <Pensa:   dc-   {}> {"slot": {"level": 2}}
+  W ord | Druida (9,14) UNHURT CONC:?
+  W ord | Pensa (9,4) ['condition:restrained'] ['Preso pelas plantas'] B
+  W ord | Dara (4,10) CONC:spell:barkskin ['Pele de Árvore']
+  W ord | Brasa (6,10) ['condition:restrained'] ['Preso pelas plantas']
+  W ord | Orc (5,9) UNHURT ['condition:restrained'] ['Preso pelas plantas']
+  B log | EFFECT Druida -> Dara {"effect": {"sourceKey": "effect:entangle-restrained", "sourceNamePt": "Preso pelas plantas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  B log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: FAILED  dc-   {}> {"slot": {"level": 1}, "concentrating": true}
+  B log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Orc"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Pensa"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Dara"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Brasa"], "ability": "str", "d20": 13, "total": 19, "reason": "zone_cast"}}
+  B log | EFFECT Druida -> spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Druida"], "reason": "concentration_replaced"}}
+  B log | EFFECT Druida -> Orc {"effect": {"sourceKey": "effect:entangle-restrained", "sourceNamePt": "Preso pelas plantas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Orc", "Dara"], "reason": "concentration"}}
+  B log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: SAVED  dc-   {}> {"slot": {"level": 1}, "concentrating": true, "concentrationEnded": true}
+  B log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Orc"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Pensa"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Dara"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Brasa"], "ability": "str", "d20": 12, "total": 18, "reason": "zone_cast"}}
+  B log | EFFECT Druida -> spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Druida"], "reason": "concentration_replaced"}}
+  B log | EFFECT Druida -> Dara {"effect": {"sourceKey": "effect:entangle-restrained", "sourceNamePt": "Preso pelas plantas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  B log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: SAVED  dc-   {}> {"slot": {"level": 1}, "concentrating": true, "concentrationEnded": true}
+  B log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Orc"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Pensa"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Dara"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Brasa"], "ability": "str", "d20": 2, "total": 8, "reason": "zone_cast"}}
+  B log | EFFECT Druida -> spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Druida"], "reason": "concentration_replaced"}}
+  B log | EFFECT Druida -> Dara {"effect": {"sourceKey": "effect:entangle-restrained", "sourceNamePt": "Preso pelas plantas", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara", "Brasa"], "reason": "concentration"}}
+  B log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: FAILED  dc-   {}> {"slot": {"level": 1}, "concentrating": true, "concentrationEnded": true}
+  B log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Orc"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Pensa"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Dara"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Brasa"], "ability": "str", "d20": 5, "total": 11, "reason": "zone_cast"}}
+  B log | SPELL_CAST Pensa -> Passo Nebuloso <Pensa:   dc-   {}> {"slot": {"level": 2}}
+  B ord | Druida (9,14) UNHURT CONC:?
+  B ord | Pensa (9,4) ['condition:restrained'] ['Preso pelas plantas']
+  B ord | Dara (4,10) CONC:spell:barkskin ['Pele de Árvore']
+  B ord | Brasa (6,10) ['condition:restrained'] ['Preso pelas plantas']
+  B ord | Orc (5,9) UNHURT ['condition:restrained'] ['Preso pelas plantas']
+W ['condition:restrained'] ['Armadura Arcana', 'Preso pelas plantas']
+  REFUSED failed_precondition: that is beyond your movement [{"reason": "ENCOUNTER_BLOCKED_REASON_TOO_FAR", "missingFt": 5, "missingDft": 50}]
+[{"id": "86479080-5f43-4c89-86a2-ee6cd15f79d7", "groupId": "b264439d-8570-43ab-ab85-a97192c3aa41", "encounterId": "5080ed9c-270a-4690-ac06-7e3bb6185903", "targetIds": ["bf28b0c0-e461-4237-9267-dea4201be821"], "targetLabels": ["Pensa"], "sourceKind": "EFFECT_SOURCE_KIND_SPELL", "sourceKey": "spell:mage-armor", "sourceNamePt": "Armadura Arcana", "casterId": "bf28b0c0-e461-4237-9267-dea4201be821", "originPt": "De Pensa", "modifiers": [{"value": 15}], "durationKind": "EFFECT_DURATION_KIND_ROUNDS", "endsAt": {"round": 4801, "combatantId": "bf28b0c0-e461-4237-9267-dea4201be821", "phase": "EFFECT_PHASE_START"}, "roundsLeft": 4796, "clockTextPt": "Restam 4796 rodadas: acaba no turno de Pensa, na rodada 4801.", "tagsPt": ["CA base 13 + Destreza, sem armadura"], "playerVisible": true, "audience": "EFFECT_AUDIENCE_ALL", "endTextPt": "Restam 4796 rodadas: acaba no turno de Pensa, rodada 4801."}, {"i

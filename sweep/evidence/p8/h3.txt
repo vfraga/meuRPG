@@ -1,0 +1,38 @@
+  REFUSED 405: method not allowed
+ []
+mage-armor null
+  REFUSED 405: method not allowed
+ []
+barkskin null
+30 in the fight W {'armorClass': 12} None
+30 in the fight D {'armorClass': 14} None
+
+## 34 druid entangles
+W None
+
+## 34 W steps out
+  M log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: SAVED [11+3=14] dc12   {}> {"slot": {"level": 1}, "concentrating": true, "zoneLaid": true}
+  M log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Orc"], "ability": "str", "d20": 11, "total": 14, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Pensa"], "ability": "str", "d20": 14, "total": 13, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Dara"], "ability": "str", "d20": 1, "total": 1, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Brasa"], "ability": "str", "d20": 15, "total": 21, "dc": 12, "reason": "zone_cast"}}
+  M ord | Druida (9,14) hp 27 UNHURT CONC:spell:entangle A
+  M ord | Dara (4,10) hp 38 ['condition:restrained'] ['Preso pelas plantas']
+  W log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: SAVED  dc-   {}> {"slot": {"level": 1}, "concentrating": true}
+  W log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Orc"], "ability": "str", "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Pensa"], "ability": "str", "d20": 14, "total": 13, "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Dara"], "ability": "str", "reason": "zone_cast"}}
+  W log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Brasa"], "ability": "str", "reason": "zone_cast"}}
+  W ord | Druida (9,14) UNHURT CONC:?
+  W ord | Dara (4,10) ['condition:restrained'] ['Preso pelas plantas']
+  B log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> <Orc: SAVED  dc-   {}> {"slot": {"level": 1}, "concentrating": true}
+  B log | EFFECT Druida -> Orc spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Orc"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Pensa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Pensa"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Dara spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Dara"], "ability": "str", "reason": "zone_cast"}}
+  B log | EFFECT Druida -> Brasa spell:entangle {"effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Brasa"], "ability": "str", "d20": 15, "total": 21, "reason": "zone_cast"}}
+  B ord | Druida (9,14) UNHURT CONC:?
+  B ord | Dara (4,10) ['condition:restrained'] ['Preso pelas plantas']
+W None []
+  REFUSED failed_precondition: a reaction waits for its answer [{"reason": "ENCOUNTER_BLOCKED_REASON_REACTION_PENDING"}]
+Exception ignored in atexit callback <function load.<locals>.<lambda> at 0x7fcdc872b1a0>:
+TypeError: load.<locals>.<lambda>() takes 0 positional arguments but 1 was given

@@ -1,0 +1,103 @@
+
+## C1 ogre 1 turn: web save and moonbeam save
+  M log | SPELL_CAST Pensa -> Teia <Ogro 1:   dc-   {}> <Ogro 2:   dc-   {}> {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M log | EFFECT Dara -> Ogro 1 spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro 1"], "ability": "con", "d20": 3, "total": 6, "dc": 14, "amount": 11, "reason": "zone_start"}}
+  M log | EFFECT Pensa -> Ogro 1 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro 1"]}}
+  M log | EFFECT Ogro 1 -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro 1"], "ability": "dex", "d20": 6, "total": 5, "dc": 15}}
+  M ord | Pensa (3,8) hp 32 CONC:spell:web A
+  M ord | Dara (4,10) hp 38 CONC:spell:moonbeam A
+  M ord | Ogro 1 (12,8) hp 48 HURT ['condition:restrained'] ['Preso numa teia']
+  K log | SPELL_CAST Pensa -> Teia <Ogro 1:   dc-   {}> <Ogro 2:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  K log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true}
+  K log | EFFECT Dara -> Ogro 1 spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro 1"], "ability": "con", "amount": 11, "reason": "zone_start"}}
+  K log | EFFECT Pensa -> Ogro 1 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro 1"]}}
+  K ord | Pensa (3,8) CONC:spell:web
+  K ord | Dara (4,10) CONC:spell:moonbeam
+  K ord | Ogro 1 (12,8) HURT ['condition:restrained'] ['Preso numa teia']
+  B log | SPELL_CAST Pensa -> Teia <Ogro 1:   dc-   {}> <Ogro 2:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  B log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true}
+  B log | EFFECT Dara -> Ogro 1 spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro 1"], "ability": "con", "amount": 11, "reason": "zone_start"}}
+  B log | EFFECT Pensa -> Ogro 1 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro 1"]}}
+  B ord | Pensa (3,8) CONC:spell:web
+  B ord | Dara (4,10) CONC:spell:moonbeam
+  B ord | Ogro 1 (12,8) HURT ['condition:restrained'] ['Preso numa teia']
+  (two d20)
+beam ('ROLL_MODE_ADVANTAGE', 'ATTACK_OUTCOME_HIT')
+
+## C1 round 3
+  M log | EFFECT Ogro 2 -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro 2"], "ability": "dex", "d20": 19, "total": 18, "dc": 15}}
+  M log | ATTACK Kael -> Ogro 1 Rajada Mística HIT [12+12+7=19] 12 energia[8+4=12] APPLIED {"hitPointsAfter": 36, "targetArmorClass": 11}
+  M log | EFFECT Dara -> Ogro 1 spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro 1"], "ability": "con", "d20": 18, "total": 21, "dc": 14, "amount": 5, "reason": "zone_start"}}
+  M log | EFFECT Pensa -> Ogro 1 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro 1"]}}
+  M log | EFFECT Ogro 1 -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro 1"], "ability": "dex", "d20": 3, "total": 2, "dc": 15}}
+  M log | EFFECT Ogro 2 -> spell:web {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro 2"], "ability": "dex", "d20": 17, "total": 16, "dc": 15}}
+  M ord | Pensa (3,8) hp 32 CONC:spell:web
+  M ord | Dara (4,10) hp 38 CONC:spell:moonbeam
+  M ord | Kael (4,7) hp 38 A
+  M ord | Ogro 1 (12,8) hp 31 HURT ['condition:restrained'] ['Preso numa teia']
+  K log | ATTACK Kael -> Ogro 1 Rajada Mística HIT [12+12+7=19] 12 energia[8+4=12] APPLIED
+  K log | EFFECT Dara -> Ogro 1 spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro 1"], "ability": "con", "amount": 5, "reason": "zone_start"}}
+  K log | EFFECT Pensa -> Ogro 1 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro 1"]}}
+  K ord | Kael (4,7) A
+  B log | ATTACK Kael -> Ogro 1 Rajada Mística HIT 12 energia APPLIED
+  B log | EFFECT Dara -> Ogro 1 spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro 1"], "ability": "con", "amount": 5, "reason": "zone_start"}}
+  B log | EFFECT Pensa -> Ogro 1 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro 1"]}}
+  M zone | Teia at {'col': 13, 'row': 9} n=16 left=598 in=['G1', 'G2'] dc=15 mv=None  notes=['difficult_terrain', 'restrains', 'master_webs']
+  M zone | Raio Lunar at {'col': 12, 'row': 8} n=5 left=8 in=['G1'] dc=14 mv=None  notes=['master_moonlight']
+  B zone | Teia at {'col': 13, 'row': 9} n=16 left=None in=['G1', 'G2'] dc=None mv=None  notes=None
+  B zone | Raio Lunar at {'col': 12, 'row': 8} n=5 left=None in=['G1'] dc=None mv=None  notes=None
+
+## the web goes
+  M log | EFFECT Pensa -> spell:web {"effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Pensa"], "reason": "concentration"}}
+  M log | EFFECT Pensa -> Ogro 2 {"hidden": true, "effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro 2", "Ogro 1"], "reason": "concentration"}}
+  M log | EFFECT Pensa -> Ogro 1 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro 1", "Ogro 1"], "reason": "concentration"}}
+  M log | CONDITIONS_CHANGED -> Pensa {"concentrationEndedKey": "spell:web", "concentrationEnded": true}
+  M ord | Pensa (3,8) hp 32
+  M ord | Ogro 1 (12,8) hp 31 HURT
+  W log | SPELL_CAST Pensa -> Teia <Ogro 1:   dc-   {}> <Ogro 2:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  W log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true}
+  W log | EFFECT Dara -> Ogro 1 spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro 1"], "ability": "con", "amount": 11, "reason": "zone_start"}}
+  W log | EFFECT Pensa -> Ogro 1 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro 1"]}}
+  W log | ATTACK Kael -> Ogro 1 Rajada Mística HIT 12 energia APPLIED
+  W log | EFFECT Dara -> Ogro 1 spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro 1"], "ability": "con", "amount": 5, "reason": "zone_start"}}
+  W log | EFFECT Pensa -> Ogro 1 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Ogro 1"]}}
+  W log | EFFECT Pensa -> spell:web {"effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Pensa"], "reason": "concentration"}}
+  W log | EFFECT Pensa -> Ogro 1 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro 1", "Ogro 1"], "reason": "concentration"}}
+  W log | CONDITIONS_CHANGED -> Pensa {"concentrationEndedKey": "spell:web", "concentrationEnded": true}
+  W ord | Dara (4,10) CONC:spell:moonbeam
+  W ord | Ogro 1 (12,8) HURT
+  B log | EFFECT Pensa -> spell:web {"effect": {"sourceKey": "spell:web", "sourceNamePt": "Teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Pensa"], "reason": "concentration"}}
+  B log | EFFECT Pensa -> Ogro 1 {"effect": {"sourceKey": "effect:web-restrained", "sourceNamePt": "Preso numa teia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro 1", "Ogro 1"], "reason": "concentration"}}
+  B log | CONDITIONS_CHANGED -> Pensa {"concentrationEnded": true}
+  B ord | Pensa (3,8)
+  B ord | Ogro 1 (12,8) HURT
+  M zone | Raio Lunar at {'col': 12, 'row': 8} n=5 left=8 in=['G1'] dc=14 mv=None  notes=['master_moonlight']
+['SAVED', 'FAILED']
+
+## 35 thunderwave
+  M log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M log | SPELL_CAST Pensa -> Onda Trovejante <Orc: SAVED [17+3=20] dc15 ?  AWAITING_ROLL  {}> <Ogro: FAILED [7+3=10] dc15 ?  AWAITING_ROLL  {"pushedFt": 10}> {"slot": {"level": 1}}
+  M ord | Dara (2,12) hp 38 CONC:spell:moonbeam A
+  M ord | Pensa (4,8) hp 32 A
+  M ord | Ogro (8,8) hp 59 UNHURT
+  D log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true}
+  D log | SPELL_CAST Pensa -> Onda Trovejante <Orc: SAVED  dc- ?  AWAITING_ROLL  {}> <Ogro: FAILED  dc- ?  AWAITING_ROLL  {"pushedFt": 10}> {"slot": {"level": 1}}
+  D ord | Dara (2,12) CONC:spell:moonbeam A
+  D ord | Ogro (8,8) UNHURT
+
+## 35 pushed into the moonbeam
+  M log | SPELL_CAST Pensa -> Onda Trovejante <Orc: SAVED [17+3=20] dc15 3 trovejante[1+5+0=6] APPLIED half  {}> <Ogro: FAILED [7+3=10] dc15 6 trovejante[1+5+0=6] APPLIED  {"pushedFt": 10}> {"slot": {"level": 1}}
+  M ord | Orc (5,9) hp 12 HURT
+  M ord | Ogro (8,8) hp 53 HURT
+  W log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true}
+  W log | SPELL_CAST Pensa -> Onda Trovejante <Orc: SAVED  dc15 3 trovejante[1+5+0=6] APPLIED half  {}> <Ogro: FAILED  dc15 6 trovejante[1+5+0=6] APPLIED  {"pushedFt": 10}> {"slot": {"level": 1}}
+  W ord | Dara (2,12) CONC:spell:moonbeam
+  W ord | Pensa (4,8) A
+  W ord | Orc (5,9) HURT
+  W ord | Ogro (8,8) HURT
+  D log | SPELL_CAST Pensa -> Onda Trovejante <Orc: SAVED  dc- 3 trovejante APPLIED half  {}> <Ogro: FAILED  dc- 6 trovejante APPLIED  {"pushedFt": 10}> {"slot": {"level": 1}}
+  D ord | Orc (5,9) HURT
+  D ord | Ogro (8,8) HURT
+
+## 35 moonbeam save

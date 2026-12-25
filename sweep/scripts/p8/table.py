@@ -2,7 +2,7 @@
 from lib import *
 import pickle
 S = lambda a, b, c, d, e, f: dict(strength=a, dexterity=b, constitution=c, intelligence=d, wisdom=e, charisma=f)
-sp = lambda s: ['spell:' + x for x in s.split()]
+sp = lambda s: [x if ':' in x else 'spell:' + x for x in s.split()]
 W1 = 'magic-missile shield burning-hands thunderwave sleep mage-armor grease'
 W2 = 'misty-step web hold-person scorching-ray mirror-image blur invisibility shatter flaming-sphere ray-of-enfeeblement darkness'
 W3 = 'fireball lightning-bolt haste slow hypnotic-pattern fear counterspell dispel-magic fly vampiric-touch sleet-storm stinking-cloud'
@@ -244,7 +244,7 @@ def load(name='t', **kw):
         if 'W' in t.ch: prepare(t, 'W', CHARS['W']['known'], CHARS['W']['can'] + ' chill-touch')
         if 'D' in t.ch: prepare(t, 'D', D + ' longstrider jump detect-magic')
         t.prepped = True
-    atexit.register(lambda: pickle.dump(t, open(f, 'wb')))
+    atexit.register(lambda: (t.keys.pop("char", None), pickle.dump(t, open(f, 'wb'))))
     return t
 def prepare(t, k, prep, cant=None):
     """the master writes the sheet: what is prepared (all of it, over the class's number)"""

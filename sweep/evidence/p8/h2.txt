@@ -1,0 +1,53 @@
+  REFUSED invalid_argument: spell_key is not one of the caster's spells []
+  REFUSED failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+slots False
+  REFUSED failed_precondition: the call breaks rules that the master has not confirmed [{"rules": ["MASTER_RULE_SPELL_RANGE", "MASTER_RULE_ACTION_USED"], "breaks": [{"rule": "MASTER_RULE_SPELL_RANGE", "missingFt": 55, "targetId": "9820327e-8694-4e47-ac9b-e7f08e85b0da"}, {"rule": "MASTER_RULE_ACTION_USED"}]}]
+38 [(400, 'failed_precondition', 'the action of this turn is used', ''), (400, 'failed_precondition', 'the action of this turn is used', ''), (400, 'failed_precondition', 'the action of this turn is used', '')] [{'level': 1, 'total': 4, 'used': 1}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}]
+
+## 38
+  M log | SPELL_CAST Pensa -> Mísseis Mágicos <Goblin:   dc- ?  AWAITING_ROLL  {"darts": 3}> {"slot": {"level": 1}}
+  M ord | Pensa (3,8) hp 32 A
+  W log | SPELL_CAST Pensa -> Mísseis Mágicos <Goblin:   dc- ?  AWAITING_ROLL  {"darts": 3}> {"slot": {"level": 1}}
+  W ord | Pensa (3,8) A
+  B log | SPELL_CAST Pensa -> Mísseis Mágicos <Goblin:   dc- ?  AWAITING_ROLL  {"darts": 3}> {"slot": {"level": 1}}
+  REFUSED invalid_argument: spell_key is not one of the caster's spells []
+
+## 43 charm person in a fight
+  M log | SPELL_CAST Pensa -> Mísseis Mágicos <Goblin:   dc- 13 energia[2+4+4+3=13] APPLIED DOWN  {"darts": 3}> {"slot": {"level": 1}}
+  M log | SPELL_CAST Dara -> Enfeitiçar Pessoa <Bandido: SAVED [20+14+0=20] dc14   {}> {"slot": {"level": 1}}
+  M ord | Pensa (3,8) hp 32
+  M ord | Dara (4,10) hp 38 A
+  M ord | Goblin (26,9) hp 0 DEFEATED
+  D log | SPELL_CAST Pensa -> Mísseis Mágicos <Goblin:   dc- 13 energia APPLIED DOWN  {"darts": 3}> {"slot": {"level": 1}}
+  D log | SPELL_CAST Dara -> Enfeitiçar Pessoa <Bandido: SAVED  dc14   {}> {"slot": {"level": 1}}
+  D ord | Dara (4,10) A
+  D ord | Goblin (26,9) DEFEATED
+  B log | SPELL_CAST Pensa -> Mísseis Mágicos <Goblin:   dc- 13 energia APPLIED DOWN  {"darts": 3}> {"slot": {"level": 1}}
+  B log | SPELL_CAST Dara -> Enfeitiçar Pessoa <Bandido: SAVED  dc-   {}> {"slot": {"level": 1}}
+  B ord | Goblin (26,9) DEFEATED
+[{"combatantId": "1628705b-610d-42a2-bccc-d69856181693", "save": {"outcome": "SAVE_OUTCOME_SAVED", "dc": 14}, "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}]
+  REFUSED failed_precondition: the combatant cannot act now [{"reason": "ENCOUNTER_BLOCKED_REASON_CANNOT_ACT"}]
+  REFUSED failed_precondition: the combatant cannot act now [{"reason": "ENCOUNTER_BLOCKED_REASON_CANNOT_ACT"}]
+
+## S35 shatter by K
+  M log | CONDITIONS_CHANGED -> Pensa {"conditions": ["condition:stunned"]}
+  M log | CONDITIONS_CHANGED -> Pensa
+  M log | SPELL_CAST Kael -> Despedaçar <Bandido: FAILED [11+1=12] dc15 15 trovejante[6+2+5+2+0=15] APPLIED DOWN  {}> {"slot": {"level": 3, "pact": true}}
+  M ord | Dara (4,10) hp 38
+  M ord | Kael (4,7) hp 38 A
+  M ord | Bandido (6,12) hp 0 DEFEATED
+  K log | SPELL_CAST Pensa -> Mísseis Mágicos <Goblin:   dc- 13 energia APPLIED DOWN  {"darts": 3}> {"slot": {"level": 1}}
+  K log | SPELL_CAST Dara -> Enfeitiçar Pessoa <Bandido: SAVED  dc-   {}> {"slot": {"level": 1}}
+  K log | CONDITIONS_CHANGED -> Pensa {"conditions": ["condition:stunned"]}
+  K log | CONDITIONS_CHANGED -> Pensa
+  K log | SPELL_CAST Kael -> Despedaçar <Bandido: FAILED  dc15 15 trovejante[6+2+5+2+0=15] APPLIED DOWN  {}> {"slot": {"level": 3, "pact": true}}
+  K ord | Kael (4,7) A
+  K ord | Goblin (26,9) DEFEATED
+  K ord | Bandido (6,12) DEFEATED
+{'slotLevel': 3, 'total': 2, 'used': 1} [{'level': 1, 'total': 4, 'used': 1}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}]
+44 after a short rest K {'slotLevel': 3, 'total': 2} W [{'level': 1, 'total': 4, 'used': 1}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}] D [{'level': 1, 'total': 4, 'used': 1}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}]
+  REFUSED failed_precondition: there are not that many expended spell slots of that level [{"reason": "RESOURCE_BLOCKED_REASON_SLOT_NOT_EXPENDED"}]
+null [{'level': 1, 'total': 4, 'used': 1}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}]
+Exception ignored in atexit callback <function load.<locals>.<lambda> at 0x7fa49b0271a0>:
+TypeError: load.<locals>.<lambda>() takes 0 positional arguments but 1 was given

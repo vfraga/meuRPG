@@ -1,0 +1,38 @@
+beam ('ROLL_MODE_NORMAL', 'ATTACK_OUTCOME_HIT', {'diceCount': 1, 'diceSides': 20, 'faces': [12], 'modifier': 7, 'total': 19, 'physical': True})
+
+## C1 beams
+  M log | SPELL_CAST Pensa -> Teia <Goblin 3:   dc-   {}> <Goblin 2:   dc-   {}> <Goblin 1:   dc-   {}> {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M log | ATTACK Kael -> Goblin 3 Rajada Mística HIT [12+7=19] 11 energia[7+4=11] APPLIED DOWN {"hitPointsAfter": 0, "targetArmorClass": 15}
+  M log | ATTACK Kael -> Goblin 2 Rajada Mística HIT [12+7=19] 12 energia[8+4=12] APPLIED DOWN {"hitPointsAfter": 0, "targetArmorClass": 15}
+  M ord | Pensa (3,8) hp 32 CONC:spell:web A
+  M ord | Dara (4,10) hp 38 CONC:spell:moonbeam A
+  M ord | Kael (4,7) hp 38 A
+  M ord | Goblin 3 (12,9) hp 0 DEFEATED
+  M ord | Goblin 2 (13,10) hp 0 DEFEATED
+  K log | SPELL_CAST Pensa -> Teia <Goblin 3:   dc-   {}> <Goblin 2:   dc-   {}> <Goblin 1:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  K log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true}
+  K log | ATTACK Kael -> Goblin 3 Rajada Mística HIT [12+7=19] 11 energia[7+4=11] APPLIED DOWN
+  K log | ATTACK Kael -> Goblin 2 Rajada Mística HIT [12+7=19] 12 energia[8+4=12] APPLIED DOWN
+  K ord | Pensa (3,8) CONC:spell:web
+  K ord | Dara (4,10) CONC:spell:moonbeam
+  K ord | Kael (4,7) A
+  K ord | Goblin 3 (12,9) DEFEATED
+  K ord | Goblin 2 (13,10) DEFEATED
+  B log | SPELL_CAST Pensa -> Teia <Goblin 3:   dc-   {}> <Goblin 2:   dc-   {}> <Goblin 1:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  B log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true}
+  B log | ATTACK Kael -> Goblin 3 Rajada Mística HIT 11 energia APPLIED DOWN
+  B log | ATTACK Kael -> Goblin 2 Rajada Mística HIT 12 energia APPLIED DOWN
+  B ord | Pensa (3,8) CONC:spell:web
+  B ord | Dara (4,10) CONC:spell:moonbeam
+  B ord | Goblin 3 (12,9) DEFEATED
+  B ord | Goblin 2 (13,10) DEFEATED
+Traceback (most recent call last):
+  File "/home/user/meuRPG/sweep/scripts/p8/h1.py", line 5, in <module>
+    c('W','web',lvl=2,at=(13,9)); t.nt('D'); c('D','moonbeam',lvl=2,at=(12,9)); t.nt('K'); r=tr(t.hit,'K','G1',12,'spell:eldritch-blast'); print('beam', r and (r['roll'].get('mode'),r['roll'].get('outcome'),r['roll']['d20'])); r=tr(t.hit,'K','G2',12,'spell:eldritch-blast'); t.dmg(); show(t,'C1 beams','KB'); t.settle(); t.endturn(); t.to('G1') if 'G1' in t.lab else 0; win(t,'M'); t.settle(); t.dmg(); show(t,'C1 goblin 1 turn: web save and moonbeam save','KB'); t.settle(); t.endturn(); t.settle(); t.to('W'); show(t,'C1 round 2','KB'); zones(t); zones(t,'B')
+                                                                                                                                                                                                                                                                                                                                              ~~~~^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 179, in to
+    raise Exception('never ' + k)
+Exception: never G1
+Exception ignored in atexit callback <function load.<locals>.<lambda> at 0x7fbfa14071a0>:
+TypeError: load.<locals>.<lambda>() takes 0 positional arguments but 1 was given

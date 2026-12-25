@@ -1,0 +1,44 @@
+38 fireball [(200, None, None, '9e474a'), (200, None, None, '9e474a'), (400, 'failed_precondition', 'the action of this turn is used', '')] [{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2, 'used': 1}]
+
+## 38 fireball
+  M log | SPELL_CAST Pensa -> Bola de Fogo <Orc: FAILED [8+1=9] dc15 ?  AWAITING_ROLL  {}> <Ogro: FAILED [13-1=12] dc15 ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  M ord | Pensa (3,8) hp 32 A
+  W log | SPELL_CAST Pensa -> Bola de Fogo <Orc: FAILED  dc15 ?  AWAITING_ROLL  {}> <Ogro: FAILED  dc15 ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  W ord | Pensa (3,8) A
+  B log | SPELL_CAST Pensa -> Bola de Fogo <Orc: FAILED  dc- ?  AWAITING_ROLL  {}> <Ogro: FAILED  dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+roll twice [(400, 'failed_precondition'), (200, None)]
+
+## rolled
+  M log | SPELL_CAST Pensa -> Bola de Fogo <Orc: FAILED [8+1=9] dc15 21 fogo[1+5+2+3+5+1+3+1+0=21] APPLIED DOWN  {}> <Ogro: FAILED [13-1=12] dc15 21 fogo[1+5+2+3+5+1+3+1+0=21] APPLIED  {}> {"slot": {"level": 3}}
+  M ord | Orc (8,9) hp 0 DEFEATED
+  M ord | Ogro (7,12) hp 38 HURT
+  W log | SPELL_CAST Pensa -> Bola de Fogo <Orc: FAILED  dc15 21 fogo[1+5+2+3+5+1+3+1+0=21] APPLIED DOWN  {}> <Ogro: FAILED  dc15 21 fogo[1+5+2+3+5+1+3+1+0=21] APPLIED  {}> {"slot": {"level": 3}}
+  W ord | Orc (8,9) DEFEATED
+  W ord | Ogro (7,12) HURT
+26
+  REFUSED failed_precondition: the target is beyond the spell's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 65}]
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+same slots False
+  REFUSED failed_precondition: the call breaks rules that the master has not confirmed [{"rules": ["MASTER_RULE_SPELL_RANGE", "MASTER_RULE_ACTION_USED"], "breaks": [{"rule": "MASTER_RULE_SPELL_RANGE", "missingFt": 65, "targetId": "81dfd7f1-b3db-4130-b191-c2d648644c29"}, {"rule": "MASTER_RULE_ACTION_USED"}]}]
+  REFUSED failed_precondition: the call breaks rules that the master has not confirmed [{"rules": ["MASTER_RULE_SPELL_RANGE", "MASTER_RULE_ACTION_USED"], "breaks": [{"rule": "MASTER_RULE_SPELL_RANGE", "missingFt": 65, "targetId": "81dfd7f1-b3db-4130-b191-c2d648644c29"}, {"rule": "MASTER_RULE_ACTION_USED"}]}]
+
+## 26 the master goes ahead
+  M log | SPELL_CAST Pensa -> Bola de Fogo {"slot": {"level": 3}}
+  W log | SPELL_CAST Pensa -> Bola de Fogo {"slot": {"level": 3}}
+  B log | SPELL_CAST Pensa -> Bola de Fogo <Orc: FAILED  dc- 21 fogo APPLIED DOWN  {}> <Ogro: FAILED  dc- 21 fogo APPLIED  {}> {"slot": {"level": 3}}
+  B log | SPELL_CAST Pensa -> Bola de Fogo {"slot": {"level": 3}}
+  B ord | Orc (8,9) DEFEATED
+  B ord | Ogro (7,12) HURT
+
+## 40 detect magic in a fight
+  M log | SPELL_CAST Dara -> Detectar Magia <Dara:   dc-   {}> {"slot": {"level": 1}, "concentrating": true}
+  M ord | Dara (4,10) hp 38 CONC:spell:detect-magic A
+  D log | SPELL_CAST Pensa -> Bola de Fogo <Orc: FAILED  dc- 21 fogo APPLIED DOWN  {}> <Ogro: FAILED  dc- 21 fogo APPLIED  {}> {"slot": {"level": 3}}
+  D log | SPELL_CAST Pensa -> Bola de Fogo {"slot": {"level": 3}}
+  D log | SPELL_CAST Dara -> Detectar Magia <Dara:   dc-   {}> {"slot": {"level": 1}, "concentrating": true}
+  D ord | Dara (4,10) CONC:spell:detect-magic A
+  D ord | Orc (8,9) DEFEATED
+  D ord | Ogro (7,12) HURT
+{"castId": "3cc8f0b1-6e2c-4674-a9d5-c359a7c289e1", "spellKey": "spell:detect-magic", "slot": {"level": 1}, "targets": [{"combatantId": "d2cc103f-a0ad-45c5-9931-0d5f3f4761f7", "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}], "concentrating": true}
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+silence
