@@ -1,0 +1,29 @@
+## 8 the crossbow away: the shield counts
+   equip equipment:crossbow-light false ok
+    [Mestre reads] {"label": "Nilo", "hitPointsCurrent": 38, "hitPointsMax": 38, "hitPointsTemporary": 0, "armorClass": 19, "speedFt": 25, "movementLeftFt": 25}
+    [J5 reads] {"label": "Nilo", "speedFt": 25, "movementLeftFt": 25}
+   AC 19 {"objectInteractionUsed": true}
+   equip equipment:shield false ok
+   AC 17 {"actionUsed": true, "objectInteractionUsed": true}
+   Nilo -> Goblin equipment:handaxe d20=15: REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+[J5] EndTurn {"encounterId": "50de5ccb-35d9-4591-9593-278e525dbbbf", "expectedCombatantId": "d363b0af-fd12-496c-8a6e-43078035cfb8"} -> {"keys": ["encounter"]}
+   an attack of 18
+[Mestre] AnswerReaction {"encounterId": "50de5ccb-35d9-4591-9593-278e525dbbbf", "windowId": "284a7ed9-6510-43c6-8203-08013d7c1e67", "answer": "REACTION_CHOICE_PASS"} -> {"keys": ["encounter", "result"]}
+   total 18 against 17 ATTACK_OUTCOME_HIT
+   equip equipment:shield true ok
+   AC 19 {"actionUsed": true}
+## 7 and 13 miss, then a critical with the dice that drops the goblin; the master takes it back
+[J5] EndTurn {"encounterId": "50de5ccb-35d9-4591-9593-278e525dbbbf", "expectedCombatantId": "d363b0af-fd12-496c-8a6e-43078035cfb8"} -> {"keys": ["encounter"]}
+   Nilo -> Goblin equipment:handaxe d20=2: {"outcome": "ATTACK_OUTCOME_MISS"} 
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 3, "actorLabel": "Nilo", "targetLabel": "Goblin", "key": "equipment:handaxe", "keyNamePt": "Machadinha", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [2], "modifier": 3, "total": 5, "physical": true}, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 15}
+   Nilo -> Goblin equipment:handaxe d20=20: {"outcome": "ATTACK_OUTCOME_CRITICAL_HIT"} 
+   damage read by the attacker {"amount": 14, "status": "PENDING_DAMAGE_STATUS_APPLIED"} [["Machadinha", null], ["Golpe Carregado", null]]
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 3, "actorLabel": "Nilo", "targetLabel": "Goblin", "key": "equipment:handaxe", "keyNamePt": "Machadinha", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 3, "total": 23, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 2, "diceSides": 6, "total": 14, "physical": true}, "amount": 14, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "targetDefeated": true, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "parts": [{"partKey": "weapon", "labelPt": "Machadinha", "diceCount": 2, "diceSides": 6, "sum": 5, "counted": true, "physical": true, "damageTypeKey": "damage-type:slashing"}, {"partKey": "feature:subclass-bombardeiro-67eae2--golpe-carregado@mesa", "labelPt": "Golpe Carregado", "diceCount": 2, "diceSides": 8, "sum": 9, "counted": true, "physical": true, "damageTypeKey": "damage-type:force"}]}, "hitPointsAfter": 0, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 15}
+    [Mestre reads] {"label": "Goblin", "hitPointsCurrent": 0, "hitPointsMax": 7, "hitPointsTemporary": 0, "armorClass": 15, "defeated": true, "state": "COMBATANT_STATE_DEFEATED", "speedFt": 30, "movementLeftFt": 30}
+    [J5 reads] {"label": "Goblin", "defeated": true, "state": "COMBATANT_STATE_DEFEATED"}
+[["Runa", null], ["Canhão Rúnico", null], ["Nilo", null], ["Goblin", true], ["Gárgula", null]]
+[J5] EndTurn {"encounterId": "50de5ccb-35d9-4591-9593-278e525dbbbf", "expectedCombatantId": "d363b0af-fd12-496c-8a6e-43078035cfb8"} -> {"keys": ["encounter"]}
+[Mestre] UndoLastAction {"encounterId": "50de5ccb-35d9-4591-9593-278e525dbbbf", "expectedEventId": "84f2b9c8-6369-485b-9959-c847acfe93b5"} -> {"keys": ["encounter"]}
+   undo 1 ok turn Runa goblin 0 true Nilo acted {"actionUsed": true}
+[Mestre] UndoLastAction {"encounterId": "50de5ccb-35d9-4591-9593-278e525dbbbf", "expectedEventId": null} -> REFUSED invalid_argument expected_event_id must be a UUID []
+   undo 2 invalid_argument: expected_event_id must be a UUID [] turn Runa goblin 0 true Nilo acted {"actionUsed": true}

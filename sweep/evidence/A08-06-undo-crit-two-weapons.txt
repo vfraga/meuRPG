@@ -1,0 +1,24 @@
+   Nilo -> Goblin equipment:handaxe d20=20: {"outcome": "ATTACK_OUTCOME_CRITICAL_HIT"} 
+   damage read by the attacker {"amount": 14, "status": "PENDING_DAMAGE_STATUS_APPLIED"} [["Machadinha", null], ["Golpe Carregado", null]]
+   after the critical {"goblin": 0, "out": true} {"actionUsed": true} pending 1
+[Mestre] UndoLastAction {"encounterId": "1ac37497-7488-4996-bc01-906f39951845", "expectedEventId": "ec3fa0b6-c91a-4114-9190-f79e2940a8e2"} -> {"keys": ["encounter"]}
+   undo 1 ok {"goblin": 7, "out": false} {"actionUsed": true} pending 1
+[Mestre] UndoLastAction {"encounterId": "1ac37497-7488-4996-bc01-906f39951845", "expectedEventId": "62090641-c57b-4f56-94d8-052ac88fada7"} -> {"keys": ["encounter"]}
+   undo 2 ok {"goblin": 7, "out": false} {} pending 0
+[Mestre] UndoLastAction {"encounterId": "1ac37497-7488-4996-bc01-906f39951845", "expectedEventId": "45972f17-2319-4941-8302-74f349dd104c"} -> {"keys": ["encounter"]}
+   undo 3 ok {"goblin": 7, "out": false} {} pending 0
+## again, with the dice once more, and then the second attack of the turn
+   Nilo -> Goblin equipment:handaxe d20=18: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": 2, "status": "PENDING_DAMAGE_STATUS_APPLIED"} [["Machadinha", null], ["Golpe Carregado", null]]
+   hit {"goblin": 5, "out": false} {"actionUsed": true} pending 1
+   second hit offers [["Machadinha", true, null, {}], ["Golpe Carregado", null, null, {"reasonPt": "Já usado neste turno"}]]
+   the dice again: failed_precondition: that extra does not hold now [{"reason": "ENCOUNTER_BLOCKED_REASON_EXTRA_NOT_AVAILABLE"}]
+   end {"goblin": 5, "out": false} {"actionUsed": true} pending 0
+[J5] EndTurn {"encounterId": "1ac37497-7488-4996-bc01-906f39951845", "expectedCombatantId": "d3751f4f-2d2a-42b1-a6c5-3d5987293be8"} -> {"keys": ["encounter"]}
+## 14 two weapons: Runa, shortsword then the handaxe with the bonus action
+   equip equipment:crossbow-light false failed_precondition: an opportunity attack waits for its answer [{"reason": "ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING"}]
+[["weapon:martelo-corrente@mesa", "Martelo-Corrente"], ["equipment:crossbow-light", "Besta leve"], ["equipment:crossbow-light:melee", "Besta leve, corpo a corpo"], ["equipment:handaxe", "Machadinha"], ["equipment:shortsword", "Espada curta"], ["spell:fire-bolt", "Raio de Fogo"], ["attack:unarmed-strike", "Golpe desarmado"]]
+   Runa -> Gárgula equipment:shortsword d20=18: REFUSED failed_precondition: an opportunity attack waits for its answer [{"reason": "ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING"}]
+   bonus []
+["economy", "attacks", "spells", "standardActions", "featureActions", "jumps", "mount"]
+[["weapon:martelo-corrente@mesa", null], ["equipment:crossbow-light", null], ["equipment:crossbow-light:melee", null], ["equipment:handaxe", null], ["equipment:shortsword", null], ["spell:fire-bolt", null], ["attack:unarmed-strike", null]]

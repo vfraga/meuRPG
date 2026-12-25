@@ -1,0 +1,31 @@
+## 9 grapple
+   GRAPPLE Nilo -> Goblin {"status": "CONTEST_STATUS_AWAITING_DEFENDER", "initiatorTotal": null, "outcome": null}
+   answered {"status": "CONTEST_STATUS_RESOLVED"}
+   goblin ["condition:grappled"] | Nilo reads ["condition:grappled"] | Bela reads ["condition:grappled"]
+## 10 shove prone with the second attack
+   SHOVE Nilo -> Goblin {"status": "CONTEST_STATUS_AWAITING_DEFENDER", "initiatorTotal": null, "outcome": null}
+   answered {"status": "CONTEST_STATUS_AWAITING_OUTCOME"}
+   prone ok ["condition:grappled", "condition:prone"]
+   a third
+   SHOVE Nilo -> Goblin: REFUSED failed_precondition: the Attack action made all its attacks [{"reason": "ENCOUNTER_BLOCKED_REASON_ATTACKS_USED"}]
+## drag
+moved [["Nilo", 7, 5, 5], ["Goblin", 7, 6, null]]
+[J5] EndTurn {"encounterId": "745ee2dc-d704-4866-8712-b9eb3db11aa2", "expectedCombatantId": "e7517fc6-827f-486d-b2be-7bddf65bedc7"} -> {"keys": ["encounter"]}
+## on the prone and held goblin: near, and far
+   Runa reads for weapon:martelo-corrente@mesa on Goblin: {"label": "Goblin", "state": "COMBATANT_STATE_UNHURT", "distanceFt": 5, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_ADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_PRONE_TARGET", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Alvo Derrubado a 1,5 m: vantagem"}]}
+   Runa reads for equipment:crossbow-light on Goblin: []
+[J1] EndTurn {"encounterId": "745ee2dc-d704-4866-8712-b9eb3db11aa2", "expectedCombatantId": "a20e111d-3493-4197-9285-cbd093277c47"} -> {"keys": ["encounter"]}
+   Ivo reads for spell:eldritch-blast on Goblin: {"label": "Goblin", "state": "COMBATANT_STATE_UNHURT", "distanceFt": 25, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_PRONE_TARGET", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Alvo Derrubado a mais de 1,5 m: desvantagem"}]}
+[J4] EndTurn {"encounterId": "745ee2dc-d704-4866-8712-b9eb3db11aa2", "expectedCombatantId": "e3f74c36-a856-4f9f-a982-73c54944cd0c"} -> {"keys": ["encounter"]}
+## the goblin turn: stand up, escape Goblin
+   stand up failed_precondition: the combatant cannot stand up: its speed is 0 [{"reason": "ENCOUNTER_BLOCKED_REASON_CANNOT_STAND_UP"}] ["condition:grappled", "condition:prone"]
+   ESCAPE Goblin -> Nilo {"status": "CONTEST_STATUS_AWAITING_DEFENDER", "initiatorTotal": null, "outcome": null}
+   answered {"status": "CONTEST_STATUS_RESOLVED"}
+   after escape ["condition:prone"]
+   stand up ok []
+   log for J5: {"kind": "COMBAT_LOG_KIND_CONTEST", "round": 1, "actorLabel": "Nilo", "targetLabel": "Goblin", "contest": {"line": "CONTEST_LOG_LINE_GRAPPLED"}}
+   log for J5: {"kind": "COMBAT_LOG_KIND_CONTEST", "round": 1, "actorLabel": "Nilo", "targetLabel": "Goblin", "contest": {"line": "CONTEST_LOG_LINE_SHOVE_PRONE"}}
+   log for J5: {"kind": "COMBAT_LOG_KIND_MOVED", "round": 1, "actorLabel": "Nilo", "distanceFt": 10, "distanceDft": 100, "spentDft": 200, "moveDragging": true}
+   log for J5: {"kind": "COMBAT_LOG_KIND_MOVED", "round": 2, "actorLabel": "Runa", "distanceFt": 15, "distanceDft": 150, "spentDft": 150}
+   log for J5: {"kind": "COMBAT_LOG_KIND_CONTEST", "round": 2, "actorLabel": "Goblin", "targetLabel": "Nilo", "contest": {"line": "CONTEST_LOG_LINE_ESCAPED"}}
+   log for J5: {"kind": "COMBAT_LOG_KIND_CONTEST", "round": 2, "actorLabel": "Goblin", "contest": {"line": "CONTEST_LOG_LINE_STOOD_UP"}}
