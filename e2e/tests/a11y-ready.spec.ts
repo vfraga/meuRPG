@@ -10,7 +10,7 @@ import { tapWallSquare } from './zones-support';
 import { openOrderRow, openTurn } from './combat-layout';
 import { waitForEncounterRevision } from './revision-support';
 import { fireReadied, freezeLiveUpdates, heldSpell, longReactor, masterQueue, mapSquares, moveWindow, pickFireballPoint, placeFireball, pickSleepPoint, readyMapTable, releaseSheet, releaseTexts, scrollToLegend, spellWindow, undoFire } from './ready-map-support';
-import { adjacentSquares, fireReadiedCase, goblinTrigger, openReadySheet, pensantusReadyKit, rangedSquares, raysKit, readyAttackRPC, readyRPC, readySpellRPC, shootReady, summonOffText, type FiredCase } from './ready-support';
+import { adjacentSquares, fireReadiedCase, goblinTrigger, heldUseAnswer, openReadySheet, pensantusReadyKit, rangedSquares, raysKit, readyAttackRPC, readyRPC, readySpellRPC, shootReady, summonOffText, type FiredCase } from './ready-support';
 import { expectScreenPasses } from './a11y-support';
 
 /**
@@ -1104,7 +1104,7 @@ async function scanWeaponRollScreens(browser: Browser, colorScheme: 'light' | 'd
     await expect(prompt).toContainText('Desvantagem');
     await scan(p, 'passo-par', 'o par de d20 com desvantagem');
     const encounter = await getEncounterRPC(p, campaignId);
-    await p.route(answerRoute, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ encounter, result: { used: false } }) }));
+    await p.route(answerRoute, (route) => route.fulfill({ contentType: 'application/json', body: heldUseAnswer(encounter) }));
     await prompt.getByRole('button', { name: 'Confirmar', exact: true }).click();
     await expect(prompt).toContainText('A sua jogada espera as reações de outros.');
     await scan(p, 'esperando', 'a espera pelas reações de outros');

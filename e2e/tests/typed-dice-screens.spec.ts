@@ -10,7 +10,7 @@ import { expectLoaded } from './loaded';
 import { endOpenSessionRPC, openSessionPage } from './live-session-support';
 import { canvasPng, createMapRPC, createPointRPC, revealMapRPC, setCurrentMapRPC, tableForMaps, uploadImageRPC } from './maps-support';
 import { setDiceModeRPC } from './puzzles-support';
-import { fireReadiedCase } from './ready-support';
+import { fireReadiedCase, heldUseAnswer } from './ready-support';
 import { waitForEncounterRevision } from './revision-support';
 import { tableForScenes } from './scene-support';
 import { createCapitaoRPC } from './stage-support';
@@ -190,7 +190,7 @@ async function playerWindow(browser: Browser, width: number, scheme: Scheme): Pr
     // The wait for other reactions: the server's answer is stood in for, so nothing is written.
     const encounter = await getEncounterRPC(p, campaignId);
     const answer = '**/meurpg.play.v1.CombatService/AnswerReaction';
-    await p.route(answer, (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ encounter, result: { used: false } }) }));
+    await p.route(answer, (route) => route.fulfill({ contentType: 'application/json', body: heldUseAnswer(encounter) }));
     await (BEFORE ? attack : prompt.getByRole('button', { name: 'Confirmar 20' })).click();
     const wait = prompt.getByText('A sua jogada espera as reações de outros.');
     await expect(wait).toBeVisible();

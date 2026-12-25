@@ -200,6 +200,12 @@ export async function typeDamage(sheet: Locator, field: RegExp, sum: string): Pr
 }
 
 
+/** The body of a made-up answer to a readied use that is held: the combat with its wait, as the server sends it, and nothing used. */
+export function heldUseAnswer(encounter: Encounter): string {
+  const reactionWait = { titlePt: 'Esperando o mestre', detailPt: 'O resultado do seu ataque sai quando ele responder.' };
+  return JSON.stringify({ encounter: { ...encounter, reactionWait }, result: { used: false } });
+}
+
 /** The d20 a readied attack is released with: the test chooses it, so it always takes the same road. */
 export interface ReleaseDie {
   face: number;
