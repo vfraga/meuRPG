@@ -1,0 +1,81 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:bandit-captain", "count": 1, "name": "Capitão", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Capitão>", "col": 7, "row": 5}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Capitão>", "d20Face": 12}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# {"id": "<Capitão>", "label": "Capitão", "kind": "COMBATANT_KIND_NPC", "characterId": "bed6e401-d60e-4e1a-98ee-206c35cc99c8", "initiative": 15, "initiativeBonus": 3, "initiativeFace": 12, "placed": true, "col": 7, "row": 5, "speedFt": 30, "movementLeftFt": 30, "state": "COMBATANT_STATE_UNHURT", "hitPointsCurrent": 65, "hitPointsMax": 65, "hitPointsTemporary": 0, "armorClass": 15, "xpValue": 450, "side": "COMBATANT_SIDE_ENEMY", "size": "CREATURE_SIZE_MEDIUM", "speedDft": 300, "movementLeftDft": 300, "coverMark": "COVER_DEGREE_NONE", "bestiaryCreatureKey": "monster:bandit-captain", "challengeRating": "2", "parryAsk": false, "speedsNow": {"walkDft": 300}}
+Rebite -> RollAttack {"attackerId": "<Rebite>", "attackKey": "equipment:warhammer", "targetId": "<Capitão>", "d20Face": 10}
+   200 {"roll": {"attackerId": "<Rebite>", "targetId": "<Capitão>", "attackKey": "equipment:warhammer", "d20": {"diceCount": 1, "diceSides": 20, "faces": [10], "modifier": 5, "total": 15, "physical": true}, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}}
+#   Rebite ataca Capitão: ATTACK_OUTCOME_MISS total=None pend=nao
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Rebite espera=-
+#     Rebite 20 (6,5) PV30 CA17+0 mov25 A
+#     Capitão 15 (7,5) PV65 CA15+0 mov30 R
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Cinza 5 (4,10) PV38 CA13+0 mov30
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+Rebite -> GetEncounter {}
+   200 {}
+# [Rebite] R1 ACTIVE vez=Rebite espera=-
+#     Rebite 20 (6,5)  mov25 A
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R1 ACTIVE vez=Rebite espera=-
+#     Musgo 4 (4,8)  mov30
+Mestre -> GetEncounter {}
+   200 {}
+#   (sem janela PARRY para Mestre)
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Rebite espera=-
+#     Rebite 20 (6,5) PV30 CA17+0 mov25 A
+#     Capitão 15 (7,5) PV65 CA15+0 mov30 R
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Cinza 5 (4,10) PV38 CA13+0 mov30
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+Rebite -> GetEncounter {}
+   200 {}
+# [Rebite] R1 ACTIVE vez=Rebite espera=-
+#     Rebite 20 (6,5)  mov25 A
+Rebite -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "a713457d-1f2f-49d6-bafe-361169781f4e", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:59:42.053238Z", "round": 1, "actorId": "<Rebite>", "actorLabel": "Rebite", "targetId": "<Capitão>", "targetLabel": "Capitão", "key": "equipment:warhammer", "keyNamePt": "Martelo de guerra", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [10], "modifier": 5, "total": 15, "physical": true}, "cover": "COVER_DEGREE_NONE"}, {"id": "3cae7a96-0940-4834-ba47-32a227c401ea", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-24T23:59:42.053238Z", "round": 1, "actorId": "<Capitão>", "actorLabel": "Capitão", "reactionTextPt": "Capitão aparou o ataque."}, {"id": "960b18ae-871c-4eda-804f-f00d03032015", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:59:41.535024Z", "round": 1}]}], "lastSeq": "17", "full": true}
+#     log[Rebite] R1 COMBAT_BEGUN {}
+#     log[Rebite] R1 ATTACK {"actorLabel": "Rebite", "targetLabel": "Capitão", "key": "equipment:warhammer", "keyNamePt": "Martelo de guerra", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [10], "modifier": 5, "total": 15, "physical": true}, "cover": "COVER_DEGREE_NONE"}
+#     log[Rebite] R1 REACTION_WINDOW {"actorLabel": "Capitão", "reactionTextPt": "Capitão aparou o ataque."}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "a713457d-1f2f-49d6-bafe-361169781f4e", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-24T23:59:42.053238Z", "round": 1, "actorId": "<Rebite>", "actorLabel": "Rebite", "targetId": "<Capitão>", "targetLabel": "Capitão", "key": "equipment:warhammer", "keyNamePt": "Martelo de guerra", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [10], "modifier": 5, "total": 15, "physical": true}, "undoable": true, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 15, "seq": "17"}, {"id": "3cae7a96-0940-4834-ba47-32a227c401ea", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-24T23:59:42.053238Z", "round": 1, "actorId": "<Capitão>", "actorLabel": "Capitão", "reactionTextPt": "Capitão aparou (+2 CA): 15 contra CA 17, o ataque errou.", "seq": "16"}, {"id": "960b18ae-871c-4eda-804f-f00d03032015", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:59:41.535024Z", "round": 1, "seq": "15"}]}, {"entries": [{"id": "e7c3c475-eca8-4f07-aa73-d1a99c5e83e6", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-24T23:59:37.113732Z", "hidden": true, "monsters": [{"combatantId": "<Capitão>", "label": "Capitão", "hitPoints": 65}], "seq": "1"}]}], "undoableEventId": "a713457d-1f2f-49d6-bafe-361169781f4e", "lastSeq": "17", "full": true}
+#     log[Mestre] R1 COMBAT_BEGUN {}
+#     log[Mestre] R1 REACTION_WINDOW {"actorLabel": "Capitão", "reactionTextPt": "Capitão aparou (+2 CA): 15 contra CA 17, o ataque errou."}
+#     log[Mestre] R1 ATTACK* {"actorLabel": "Rebite", "targetLabel": "Capitão", "key": "equipment:warhammer", "keyNamePt": "Martelo de guerra", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [10], "modifier": 5, "total": 15, "physical": true}, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 15}
+Mestre -> EndGameSession {"gameSessionId": "bc542534-9ce1-459e-b29f-0485aef60175"}
+   200 {"gameSession": {"id": "bc542534-9ce1-459e-b29f-0485aef60175", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-24T23:59:37.022618Z", "endedAt": "2026-12-24T23:59:43.081419Z"}}

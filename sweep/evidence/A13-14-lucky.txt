@@ -1,0 +1,58 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 1, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 6, "row": 6}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin>", "d20Face": 12}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Faisca -> GetTurnOptions {"combatantId": "<Faisca>"}
+   200 {"options": {"economy": {"action": {"available": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 25, "leftFt": 25, "speedDft": 250, "leftDft": 250}, "attacksPerAction": 1, "attacksLeft": 1}, "attacks": [{"attack": {"key": "equipment:shortsword", "name": "Shortsword", "namePt": "Espada curta", "attackBonus": 6, "damage": "1d6+3", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 5, "damageDice": {"count": 1, "sides": 6, "bonus": 3}, "damageTypeKey": "damage-type:piercing", "melee": true}, "enabled": true}, {"attack": {"key": "equipment:crossbow-light", "name": "Crossbow, light", "namePt": "Besta leve", "attackBonus": 6, "damage": "1d8+3", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 80, "longRangeFt": 320, "damageDice": {"count": 1, "sides": 8, "bonus": 3}, "damageTypeKey": "damage-type:piercing", "ammunitionKey": "equipment:crossbow-bolt"}, "enabled": true}, {"attack": {"key": "equipment:crossbow-light:melee", "name": "Crossbow, light, melee", "namePt": "Besta leve, corpo a corpo", "attackBonus": 1, "damage": "1d4+1", "damageTypePt": "concussão", "kind": "ATTACK_KIND_WEAPON", "damageDice": {"count": 1, "sides": 4, "bonus": 1}, "damageTypeKey": "damage-type:bludgeoning", "melee": true, "improvised": true}, "enabled": true}, {"attack": {"key": "spell:fire-bolt", "name": "Fire Bolt", "namePt": "Raio de Fogo", "attackBonus": 6, "damage": "2d10", "damageTypePt": "fogo", "kind": "ATTACK_KIND_SPELL", "rangeFt": 120, "damageDice": {"count": 2, "sides": 10}, "damageTypeKey": "damage-type:fire", "beams": 1, "spellDice": "2d10", "magical": true}, "enabled": true}, {"attack": {"key": "attack:unarmed-strike", "name": "Unarmed Strike", "namePt": "Golpe desarmado", "attackBonus": 4, "damage": "2", "damageTypePt": "concussão", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 5, "damageDice": {"bonus": 2}, "damageTypeKey": "damage-type:bludgeoning", "melee": true}, "enabled": true}], "spells": [{"spell": {"key": "spell:magic-missile", "name": "Magic Missile", "namePt": "Mísseis Mágicos", "level": 1, "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "enabled": true, "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 2, "total": 2}]}, {"spell": {"key": "spell:mending", "name": "Mending", "namePt": "Consertar", "schoolKey": "school:transmutatio
+#   opções de Faisca (Faisca): atk [('equipment:shortsword', True, None), ('equipment:crossbow-light', True, None), ('equipment:crossbow-light:melee', True, None), ('spell:fire-bolt', True, None), ('attack:unarmed-strike', True, None)] mag [('magic-missile', True), ('mending', False), ('shield', False)] ac [('standard:attack', True), ('standard:cast-a-spell', True), ('standard:dash', True), ('standard:disengage', True), ('standard:dodge', True), ('standard:help', True), ('standard:hide', True), ('standard:ready', True), ('standard:search', True), ('standard:use-an-object', True)]
+Faisca -> RollAttack {"attackerId": "<Faisca>", "attackKey": "equipment:shortsword", "targetId": "<Goblin>", "d20Face": 1}
+   200 {"roll": {"attackerId": "<Faisca>", "targetId": "<Goblin>", "attackKey": "equipment:shortsword", "d20": {"diceCount": 1, "diceSides": 20, "faces": [1], "modifier": 6, "total": 7, "physical": true}}, "luckyOffer": {"holdId": "a09a0d9a-ec60-45ea-a41f-97ae8ee6085e", "d20": {"diceCount": 1, "diceSides": 20, "faces": [1], "modifier": 6, "total": 7, "physical": true}, "attackKey": "equipment:shortsword", "targetId": "<Goblin>"}, "heldRollOffer": {"holdId": "a09a0d9a-ec60-45ea-a41f-97ae8ee6085e", "kind": "HELD_ROLL_KIND_WEAPON_ATTACK", "combatantId": "<Faisca>", "characterId": "6e7e42c8-5220-4851-b45a-cf73338460b9", "rollerLabel": "Faisca", "d20": {"diceCount": 1, "diceSides": 20, "faces": [1], "modifier": 6, "total": 7, "physical": true}, "lucky": {}, "attackKey": "equipment:shortsword", "targetId": "<Goblin>", "createdAt": "2026-12-25T00:04:07.474396Z"}}
+# {'encounter': {'id': '41727055-2052-40ef-bf28-1cbecc028980', 'name': 'Luta', 'status': 'ENCOUNTER_STATUS_ACTIVE', 'round': 1, 'mapId': '5380e9f1-4f1c-4f41-ae0e-7457d89afaeb', 'gridColumns': 28, 'gridRows': 20, 'currentCombatantId': 'ab447be7-74f5-42e1-b665-a697044edf5a', 'combatants': [{'id': 'ab447be7-74f5-42e1-b665-a697044edf5a', 'label': 'Faisca', 'kind': 'COMBATANT_KIND_PLAYER', 'mine': True, 'characterId': '6e7e42c8-5220-4851-b45a-cf73338460b9', 'initiative': 23, 'initiativeBonus': 3, 'init
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 23 (5,5) PV38 CA16+0 mov25 dado-preso
+#     Goblin 14 (6,6) PV7 CA15+0 mov30
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Faisca -> GetEncounter {}
+   200 {}
+# [Faisca] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 23 (5,5)  mov25 dado-preso
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Faisca espera=-
+#     Pena 11 (8,9)  mov30
+Mestre -> ListHeldRolls {}
+   200 {"offers": [{"holdId": "a09a0d9a-ec60-45ea-a41f-97ae8ee6085e", "kind": "HELD_ROLL_KIND_WEAPON_ATTACK", "combatantId": "<Faisca>", "characterId": "6e7e42c8-5220-4851-b45a-cf73338460b9", "rollerLabel": "Faisca", "d20": {"diceCount": 1, "diceSides": 20, "faces": [1], "modifier": 6, "total": 7, "physical": true}, "lucky": {}, "attackKey": "equipment:shortsword", "targetId": "<Goblin>", "createdAt": "2026-12-25T00:04:07.474396Z"}]}
+# {"offers": [{"holdId": "a09a0d9a-ec60-45ea-a41f-97ae8ee6085e", "kind": "HELD_ROLL_KIND_WEAPON_ATTACK", "combatantId": "<Faisca>", "characterId": "6e7e42c8-5220-4851-b45a-cf73338460b9", "rollerLabel": "Faisca", "d20": {"diceCount": 1, "diceSides": 20, "faces": [1], "modifier": 6, "total": 7, "physical": true}, "lucky": {}, "attackKey": "equipment:shortsword", "targetId": "<Goblin>", "createdAt": "2026-12-25T00:04:07.474396Z"}]}
+Mestre -> EndGameSession {"gameSessionId": "c4702501-1c14-4629-85a6-098b799db53a"}
+   200 {"gameSession": {"id": "c4702501-1c14-4629-85a6-098b799db53a", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:04:02.434226Z", "endedAt": "2026-12-25T00:04:08.362044Z"}}

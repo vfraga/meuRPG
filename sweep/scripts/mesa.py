@@ -81,7 +81,7 @@ class Table:
         M=s.M; s.cid=M.call('CreateCampaign',name='Mesa p6 '+out.split('/')[-1][:20],xpMode='XP_MODE_ENEMIES')['campaign']['id']
         for p in s.P: p.call('AcceptInvite',token=M.call('CreateInvite',campaignId=s.cid,maxUses=1,expiresIn='3600s')['token'])
         cr=M.call('GetTableRules',campaignId=s.cid)['rules']; cr.update(rules or {}); M.call('SetTableRules',campaignId=s.cid,rules=cr)
-        if dice: M.call('SetCampaignDiceMode',campaignId=s.cid,diceMode=dice)
+        if dice: M.call('SetCampaignDiceMode',campaignId=s.cid,mode=dice)
         k1=M.call('CreateTableEntry',campaignId=s.cid,tableClass=artificer('Artífice da Mesa',[GUARD] if guard else []))['entry']['key']
         sp=lambda l:['spell:'+x for x in l.split()]
         party=[dict(n='Faisca',race='race:halfling',sub='subrace:lightfoot-halfling',cls=k1,lv=5,sc=scores(12,14,14,16,10,8),armor='equipment:scale-mail',shield=False,w=['equipment:shortsword','equipment:crossbow-light'],sk=['skill:arcana','skill:stealth'],c=sp('fire-bolt mending'),k=sp('shield magic-missile')),

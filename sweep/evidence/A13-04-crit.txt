@@ -1,0 +1,90 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 2, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 9, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 2>", "col": 8, "row": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 1>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 2>", "d20Face": 14}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> RollAttack {"attackerId": "<Goblin 1>", "attackKey": "basic:0", "targetId": "<Pena>", "d20Face": 20}
+   200 {"roll": {"attackerId": "<Goblin 1>", "targetId": "<Pena>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [20], "modifier": 4, "total": 24, "physical": true}, "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "targetArmorClass": 13, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "786e20a8-c6af-4302-b9a7-c2e11640fc7b", "attackerId": "<Goblin 1>", "targetId": "<Pena>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "critical": true, "diceCount": 2, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+#   Goblin 1 ataca Pena: ATTACK_OUTCOME_CRITICAL_HIT total=None pend=sim
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera=-
+#     Goblin 1 22 (9,9) PV7 CA15+0 mov30 A
+#     Goblin 2 16 (8,8) PV7 CA15+0 mov30
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Goblin 1 espera=-
+#     Pena 11 (8,9)  mov30
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Goblin 1>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Cimitarra", "namePt": "Cimitarra", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "cortante", "kind": "ATTACK_KIND_WEAPON", "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:slashing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"attack": {"key": "basic:1", "name": "Arco curto", "namePt": "Arco curto", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 80, "longRangeFt": 320, "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:piercing"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "standardActions": [{"action": {"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "viaReadyAction": true}, {"action": {"key": "standard:search", "namePt": "Procurar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:use-an-object", "namePt": "Usar um objeto", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DIS
+Mestre -> RollDamage {"pendingDamageId": "786e20a8-c6af-4302-b9a7-c2e11640fc7b", "typedSum": 8}
+   200 {"pendingDamage": {"id": "786e20a8-c6af-4302-b9a7-c2e11640fc7b", "attackerId": "<Goblin 1>", "targetId": "<Pena>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_ROLLED", "critical": true, "diceCount": 2, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 2, "diceSides": 6, "modifier": 2, "total": 10, "physical": true}, "amount": 10, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "instantDeath": {"fromAmount": 64, "hitPointsMax": 32}}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Goblin 1>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Cimitarra", "namePt": "Cimitarra", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "cortante", "kind": "ATTACK_KIND_WEAPON", "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:slashing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"attack": {"key": "basic:1", "name": "Arco curto", "namePt": "Arco curto", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 80, "longRangeFt": 320, "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:piercing"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "standardActions": [{"action": {"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "viaReadyAction": true}, {"action": {"key": "standard:search", "namePt": "Procurar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:use-an-object", "namePt": "Usar um objeto", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DIS
+Mestre -> ApplyPendingDamage {"pendingDamageId": "786e20a8-c6af-4302-b9a7-c2e11640fc7b"}
+   200 {"pendingDamage": {"id": "786e20a8-c6af-4302-b9a7-c2e11640fc7b", "attackerId": "<Goblin 1>", "targetId": "<Pena>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_APPLIED", "critical": true, "diceCount": 2, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 2, "diceSides": 6, "modifier": 2, "total": 10, "physical": true}, "amount": 10, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Goblin 1>", "expectedRound": 1}
+   200 {}
+Mestre -> RollAttack {"attackerId": "<Goblin 2>", "attackKey": "basic:0", "targetId": "<Pena>", "d20Face": 17}
+   200 {"roll": {"attackerId": "<Goblin 2>", "targetId": "<Pena>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [17], "modifier": 4, "total": 21, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 13, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "2992fcb3-5012-48ec-9151-5cfb63917fd6", "attackerId": "<Goblin 2>", "targetId": "<Pena>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_REACTION", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+#   Goblin 2 ataca Pena: ATTACK_OUTCOME_HIT total=None pend=sim
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 2 espera={"titlePt": "Esperando a reação de Pena"}
+#     Goblin 1 22 (9,9) PV7 CA15+0 mov30 A
+#     Goblin 2 16 (8,8) PV7 CA15+0 mov30 A
+#     Pena 11 (8,9) PV22 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela SHIELD OPEN para Pena minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Goblin 2>", "actorLabel": "Goblin 2", "targetId": "<Pena>", "targetLabel": "Pena", "actionKey": "basic:0", "actionNamePt": "Cimitarra", "distanceFt": 5, "attackTotal": 21, "targetArmorClass": 13, "armorClassWithShield": 18}, "shield": {"pendingDamageId": "2992fcb3-5012-48ec-9151-5cfb63917fd6", "attackerLabel": "Goblin 2", "attackNamePt": "Cimitarra", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 2}], "spellNamePt": "Escudo Arcano"}}
+#     prompt {"pendingDamageId": "2992fcb3-5012-48ec-9151-5cfb63917fd6", "targetId": "<Pena>", "attackerId": "<Goblin 2>", "spellKey": "spell:shield", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 2}], "attackerLabel": "Goblin 2", "attackName
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Goblin 2 espera=-
+#     Pena 11 (8,9)  mov30
+#     janela SHIELD OPEN para Pena minha {"forYou": true, "shield": {"pendingDamageId": "2992fcb3-5012-48ec-9151-5cfb63917fd6", "attackerLabel": "Goblin 2", "attackNamePt": "Cimitarra", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 2}], "spellNamePt": "Escudo Arcano"}}
+#     prompt {"pendingDamageId": "2992fcb3-5012-48ec-9151-5cfb63917fd6", "targetId": "<Pena>", "spellKey": "spell:shield", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 2}], "attackerLabel": "Goblin 2", "attackNamePt": "Cimitarra", "spellName
+Mestre -> EndGameSession {"gameSessionId": "afcd7d22-6c1e-41d7-853b-5f9a3ee4a67d"}
+   200 {"gameSession": {"id": "afcd7d22-6c1e-41d7-853b-5f9a3ee4a67d", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:04:02.479998Z", "endedAt": "2026-12-25T00:04:11.767438Z"}}

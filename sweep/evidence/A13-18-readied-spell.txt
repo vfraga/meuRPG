@@ -1,0 +1,165 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 1, "name": "Goblin", "hidden": false}, {"creatureKey": "monster:ogre", "count": 1, "name": "Ogro", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 9, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 20, "row": 10}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin>", "d20Face": 14}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Ogro>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Pena -> ReadyAction {"combatantId": "<Pena>", "triggerText": "quando o ogro aparecer", "kind": "READIED_KIND_SPELL", "spellKey": "spell:magic-missile", "slotLevel": 2}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera=-
+#     Pena 23 (8,9) PV32 CA13+0 mov30 A conc pronto:{"id": "ed6d4eec-26e1-41f2-8758-e59cb16c1cb6", "triggerText": "quando o ogro aparecer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "round": 1,
+#     Goblin 16 (9,9) PV7 CA15+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Ogro 7 (20,10) PV59 CA11+0 mov40
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Pena espera=-
+#     Pena 23 (8,9)  mov30 A conc pronto:{"id": "ed6d4eec-26e1-41f2-8758-e59cb16c1cb6", "triggerText": "quando o ogro aparecer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "round": 1,
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R1 ACTIVE vez=Pena espera=-
+#     Musgo 4 (4,8)  mov30
+Mestre -> GetLiveSession {}
+   200 {"gameSession": {"id": "b0cde7ac-9052-46ce-b98c-18a6c36a5c90", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:04:02.511442Z"}, "vitals": [{"characterId": "74057f72-3393-4094-830b-a731c60edd90", "name": "Faisca", "playerUserId": "4596a110-69c3-42b5-99b0-db8a6b0eed40", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5}, {"characterId": "c0fe302a-7a57-46fd-9e2f-50de22b4a42d", "name": "Rebite", "playerUserId": "3adf2705-3e56-4144-adfb-2bf9d0ad1bea", "hitPointsCurrent": 30, "hitPointsMax": 30, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 3}], "hitDiceTotal": 3}, {"characterId": "20fa8735-d09b-4c3b-8c19-1901b9750f62", "name": "Musgo", "playerUserId": "bfb1cdbb-4bcf-4f0a-a061-ecb7e62700fd", "hitPointsCurrent": 31, "hitPointsMax": 31, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "naturalRecoveryAllowance": 2}, {"characterId": "276c74a1-a2b0-4271-8272-4869eba96fee", "name": "Cinza", "playerUserId": "0275e9fa-3060-4e3a-9035-d422094bda35", "hitPointsCurrent": 38, "hitPointsMax": 38, "pactSlots": {"slotLevel": 3, "total": 2}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5}, {"characterId": "23e06780-8391-4c58-a24f-051215742f50", "name": "Pena", "playerUserId": "3640ff88-556d-44e0-8144-9db95db2fdff", "hitPointsCurrent": 32, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3, "used": 1}, {"level": 3, "total": 2}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "revision": 1, "updatedAt": "2026-12-25T00:04:08.248694Z", "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3}], "currentMapId": "f425396f-bdee-4ca1-8bed-b270475b0d91"}
+#   recursos Pena PV 32 espaços [(1, 0, 4), (2, 1, 3), (3, 0, 2)] pacto None
+Pena -> GetEncounter {}
+   200 {}
+Pena -> EndTurn {"expectedCombatantId": "<Pena>", "expectedRound": 1}
+   200 {}
+Mestre -> RollAttack {"attackerId": "<Goblin>", "attackKey": "basic:0", "targetId": "<Pena>", "d20Face": 15}
+   200 {"roll": {"attackerId": "<Goblin>", "targetId": "<Pena>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 4, "total": 19, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 13, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "3e288830-d7ad-43c0-a126-77fc482bef56", "attackerId": "<Goblin>", "targetId": "<Pena>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_REACTION", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+#   Goblin ataca Pena: ATTACK_OUTCOME_HIT total=None pend=sim
+Pena -> GetEncounter {}
+   200 {}
+Pena -> AnswerReaction {"windowId": "a0902acc-4aea-4902-abd8-e556192a5153", "answer": "REACTION_CHOICE_PASS"}
+   200 {"result": {"kind": "REACTION_KIND_SHIELD"}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Goblin>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Cimitarra", "namePt": "Cimitarra", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "cortante", "kind": "ATTACK_KIND_WEAPON", "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:slashing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"attack": {"key": "basic:1", "name": "Arco curto", "namePt": "Arco curto", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 80, "longRangeFt": 320, "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:piercing"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "standardActions": [{"action": {"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "viaReadyAction": true}, {"action": {"key": "standard:search", "namePt": "Procurar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:use-an-object", "namePt": "Usar um objeto", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DIS
+Mestre -> RollDamage {"pendingDamageId": "3e288830-d7ad-43c0-a126-77fc482bef56", "typedSum": 4}
+   200 {"pendingDamage": {"id": "3e288830-d7ad-43c0-a126-77fc482bef56", "attackerId": "<Goblin>", "targetId": "<Pena>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_ROLLED", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "instantDeath": {"fromAmount": 64, "hitPointsMax": 32}}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Goblin>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Cimitarra", "namePt": "Cimitarra", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "cortante", "kind": "ATTACK_KIND_WEAPON", "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:slashing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"attack": {"key": "basic:1", "name": "Arco curto", "namePt": "Arco curto", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 80, "longRangeFt": 320, "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:piercing"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "standardActions": [{"action": {"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "viaReadyAction": true}, {"action": {"key": "standard:search", "namePt": "Procurar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:use-an-object", "namePt": "Usar um objeto", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DIS
+Mestre -> ApplyPendingDamage {"pendingDamageId": "3e288830-d7ad-43c0-a126-77fc482bef56"}
+   200 {"pendingDamage": {"id": "3e288830-d7ad-43c0-a126-77fc482bef56", "attackerId": "<Goblin>", "targetId": "<Pena>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "concentrationDc": 10}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin espera={"titlePt": "Esperando o teste de Constituição de Pena"}
+#     Pena 23 (8,9) PV26 CA13+0 mov30 A conc pronto:{"id": "ed6d4eec-26e1-41f2-8758-e59cb16c1cb6", "triggerText": "quando o ogro aparecer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "round": 1,
+#     Goblin 16 (9,9) PV7 CA15+0 mov30 A
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Ogro 7 (20,10) PV59 CA11+0 mov40
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela CONCENTRATION_SAVE OPEN para Pena minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Goblin>", "actorLabel": "Goblin", "targetId": "<Pena>", "targetLabel": "Pena", "actionKey": "basic:0", "actionNamePt": "Cimitarra", "spellKey": "spell:magic-missile", "concentrationSpellKey": "spell:magic-missile", "damageTaken": 6}, "concentrationSave": {"spellKey": "spell:magic-missile", "spellNamePt": "Mísseis Mágicos", "damageTaken": 6, "dc": 10, "sourceLabel": "Cimitarra de Goblin", "saveBonus": 2, "bonusKnown": true, "mode": "normal"}}
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Goblin espera=-
+#     Pena 23 (8,9)  mov30 A conc pronto:{"id": "ed6d4eec-26e1-41f2-8758-e59cb16c1cb6", "triggerText": "quando o ogro aparecer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "round": 1,
+#     janela CONCENTRATION_SAVE OPEN para Pena minha {"forYou": true, "concentrationSave": {"spellKey": "spell:magic-missile", "spellNamePt": "Mísseis Mágicos", "damageTaken": 6, "sourceLabel": "Cimitarra de Goblin", "saveBonus": 2, "bonusKnown": true, "mode": "normal"}}
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R1 ACTIVE vez=Goblin espera={"titlePt": "Esperando o mestre", "detailPt": "O turno continua quando ele responder."}
+#     Musgo 4 (4,8)  mov30
+Pena -> GetEncounter {}
+   200 {}
+Pena -> ResolveConcentrationSave {"windowId": "b238d5ff-70a0-4282-a539-b50eb631bde8", "d20Face": 4}
+   200 {"result": {"save": {"diceCount": 1, "diceSides": 20, "faces": [4], "modifier": 2, "total": 6, "physical": true}, "spellKey": "spell:magic-missile", "spellNamePt": "Mísseis Mágicos"}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin espera=-
+#     Pena 23 (8,9) PV26 CA13+0 mov30 A
+#     Goblin 16 (9,9) PV7 CA15+0 mov30 A
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Ogro 7 (20,10) PV59 CA11+0 mov40
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Goblin espera=-
+#     Pena 23 (8,9)  mov30 A
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R1 ACTIVE vez=Goblin espera=-
+#     Musgo 4 (4,8)  mov30
+Mestre -> GetLiveSession {}
+   200 {"gameSession": {"id": "b0cde7ac-9052-46ce-b98c-18a6c36a5c90", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:04:02.511442Z"}, "vitals": [{"characterId": "74057f72-3393-4094-830b-a731c60edd90", "name": "Faisca", "playerUserId": "4596a110-69c3-42b5-99b0-db8a6b0eed40", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5}, {"characterId": "c0fe302a-7a57-46fd-9e2f-50de22b4a42d", "name": "Rebite", "playerUserId": "3adf2705-3e56-4144-adfb-2bf9d0ad1bea", "hitPointsCurrent": 30, "hitPointsMax": 30, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 3}], "hitDiceTotal": 3}, {"characterId": "20fa8735-d09b-4c3b-8c19-1901b9750f62", "name": "Musgo", "playerUserId": "bfb1cdbb-4bcf-4f0a-a061-ecb7e62700fd", "hitPointsCurrent": 31, "hitPointsMax": 31, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "naturalRecoveryAllowance": 2}, {"characterId": "276c74a1-a2b0-4271-8272-4869eba96fee", "name": "Cinza", "playerUserId": "0275e9fa-3060-4e3a-9035-d422094bda35", "hitPointsCurrent": 38, "hitPointsMax": 38, "pactSlots": {"slotLevel": 3, "total": 2}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5}, {"characterId": "23e06780-8391-4c58-a24f-051215742f50", "name": "Pena", "playerUserId": "3640ff88-556d-44e0-8144-9db95db2fdff", "hitPointsCurrent": 26, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3, "used": 1}, {"level": 3, "total": 2}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "revision": 2, "updatedAt": "2026-12-25T00:04:11.190472Z", "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3}], "currentMapId": "f425396f-bdee-4ca1-8bed-b270475b0d91"}
+#   recursos Pena PV 26 espaços [(1, 0, 4), (2, 1, 3), (3, 0, 2)] pacto None
+Pena -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "fc2e2fb2-ce52-4bce-89d1-5411e6c9807f", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:04:11.916090Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "reactionTextPt": "Pena falhou no teste de concentração em Mísseis Mágicos: 1d20 (4) + 2 = 6."}, {"id": "ea2664b1-ae14-4934-83fd-dbd20896a85c", "kind": "COMBAT_LOG_KIND_READIED_LOST", "at": "2026-12-25T00:04:11.916090Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "readiedLost": {"readiedId": "ed6d4eec-26e1-41f2-8758-e59cb16c1cb6", "triggerText": "quando o ogro aparecer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "status": "READIED_STATUS_BROKEN"}}, {"id": "93ede68d-efb7-4405-b331-c450eb73d591", "kind": "COMBAT_LOG_KIND_CONDITIONS_CHANGED", "at": "2026-12-25T00:04:11.916090Z", "round": 1, "targetId": "<Pena>", "targetLabel": "Pena", "concentrationEndedKey": "readied", "concentrationEnded": true}, {"id": "2056ff67-f2f6-41a0-814b-35540e6c4fe5", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:04:09.138387Z", "round": 1, "actorId": "<Goblin>", "actorLabel": "Goblin", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "cover": "COVER_DEGREE_NONE"}, {"id": "bc700f24-71f3-4975-b17d-7da886b9b330", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-25T00:04:08.132795Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "key": "standard:ready", "spell": {"slot": {"level": 2}, "concentrating": true}, "readied": {"readiedId": "ed6d4eec-26e1-41f2-8758-e59cb16c1cb6", "triggerText": "quando o ogro aparecer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos"}}, {"id": "10927033-54a0-4ff6-adb8-9ad12a522413", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:04:07.472465Z", "round": 1}]}], "lastSeq": "26", "full": true}
+#     log[Pena] R1 ATTACK {"actorLabel": "Goblin", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "cover": "COVER_DEGREE_NONE"}
+#     log[Pena] R1 REACTION_WINDOW {"actorLabel": "Pena", "reactionTextPt": "Pena falhou no teste de concentração em Mísseis Mágicos: 1d20 (4) + 2 = 6."}
+#     log[Pena] R1 READIED_LOST {"actorLabel": "Pena", "readiedLost": {"readiedId": "ed6d4eec-26e1-41f2-8758-e59cb16c1cb6", "triggerText": "quando o ogro aparecer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "status": "READIED_STATUS_BROKEN"}}
+#     log[Pena] R1 CONDITIONS_CHANGED {"targetLabel": "Pena", "concentrationEndedKey": "readied", "concentrationEnded": true}
+Musgo -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "ea2664b1-ae14-4934-83fd-dbd20896a85c", "kind": "COMBAT_LOG_KIND_READIED_LOST", "at": "2026-12-25T00:04:11.916090Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena"}, {"id": "2056ff67-f2f6-41a0-814b-35540e6c4fe5", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:04:09.138387Z", "round": 1, "actorId": "<Goblin>", "actorLabel": "Goblin", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "cover": "COVER_DEGREE_NONE"}, {"id": "bc700f24-71f3-4975-b17d-7da886b9b330", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-25T00:04:08.132795Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena"}, {"id": "10927033-54a0-4ff6-adb8-9ad12a522413", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:04:07.472465Z", "round": 1}]}], "lastSeq": "26", "full": true}
+#     log[Musgo] R1 ACTION_READIED {"actorLabel": "Pena"}
+#     log[Musgo] R1 ATTACK {"actorLabel": "Goblin", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "cover": "COVER_DEGREE_NONE"}
+#     log[Musgo] R1 READIED_LOST {"actorLabel": "Pena"}
+# == desfazer
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "fc2e2fb2-ce52-4bce-89d1-5411e6c9807f", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:04:11.916090Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "hidden": true, "reactionTextPt": "Pena falhou no teste de concentração em Mísseis Mágicos: 1d20 (4) + 2 = 6 contra CD 10.", "seq": "26"}, {"id": "ea2664b1-ae14-4934-83fd-dbd20896a85c", "kind": "COMBAT_LOG_KIND_READIED_LOST", "at": "2026-12-25T00:04:11.916090Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "readiedLost": {"readiedId": "ed6d4eec-26e1-41f2-8758-e59cb16c1cb6", "triggerText": "quando o ogro aparecer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "status": "READIED_STATUS_BROKEN"}, "seq": "25"}, {"id": "93ede68d-efb7-4405-b331-c450eb73d591", "kind": "COMBAT_LOG_KIND_CONDITIONS_CHANGED", "at": "2026-12-25T00:04:11.916090Z", "round": 1, "targetId": "<Pena>", "targetLabel": "Pena", "concentrationEndedKey": "readied", "seq": "24", "concentrationEnded": true}, {"id": "2056ff67-f2f6-41a0-814b-35540e6c4fe5", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:04:09.138387Z", "round": 1, "actorId": "<Goblin>", "actorLabel": "Goblin", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 4, "total": 19, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "concentrationDc": 10}, "hitPointsAfter": 26, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "23"}, {"id": "bc700f24-71f3-4975-b17d-7da886b9b330", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-25T00:04:08.132795Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "key": "standard:ready", "spell": {"slot": {"level": 2}, "concentrating": true}, "readied": {"readiedId": "ed6d4eec-26e1-41f2-8758-e59cb16c1cb6", "triggerText": "quando o ogro aparecer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos"}, "seq": "18"}, {"id": "10927033-54a0-4ff6-adb8-9ad12a522413", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:04:07.472465Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "55aa84be-f45b-4589-9e55-0d146fa7ae
+#   desfazer -> NADA PARA DESFAZER
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin espera=-
+#     Pena 23 (8,9) PV26 CA13+0 mov30 A
+#     Goblin 16 (9,9) PV7 CA15+0 mov30 A
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Ogro 7 (20,10) PV59 CA11+0 mov40
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "fc2e2fb2-ce52-4bce-89d1-5411e6c9807f", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:04:11.916090Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "hidden": true, "reactionTextPt": "Pena falhou no teste de concentração em Mísseis Mágicos: 1d20 (4) + 2 = 6 contra CD 10.", "seq": "26"}, {"id": "ea2664b1-ae14-4934-83fd-dbd20896a85c", "kind": "COMBAT_LOG_KIND_READIED_LOST", "at": "2026-12-25T00:04:11.916090Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "readiedLost": {"readiedId": "ed6d4eec-26e1-41f2-8758-e59cb16c1cb6", "triggerText": "quando o ogro aparecer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "status": "READIED_STATUS_BROKEN"}, "seq": "25"}, {"id": "93ede68d-efb7-4405-b331-c450eb73d591", "kind": "COMBAT_LOG_KIND_CONDITIONS_CHANGED", "at": "2026-12-25T00:04:11.916090Z", "round": 1, "targetId": "<Pena>", "targetLabel": "Pena", "concentrationEndedKey": "readied", "seq": "24", "concentrationEnded": true}, {"id": "2056ff67-f2f6-41a0-814b-35540e6c4fe5", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:04:09.138387Z", "round": 1, "actorId": "<Goblin>", "actorLabel": "Goblin", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 4, "total": 19, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 6, "physical": true}, "amount": 6, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "concentrationDc": 10}, "hitPointsAfter": 26, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "23"}, {"id": "bc700f24-71f3-4975-b17d-7da886b9b330", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-25T00:04:08.132795Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "key": "standard:ready", "spell": {"slot": {"level": 2}, "concentrating": true}, "readied": {"readiedId": "ed6d4eec-26e1-41f2-8758-e59cb16c1cb6", "triggerText": "quando o ogro aparecer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos"}, "seq": "18"}, {"id": "10927033-54a0-4ff6-adb8-9ad12a522413", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:04:07.472465Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "55aa84be-f45b-4589-9e55-0d146fa7ae
+#   desfazer -> NADA PARA DESFAZER
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin espera=-
+#     Pena 23 (8,9) PV26 CA13+0 mov30 A
+#     Goblin 16 (9,9) PV7 CA15+0 mov30 A
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Ogro 7 (20,10) PV59 CA11+0 mov40
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> EndGameSession {"gameSessionId": "b0cde7ac-9052-46ce-b98c-18a6c36a5c90"}
+   200 {"gameSession": {"id": "b0cde7ac-9052-46ce-b98c-18a6c36a5c90", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:04:02.511442Z", "endedAt": "2026-12-25T00:04:12.835745Z"}}

@@ -1,0 +1,116 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:mage", "count": 1, "name": "Mago", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Mago>", "col": 14, "row": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Mago>", "d20Face": 12}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Cinza -> CastSpell {"casterId": "<Cinza>", "spellKey": "spell:hold-person", "targets": [{"combatantId": "<Mago>"}], "slot": {"level": 3, "pact": true}, "rollInApp": true}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Cinza espera={"titlePt": "Esperando a sua reação"}
+#     Cinza 22 (4,10) PV38 CA13+0 mov30
+#     Mago 14 (14,9) PV40 CA12+0 mov30
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela COUNTERSPELL OPEN para Mago minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Cinza>", "actorLabel": "Cinza", "actionKey": "spell:hold-person", "actionNamePt": "Imobilizar Pessoa", "distanceFt": 50, "spellKey": "spell:hold-person", "spellLevel": 3, "slotEffects": [{"slot": {"level": 3, "free": 3, "total": 3}, "noCheck": true, "checkBonus": 3}, {"slot": {"level": 4, "free": 3, "total": 3}, "noCheck": true, "checkBonus": 3}, {"slot": {"level": 5, "free": 1, "total": 1}, "noCheck": true, "checkBonus": 3}]}, "counterspell": {"casterLabel": "Cinza", "distanceFt": 50, "slotOptions": [{"level": 3, "free": 3, "total": 3}, {"level": 4, "free": 3, "total": 3}, {"level": 5, "free": 1, "total": 1}]}}
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Cinza espera={"titlePt": "Esperando o mestre", "detailPt": "O turno continua quando ele responder."}
+#     Pena 11 (8,9)  mov30
+Cinza -> GetEncounter {}
+   200 {}
+# [Cinza] R1 ACTIVE vez=Cinza espera={"titlePt": "Esperando o mestre", "detailPt": "A sua conjuração se resolve quando ele responder."}
+#     Cinza 22 (4,10)  mov30
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R1 ACTIVE vez=Cinza espera={"titlePt": "Esperando o mestre", "detailPt": "O turno continua quando ele responder."}
+#     Musgo 4 (4,8)  mov30
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> AnswerReaction {"windowId": "b1f1c057-e97e-4718-8106-f73c2510f488", "answer": "REACTION_CHOICE_USE", "slot": {"level": 3}}
+   200 {"result": {"kind": "REACTION_KIND_COUNTERSPELL", "byMaster": true, "used": true, "counterspell": {"countered": true, "spellKey": "spell:hold-person", "spellNamePt": "Imobilizar Pessoa", "spellLevel": 3}}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Cinza espera=-
+#     Cinza 22 (4,10) PV38 CA13+0 mov30 A
+#     Mago 14 (14,9) PV40 CA12+0 mov30 R
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Cinza espera=-
+#     Pena 11 (8,9)  mov30
+Cinza -> GetEncounter {}
+   200 {}
+# [Cinza] R1 ACTIVE vez=Cinza espera=-
+#     Cinza 22 (4,10)  mov30 A
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R1 ACTIVE vez=Cinza espera=-
+#     Musgo 4 (4,8)  mov30
+Pena -> GetEncounter {}
+   200 {}
+#   (sem janela COUNTER para Pena)
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Cinza espera=-
+#     Cinza 22 (4,10) PV38 CA13+0 mov30 A
+#     Mago 14 (14,9) PV40 CA12+0 mov30 R
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Cinza espera=-
+#     Pena 11 (8,9)  mov30
+Cinza -> GetEncounter {}
+   200 {}
+# [Cinza] R1 ACTIVE vez=Cinza espera=-
+#     Cinza 22 (4,10)  mov30 A
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R1 ACTIVE vez=Cinza espera=-
+#     Musgo 4 (4,8)  mov30
+Mestre -> GetLiveSession {}
+   200 {"gameSession": {"id": "1f13ab4e-4a09-41e1-8d1a-4564f287aaff", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-24T23:59:37.151734Z"}, "vitals": [{"characterId": "b7273fde-c94e-4b70-a1df-bca8a5c497d0", "name": "Faisca", "playerUserId": "4596a110-69c3-42b5-99b0-db8a6b0eed40", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5}, {"characterId": "02b35a8f-9e8f-40e9-a58f-9baba572f578", "name": "Rebite", "playerUserId": "3adf2705-3e56-4144-adfb-2bf9d0ad1bea", "hitPointsCurrent": 30, "hitPointsMax": 30, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 3}], "hitDiceTotal": 3}, {"characterId": "580004db-0ae4-43e7-b5d9-b00dd86de216", "name": "Musgo", "playerUserId": "bfb1cdbb-4bcf-4f0a-a061-ecb7e62700fd", "hitPointsCurrent": 31, "hitPointsMax": 31, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "naturalRecoveryAllowance": 2}, {"characterId": "bae2d776-cdea-4e61-9fd0-a18733fa374a", "name": "Cinza", "playerUserId": "0275e9fa-3060-4e3a-9035-d422094bda35", "hitPointsCurrent": 38, "hitPointsMax": 38, "pactSlots": {"slotLevel": 3, "total": 2, "used": 1}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 1, "updatedAt": "2026-12-24T23:59:42.997178Z"}, {"characterId": "1f2a11cd-7737-4418-9d52-dc9fc7fab89c", "name": "Pena", "playerUserId": "3640ff88-556d-44e0-8144-9db95db2fdff", "hitPointsCurrent": 32, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3}], "currentMapId": "caa245bd-9b6f-4adb-9f8d-1fe8dab84731"}
+#   recursos Pena PV 32 espaços [(1, 0, 4), (2, 0, 3), (3, 0, 2)] pacto None
+Mestre -> GetLiveSession {}
+   200 {"gameSession": {"id": "1f13ab4e-4a09-41e1-8d1a-4564f287aaff", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-24T23:59:37.151734Z"}, "vitals": [{"characterId": "b7273fde-c94e-4b70-a1df-bca8a5c497d0", "name": "Faisca", "playerUserId": "4596a110-69c3-42b5-99b0-db8a6b0eed40", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5}, {"characterId": "02b35a8f-9e8f-40e9-a58f-9baba572f578", "name": "Rebite", "playerUserId": "3adf2705-3e56-4144-adfb-2bf9d0ad1bea", "hitPointsCurrent": 30, "hitPointsMax": 30, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 3}], "hitDiceTotal": 3}, {"characterId": "580004db-0ae4-43e7-b5d9-b00dd86de216", "name": "Musgo", "playerUserId": "bfb1cdbb-4bcf-4f0a-a061-ecb7e62700fd", "hitPointsCurrent": 31, "hitPointsMax": 31, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "naturalRecoveryAllowance": 2}, {"characterId": "bae2d776-cdea-4e61-9fd0-a18733fa374a", "name": "Cinza", "playerUserId": "0275e9fa-3060-4e3a-9035-d422094bda35", "hitPointsCurrent": 38, "hitPointsMax": 38, "pactSlots": {"slotLevel": 3, "total": 2, "used": 1}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 1, "updatedAt": "2026-12-24T23:59:42.997178Z"}, {"characterId": "1f2a11cd-7737-4418-9d52-dc9fc7fab89c", "name": "Pena", "playerUserId": "3640ff88-556d-44e0-8144-9db95db2fdff", "hitPointsCurrent": 32, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3}], "currentMapId": "caa245bd-9b6f-4adb-9f8d-1fe8dab84731"}
+#   recursos Cinza PV 38 espaços [] pacto {'slotLevel': 3, 'total': 2, 'used': 1}
+Musgo -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "88c26d6d-c20b-4a52-bf6f-e3ba3fd275ff", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-24T23:59:42.781053Z", "round": 1, "actorId": "<Mago>", "actorLabel": "Mago", "reactionTextPt": "Mago usou Contramágica: a Imobilizar Pessoa de Cinza foi anulada."}, {"id": "4ea335f4-3ad7-4050-9169-ab8b698bd4f8", "kind": "COMBAT_LOG_KIND_SPELL_CAST", "at": "2026-12-24T23:59:42.781053Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "key": "spell:hold-person", "keyNamePt": "Imobilizar Pessoa", "spell": {"slot": {"level": 3, "pact": true}}}, {"id": "b06ecd1d-e46c-429a-bcfa-adbe572e013c", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-24T23:59:41.651943Z", "round": 1}]}], "lastSeq": "18", "full": true}
+#     log[Musgo] R1 COMBAT_BEGUN {}
+#     log[Musgo] R1 REACTION_WINDOW {"actorLabel": "Mago", "reactionTextPt": "Mago usou Contramágica: a Imobilizar Pessoa de Cinza foi anulada."}
+#     log[Musgo] R1 SPELL_CAST {"actorLabel": "Cinza", "key": "spell:hold-person", "keyNamePt": "Imobilizar Pessoa", "spell": {"slot": {"level": 3, "pact": true}}}
+Mestre -> EndGameSession {"gameSessionId": "1f13ab4e-4a09-41e1-8d1a-4564f287aaff"}
+   200 {"gameSession": {"id": "1f13ab4e-4a09-41e1-8d1a-4564f287aaff", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-24T23:59:37.151734Z", "endedAt": "2026-12-24T23:59:43.983754Z"}}
