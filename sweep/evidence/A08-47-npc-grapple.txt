@@ -1,0 +1,2 @@
+waiting for Nilo
+   he reads {'contests': [{'id': '10d25867-a427-4680-8fee-671a67f3690a', 'kind': 'CONTEST_KIND_CONTEST', 'purpose': 'CONTEST_PURPOSE_GRAPPLE', 'status': 'CONTEST_STATUS_AWAITING_DEFENDER', 'initiatorId': '23f0f0ee-7ef1-415f-a775-f909740c772b', 'defenderId': 'b845bba9-cbf2-4e65-b076-f867c5cbd791', 'waitingFor': 'CONTEST_WAIT_FOR_PLAYER', 'waitingCombatantId': 'b845bba9-cbf2-4e65-b076-f867c5cbd791', 'youAnswer': True, 'answerOptions': [{'skill': 'CONTEST_SKILL_ATHLETICS', 'modifier': -1, 'known': True, 'mode'

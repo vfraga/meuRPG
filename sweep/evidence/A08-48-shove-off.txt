@@ -1,0 +1,8 @@
+   Nilo ["condition:grappled"]
+   the gargoyle also attacks: ATTACK_OUTCOME_MISS
+[Mestre] EndTurn {"encounterId": "a479a92e-92cc-4b28-9bac-0b39c87ab771", "expectedCombatantId": "0519fb62-1261-40a2-8c04-0179331b533b"} -> {"keys": ["encounter"]}
+   SHOVE Runa -> Gárgula {"status": "CONTEST_STATUS_AWAITING_DEFENDER", "initiatorTotal": null, "outcome": null}
+   answered {"status": "CONTEST_STATUS_AWAITING_OUTCOME"}
+   pushed ok [["Runa", 9, 8], ["Canhão Rúnico", 8, 7], ["Nilo", 7, 7], ["Gárgula", 7, 6]] Nilo ["condition:grappled"] offers 0
+   log for J5: {"kind": "COMBAT_LOG_KIND_MOVED", "round": 2, "actorLabel": "Runa", "distanceFt": 25, "distanceDft": 250, "spentDft": 250}
+   log for J5: {"kind": "COMBAT_LOG_KIND_CONTEST", "round": 2, "actorLabel": "Runa", "targetLabel": "Gárgula", "contest": {"line": "CONTEST_LOG_LINE_SHOVE_PUSHED"}}

@@ -799,5 +799,76 @@
   ],
   "by_hand": "The table has to know; the master undoes the damage and the shot: 2 taps.",
   "sure": "Yes: four fights, for the player and for the master."
+ },
+ {
+  "id": "p3-A08-8",
+  "area": "A08",
+  "situation": 26,
+  "title": "The gargoyle bites twice in one action and the page says that its attacks are complete",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "The master plays a gargoyle: \"Ataques múltiplos: 1 × Mordida + 1 × Garras\"",
+   "He rolls the bite",
+   "The page reads \"1 de 2 ataques feitos\" and still has Mordida chosen; he taps \"Rolar ataque\" again"
+  ],
+  "got": "A second bite, with no warning; then \"Ataques múltiplos concluídos.\" The claws were never used.",
+  "should": "After the bite the claws are the ones chosen, or the second bite gets the master's warning.",
+  "source": "SRD 5.1, Gargoyle, Multiattack: one attack with its bite and one with its claws. rules.md: \"The turn's actions fit one routine of the Multiattack\"; \"a step made once more\" raises the warning. Another entry of that file speaks only of the number of attacks, so the warning may be undecided; the choice left on the bite is what leads there. Perhaps one cause with p3-A08-7: attacks are counted, not told apart.",
+  "evidence": [
+   "sweep/evidence/A08-39-routine-master-1280.png",
+   "sweep/evidence/A08-39-second-bite-1280.png",
+   "sweep/evidence/A08-39-second-bite.txt",
+   "sweep/evidence/A08-38-routine-dodge.txt"
+  ],
+  "by_hand": "The master picks Garras before the second roll: 1 tap, if he notices.",
+  "sure": "Yes: two fights, once on the page."
+ },
+ {
+  "id": "p3-A08-9",
+  "area": "A08",
+  "situation": 30,
+  "title": "The master takes the smith's extra dice out of a damage and the smith cannot use them again that turn",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Nilo hits and adds Golpe Carregado, once a turn, 1d8",
+   "The master takes it out of the damage (\"Tirar\", with a reason); the gargoyle gets the 5 points back",
+   "Nilo hits with his second attack"
+  ],
+  "got": "On the phone: \"Golpe Carregado, 1d8 de energia. Indisponível: Já usado neste turno\". After \"Desfazer\" in place of \"Tirar\" it is offered again.",
+  "should": "It is offered again.",
+  "source": "rules.md, Taking an extra out of a damage: \"only the use of the extra that came out is given back (the turn's Sneak Attack, Colossus Slayer)\".",
+  "evidence": [
+   "sweep/evidence/A08-43-dice-out-again.txt",
+   "sweep/evidence/A08-43-dice-out-390.png",
+   "sweep/evidence/A08-42-dice-after-out.txt",
+   "sweep/evidence/A08-41-dice-out.txt"
+  ],
+  "by_hand": "The player rolls a real d8 and the master takes the sum off the hit points by hand: about 4 taps.",
+  "sure": "Yes: two fights, with the undo as the control. The dice are of a feature the table wrote; those of the SRD classes were not played."
+ },
+ {
+  "id": "p3-A08-10",
+  "area": "A08",
+  "situation": 33,
+  "title": "A player who opens the session anew does not read on top that the monster's grapple waits for their roll",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "The gargoyle grapples Nilo; the fight waits for his answer",
+   "Nilo opens the session on the phone (a new tab, or the phone was locked and the page is loaded from nothing)"
+  ],
+  "got": "The top reads \"Vez da Gárgula\", \"Sua reação: Disponível\" and four opportunity attacks. \"Uma disputa espera a sua resposta. Responder\" is a card under them, below the edge of a 390 px screen. With the page already open, or after a reload, the question opens by itself.",
+  "should": "It opens by itself, as the Shield and the opportunity windows do on the same phone, or the top says that the table waits for him.",
+  "source": "The app's own behavior for its other questions; how a table plays: everybody waits and the one who is asked does not know it.",
+  "evidence": [
+   "sweep/evidence/A08-47-defend-fresh-390.png",
+   "sweep/evidence/A08-47-defend-fresh-screen.txt",
+   "sweep/evidence/A08-47-defend-live-390.png",
+   "sweep/evidence/A08-47-npc-grapple.txt"
+  ],
+  "by_hand": "Somebody says it aloud; the player scrolls and taps \"Responder\".",
+  "sure": "Yes: five openings in two fights; with the page open or after a reload it was right each time."
  }
 ]
