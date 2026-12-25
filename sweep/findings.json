@@ -272,6 +272,60 @@
   "sure": "yes, on three rows"
  },
  {
+  "id": "p2-A02-16",
+  "area": "A02",
+  "situation": 1,
+  "title": "A new wizard reads \"Nenhuma magia encontrada para a classe escolhida\" where the prepared spells should be.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "On the phone make a level 1 wizard and open the step \"Magias\"",
+   "Scroll to \"Magias preparadas\" before ticking any spell of the book"
+  ],
+  "got": "\"Prepare até 4\" and \"Nenhuma magia encontrada para a classe escolhida.\"; the spells appear only after some are ticked under \"Magias conhecidas\".",
+  "should": "It says to choose the spells of the book first.",
+  "source": "SRD Wizard: you prepare spells from your spellbook; the page does not say it",
+  "evidence": "sweep/evidence/a02-nivel1-magias-390.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A02-17",
+  "area": "A02",
+  "situation": 12,
+  "title": "A Wand of the War Mage +1 is attuned and the spell attack does not change.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "As master give a wizard (or a druid) the Varinha do arcano de guerra +1",
+   "As the player attune it in the rest",
+   "Read \"Ataque de magia\", the cantrip's line and \"Modificadores de itens\""
+  ],
+  "got": "The spell attack stays the same (+7, and +5 for the level 3 wizard), and nothing says that the bonus is left to the table. The Cajado das florestas gives no +2 either, to its own blow or to the spells.",
+  "should": "+1 on spell attacks, listed among the item modifiers; or a line that the app does not count it.",
+  "source": "SRD Wand of the War Mage: \"While holding this wand, you gain a bonus to spell attack rolls determined by the wand's rarity.\"; rules.md RN-02 lists what a magic item adds and leaves the spell attack out without saying so",
+  "evidence": "sweep/evidence/a02-varinha.txt, a02-cajado.txt, a02-varinha-sintonizada-390.png",
+  "by_hand": "The table adds 1 to every roll in its head",
+  "sure": "yes, in two campaigns and two classes"
+ },
+ {
+  "id": "p2-A02-18",
+  "area": "A02",
+  "situation": 1,
+  "title": "A new character starts without the equipment of its class, and nothing says so.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Make a level 1 wizard to the end without touching the step \"Equipamento\""
+  ],
+  "got": "The character is created with no weapon, no book, no gold; the step does not name what the class starts with.",
+  "should": "The class's starting equipment offered, or its list shown.",
+  "source": "SRD, every class: \"You start with the following equipment, in addition to the equipment granted by your background\"; no document of ours decides it",
+  "evidence": "sweep/evidence/a02-nivel1-criado-390.png",
+  "by_hand": "The player picks the armor and the weapons and types the rest, one line each",
+  "sure": "yes"
+ },
+ {
   "id": "p2-A15-1",
   "area": "A15",
   "situation": 7,

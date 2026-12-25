@@ -1,0 +1,3 @@
+from base import *
+d=derived(G('druida','druida')); print('mods',d.get('itemModifiers')); print([s.get('attackBonus') for s in d['spellcasting']]); print([m for m in G('druida','druida')['sheet']['full']['magicItems'] if 'staff' in m['key'] or 'wand' in m['key']])
+print(rest() and 'rest'); print(att('druida','druida','m6',False)); rest('SHORT'); print('wand',att('druida','druida','m3',True)); d=derived(G('druida','druida')); print('with the wand +1',[s.get('attackBonus') for s in d['spellcasting']],[ (a['namePt'],a['attackBonus']) for a in d['attacks']],[x for x in d.get('itemModifiers',[]) if 'rcan' in str(x)])
