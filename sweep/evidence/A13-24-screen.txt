@@ -1,0 +1,100 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 1, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 14, "row": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 14}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> SetCombatantHidden {"combatantId": "<Goblin>", "hidden": true}
+   200 {}
+Mestre -> RollAttack {"attackerId": "<Goblin>", "attackKey": "basic:1", "targetId": "<Pena>", "d20Face": null, "d20Faces": [13, 12]}
+   400 {"code": "invalid_argument", "message": "the roll takes 1 d20: type 1 face(s) in d20_faces"}
+#   !! Mestre RollAttack: "invalid_argument: the roll takes 1 d20: type 1 face(s) in d20_faces []"
+Pena -> GetEncounter {}
+   200 {}
+Mestre -> RollAttack {"attackerId": "<Goblin>", "attackKey": "basic:1", "targetId": "<Pena>", "d20Face": 13}
+   200 {"roll": {"attackerId": "<Goblin>", "targetId": "<Pena>", "attackKey": "basic:1", "d20": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 4, "total": 17, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 13, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "d85cfb15-d2ca-49df-9f72-66bb3787138b", "attackerId": "<Goblin>", "targetId": "<Pena>", "attackKey": "basic:1", "status": "PENDING_DAMAGE_STATUS_AWAITING_REACTION", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+#   Goblin ataca Pena: ATTACK_OUTCOME_HIT total=None pend=sim
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Goblin>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Musgo espera=-
+#     Goblin 22 (14,9) PV7 CA15+0 mov30 A oculto
+#     Musgo 16 (4,8) PV31 CA13+0 mov30
+#     Pena 11 (8,9) PV32 CA13+5 mov30 R
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Musgo -> GetTurnOptions {"combatantId": "<Musgo>"}
+   200 {"options": {"economy": {"action": {"available": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1, "attacksLeft": 1}, "attacks": [{"attack": {"key": "equipment:quarterstaff", "name": "Quarterstaff", "namePt": "Bordão", "attackBonus": 2, "damage": "1d6", "damageTypePt": "concussão", "kind": "ATTACK_KIND_WEAPON", "versatileDamage": "1d8", "rangeFt": 5, "damageDice": {"count": 1, "sides": 6}, "versatileDamageDice": {"count": 1, "sides": 8}, "damageTypeKey": "damage-type:bludgeoning", "melee": true, "grip": "VERSATILE_GRIP_TWO_HANDS"}, "enabled": true}, {"attack": {"key": "spell:produce-flame", "name": "Produce Flame", "namePt": "Criar Chamas", "attackBonus": 5, "damage": "1d8", "damageTypePt": "fogo", "kind": "ATTACK_KIND_SPELL", "rangeFt": 30, "damageDice": {"count": 1, "sides": 8}, "damageTypeKey": "damage-type:fire", "beams": 1, "spellDice": "1d8", "magical": true}, "enabled": true}, {"attack": {"key": "attack:unarmed-strike", "name": "Unarmed Strike", "namePt": "Golpe desarmado", "attackBonus": 2, "damage": "1", "damageTypePt": "concussão", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 5, "damageDice": {"bonus": 1}, "damageTypeKey": "damage-type:bludgeoning", "melee": true}, "enabled": true}], "spells": [{"spell": {"key": "spell:shillelagh", "name": "Shillelagh", "namePt": "Bordão Místico", "schoolKey": "school:transmutation", "schoolNamePt": "Transmutação", "classKeys": ["class:druid"]}, "economy": "ACTION_ECONOMY_BONUS_ACTION", "enabled": true}, {"spell": {"key": "spell:guidance", "name": "Guidance", "namePt": "Orientação", "schoolKey": "school:divination", "schoolNamePt": "Adivinhação", "classKeys": ["class:cleric", "class:druid"], "concentration": true}, "economy": "ACTION_ECONOMY_ACTION", "enabled": true}, {"spell": {"key": "spell:entangle", "name": "Entangle", "namePt": "Constrição", "level": 1, "schoolKey": "school:conjuration", "schoolNamePt": "Conjuração", "classKeys": ["class:druid"], "concentration": true}, "economy": "ACTION_ECONOMY_ACTION", "enabled": true, "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}]}, {"spell": {"key": "spell:cure-wounds", "name": "Cure Wounds", "namePt": "Curar Ferimentos", "level": 1, "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:bard", "class:cleric", "class:druid", "class:paladin", "class:ranger"]}, "economy": "ACTION_ECONOMY_AC
+Musgo -> GetEncounter {}
+   200 {}
+Musgo -> EndTurn {"expectedCombatantId": "<Musgo>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Pena>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Faisca>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Cinza>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Rebite>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Goblin>", "expectedRound": 2}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Musgo espera=-
+#     Goblin 22 (14,9) PV7 CA15+0 mov30 oculto
+#     Musgo 16 (4,8) PV31 CA13+0 mov30
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25

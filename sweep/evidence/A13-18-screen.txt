@@ -1,0 +1,150 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 1, "name": "Goblin", "hidden": false}, {"creatureKey": "monster:bandit-captain", "count": 1, "name": "Capitão", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 9, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Capitão>", "col": 6, "row": 6}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 16}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin>", "d20Face": 14}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Capitão>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 6}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera=-
+#     Pena 23 (8,9) PV32 CA13+0 mov30
+#     Goblin 16 (9,9) PV7 CA15+0 mov30
+#     Rebite 16 (6,5) PV30 CA17+0 mov25
+#     Capitão 11 (6,6) PV65 CA15+0 mov30
+#     Musgo 8 (4,8) PV31 CA13+0 mov30
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Pena -> ReadyAction {"combatantId": "<Pena>", "kind": "READIED_KIND_SPELL", "spellKey": "spell:magic-missile", "slotLevel": 2, "triggerText": "quando o goblin atacar"}
+   200 {}
+Pena -> GetEncounter {}
+   200 {}
+Pena -> EndTurn {"expectedCombatantId": "<Pena>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Goblin>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Rebite espera=-
+#     Pena 23 (8,9) PV32 CA13+0 mov30 A conc pronto:{"id": "e16ab11a-ceea-490a-977a-a973db825bc7", "triggerText": "quando o goblin atacar", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "round": 1,
+#     Goblin 16 (9,9) PV7 CA15+0 mov30 fim
+#     Rebite 16 (6,5) PV30 CA17+0 mov25
+#     Capitão 11 (6,6) PV65 CA15+0 mov30
+#     Musgo 8 (4,8) PV31 CA13+0 mov30
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Rebite -> GetEncounter {}
+   200 {}
+Rebite -> EndTurn {"expectedCombatantId": "<Rebite>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Capitão>"}
+   200 {"options": {"economy": {"action": {"available": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 3, "attacksLeft": 3}, "attacks": [{"attack": {"key": "basic:0", "name": "Cimitarra", "namePt": "Cimitarra", "attackBonus": 5, "damage": "1d6+3", "damageTypePt": "cortante", "kind": "ATTACK_KIND_WEAPON", "damageDice": {"count": 1, "sides": 6, "bonus": 3}, "damageTypeKey": "damage-type:slashing", "melee": true}, "enabled": true}, {"attack": {"key": "basic:1", "name": "Adaga", "namePt": "Adaga", "attackBonus": 5, "damage": "1d4+3", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 20, "longRangeFt": 60, "damageDice": {"count": 1, "sides": 4, "bonus": 3}, "damageTypeKey": "damage-type:piercing", "melee": true}, "enabled": true}], "standardActions": [{"action": {"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true, "viaReadyAction": true}, {"action": {"key": "standard:search", "namePt": "Procurar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:use-an-object", "namePt": "Usar um objeto", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}], "jumps": {"longRunningDft": 150, "longStandingDft": 75, "highRunningDft": 50, "highStandingDft": 25}, "mount": {}}, "yourTurn": true, "attackTargets": [{"attackKey": "basic:0", "targets": [{"combatantId": "<Pena>", "label": "Pena", "distanceFt": 15, "tooFar": true, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_NORMAL"}, {"combatantId": "<Goblin>", "label": "Goblin", "state": "COMBATANT_STATE_UNHU
+Mestre -> RollAttack {"attackerId": "<Capitão>", "attackKey": "basic:1", "targetId": "<Pena>", "d20Face": 15}
+   400 {"code": "invalid_argument", "message": "the roll takes 2 d20: type 2 face(s) in d20_faces"}
+#   !! Mestre RollAttack: "invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces []"
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Capitão espera=-
+#     Pena 23 (8,9) PV32 CA13+0 mov30 A conc pronto:{"id": "e16ab11a-ceea-490a-977a-a973db825bc7", "triggerText": "quando o goblin atacar", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "round": 1,
+#     Goblin 16 (9,9) PV7 CA15+0 mov30
+#     Rebite 16 (6,5) PV30 CA17+0 mov25 A
+#     Capitão 11 (6,6) PV65 CA15+0 mov30
+#     Musgo 8 (4,8) PV31 CA13+0 mov30
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Rebite -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "359dfc8d-fa1f-4db5-b35d-d8be30f22953", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:24:40.174894Z", "round": 1, "actorId": "<Rebite>", "actorLabel": "Rebite", "targetId": "<Capitão>", "targetLabel": "Capitão", "key": "equipment:warhammer", "keyNamePt": "Martelo de guerra", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [10], "modifier": 5, "total": 15, "physical": true}, "cover": "COVER_DEGREE_NONE"}, {"id": "c8bee96b-f96f-401f-8728-48cc0a15f25e", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:24:40.174894Z", "round": 1, "actorId": "<Capitão>", "actorLabel": "Capitão", "reactionTextPt": "Capitão aparou o ataque."}, {"id": "c6705ed7-cdd5-4423-aeca-b3656fe8d7ff", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-25T00:24:26.916453Z", "round": 1, "actorId": "<Goblin>", "actorLabel": "Goblin"}, {"id": "3f8544f1-6c5a-4138-94c3-e066994dc488", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-25T00:24:26.329519Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena"}, {"id": "4308e73c-94ed-4d69-a568-271f0d7e5380", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:24:25.938550Z", "round": 1}]}], "lastSeq": "22", "full": true}
+#     log[Rebite] R1 TURN_PART_ENDED {"actorLabel": "Goblin"}
+#     log[Rebite] R1 ATTACK {"actorLabel": "Rebite", "targetLabel": "Capitão", "key": "equipment:warhammer", "keyNamePt": "Martelo de guerra", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [10], "modifier": 5, "total": 15, "physical": true}, "cover": "COVER_DEGREE_NONE"}
+#     log[Rebite] R1 REACTION_WINDOW {"actorLabel": "Capitão", "reactionTextPt": "Capitão aparou o ataque."}
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "359dfc8d-fa1f-4db5-b35d-d8be30f22953", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:24:40.174894Z", "round": 1, "actorId": "<Rebite>", "actorLabel": "Rebite", "targetId": "<Capitão>", "targetLabel": "Capitão", "key": "equipment:warhammer", "keyNamePt": "Martelo de guerra", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [10], "modifier": 5, "total": 15, "physical": true}, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 15, "seq": "22"}, {"id": "c8bee96b-f96f-401f-8728-48cc0a15f25e", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:24:40.174894Z", "round": 1, "actorId": "<Capitão>", "actorLabel": "Capitão", "reactionTextPt": "Capitão aparou (+2 CA): 15 contra CA 17, o ataque errou.", "seq": "21"}, {"id": "c6705ed7-cdd5-4423-aeca-b3656fe8d7ff", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-25T00:24:26.916453Z", "round": 1, "actorId": "<Goblin>", "actorLabel": "Goblin", "seq": "20"}, {"id": "3f8544f1-6c5a-4138-94c3-e066994dc488", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-25T00:24:26.329519Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "key": "standard:ready", "spell": {"slot": {"level": 2}, "concentrating": true}, "readied": {"readiedId": "e16ab11a-ceea-490a-977a-a973db825bc7", "triggerText": "quando o goblin atacar", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos"}, "seq": "18"}, {"id": "4308e73c-94ed-4d69-a568-271f0d7e5380", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:24:25.938550Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "23fe9571-5307-419a-bdde-12842d37ee3f", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:24:23.795114Z", "hidden": true, "monsters": [{"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}, {"combatantId": "<Capitão>", "label": "Capitão", "hitPoints": 65}], "seq": "1"}]}], "lastSeq": "23", "full": true}
+#     log[Mestre] R1 TURN_PART_ENDED {"actorLabel": "Goblin"}
+#     log[Mestre] R1 REACTION_WINDOW {"actorLabel": "Capitão", "reactionTextPt": "Capitão aparou (+2 CA): 15 contra CA 17, o ataque errou."}
+#     log[Mestre] R1 ATTACK {"actorLabel": "Rebite", "targetLabel": "Capitão", "key": "equipment:warhammer", "keyNamePt": "Martelo de guerra", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [10], "modifier": 5, "total": 15, "physical": true}, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 15}
+Mestre -> RollAttack {"attackerId": "<Capitão>", "attackKey": "basic:1", "targetId": "<Pena>", "d20Face": null, "d20Faces": [15, 16]}
+   200 {"roll": {"attackerId": "<Capitão>", "targetId": "<Pena>", "attackKey": "basic:1", "d20": {"diceCount": 2, "diceSides": 20, "faces": [15, 16], "modifier": 5, "total": 20, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 13, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_DISADVANTAGE", "suggestedMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_HOSTILE_NEARBY", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Um inimigo a 1,5 m de quem ataca à distância: desvantagem"}]}, "pendingDamage": {"id": "ae4e408d-8db8-40d2-afa7-4871ced309ef", "attackerId": "<Capitão>", "targetId": "<Pena>", "attackKey": "basic:1", "status": "PENDING_DAMAGE_STATUS_AWAITING_REACTION", "diceCount": 1, "diceSides": 4, "bonus": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}
+#   Capitão ataca Pena: ATTACK_OUTCOME_HIT total=None pend=sim
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Capitão espera=-
+#     Pena 23 (8,9)  mov30 A conc pronto:{"id": "e16ab11a-ceea-490a-977a-a973db825bc7", "triggerText": "quando o goblin atacar", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "round": 1,
+#     janela SHIELD OPEN para Pena minha {"forYou": true, "shield": {"pendingDamageId": "ae4e408d-8db8-40d2-afa7-4871ced309ef", "attackerLabel": "Capitão", "attackNamePt": "Adaga", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 2, "total": 3}, {"level": 3, "free": 2, "total": 2}], "spellNamePt": "Escudo Arcano"}}
+#     prompt {"pendingDamageId": "ae4e408d-8db8-40d2-afa7-4871ced309ef", "targetId": "<Pena>", "spellKey": "spell:shield", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 2, "total": 3}, {"level": 3, "free": 2, "total": 2}], "attackerLabel": "Capitão", "attackNamePt": "Adaga", "spellNamePt": 
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Capitão>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 3, "attacksLeft": 2}, "attacks": [{"attack": {"key": "basic:0", "name": "Cimitarra", "namePt": "Cimitarra", "attackBonus": 5, "damage": "1d6+3", "damageTypePt": "cortante", "kind": "ATTACK_KIND_WEAPON", "damageDice": {"count": 1, "sides": 6, "bonus": 3}, "damageTypeKey": "damage-type:slashing", "melee": true}, "enabled": true}, {"attack": {"key": "basic:1", "name": "Adaga", "namePt": "Adaga", "attackBonus": 5, "damage": "1d4+3", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 20, "longRangeFt": 60, "damageDice": {"count": 1, "sides": 4, "bonus": 3}, "damageTypeKey": "damage-type:piercing", "melee": true}, "enabled": true}], "standardActions": [{"action": {"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "viaReadyAction": true}, {"action": {"key": "standard:search", "namePt": "Procurar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:use-an-object", "namePt": "Usar um objeto", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "jumps": {"longRunnin
+Mestre -> RollDamage {"pendingDamageId": "ae4e408d-8db8-40d2-afa7-4871ced309ef", "rollInApp": true}
+   200 {"pendingDamage": {"id": "ae4e408d-8db8-40d2-afa7-4871ced309ef", "attackerId": "<Capitão>", "targetId": "<Pena>", "attackKey": "basic:1", "status": "PENDING_DAMAGE_STATUS_ROLLED", "diceCount": 1, "diceSides": 4, "bonus": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 4, "faces": [3], "modifier": 3, "total": 6}, "amount": 6, "instantDeath": {"fromAmount": 64, "hitPointsMax": 32}}}
+Mestre -> ApplyPendingDamage {"pendingDamageId": "ae4e408d-8db8-40d2-afa7-4871ced309ef"}
+   200 {"pendingDamage": {"id": "ae4e408d-8db8-40d2-afa7-4871ced309ef", "attackerId": "<Capitão>", "targetId": "<Pena>", "attackKey": "basic:1", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 4, "bonus": 3, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "roll": {"diceCount": 1, "diceSides": 4, "faces": [3], "modifier": 3, "total": 6}, "amount": 6, "concentrationDc": 10}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Capitão espera={"titlePt": "Esperando o teste de Constituição de Pena"}
+#     Pena 23 (8,9) PV26 CA13+0 mov30 A conc pronto:{"id": "e16ab11a-ceea-490a-977a-a973db825bc7", "triggerText": "quando o goblin atacar", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "round": 1,
+#     Goblin 16 (9,9) PV7 CA15+0 mov30
+#     Rebite 16 (6,5) PV30 CA17+0 mov25 A
+#     Capitão 11 (6,6) PV65 CA15+0 mov30 A
+#     Musgo 8 (4,8) PV31 CA13+0 mov30
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     janela CONCENTRATION_SAVE OPEN para Pena minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Capitão>", "actorLabel": "Capitão", "targetId": "<Pena>", "targetLabel": "Pena", "actionKey": "basic:1", "actionNamePt": "Adaga", "spellKey": "spell:magic-missile", "concentrationSpellKey": "spell:magic-missile", "damageTaken": 6}, "concentrationSave": {"spellKey": "spell:magic-missile", "spellNamePt": "Mísseis Mágicos", "damageTaken": 6, "dc": 10, "sourceLabel": "Adaga de Capitão", "saveBonus": 2, "bonusKnown": true, "mode": "normal"}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Capitão espera=-
+#     Pena 23 (8,9) PV26 CA13+0 mov30 A
+#     Goblin 16 (9,9) PV7 CA15+0 mov30
+#     Rebite 16 (6,5) PV30 CA17+0 mov25 A
+#     Capitão 11 (6,6) PV65 CA15+0 mov30 A
+#     Musgo 8 (4,8) PV31 CA13+0 mov30
+#     Faisca 6 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Pena -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "b740f20e-b290-4029-aca5-6712878cf32a", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:25:02.040479Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "reactionTextPt": "Pena falhou no teste de concentração em Mísseis Mágicos: 1d20 (3) + 2 = 5."}, {"id": "46567e37-f664-4e84-a0a5-ed45026de564", "kind": "COMBAT_LOG_KIND_READIED_LOST", "at": "2026-12-25T00:25:02.040479Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "readiedLost": {"readiedId": "e16ab11a-ceea-490a-977a-a973db825bc7", "triggerText": "quando o goblin atacar", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "status": "READIED_STATUS_BROKEN"}}, {"id": "575d5d4a-b529-4f24-81a7-ce9d82d97da3", "kind": "COMBAT_LOG_KIND_CONDITIONS_CHANGED", "at": "2026-12-25T00:25:02.040479Z", "round": 1, "targetId": "<Pena>", "targetLabel": "Pena", "concentrationEndedKey": "readied", "concentrationEnded": true}, {"id": "9f13c654-c9ad-4270-970b-8b7015d2e154", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:24:48.633611Z", "round": 1, "actorId": "<Capitão>", "actorLabel": "Capitão", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:1", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "cover": "COVER_DEGREE_NONE"}, {"id": "359dfc8d-fa1f-4db5-b35d-d8be30f22953", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:24:40.174894Z", "round": 1, "actorId": "<Rebite>", "actorLabel": "Rebite", "targetId": "<Capitão>", "targetLabel": "Capitão", "key": "equipment:warhammer", "keyNamePt": "Martelo de guerra", "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_NONE"}, {"id": "c8bee96b-f96f-401f-8728-48cc0a15f25e", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:24:40.174894Z", "round": 1, "actorId": "<Capitão>", "actorLabel": "Capitão", "reactionTextPt": "Capitão aparou o ataque."}, {"id": "c6705ed7-cdd5-4423-aeca-b3656fe8d7ff", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-25T00:24:26.916453Z", "round": 1, "actorId": "<Goblin>", "actorLabel": "Goblin"}, {"id": "3f8544f1-6c5a-4138-94c3-e066994dc488", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-25T00:24:26.329519Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "key": "standard:ready", "spell": {"slot": {"level": 2}, "concentrating": true
+#     log[Pena] R1 REACTION_WINDOW {"actorLabel": "Pena", "reactionTextPt": "Pena falhou no teste de concentração em Mísseis Mágicos: 1d20 (3) + 2 = 5."}
+#     log[Pena] R1 READIED_LOST {"actorLabel": "Pena", "readiedLost": {"readiedId": "e16ab11a-ceea-490a-977a-a973db825bc7", "triggerText": "quando o goblin atacar", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "status": "READIED_STATUS_BROKEN"}}
+#     log[Pena] R1 CONDITIONS_CHANGED {"targetLabel": "Pena", "concentrationEndedKey": "readied", "concentrationEnded": true}
+Rebite -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "46567e37-f664-4e84-a0a5-ed45026de564", "kind": "COMBAT_LOG_KIND_READIED_LOST", "at": "2026-12-25T00:25:02.040479Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena"}, {"id": "9f13c654-c9ad-4270-970b-8b7015d2e154", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:24:48.633611Z", "round": 1, "actorId": "<Capitão>", "actorLabel": "Capitão", "targetId": "<Pena>", "targetLabel": "Pena", "key": "basic:1", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "cover": "COVER_DEGREE_NONE"}, {"id": "359dfc8d-fa1f-4db5-b35d-d8be30f22953", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:24:40.174894Z", "round": 1, "actorId": "<Rebite>", "actorLabel": "Rebite", "targetId": "<Capitão>", "targetLabel": "Capitão", "key": "equipment:warhammer", "keyNamePt": "Martelo de guerra", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [10], "modifier": 5, "total": 15, "physical": true}, "cover": "COVER_DEGREE_NONE"}, {"id": "c8bee96b-f96f-401f-8728-48cc0a15f25e", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:24:40.174894Z", "round": 1, "actorId": "<Capitão>", "actorLabel": "Capitão", "reactionTextPt": "Capitão aparou o ataque."}, {"id": "c6705ed7-cdd5-4423-aeca-b3656fe8d7ff", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-25T00:24:26.916453Z", "round": 1, "actorId": "<Goblin>", "actorLabel": "Goblin"}, {"id": "3f8544f1-6c5a-4138-94c3-e066994dc488", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-25T00:24:26.329519Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena"}, {"id": "4308e73c-94ed-4d69-a568-271f0d7e5380", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:24:25.938550Z", "round": 1}]}], "lastSeq": "30", "full": true}
+#     log[Rebite] R1 REACTION_WINDOW {"actorLabel": "Capitão", "reactionTextPt": "Capitão aparou o ataque."}
+#     log[Rebite] R1 ATTACK {"actorLabel": "Capitão", "targetLabel": "Pena", "key": "basic:1", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 6, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "cover": "COVER_DEGREE_NONE"}
+#     log[Rebite] R1 READIED_LOST {"actorLabel": "Pena"}
+Mestre -> GetLiveSession {}
+   200 {"gameSession": {"id": "cbc750bc-5bb0-4ff2-bc83-1e1ca5225ffb", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:24:23.757782Z"}, "vitals": [{"characterId": "c56e5eaf-dc0d-4341-9ded-cab97b400cff", "name": "Faisca", "playerUserId": "4596a110-69c3-42b5-99b0-db8a6b0eed40", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5}, {"characterId": "697703ea-2e02-453a-bec5-6863962c7c59", "name": "Rebite", "playerUserId": "3adf2705-3e56-4144-adfb-2bf9d0ad1bea", "hitPointsCurrent": 30, "hitPointsMax": 30, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 3}], "hitDiceTotal": 3}, {"characterId": "f05995a0-a0fd-497e-b0cb-b9b21b06eb33", "name": "Musgo", "playerUserId": "bfb1cdbb-4bcf-4f0a-a061-ecb7e62700fd", "hitPointsCurrent": 31, "hitPointsMax": 31, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "naturalRecoveryAllowance": 2}, {"characterId": "4d8edb9a-d7a9-4cc6-8440-34d12afbab94", "name": "Cinza", "playerUserId": "0275e9fa-3060-4e3a-9035-d422094bda35", "hitPointsCurrent": 38, "hitPointsMax": 38, "pactSlots": {"slotLevel": 3, "total": 2}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5}, {"characterId": "e7909408-91ca-4365-9e49-4b10bb09a249", "name": "Pena", "playerUserId": "3640ff88-556d-44e0-8144-9db95db2fdff", "hitPointsCurrent": 26, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3, "used": 1}, {"level": 3, "total": 2}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "revision": 2, "updatedAt": "2026-12-25T00:24:59.681105Z", "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3}], "currentMapId": "5a7a8050-af8e-4d3d-8456-a76b29931559"}
+#   recursos Pena PV 26 espaços [(1, 0, 4), (2, 1, 3), (3, 0, 2)] pacto None

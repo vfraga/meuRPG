@@ -168,7 +168,7 @@
    "The other side is asked; wait for its answer",
    "Read the caster's sheet",
    "Tap \"Conjurar\" again",
-   "Seen for the master's Fireball (three taps) and for the warlock's Hold Person on the phone"
+   "Seen for the master's Fireball (three taps) and for the warlock's Hold Person on the phone; once more for the master's Magic Missile"
   ],
   "got": "The sheet says that the server did not answer and to try again, and keeps saying it after the spell landed. The server had accepted the cast in under a second. A second tap shows the same error and casts nothing more: one slot was spent.",
   "should": "The caster reads that the spell waits for the others' reactions, then what it did. A released readied spell says exactly that.",
@@ -177,7 +177,8 @@
    "sweep/evidence/A13-08-player-cast-waits.png",
    "sweep/evidence/A13-08-player-cast-done.png",
    "sweep/evidence/A13-06-fireball-after-pass.png",
-   "sweep/evidence/A13-06-fireball-third-tap.png"
+   "sweep/evidence/A13-06-fireball-third-tap.png",
+   "sweep/evidence/A13-20-missiles-1-master.png"
   ],
   "by_hand": "Close the sheet and read the log.",
   "sure": "yes"
@@ -382,7 +383,8 @@
   "steps": [
    "In a fight fire \"Dardos envenenados\" at the wizard (armor class 13, Shield ready)",
    "Darts hit with 17 to 25",
-   "Read the wizard's page"
+   "Read the wizard's page",
+   "The same with darts fired outside a fight"
   ],
   "got": "No window; the damage waits for the master at once.",
   "should": "The wizard is asked: a dart of 17 misses armor class 18.",
@@ -455,5 +457,97 @@
   "evidence": "sweep/evidence/A13-17-readied-after-shield.png",
   "by_hand": "Read the log.",
   "sure": "no, because it was seen in one run"
+ },
+ {
+  "id": "p6-A07-8",
+  "area": "A07",
+  "situation": 9,
+  "title": "An opportunity attack with advantage or disadvantage cannot be made with typed dice: the sheet asks for one d20 and then refuses it",
+  "kind": "stuck",
+  "often": "now and then",
+  "steps": [
+   "Campaign of physical dice; the dwarf stands beside a goblin that is prone",
+   "The goblin crawls away; the dwarf's phone asks, tap \"Atacar com Martelo de guerra\"",
+   "Type 15, tap \"Confirmar 15\"",
+   "The same for the master: the ogre strikes at the prone wizard, type 9",
+   "Control: the same attack rolled by the app works and shows both dice; a readied shot at a prone goblin asks for two d20 and says why"
+  ],
+  "got": "The sheet says \"Role 1d20\" and nothing of advantage, then \"Não deu para rolar o ataque: confira os campos e tente de novo\". The server wants two faces. There is no second field and, at a table of physical dice, no button to roll in the app: the player can only give the attack up while the time runs.",
+  "should": "The sheet asks for two d20 and names the reason, as the readied shot does.",
+  "source": "docs/product/rules.md:554 \"rolling the physical die and typing the result\"; docs/product/rules.md:1487 \"The reactor rolls in the app, types a physical die, or leaves the roll to the master\"",
+  "evidence": [
+   "sweep/evidence/A07-09-prone-physical-1-phone.png",
+   "sweep/evidence/A07-09-prone-physical-2-phone.png",
+   "sweep/evidence/A07-09-prone-physical.txt",
+   "sweep/evidence/A07-09-prone-default-app-phone.png",
+   "sweep/evidence/A07-14-ready-prone-physical-phone.png"
+  ],
+  "by_hand": "Where the campaign lets everybody choose, tap \"Rolar no app\". At a table of physical dice: the master works out the attack and takes the hit points off by hand (about 5 taps); the reaction is not taken.",
+  "sure": "yes for the player (pictures); the master's refusal was read once on screen and in the server's answer, and has no picture"
+ },
+ {
+  "id": "p6-A07-9",
+  "area": "A07",
+  "situation": 10,
+  "title": "While a player thinks about Shield, the master's own attack sheet tells the master \"Esperando o mestre.\"",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The wizard walks out of the ogre's reach",
+   "The master strikes with the club, types 17 (then 9 in another fight): a hit",
+   "While the wizard's phone asks for Shield, read the master's sheet"
+  ],
+  "got": "Under \"Dano\" it says \"Esperando o mestre.\" and has only \"Fechar\". The one awaited is the wizard; the panel behind the sheet says so.",
+  "should": "\"Esperando a reação de Pena\", as the bar at the top says.",
+  "source": "How a table plays: the master reads that the master is awaited and looks for something to do. docs/product/rules.md:1448 \"the game waits for the one who may react\"",
+  "evidence": [
+   "sweep/evidence/A07-10-master-reads-waiting-for-master.png",
+   "sweep/evidence/A07-24-screen.txt"
+  ],
+  "by_hand": "Close the sheet and read the panel.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A07-10",
+  "area": "A07",
+  "situation": 7,
+  "title": "A healing spell asks the player to roll \"o dano\", and the dice tray calls the healing \"Dano\"",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The druid casts Healing Word on the wizard, then in the next round Cure Wounds",
+   "Read the phone before and after the roll"
+  ],
+  "got": "\"Falta rolar o dano. Cura em Pena.\" and, over the die, \"Dano 4 + 3 = 7\"; under it \"7 de cura\". The hit points are right.",
+  "should": "\"Falta rolar a cura\", \"Cura 4 + 3 = 7\".",
+  "source": "How a table plays: who heals does not roll damage. docs/product/rules.md:1583 speaks of \"healing with one roll for the whole cast\"",
+  "evidence": [
+   "sweep/evidence/A07-07-second-spell-phone.png",
+   "sweep/evidence/A07-07-heal-called-damage-1-phone.png"
+  ],
+  "by_hand": "none needed",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A13-14",
+  "area": "A13",
+  "situation": 21,
+  "title": "Eight darts of one trap on one character outside a fight are eight cards for the master to apply one by one",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "No fight; the master fires \"Dardos envenenados\" at one character",
+   "Open the tab \"Armadilhas\""
+  ],
+  "got": "Eight cards, eight taps on \"Aplicar\". The tab's number says 1, though eight damages wait. The player reads one long line with eight times \"esperando o mestre aplicar\".",
+  "should": "One tap for the darts of one trap on one character, or a button that applies all.",
+  "source": "How a table plays: the master says one sum. The documents do not speak of it.",
+  "evidence": [
+   "sweep/evidence/A13-21-dart-outside-master-traps.png",
+   "sweep/evidence/A13-21-dart-outside-phone.png",
+   "sweep/evidence/A13-18-screen.txt"
+  ],
+  "by_hand": "8 taps",
+  "sure": "yes"
  }
 ]

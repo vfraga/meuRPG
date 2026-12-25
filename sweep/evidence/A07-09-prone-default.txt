@@ -1,0 +1,93 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 2, "name": "Goblin", "hidden": false}, {"creatureKey": "monster:ogre", "count": 1, "name": "Ogro", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 7, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 2>", "col": 20, "row": 15}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 9, "row": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 1>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 14}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 10}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 2>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Ogro>", "d20Face": 3}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> SetCombatantConditions {"combatantId": "<Goblin 1>", "conditions": {"keys": ["condition:prone"]}}
+   200 {}
+Mestre -> SetCombatantConditions {"combatantId": "<Pena>", "conditions": {"keys": ["condition:prone"]}}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 9, "row": 5}
+   200 {"provoked": true}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera=-
+#     Goblin 1 22 (9,5) PV7 CA15+0 mov10 Derrubado
+#     Pena 17 (8,9) PV32 CA13+0 mov30 Derrubado
+#     Musgo 10 (4,8) PV31 CA13+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25 R
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Goblin 2 4 (20,15) PV7 CA15+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Ogro 2 (9,9) PV59 CA11+0 mov40
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Goblin 1>"}
+   200 {"options": {"economy": {"action": {"available": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "usedFt": 20, "leftFt": 10, "speedDft": 300, "usedDft": 200, "leftDft": 100}, "attacksPerAction": 1, "attacksLeft": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Cimitarra", "namePt": "Cimitarra", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "cortante", "kind": "ATTACK_KIND_WEAPON", "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:slashing", "melee": true}, "enabled": true}, {"attack": {"key": "basic:1", "name": "Arco curto", "namePt": "Arco curto", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 80, "longRangeFt": 320, "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:piercing"}, "enabled": true}], "standardActions": [{"action": {"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true, "viaReadyAction": true}, {"action": {"key": "standard:search", "namePt": "Procurar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:use-an-object", "namePt": "Usar um objeto", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}], "jumps": {"longRunningDft": 80, "longStandingDft": 40, "highRunningDft": 20, "highStandingDft": 10, "runningStart": true}, "mount": {}}, "yourTurn": true, "attackTargets": [{"attackKey": "basic:0", "targets": [{"combatantId": "<Pena>", "label": "Pena", "distanceFt": 20, "tooFar": true, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADV
+Rebite -> RollDamage {"pendingDamageId": "49b0a09d-b3e7-42ab-9a6a-84d7285216dc", "typedSum": 2}
+   200 {"pendingDamage": {"id": "49b0a09d-b3e7-42ab-9a6a-84d7285216dc", "attackerId": "<Rebite>", "targetId": "<Goblin 1>", "attackKey": "equipment:warhammer", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 8, "bonus": 3, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão", "roll": {"diceCount": 1, "diceSides": 8, "modifier": 3, "total": 5, "physical": true}, "amount": 5}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Goblin 1>"}
+   200 {"options": {"economy": {"action": {"available": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "usedFt": 20, "leftFt": 10, "speedDft": 300, "usedDft": 200, "leftDft": 100}, "attacksPerAction": 1, "attacksLeft": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Cimitarra", "namePt": "Cimitarra", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "cortante", "kind": "ATTACK_KIND_WEAPON", "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:slashing", "melee": true}, "enabled": true}, {"attack": {"key": "basic:1", "name": "Arco curto", "namePt": "Arco curto", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 80, "longRangeFt": 320, "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:piercing"}, "enabled": true}], "standardActions": [{"action": {"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true, "viaReadyAction": true}, {"action": {"key": "standard:search", "namePt": "Procurar", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}, {"action": {"key": "standard:use-an-object", "namePt": "Usar um objeto", "economy": "ACTION_ECONOMY_ACTION"}, "enabled": true}], "jumps": {"longRunningDft": 80, "longStandingDft": 40, "highRunningDft": 20, "highStandingDft": 10, "runningStart": true}, "mount": {}}, "yourTurn": true, "attackTargets": [{"attackKey": "basic:0", "targets": [{"combatantId": "<Pena>", "label": "Pena", "distanceFt": 20, "tooFar": true, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADV
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Goblin 1>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> SetCombatantConditions {"combatantId": "<Pena>", "conditions": {"keys": []}}
+   200 {}
+Pena -> MoveCombatant {"combatantId": "<Pena>", "col": 7, "row": 8}
+   200 {"provoked": true}
+Pena -> MoveCombatant {"combatantId": "<Pena>", "col": 7, "row": 7}
+   400 {"code": "failed_precondition", "message": "an opportunity attack waits for its answer", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CC4", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING"}}]}
+#   !! Pena MoveCombatant: "failed_precondition: an opportunity attack waits for its answer [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING\"}]"
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera={"titlePt": "Esperando a sua reação"}
+#     Goblin 1 22 (9,5) PV2 CA15+0 mov10 Derrubado
+#     Pena 17 (7,8) PV32 CA13+0 mov22
+#     Musgo 10 (4,8) PV31 CA13+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25 R
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Goblin 2 4 (20,15) PV7 CA15+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Ogro 2 (9,9) PV59 CA11+0 mov40
+#     janela OPPORTUNITY OPEN para Ogro minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Pena>", "actorLabel": "Pena", "targetId": "<Ogro>", "targetLabel": "Ogro"}}
+#     oportunidade Pena -> Ogro minha ['Clava grande', 'Azagaia']

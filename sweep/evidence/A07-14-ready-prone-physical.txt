@@ -1,0 +1,47 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 1, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 12, "row": 5}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 19}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin>", "d20Face": 14}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 6}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 10}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Faisca -> ReadyAction {"combatantId": "<Faisca>", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "targetCombatantId": "<Goblin>", "triggerText": "quando o goblin levantar"}
+   200 {}
+Faisca -> GetEncounter {}
+   200 {}
+Faisca -> EndTurn {"expectedCombatantId": "<Faisca>", "expectedRound": 1}
+   200 {}
+Mestre -> SetCombatantConditions {"combatantId": "<Goblin>", "conditions": {"keys": ["condition:prone"]}}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin espera=-
+#     Faisca 22 (5,5) PV38 CA16+0 mov25 A pronto:{"id": "e790e914-7ce8-489c-a097-c49be7f57d7d", "triggerText": "quando o goblin levantar", "kind": "READIED_KIND_ATTACK", "actionKey": "equipment:crossbow-light", "actionNamePt": "Besta leve", "targetC
+#     Goblin 16 (12,5) PV7 CA15+0 mov30 Derrubado
+#     Musgo 10 (4,8) PV31 CA13+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25
+#     Pena 9 (8,9) PV32 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
