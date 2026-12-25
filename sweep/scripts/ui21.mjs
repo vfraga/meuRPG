@@ -1,0 +1,13 @@
+// A05 1, 5, 11, 14 on screens: the druid (390 px) concentrates, moves with "Mover Folha" into a hidden pit; the master applies the damage; what each reads.
+import { open, shot, text, tap, btns, browser } from './ui.mjs'; import { W, st, show, cid, maps, ids, at, sq, tokens } from './st.mjs'; const { mestre: M, druida: B, mago: A } = W, T = maps.terreo;
+const V = async n => (await M.c('Play/GetLiveSession')).vitals.find(v => v.characterId === ids[n]); await M.c('Map/PlaceMapToken', { mapId: T, characterId: ids.druida, ...at(5, 3) }); await M.c('Map/PlaceMapToken', { mapId: T, characterId: ids.mago, ...at(1, 1) });
+for (const p of (await M.c('Map/GetMap', { mapId: T })).points ?? []) await M.c('Map/DeleteMapPoint', { mapId: T, pointId: p.id });
+const pr = (await M.c('Content/ListTrapPresets')).presets.find(p => p.key === 'trap:hidden-pit'); await M.c('Map/CreateMapPoint', { mapId: T, kind: 'MAP_POINT_KIND_TRAP', name: 'Fosso escondido', ...at(4, 6), trap: { presetKey: pr.key, noticeDc: 20, findDc: 15, areaSize: 2, trigger: pr.trigger, effect: pr.effect }, key: true });
+await B.c('Casting/CastSpellOutsideCombat', { casterCharacterId: ids.druida, spellKey: 'spell:entangle', slot: { level: 1 }, key: true });
+const path = `/campaigns/${cid}/session`; const [b, m, a] = await Promise.all([open(st.ck[2], { path, phone: true }), open(st.ck[0], { path }), open(st.ck[1], { path, phone: true })]);
+await tap(m, 'Voltar à sessão'); await m.waitForTimeout(1200); 
+await tap(b, 'Fechar'); await b.waitForTimeout(400); await shot(b, '111-B'); await tap(b, /Mover Folha/); await b.waitForTimeout(600); await shot(b, '112-B-move');
+await tap(b, 'Mais um quadrado'); await tap(b, 'Mais um quadrado'); await tap(b, 'Ir para baixo'); await b.waitForTimeout(400); show('B planned', await text(b, 1500)); await shot(b, '113-B-plan'); await tap(b, 'Mover Folha'); await b.waitForTimeout(1500); show('B moved', await text(b, 1800)); await shot(b, '114-B-moved', true); show('tokens', await tokens(B, T));
+await m.waitForTimeout(500); show('M after', (await text(m, 1200)).slice(180)); await shot(m, '115-M-trap'); await tap(m, /^Armadilhas/); await m.waitForTimeout(500); show('M Armadilhas', (await text(m, 6000)).split('Encontros')[1]?.slice(0, 2500)); await shot(m, '116-M-traps', true);
+await tap(m, /Aplicar/); await m.waitForTimeout(1000); show('M applied', (await text(m, 6000)).split('Encontros')[1]?.slice(0, 2500)); await shot(m, '117-M-applied', true); show('B', await text(b, 900)); await shot(b, '118-B-after', true); show('A', (await text(a, 1500)).split('Ver mapa')[1]?.slice(0, 700));
+await browser.close();

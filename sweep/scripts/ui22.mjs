@@ -1,0 +1,2 @@
+// A05 1, 3: "Ver mapa" on a phone: what a player can do there.
+import { open, shot, text, tap, btns, browser } from './ui.mjs'; import { st, show, cid } from './st.mjs'; const c = await open(st.ck[3], { path: `/campaigns/${cid}/session`, phone: true }); await tap(c, 'Fechar').catch(() => {}); await tap(c, /Ver mapa/); await c.waitForTimeout(1200); show('C map', await text(c, 1200)); show('btns', await btns(c)); await shot(c, '120-C-map'); await browser.close();

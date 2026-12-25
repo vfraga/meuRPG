@@ -1,0 +1,25 @@
+down mago ok
+down druida ok
+Orfeu upstairs still ["Orfeu@1,1 Folha@5,6 Zoraide@1,2 Pilar@1,3 Bento@1,4 Goblin@10,5","|","Orfeu@2,5 Folha@3,5"]
+mestre current porao
+mago current porao
+bruxo current porao
+C reads porão Orfeu@2,5 Folha@3,5
+C reads térreo Orfeu@1,1 Folha@5,6 Zoraide@1,2 Pilar@1,3 Bento@1,4
+C moves upstairs while the current map is the cellar ok
+ogre through a corridor of one square {"moved":true,"moves":[{"token":{"mapId":"d40ffde4-f1ca-426d-8355-29f3bbb8c356","characterId":"a21e1341-c34f-481d-affe-c7b7573b4dc7","name":"Ogro","kind":"CHARACTER_KIND_MINION","xBp":3958,"yBp":3437,"updatedAt":"2026-12-25T00:00:04.521001Z"},"squaresAsked":3,"squaresMoved":3}]}
+M reads Orfeu@2,5 Folha@3,5 Ogro@9,5
+fight for two r1 vez:Orfeu | Orfeu@2,5 26 ; Folha@3,5 28 conc:spell:entangle ; Ogro@11,5 59
+bruxo reads the fight r1 vez:Orfeu | Orfeu@2,5 undefined ; Folha@3,5 undefined conc:spell:entangle ; Ogro@11,5 UNHURT
+ladina reads the fight r1 vez:Orfeu | Orfeu@2,5 undefined ; Folha@3,5 undefined conc:spell:entangle ; Ogro@11,5 UNHURT
+C moves upstairs in the fight ok
+C explores: search upstairs {"ERR":"failed_precondition","msg":"your character is not on a map with a grid","det":[{"reason":"ENCOUNTER_BLOCKED_REASON_TRAP_NOT_ON_MAP"}]}
+C casts upstairs ok
+C comes down ok
+added r1 vez:Orfeu | Orfeu@2,5 26 ; Folha@3,5 28 conc:spell:entangle ; Ogro@11,5 59 ; Zoraide@2,7 22 conc:spell:expeditious-retreat
+initiative ok
+three pages ["r1 vez:Orfeu | Orfeu@2,5 26 ; Folha@3,5 28 conc:spell:entangle ; Zoraide@2,7 22 conc:spell:expeditious-retreat ; Ogro@11,5 59",false,false]
+end ok
+party together 5
+left below Orfeu@2,5 Folha@3,5 Zoraide@2,7 Ogro@9,5
+above Orfeu@2,3 Folha@3,3 Zoraide@4,3 Pilar@5,3 Bento@6,3

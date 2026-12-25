@@ -1,0 +1,8 @@
+close the one left open ok
+mago types 18 ok
+druida types 11 ok
+bruxo types 4 ok
+D taps twice at once ["ok",["the character answered already","CONTEST_BLOCKED_REASON_ALREADY_ANSWERED"]]
+M for Bento ok
+M reads [[["Orfeu",20,null],["Pilar",21,null],["Bento",4,null],["Folha",14,null],["Zoraide",6,null]],3,true,"id,skillKey,skillNamePt,open,dc,members,passedCount,needed,verdictKnown,groupPassed,createdAt,group,askedCount"]
+A reads {"groupCheck":{"id":"54f89586-8623-4000-bcd4-b4de61a6680e","skillKey":"skill:stealth","skillNamePt":"Furtividade","open":true,"members":[{"characterId":"3dbc9cef-706c-4086-9ded-901fba582d1c","name":"Orfeu","answered":true,"roll":{"skillKey":"skill:stealth","faces":[18],"modifier":2,"total":20,"physical":true,"mode":"ROLL_MODE_KIND_NORMAL","bonusKnown":true}}],"createdAt":"2026-12-25T00:01:57.500370Z","group":true}}

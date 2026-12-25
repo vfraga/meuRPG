@@ -1,0 +1,52 @@
+== 5 light
+no light: A #BBBBBB#.......rrrrrrrrr
+cast only: A #BBBBBB#.......rrrrrrrrr
+master puts it on Folha: A #BBBBBB#.......rrrrrrrrr
+Folha walks off to 2,13: A #grrrrrr.......rrrrrrrrr
+hour passes ok
+Folha still carries light:light-spell
+  !! mago LastingEffect/ListLastingEffects -> {"ERR":"permission_denied","msg":"only the campaign's master can do this","det":[]}
+A effects undefined
+== 10-11 pit
+pit made
+noticers ["{\"characterId\":\"3dbc9cef-706c-4086-9ded-901fba582d1c\",\"characterName\":\"Orfeu\",\"passivePerception\":11,\"lightPenalty\":-5,\"onMap\":true,\"sees\":true}","{\"characterId\":\"b62c4e4a-c3d3-41c5-8cf7-90842d5eaf9f\",\"characterName\":\"Folha\",\"passivePerception\":14,\"onMap\":true,\"sees\":true}","{\"characterId\":\"d39beed4-a9b6-424f-ac37-fac25dc8d6b4\",\"characterName\":\"Zoraide\",\"passivePerception\":11,\"onMap\":true,\"sees\":true}","{\"characterId\":\"9cadd121-5924-4170-8a20-ea9dd233b116\",\"characterName\":\"Pilar\",\"passivePerception\":12,\"onMap\":true,\"sees\":true}","{\"characterId\":\"b3953366-29ed-4f9c-91c1-350348c03872\",\"characterName\":\"Bento\",\"passivePerception\":13,\"lightPenalty\":-5,\"onMap\":true,\"sees\":true}"]
+mago points 
+ladina points 
+bruxo to 3,12 [["3,8","5/9","TRAP"]]
+M activity [{"id":"5fc0784b-d89f-4e4b-b4d1-aeaa9ec07fa4","at":"2026-12-24T23:56:05.882863Z","firing":{"pointId":"2a622bee-aacf-4898-83f2-a9955cfed099","caught":[{"targetId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4","targetLabel":"Zoraide","characterId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4","damages":[{"damageId":"c97b2fad-2776-484f-b375-4ba3a0c4a464","status":"PENDING_DAMAGE_STATUS_DISCARDED","roll":{"diceCount":2,"diceSides":6,"faces":[4,4],"total":8},"amount":8,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão"}],"conditionKeys":["condition:prone"]}],"id":"5fc0784b-d89f-4e4b-b4d1-aeaa9ec07fa4"}},{"id":"2feb77e8-5727-464b-8d42-61dfe9e50115","at":"2026-12-24T23:56:24.733144Z","firing":{"pointId":"aaece934-0625-4e10-a502-49f017a09927","name":"Fosso da entrada","caught":[{"targetId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4","targetLabel":"Zoraide","characterId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4","damages":[{"damageId":"0df50158-cfd0-42a3-9d3a-91a5acf5ed50","status":"PENDING_DAMAGE_STATUS_ROLLED","roll":{"diceCount":2,"diceSides":6,"faces":[2,3],"total":5},"amount":5,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão"}],"conditionKeys":["condition:prone"]}],"id":"2feb77e8-5727-464b-8d42-61dfe9e50115"}}]
+C activity [{"id":"5fc0784b-d89f-4e4b-b4d1-aeaa9ec07fa4","at":"2026-12-24T23:56:05.882863Z","firing":{"pointId":"2a622bee-aacf-4898-83f2-a9955cfed099","caught":[{"targetId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4","targetLabel":"Zoraide","characterId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4","damages":[{"damageId":"c97b2fad-2776-484f-b375-4ba3a0c4a464","status":"PENDING_DAMAGE_STATUS_DISCARDED","roll":{"diceCount":2,"diceSides":6,"faces":[4,4],"total":8},"amount":8,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão"}],"conditionKeys":["condition:prone"]}],"id":"5fc0784b-d89f-4e4b-b4d1-aeaa9ec07fa4"}},{"id":"2feb77e8-5727-464b-8d42-61dfe9e50115","at":"2026-12-24T23:56:24.733144Z","firing":{
+A activity []
+damages [{"id":"0df50158-cfd0-42a3-9d3a-91a5acf5ed50","trapPointId":"aaece934-0625-4e10-a502-49f017a09927","trapName":"Fosso da entrada","characterId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4","characterName":"Zoraide","status":"PENDING_DAMAGE_STATUS_ROLLED","roll":{"diceCount":2,"diceSides":6,"faces":[2,3],"total":5},"amount":5,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão","createdAt":"2026-12-24T23:56:24.733144Z","sessionNumber":3,"sessionStartedAt":"2026-12-24T23:48:15.445157Z"}]
+C damages {"ERR":"permission_denied","msg":"only the campaign's master can do this","det":[]}
+A points Fosso da entrada@3,8 TRIGGERED
+C points Fosso da entrada@3,8 TRIGGERED
+C conditions undefined
+before applying Zoraide PV undefined conds []
+applied twice at once [{"ERR":"failed_precondition","msg":"the damage was applied or discarded already","det":[{"reason":"ENCOUNTER_BLOCKED_REASON_DAMAGE_RESOLVED"}]},"ok"]
+after Zoraide PV undefined conds []
+bruxo to 3,12 [["3,12","4/4",null]]
+ladina to 3,11 [["3,11","8/8",null]]
+== 12 darts: search, disarm, fire
+D searched with 20, A with 2 [[23,0],[3,0]]
+D points Fosso da entrada@3,8 TRIGGERED
+A points Fosso da entrada@3,8 TRIGGERED
+M reads [{"id":"5fc0784b-d89f-4e4b-b4d1-aeaa9ec07fa4","at":"2026-12-24T23:56:05.882863Z","firing":{"pointId":"2a622bee-aacf-4898-83f2-a9955cfed099","caught":[{"targetId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4","targetLabel":"Zoraide","characterId":"d39beed4-a9b6-424f-ac37-fac25dc8d6b4","damages":[{"damageId":"c97b2fad-2776-484f-b375-4ba3a0c4a464","status":"PENDING_DAMAGE_STATUS_DISCARDED","roll":{"diceCount":2,"diceSides":6,"faces":[4,4],"total":8},"amount":8,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão"}],"conditionKeys":["condition:prone"]}],"id":"5fc0784b-d89f-4e4b-b4d1-aeaa9ec07fa4"}},{"id":"2feb77e8-5727-464b-8d42-61dfe9e50115","at":"2026-12-24T23:56:24.733144Z","firing":{
+A activity [{"id":"77815b46-26bc-49c4-aa35-1dad7278f301","at":"2026-12-24T23:56:25.595777Z","search":{"characterId":"3dbc9cef-706c-4086-9ded-901fba582d1c","characterName":"Orfeu","skill":"TRAP_SEARCH_SKILL_PERCEPTION","roll":{"diceCount":1,"diceSides":20,"faces":[2],"modifier":1,"total":3,"physical":true}}}]
+ladina to 5,8 [["5,8","3/3",null]]
+disarm ok
+mago to 5,8 [["5,8","6/6",null]]
+D points Fosso da entrada@3,8 TRIGGERED; Dardos na parede@5,8 DISARMED
+A points Fosso da entrada@3,8 TRIGGERED; Dardos na parede@5,8 DISARMED
+== 13-14 roof on three, one concentrating
+  !! druida Casting/CastSpellOutsideCombat -> {"ERR":"invalid_argument","msg":"slot must be a spell slot of at least the spell's level","det":[]}
+B concentrates {"ERR":"invalid_argument","msg":"slot must be a spell slot of at least the spell's level","det":[]}
+fired {"firing":{"pointId":"6a0867d7-6303-4090-88f0-345d844b9ef4","name":"Teto do salão","caught":[{"targetId":"3dbc9cef-706c-4086-9ded-901fba582d1c","targetLabel":"Orfeu","characterId":"3dbc9cef-706c-4086-9ded-901fba582d1c","save":{"outcome":"SAVE_OUTCOME_SAVED","roll":{"diceCount":1,"diceSides":20,"faces":[19],"modifier":2,"total":21},"dc":15,"bonusKnown":true,"mode":"ROLL_MODE_NORMAL"},"damages":[{"damageId":"a726c536-46ed-481f-8b2d-08d163a59eb4","status":"PENDING_DAMAGE_STATUS_ROLLED","roll":{"diceCount":4,"diceSides":10,"faces":[9,7,2,5],"total":23},"amount":11,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão","half":true}],"saves":[{"outcome":"SAVE_OUTCOME_SAVED","roll":{"diceCount":1,"diceSides":20,"faces":[19],"modifier":2,"total":21},"dc":15,"bonusKnown":true,"mode":"ROLL_MODE_NORMAL"}]},{"targetId":"b62c4e4a-c3d3-41c5-8cf7-90842d5eaf9f","targetLabel":"Folha","characterId":"b62c4e4a-c3d3-41c5-8cf7-90842d5eaf9f","save":{"outcome":"SAVE_OUTCOME_SAVED","roll":{"diceCount":1,"diceSides":20,"faces":[13],"modifier":3,"total":16},"dc":15,"bonusKnown":true,"mode":"ROLL_MODE_NORMAL"},"damages":[{"damageId":"b2d6a596-a1ae-423c-8f14-3ec58cdd78df","status":"PENDING_DAMAGE
+damages [["2f80","Pilar",4,null,"ROLLED"],["4d46","Pilar",11,null,"ROLLED"],["85da","Pilar",4,null,"ROLLED"],["87f8","Pilar",12,null,"ROLLED"],["be13","Pilar",4,null,"ROLLED"],["fc13","Pilar",9,null,"ROLLED"],["1f25","Bento",10,true,"ROLLED"],["a726","Orfeu",11,true,"ROLLED"],["b2d6","Folha",7,true,"ROLLED"]]
+Bento {"damage":{"id":"1f257396-9c8e-4e07-b3bc-098ca6648643","trapPointId":"6a0867d7-6303-4090-88f0-345d844b9ef4","trapName":"Teto do salão","characterId":"b3953366-29ed-4f9c-91c1-350348c03872","characterName":"Bento","status":"PENDING_DAMAGE_STATUS_APPLIED","roll":{"diceCount":4,"diceSides":10,"faces":[6,5,3,7],"total":21},"amount":10,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão","half":true,"createdAt":"2026-12-24T23:56:26.512134Z"}}
+Orfeu {"damage":{"id":"a726c536-46ed-481f-8b2d-08d163a59eb4","trapPointId":"6a0867d7-6303-4090-88f0-345d844b9ef4","trapName":"Teto do salão","characterId":"3dbc9cef-706c-4086-9ded-901fba582d1c","characterName":"Orfeu","status":"PENDING_DAMAGE_STATUS_APPLIED","roll":{"diceCount":4,"diceSides":10,"faces":[9,7,2,5],"total":23},"amount":11,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão","half":true,"createdAt":"2026-12-24T23:56:26.512134Z"}}
+Folha {"damage":{"id":"b2d6a596-a1ae-423c-8f14-3ec58cdd78df","trapPointId":"6a0867d7-6303-4090-88f0-345d844b9ef4","trapName":"Teto do salão","characterId":"b62c4e4a-c3d3-41c5-8cf7-90842d5eaf9f","characterName":"Folha","status":"PENDING_DAMAGE_STATUS_APPLIED","roll":{"diceCount":4,"diceSides":10,"faces":[7,4,2,2],"total":15},"amount":7,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão","half":true,"createdAt":"2026-12-24T23:56:26.512134Z"}}
+after Orfeu PV undefined conds []
+after Folha PV undefined conds []
+after Bento PV undefined conds []
+B activity [{"id":"44303255-575f-4099-a51d-0f798037b149","at":"2026-12-24T23:56:26.512134Z","firing":{"pointId":"6a0867d7-6303-4090-88f0-345d844b9ef4","name":"Teto do salão","caught":[{"targetId":"b62c4e4a-c3d3-41c5-8cf7-90842d5eaf9f","targetLabel":"Folha","characterId":"b62c4e4a-c3d3-41c5-8cf7-90842d5eaf9f","save":{"outcome":"SAVE_OUTCOME_SAVED","roll":{"diceCount":1,"diceSides":20,"faces":[13],"modifier":3,"total":16},"mode":"ROLL_MODE_NORMAL"},"damages":[{"damageId":"b2d6a596-a1ae-423c-8f14-3ec58cdd78df","status":"PENDING_DAMAGE_STATUS_APPLIED","roll":{"diceCount":4,"diceSides":10,"faces":[7,4,2,2],"total":15},"amount":7,"damageTypeKey":"damage-type:bludgeoning","damageTypePt":"concussão","half":tru
+E effects undefined

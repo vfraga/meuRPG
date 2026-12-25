@@ -1,0 +1,27 @@
+before ["Orfeu PV 26+0 usados 2,0 pacto null dados [{\"faces\":6,\"count\":4}] ex 0",null,[]]
+druida casts spell:faerie-fire ["OUTSIDE_CAST_STATUS_ACTIVE",60]
+druida casts spell:entangle ["OUTSIDE_CAST_STATUS_ACTIVE",60]
+mago casts spell:fog-cloud ["OUTSIDE_CAST_STATUS_ACTIVE",3600]
+mago casts spell:mage-armor ["OUTSIDE_CAST_STATUS_ACTIVE",28800]
+mago casts spell:light ["OUTSIDE_CAST_STATUS_ACTIVE",3600]
+mago casts spell:light ["OUTSIDE_CAST_STATUS_ACTIVE",3600]
+active [["spell:entangle "],["spell:fog-cloud ","spell:mage-armor ","spell:light ","spell:light "],[]]
+fired again ok
+applied Orfeu {"damage":30,"concentrationCastId":"83223436-76ea-4331-9ea6-09e267389c42"}
+applied Folha {"concentrationDc":12,"concentrationCastId":"a3f18134-de58-493a-a83e-2161cb5042f7"}
+after ["Folha PV 7+0 usados 2,0 pacto null dados [{\"faces\":8,\"count\":4}] ex 1",["spell:entangle "],"Orfeu PV undefined+0 usados 4,0 pacto null dados [{\"faces\":6,\"count\":4}] ex 0",["spell:mage-armor ","spell:light ","spell:light "],[]]
+open checks for B {"ERR":404,"msg":"404 page not found\n","det":[]}
+carried ["Orfeu light:light-spell","Folha light:light-spell"]
+== 23 rests
+mago casts spell:light ["OUTSIDE_CAST_STATUS_ACTIVE",3600]
+short ok
+after short ["Orfeu PV 26+0 usados 4,0 pacto null dados [{\"faces\":6,\"count\":4}] ex 0","Zoraide PV 31+0 usados  pacto {\"slotLevel\":2,\"total\":2} dados [{\"faces\":8,\"count\":4}] ex 0",["spell:mage-armor "],null,[]]
+carried after the hour ["Orfeu light:light-spell","Folha light:light-spell"]
+bruxo casts spell:expeditious-retreat ["OUTSIDE_CAST_STATUS_ACTIVE",600]
+pact used Zoraide PV 31+0 usados  pacto {"slotLevel":2,"total":2,"used":1} dados [{"faces":8,"count":4}] ex 0
++10 min 0
+C undefined
+after a second short rest ["Zoraide PV 31+0 usados  pacto {\"slotLevel\":2,\"total\":2} dados [{\"faces\":8,\"count\":4}] ex 0",null,["spell:mage-armor "]]
+hit dice {"ERR":"invalid_argument","msg":"unmarshal message: unmarshal into *playv1.SpendHitDiceRequest: proto: (line 1:125): invalid value for int32 field faces: [","det":[]}
+long ok
+after long ["Folha PV 31+0 usados 0,0 pacto null dados [{\"faces\":8,\"count\":4}] ex 0","Orfeu PV 26+0 usados 0,0 pacto null dados [{\"faces\":6,\"count\":4}] ex 0",null]

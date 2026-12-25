@@ -1,0 +1,7 @@
+M after "Aplicar" ["Segundo fosso pegou Folha","Segundo fosso pegou Folha","Dano de 8 aplicado a Folha. ¦ self_improvement ¦ Folha se concentra em Constrição. ¦ Teste de Constituição, CD 10. A mesa rola o teste. ¦ Perdeu a concentração ¦ Fosso escondido ¦ warning ¦ Disparada às 20:59 ¦ visibil"]
+B page null
+   (no control /^\s*Ficha/i)
+B sheet undefined
+after the reload the page opens on  Tela da mesa ¦ casino ¦ Dados ¦ expand_more ¦ Sessão ¦ Combate encerrado ¦ Luta · Sessão 3 ¦ Voltar à sessão ¦ Rodadas ¦ 1 ¦ Combatentes ¦ 3 ¦ Derrotados ¦ 0 de 1 ¦ Jogadores em pé ¦ 2 de 2 ¦ Destaques do combate ¦ Contam o dano e a cura aplicados. O que foi desfeito não entra. Os jogadores veem o mesmo cartão. ¦ Ninguém causou, curou ou sofreu dano neste combate. ¦ Números de cada jogador ¦ Personagem ¦ Dano causado ¦ Cura ¦ Dano recebido ¦ Golpes finais ¦ Acertos críticos ¦ Folha ¦ 0 ¦ 0 ¦ 0 ¦ 0 ¦ 0 ¦ Orfeu ¦ 0 ¦ 0 ¦ 0 ¦ 0 ¦ 0 ¦ Derrotados ¦
+M after a reload ["Segundo fosso pegou Folha","Segundo fosso pegou Folha"]
+   (no control /^\s*groups Grupo/i)

@@ -1,0 +1,100 @@
+secret {"layersRevision":15,"changed":1}
+fog true
+== 4 dark, no light
+mago (no darkvision) 
+########.......rrrrrrrr.
+#dBdddd#.......rrrrrrr.r
+#BBBBdd#.......rrrrrrrrr
+#BBBBBd#.......rrrrrrrrr
+#BBBBBd#.......rrrrrrrrr
+#BBBBBB#.......rrrrrrrrr
+#BBBBBd#.......rrrrrrrrr
+#BBBBBd#.......rrrrrrrrr
+#BBBBdd#.......rrrrrrrrr
+#dBdddd#.......rrrrrrrrr
+#dddddd#.......rrrrrrrrr
+#dddddd#.......rrrrrrrrr
+#ddddd.#.......rrrrrrrrr
+#.d............rrrrrrrrr
+...............rrrrrrrrr
+...............rrrrrrrrr
+druida (darkvision) 
+########.......rrrrrrrrr
+#BBBBBB#.......rrrrrrrrr
+#BBBBBB#.......rrrrrrrrr
+#BBBBBB#.......rrrrrrrrr
+#BBBBBB#.......rrrrrrrrr
+#BBBBBB#.......rrrrrrrrr
+#BBBBBB#.......rrrrrrrrr
+#BBBBBB#.......rrrrrrrrr
+#BBBBBB#.......rrrrrrrrr
+#BBBBBB#.......rrrrrrrrr
+#BBBBBB#.......rrrrrrrrr
+#BBBBBB#.......rrrrrrrrr
+#BBBBBg#.......rrrrrrrrr
+#gBgggg#.......rrrrrrrrr
+#gggggg#.......rrrrrrrrr
+########.......rrrrrrrrr
+in the dark undefined
+== 5 light cast by the wizard
+cast ["OUTSIDE_CAST_STATUS_ACTIVE",true,3600]
+A sees after the cast alone #BBBBBB#.......rrrrrrrrr
+A carries light:light-spell
+A gives it to the druid permission_denied
+mago 
+########.......rrrrrrrr.
+#dBdddd#.......rrrrrrr.r
+#BBBBdd#.......rrrrrrrrr
+#BBBBBd#.......rrrrrrrrr
+#BBBBBd#.......rrrrrrrrr
+#BBBBBB#.......rrrrrrrrr
+#BBBBBd#.......rrrrrrrrr
+#BBBBBd#.......rrrrrrrrr
+#BBBBdd#.......rrrrrrrrr
+#dBdddd#.......rrrrrrrrr
+#dddddd#.......rrrrrrrrr
+#dddddd#.......rrrrrrrrr
+#ddddd.#.......rrrrrrrrr
+#.d............rrrrrrrrr
+...............rrrrrrrrr
+...............rrrrrrrrr
+bento sees #BBBBBB#.......rrrrrrrrr
+== 1,6 switch off, on, walk to the closed door
+A moves with the switch off {"ERR":"permission_denied","msg":"a player moves only their own character's token, when the master allows it","det":[]}
+mago moves mago to 3,8  [["Orfeu","3,8","3/3",null]]
+mago moves druida to 3,9 another one {"ERR":"permission_denied","msg":"a player moves only their own character's token, when the master allows it","det":[]}
+bruxo moves bruxo to 3,8 on the wizard [["Zoraide","3,8","3/3",null]]
+druida moves druida to 6,10  [["Folha","6,10","5/5",null]]
+clerigo moves clerigo to 9,5 through the closed door [["Bento","9,5","3/3",null]]
+tokens E Orfeu@3,8 Folha@6,10 Zoraide@3,8 Pilar@5,5 Bento@9,5 | pts: 
+tokens A Orfeu@3,8 Folha@6,10 Zoraide@3,8 Pilar@5,5 Bento@9,5 | pts: 
+doors E reads 7,5:open 15,5:closed
+clerigo moves clerigo to 13,5  [["Bento","13,5","4/4",null]]
+ladina moves ladina to 17,5 locked door [["Pilar","14,5","9/12","LOCKED"]]
+druida moves druida to 9,10  [["Folha","6,10","undefined/3","WALL"]]
+B at the secret door MAP_MOVE_STOP_WALL
+B doors 7,5:open 15,5:closed
+M opens the secret door {"layersRevision":17,"changed":1}
+druida moves druida to 12,10 after the reveal [["Folha","12,10","6/6",null]]
+== 25 two to one square
+two [["",["2,12"]],["",["2,12"]]]
+== 2 the whole party
+mestre moves mago,druida,bruxo,ladina,clerigo to 4,8 the party ["BLOCKED","clerigo"]
+put on map ["Orfeu@18,8","Folha@19,8","Zoraide@18,9","Pilar@19,9","Bento@18,10"]
+A sees 
+rrrrrrrr.......########.
+rrrrrrrr.......#dddddd.#
+rrrrrrrr.......#ddddddd#
+rrrrrrrr.......#ddddddd#
+rrrrrrrr.......#ddBdddd#
+rrrrrrrr.......#BBBBBdd#
+rrrrrrrr.......#BBBBBBd#
+rrrrrrrr.......#BBBBBBd#
+rrrrrrrr.......#BBBBBBB#
+rrrrrrrrrr.....#BBBBBBd#
+rrrrrrrrr......#BBBBBBd#
+rrrrrrrrrr.....#BBBBBdd#
+rrrrrrrr.......#ddBdddd#
+rrrrrrrr.......#ddddddd#
+rrrrrrrr.......#ddddddd#
+rrrrrrrr.......#########

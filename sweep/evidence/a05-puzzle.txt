@@ -1,0 +1,28 @@
+puzzle {"puzzle":{"id":"93a339b4-b050-4206-b978-db39a7e06853","campaignId":"86c96123-7911-490e-8657-40ecd4fba887","kind":"PUZZLE_KIND_LOCK","name":"Fechadura do cofre","config":{"lock":{"wheels":3,"alphabet"
+A before {}
+show ok
+A run {"run":{"puzzleId":"93a339b4-b050-4206-b978-db39a7e06853","name":"Fechadura do cofre","kind":"PUZZLE_KIND_LOCK","config":{"lock":{"wheels":3,"alphabet":"PUZZLE_ALPHABET_DIGITS"}},"symbols":[{"key":"0","namePt":"0"},{"key":"1","namePt":"1"},{"key":"2","namePt":"2"},{"key":"3","namePt":"3"},{"key":"4","namePt":"4"},{"key":"5","namePt":"5"},{"key":"6","namePt":"6"},{"key":"7","namePt":"7"},{"key":"8","namePt":"8"},{"key":"9","namePt":"9"}],"state":{"lock":{"wheels":[0,0,0]}},"clue":"Uma lua, nenhum sol, duas estrelas.","revision":1}}
+A and B turn the same wheel at once ["{\"lock\":{\"wheels\":[1,0,0]}}","{\"lock\":{\"wheels\":[2,0,0]}}"]
+wheels [2,0,0]
+C reads {"run":{"puzzleId":"93a339b4-b050-4206-b978-db39a7e06853","name":"Fechadura do cofre","kind":"PUZZLE_KIND_LOCK","config":{"lock":{"wheels":3,"alphabet":"PUZZLE_ALPHABET_DIGITS"}},"symbols":[{"key":"0","namePt":"0"},{"key":"1","namePt":"1"},{"key":"2","namePt":"2"},{"key":"3","namePt":"3"},{"key":"4","namePt":"4"},{"key":"5","namePt":"5"},{"key":"6","namePt":"6"},{"key":"7","namePt":"7"},{"key":"8","namePt":"8"},{"key":"9","namePt":"9"}],"state":{"lock":{"wheels":[1,0,2]}},"clue":"Uma lua, nenhum sol, duas estrelas.","revision":6,"solved":true,"solvedAt":"2026-12-25T00:01:58.253513Z","solvedByName":"Folha","lastMove":{"characterName":"Folha","move":{"lock":{"wheel":2,"delta":1}},"changed":[2]
+M reads {"run":{"puzzle":{"id":"93a339b4-b050-4206-b978-db39a7e06853","campaignId":"86c96123-7911-490e-8657-40ecd4fba887","kind":"PUZZLE_KIND_LOCK","name":"Fechadura do cofre","config":{"lock":{"wheels":3,"alphabet":"PUZZLE_ALPHABET_DIGITS"}},"solution":{"lock":{"wheels":[1,0,2]}},"start":{"lock":{"wheels":[0,0,0]}},"minimum":{"solvable":true,"moves":3,"path":[{"lock":{"delta":1}},{"lock":{"wheel":2,"delta":1}},{"lock":{"wheel":2,"delta":1}}]},"symbols":[{"key":"0","namePt":"0"},{"key":"1","namePt":"1"}
+a move after it is solved the puzzle is solved: nothing moves any more
+file:///home/user/meuRPG/sweep/scripts/lib.mjs:53
+  const raw = Buffer.alloc((w * 3 + 1) * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = at(x, y); raw.set(c, y * (w * 3 + 1) + 1 + x * 3); }
+                                                                                                                 ^
+
+TypeError: at is not a function
+    at png (file:///home/user/meuRPG/sweep/scripts/lib.mjs:53:114)
+    at file:///home/user/meuRPG/sweep/scripts/a05-puzzle.mjs:6:33
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v22.24.0
+id of A known false
+image for A {"ERR":"invalid_argument","msg":"unmarshal message: unmarshal into *playv1.SetShownImageRequest: proto: (line 1:170): invalid value for string field userIds: null","det":[]}
+mago {"shown":null}
+druida {"shown":null}
+for all {"ERR":"not_found","msg":"no image is shown","det":[]}
+B {"shown":null}
+scene ok
+A reads the scene {"scene":{"pointId":"2c96cc4e-e736-4885-a8a7-5114f9cd6abb","name":"O mercador","description":"Um mercador na sala de guarda.","openedAt":"2026-12-25T00:02:20.588712Z"}}
+tokens as they were true

@@ -1,0 +1,15 @@
+closed, goblin hidden: B sees it false
+open, hidden: B sees corridor / goblin ["#BBBBBBBBBBBBBB#........",false]
+revealed: B, D (far from the door) [true,false]
+== 19 fog cloud outside a fight
+cast ["OUTSIDE_CAST_STATUS_ACTIVE",true]
+B sees the goblin through it true
+zones on the map "none"
+M paints a cloud: layers {"layersRevision":22,"changed":1}
+== 20 familiar
+sheet spells of A n/a
+summon {"ERR":"invalid_argument","msg":"summon must say what the spell brings","det":[]}
+== 24 the wrong token
+undo of a move outside a fight no call: the master drags it back
+back Orfeu@5,3 Folha@6,5 Zoraide@5,5 Pilar@5,6 Bento@5,7 | pts: Fosso escondido:TRAP_STATE_TRIGGERED,Segundo fosso:TRAP_STATE_TRIGGERED,Segundo fosso:TRAP_STATE_TRIGGERED,Segundo fosso:TRAP_STATE_TRIGGERED
+doors 7,5:open
