@@ -156,7 +156,7 @@
    "Make a Land druid with produce flame and shillelagh",
    "Choose shillelagh again as \"Truque adicional\""
   ],
-  "got": "The option is offered without a reason against it, the character is created with 2 cantrips instead of 3, and the sheet says \"Até 3 truques\" at level 5 where the druid has 3 and the circle's one. The same with the high elf's cantrip: a wizard who knows Raio de Fogo may take it again as \"Truque de Alto Elfo\", and nothing is said.",
+  "got": "The option is offered without a reason against it, the character is created with 2 cantrips instead of 3, and the sheet says \"Até 3 truques\" at level 5 where the druid has 3 and the circle's one. The same with the high elf's cantrip: a wizard who knows Raio de Fogo may take it again as \"Truque de Alto Elfo\", and the sheet says nothing; only the master's start dialog says \"falta 1 truque\".",
   "should": "A cantrip already known is dotted, with the reason.",
   "source": "SRD: \"you learn one additional druid cantrip of your choice\"; stories.md MR-040 dots languages and tools \"the character already has\"",
   "evidence": "sweep/evidence/a02-druida.txt",
@@ -410,10 +410,10 @@
    "Open the level up from 3 to 4",
    "Read the note under \"O que muda com o aumento\""
   ],
-  "got": "\"também muda os pontos de vida (passo 2)\", while the player is on step 2 and hit points are step 3.",
+  "got": "\"também muda os pontos de vida (passo 2)\", while the player is on step 2 and hit points are step 3. The druid who takes a first level of cleric reads \"Magias preparadas: até 4 · Feito no passo 4 · Escolhido\", and step 4 has no prepared spells to choose.",
   "should": "\"passo 3\"",
   "source": "The steps listed on the same page",
-  "evidence": "sweep/evidence/a15-subir-druida-2-390.png",
+  "evidence": "sweep/evidence/a15-subir-druida-2-390.png, sweep/evidence/a15-clerigo-magias-390.png",
   "by_hand": "none",
   "sure": "yes, on two sheets"
  },
@@ -597,5 +597,43 @@
   "evidence": "sweep/evidence/a15-nivel1-sem-subir-390.png, a15-nivel2-salvo-390.png",
   "by_hand": "Somebody tells the player to open \"Editar ficha\" and type the level",
   "sure": "yes"
+ },
+ {
+  "id": "p2-A15-15",
+  "area": "A15",
+  "situation": 26,
+  "title": "\"Gastar dados de vida\" is open with no short rest, asks for the real roll and refuses it only then.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "A fight ends and nobody rests",
+   "On the phone open \"Ficha\" and \"Gastar dados de vida\"",
+   "Choose \"Digitar o resultado\", type 4 and confirm"
+  ],
+  "got": "The sheet shows the die, both ways to roll and \"Você decide, depois de cada dado, se gasta outro.\"; after the 4 it reads \"Os dados de vida se gastam ao fim de um descanso curto que o mestre fizer.\"",
+  "should": "The button off with that sentence, or the sentence before the roll.",
+  "source": "rules.md, the rests: \"Hit dice are spent only at the end of a short rest, until a combat begins\"; how a table plays: the die is already rolled",
+  "evidence": "sweep/evidence/a15-caida-dados-390.png, a15-dado-depois-da-luta-390.png, a15-dado-druida-390.png",
+  "by_hand": "The player rolls again after the rest",
+  "sure": "the sheet opened so for two characters in two campaigns; the typed roll refused on the phone for one and by API for the other"
+ },
+ {
+  "id": "p2-A15-16",
+  "area": "A15",
+  "situation": 26,
+  "title": "A character at 0 hit points reads \"Descanso longo feito. Você pode trocar as magias preparadas.\" after a rest that did nothing for them.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "A wizard who already changed the prepared spells is at 0 HP",
+   "The master takes the long rest; the dialog says \"Sálvia está a 0 PV: o descanso longo não faz efeito.\"",
+   "The player opens \"Ficha\""
+  ],
+  "got": "HP and slots stay, but the page says the long rest is done and the prepared spells can be changed; the change is taken. The player never reads that the rest did not count.",
+  "should": "No new change of prepared spells, and a line that says why nothing came back.",
+  "source": "rules.md, the rests: \"A character at 0 hit points when the rest is taken gains nothing\"",
+  "evidence": "sweep/evidence/a15-descanso-a-zero.txt, a15-descanso-a-zero-390.png, a15-descanso-longo-caida.png",
+  "by_hand": "The master tells the player",
+  "sure": "yes: the page twice, the change once"
  }
 ]
