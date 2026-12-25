@@ -215,10 +215,10 @@
    "While it is open 'Desfazer' is offered; after 'Conjurar Escudo Arcano' it is offered too",
    "Sálvia's player passes instead; the master opens 'Registro'"
   ],
-  "got": "No 'Desfazer' (NOTHING_TO_UNDO). After the damage is rolled and applied, 'Desfazer' takes back the damage alone and stops at the pass: the attack stays as a hit, with the action spent.",
+  "got": "No 'Desfazer' (NOTHING_TO_UNDO). After the damage is rolled and applied, 'Desfazer' takes back the damage alone and stops at the pass: the attack stays as a hit, with the action spent. The same after a hit answered with Repreensão Infernal: neither the hit (13 damage) nor the rebuke, its slot or its reaction can be taken back, though the turn is still running; undo.md does not list it among what cannot be undone.",
   "should": "The attack at the wrong target can be taken back, as with the Shield used.",
   "source": "docs/architecture/play/undo.md, 'What can be undone': 'a Shield used or declined'",
-  "evidence": "sweep/evidence/A14-undo-shield-answers.txt, sweep/evidence/A14-undo-and-shield-wait-2.txt",
+  "evidence": "sweep/evidence/A14-undo-shield-answers.txt, sweep/evidence/A14-undo-and-shield-wait-2.txt, A14-undo-rebuke-half.txt, A14-undo-rebuke-skips.txt",
   "by_hand": "'Não aplicar' the damage, then attack the right target with 'Isso quebra uma regra' > 'Fazer mesmo assim': 4 taps.",
   "sure": "yes"
  },

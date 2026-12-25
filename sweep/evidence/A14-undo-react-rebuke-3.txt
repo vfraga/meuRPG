@@ -1,0 +1,7 @@
+[{"Breu": [29, 0], "Ogro 2": [59, 0]}, "reaction used", true, {"pactSlots": {"slotLevel": 3, "total": 2, "used": 1}}] [["HELLISH_REBUKE", "REACTION_WINDOW_STATUS_OPEN", {"answerNow": true}]]
+[M] AnswerReaction {"encounterId": "89b1d9c8-d0c6-4bd9-b46e-25b6f42cf2c3", "windowId": "b0a3b633-8f1d-42bb-9085-d2abac278dcc", "answer": "REACTION_CHOICE_USE", "rollInApp": true}
+  -> 200 {"encounter": {"id": "89b1d9c8-d0c6-4bd9-b46e-25b6f42cf2c3", "name": "Todos os poderes", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 9, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "ee35df4e-d8a7-4dce-a5d1-57bb064dc718", "combatants": [{"id": "c08fee7e-2d49-430f-bdba-c34ffa31c971", "label": "Urze", "kind": "COMBATANT_KIND_PLAYER", "characterId": "ed8e2431-0119-48b4-b404-58e86df7a5b8", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "placed": true, "col": 10, "row": 10, "speedFt": 40, "movementLeftFt": 40, "hitPointsCurrent": 20, "hitPointsMax": 31, "hitPointsTemporary": 0, "armorClass": 13, "side": "COMBATANT_SIDE_P
+ogre save rolled ok
+[] []
+[["MOVED", "Ogro 1", null, null], ["TURN_PART_ENDED", "Sálvia", null, null], ["MOVED", "Ogro 2", null, null], ["ATTACK", "Ogro 2", "PENDING_DAMAGE_STATUS_APPLIED", null], ["REACTION_WINDOW", "Breu", null, null]]
+[{"Breu": [29, 0], "Ogro 2": [46, 0]}, "reaction used", true, {"pactSlots": {"slotLevel": 3, "total": 2, "used": 1}}]

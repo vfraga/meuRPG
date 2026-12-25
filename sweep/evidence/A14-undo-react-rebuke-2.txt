@@ -1,0 +1,16 @@
+open [["REACTION_KIND_HELLISH_REBUKE", "Breu", "REACTION_WINDOW_STATUS_OPEN", true]] undoable now? 6cbef93d-8085-4399-8328-63c0a401a667
+[M] AnswerReaction {"encounterId": "89b1d9c8-d0c6-4bd9-b46e-25b6f42cf2c3", "windowId": "b0a3b633-8f1d-42bb-9085-d2abac278dcc", "rollInApp": true}
+  -> 400 {"code": "invalid_argument", "message": "answer must be USE or PASS"}
+ogre save {"ERR": 400, "code": "invalid_argument", "msg": "answer must be USE or PASS", "details": []}
+[["REACTION_KIND_HELLISH_REBUKE", "REACTION_WINDOW_STATUS_OPEN"]] {"Breu": [29, 0], "Ogro 2": [59, 0]}
+   log MOVED Ogro 1 >  {} {}
+   log TURN_PART_ENDED Sálvia >  {"byMaster": true} {}
+   log MOVED Ogro 2 >  {} {}
+   log ATTACK Ogro 2 > Breu {"keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT", "hitPointsAfter": 29} {"amount": 9}
+[M] UndoLastAction {"encounterId": "89b1d9c8-d0c6-4bd9-b46e-25b6f42cf2c3", "expectedEventId": "6cbef93d-8085-4399-8328-63c0a401a667"}
+  -> 200 {"encounter": {"id": "89b1d9c8-d0c6-4bd9-b46e-25b6f42cf2c3", "name": "Todos os poderes", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 9, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "ee35df4e-d8a7-4dce-a5d1-57bb064dc718", "combatants": [{"id": "c08fee7e-2d49-430f-bdba-c34ffa31c971", "label": "Urze", "kind": "COMBATANT_KIND_PLAYER", "characterId": "ed8e2431-0119-48b4-b404-58e86df7a5b8", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "placed": true, "col": 10, "row": 10, "speedFt": 40, "movementLeftFt": 40, "hitPointsCurrent": 20, "hitPointsMax": 31, "hitPointsTemporary": 0, "armorClass": 13, "side": "COMBATANT_SIDE_P
+ok {"Breu": [29, 0], "Ogro 2": [59, 0]} true 
+[M] UndoLastAction {"encounterId": "89b1d9c8-d0c6-4bd9-b46e-25b6f42cf2c3", "expectedEventId": "a7c83dc9-7e73-45a8-ae0e-edf6304fec21"}
+  -> 200 {"encounter": {"id": "89b1d9c8-d0c6-4bd9-b46e-25b6f42cf2c3", "name": "Todos os poderes", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 9, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "ee35df4e-d8a7-4dce-a5d1-57bb064dc718", "combatants": [{"id": "c08fee7e-2d49-430f-bdba-c34ffa31c971", "label": "Urze", "kind": "COMBATANT_KIND_PLAYER", "characterId": "ed8e2431-0119-48b4-b404-58e86df7a5b8", "initiative": 21, "initiativeBonus": 2, "initiativeFace": 19, "placed": true, "col": 10, "row": 10, "speedFt": 40, "movementLeftFt": 40, "hitPointsCurrent": 20, "hitPointsMax": 31, "hitPointsTemporary": 0, "armorClass": 13, "side": "COMBATANT_SIDE_P
+ok {"Breu": [29, 0], "Ogro 2": [59, 0]} true 
+nothing undoable {"Breu": [29, 0], "Ogro 2": [59, 0]}
