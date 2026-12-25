@@ -9,6 +9,8 @@ import { ELOWEN, sheetQuestionTable, shoveSheetTable } from './sheet-question-su
 
 /** Opens the sheet, and waits until it has read the fight and drawn it: only then does "no strip" say something. */
 async function openSheetWithTheFight(p: Page, sheet: string): Promise<void> {
+  // The page before it first goes: its own last read of the fight would be taken for the sheet's.
+  await p.goto('about:blank');
   const fight = p.waitForResponse((r) => r.url().endsWith('/meurpg.play.v1.CombatService/GetEncounter') && r.ok());
   await p.goto(sheet);
   await (await fight).finished();
