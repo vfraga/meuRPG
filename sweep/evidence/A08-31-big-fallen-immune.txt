@@ -1,0 +1,17 @@
+[["Nilo", "CREATURE_SIZE_MEDIUM", 7, 6], ["Runa", "CREATURE_SIZE_MEDIUM", 3, 3], ["Canhão Rúnico", "CREATURE_SIZE_SMALL", 3, 5], ["Goblin", "CREATURE_SIZE_SMALL", 7, 8], ["Gárgula", "CREATURE_SIZE_MEDIUM", 1, 12], ["Crocodilo gigante", "CREATURE_SIZE_HUGE", 9, 2]]
+   GRAPPLE Nilo -> Crocodilo gigante: REFUSED failed_precondition: an opportunity attack waits for its answer [{"reason": "ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING"}]
+   GRAPPLE Nilo -> Goblin: REFUSED failed_precondition: an opportunity attack waits for its answer [{"reason": "ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING"}]
+   goblin []
+[J5] EndTurn {"encounterId": "b09121cd-3ffe-40a7-9bd6-750cebd1eb41", "expectedCombatantId": "9d0c35bc-bbf6-4e83-9a7a-fe4e8e920f9e"} -> REFUSED failed_precondition an opportunity attack waits for its answer [{"reason": "ENCOUNTER_BLOCKED_REASON_OPPORTUNITY_PENDING"}]
+   goblin d20 17 ATTACK_OUTCOME_HIT
+[Mestre] AnswerReaction {"encounterId": "b09121cd-3ffe-40a7-9bd6-750cebd1eb41", "windowId": "a066d3a8-7f12-49d4-a950-4b87e56a65a8", "answer": "REACTION_CHOICE_PASS"} -> {"keys": ["encounter", "result"]}
+   Nilo {"state": "COMBATANT_STATE_DOWN", "hitPointsCurrent": 0, "conditions": ["condition:prone"]} | goblin []
+## a blow on the fallen one, from beside
+[Mestre] EndTurn {"encounterId": "b09121cd-3ffe-40a7-9bd6-750cebd1eb41", "expectedCombatantId": "be91f6ad-35af-4f07-acd5-9add32d7e926"} -> {"keys": ["encounter"]}
+   EndTurn blocked: failed_precondition: roll your death save before ending the turn [{"reason": "ENCOUNTER_BLOCKED_REASON_DEATH_SAVE_DUE"}]
+[Mestre] RollDeathSave {"encounterId": "b09121cd-3ffe-40a7-9bd6-750cebd1eb41", "combatantId": "9d0c35bc-bbf6-4e83-9a7a-fe4e8e920f9e", "rollInApp": true} -> {"keys": ["encounter", "deathSave"]}
+   goblin d20 [15, 3] ATTACK_OUTCOME_CRITICAL_HIT
+   Nilo {"state": "COMBATANT_STATE_DOWN", "hitPointsCurrent": 0, "deathSuccesses": 1, "deathFailures": 2, "conditions": ["condition:prone"]} | goblin []
+    [Mestre reads] {"label": "Nilo", "hitPointsCurrent": 0, "hitPointsMax": 38, "hitPointsTemporary": 0, "armorClass": 17, "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathSuccesses": 1, "deathFailures": 2, "speedFt": 25, "movementLeftFt": 25}
+    [J5 reads] {"label": "Nilo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathSuccesses": 1, "deathFailures": 2, "speedFt": 25, "movementLeftFt": 25}
+    [J1 reads] {"label": "Nilo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathSuccesses": 1, "deathFailures": 2}

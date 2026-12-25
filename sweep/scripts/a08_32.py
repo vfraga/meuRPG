@@ -1,0 +1,6 @@
+"""A08 batch 32: a giant spider's venom and a ghoul-like touch on an immune creature; the smith shoves the one immune to prone."""
+from a08_9 import *
+if __name__=='__main__':
+    open_log('A08-32-immune-condition'); end_any(); rest('LONG',_quiet=True); f=Fight([R,N],[('monster:gargoyle',1),(S['shell'],1),('monster:quasit',1)],order=['Nilo'],name='Imune'); Q='Quasit'; log([q['label'] for q in f.e()['combatants']]); Q=[q['label'] for q in f.e()['combatants'] if 'uasit' in q['label'].lower()][0]; at(f,G,8,7); at(f,C,8,6); at(f,Q,9,7); at(f,'Nilo',7,7); f.to(Q); a=f.opts(Q)['options']['attacks'][0]['attack']; log(a['key'],a.get('namePt')); 
+    for t in (G,C,'Nilo'):
+        x=f.attack(M,Q,t,a['key'],19,confirmedRules=['MASTER_RULE_ATTACKS_USED','MASTER_RULE_ACTION_USED'],_quiet=True); log('##',t,str(x)[:200] if isinstance(x,Err) else x['roll'].get('outcome')); f.settle(); [f.dmg(M,p['id'],typedSum=p.get('diceCount',1)*2,_quiet=True) for p in f.pend(Q)]; [f.do(M,'ApplyPendingDamage',pendingDamageId=p['id'],_quiet=True) for p in f.pend(Q)]; log('   riders',[(h.get('conditionKey'),h.get('saveDc')) for h in f.e().get('hitRiders',[])],conds(f,t),[p['status'][15:] for p in f.pend(Q)]); [f.do(M,'UseHitRider',riderId=h['id'],choice='HIT_RIDER_CHOICE_DECLINE',_quiet=True) for h in f.e().get('hitRiders',[])]; f.tail(1,M)

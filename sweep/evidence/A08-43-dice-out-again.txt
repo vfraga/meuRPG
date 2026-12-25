@@ -1,0 +1,15 @@
+   equip equipment:crossbow-light false ok
+   Nilo -> Gárgula equipment:handaxe d20=18: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": 9, "status": "PENDING_DAMAGE_STATUS_APPLIED"} [["Machadinha", null], ["Golpe Carregado", null]]
+## undo gargoyle 43
+[Mestre] UndoLastAction {"encounterId": "be0c75bd-1c25-43e1-b65b-23878a407583", "expectedEventId": "cff5a5de-9690-49a3-a3b9-e0047116a01e"} -> {"keys": ["encounter"]}
+[Mestre] UndoLastAction {"encounterId": "be0c75bd-1c25-43e1-b65b-23878a407583", "expectedEventId": "6229c8f8-380b-4d83-9409-c548b302215a"} -> {"keys": ["encounter"]}
+   gargoyle 52
+   the next hit offers [["Machadinha", true, null], ["Golpe Carregado", true, null]]
+   equip equipment:crossbow-light false ok
+   Nilo -> Gárgula equipment:handaxe d20=18: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": 9, "status": "PENDING_DAMAGE_STATUS_APPLIED"} [["Machadinha", null], ["Golpe Carregado", null]]
+## take out gargoyle 43
+   taken out
+   gargoyle 48
+   the next hit offers [["Machadinha", true, null], ["Golpe Carregado", null, "Já usado neste turno"]]

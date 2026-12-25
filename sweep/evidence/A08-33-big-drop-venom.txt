@@ -1,0 +1,11 @@
+   Nilo healed by the master
+   GRAPPLE Nilo -> Crocodilo gigante: REFUSED failed_precondition: the target is more than one size larger [{"reason": "CONTEST_BLOCKED_REASON_TARGET_TOO_BIG"}]
+   SHOVE Nilo -> Crocodilo gigante: REFUSED failed_precondition: the target is more than one size larger [{"reason": "CONTEST_BLOCKED_REASON_TARGET_TOO_BIG"}]
+   GRAPPLE Nilo -> Goblin {"status": "CONTEST_STATUS_AWAITING_DEFENDER", "initiatorTotal": null, "outcome": null}
+   answered {"status": "CONTEST_STATUS_RESOLVED"}
+   goblin ["condition:grappled"]
+[J5] EndTurn {"encounterId": "a46b5658-9082-4ef9-94c5-9db376b30725", "expectedCombatantId": "35dbea88-7fb8-4f30-9802-cdb8b23e80f8"} -> {"keys": ["encounter"]}
+[Mestre] AnswerReaction {"encounterId": "a46b5658-9082-4ef9-94c5-9db376b30725", "windowId": "54a4206b-faa6-46fa-8ad1-666098281cb2", "answer": "REACTION_CHOICE_PASS"} -> {"keys": ["encounter", "result"]}
+   the holder at 0: {"state": "COMBATANT_STATE_DOWN", "hitPointsCurrent": 0, "conditions": ["condition:prone"]} | goblin [] {"movementLeftFt": 30, "movementLeftDft": 300}
+[Mestre] AnswerReaction {"encounterId": "e84e1a5e-5c61-4071-9af4-ce2f01d03daa", "windowId": "1b523ac9-5e64-45ec-a891-484a5f78fe83", "answer": "REACTION_CHOICE_PASS"} -> {"keys": ["encounter", "result"]}
+   on the smith: riders [{'id': '2e39eb1f-b306-435e-aa46-1fc34a68b5ce', 'kind': 'HIT_RIDER_KIND_CREATURE', 'attackerId': '3225bf65-9e08-48f4-a26d-ae01e77b6272', 'targetId': 'bfdab55f-bd13-49e4-afd0-ea8ffebee347', 'saveDc': 10, 'actionKey': 'monster:quasit#claw-bite-in-beast-form', 'actionNamePt': 'Garra (Mordida na forma de fera)', 'conditionKey': 'condition:poisoned', 'conditionNamePt': 'Envenenado'}] windows [] [] 33

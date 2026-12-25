@@ -1,0 +1,2 @@
+[Mestre] EndTurn {"encounterId": "7898de8e-bc5f-4aa5-b09b-28fc387ea741", "expectedCombatantId": "0c32a908-f35c-40af-b220-dc540aeef663"} -> {"keys": ["encounter"]}
+   his turn {"hitPointsCurrent": 31, "armorClass": 19} [] []

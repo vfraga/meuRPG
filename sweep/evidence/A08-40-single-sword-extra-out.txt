@@ -1,0 +1,18 @@
+   equip equipment:handaxe false ok
+   equip equipment:crossbow-light false ok
+   equip weapon:martelo-corrente@mesa false ok
+   equip equipment:crossbow-light true ok
+   Runa -> Gárgula equipment:shortsword d20=18: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": 5, "status": "PENDING_DAMAGE_STATUS_APPLIED"} []
+[["equipment:shortsword", null, null], ["spell:fire-bolt", null, null], ["attack:unarmed-strike", null, null]]
+   Runa -> Gárgula equipment:shortsword d20=18: REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+[J1] EndTurn {"encounterId": "c3a5dfbe-031f-48fb-92b0-5739ca63da93", "expectedCombatantId": "89307dee-38cd-474d-88c4-ba1e9e9040e4"} -> {"keys": ["encounter"]}
+## the bolt
+   Nilo -> Gárgula equipment:crossbow-light d20=2: {"outcome": "ATTACK_OUTCOME_MISS"} 
+   left [4]
+[Mestre] UndoLastAction {"encounterId": "c3a5dfbe-031f-48fb-92b0-5739ca63da93", "expectedEventId": "ede6fb5c-6eae-453b-beb3-7342a92a4902"} -> {"keys": ["encounter"]}
+   after undo []
+   Nilo -> Gárgula equipment:crossbow-light d20=18: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": 11, "status": "PENDING_DAMAGE_STATUS_APPLIED"} [["Besta leve", null], ["Golpe Carregado", null]]
+   left [4] 42
+   the damage {'status': 'PENDING_DAMAGE_STATUS_APPLIED', 'roll': {'diceCount': 1, 'diceSides': 8, 'modifier': 2, 'total': 8, 'physical': True}, 'amount': 8, 'damageTypeKey': 'damage-type:piercing', 'damageTypePt': 'perfurante', 'parts': [{'partKey': 'weapon', 'labelPt': 'Besta leve', 'diceCount': 1, 'diceSides': 8, 'flat': 2, 'sum': 4, 'counted': True, 'physical': True, 'damageTypeKey': 'damage-type:piercing'}, {'partKey': 'feature:subclass-bombardeiro-67eae2--golpe-carregado@mesa', 'labelPt': 'Golpe Carregado', 'diceCount': 1, 'diceSides': 8, 'sum': 5, 'counted': True, 'physical': True, 'damageTypeKey': 'damage-type:force'}], 'steps': [{'kind': 'DAMAGE_STEP_KIND_RESISTANCE', 'sourceKeys': ['monster:garg

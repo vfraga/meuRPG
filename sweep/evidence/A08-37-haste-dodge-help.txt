@@ -1,0 +1,22 @@
+   equip equipment:crossbow-light false ok
+   haste ok
+[J2] EndTurn {"encounterId": "1f02346f-65f1-46bb-8739-58a3ad88fcc4", "expectedCombatantId": "829e0d8f-4cfe-42dd-abd2-0b7f76030fca"} -> {"keys": ["encounter"]}
+   start {"action": {"available": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 50, "leftFt": 50, "speedDft": 500, "leftDft": 500}, "attacksPerAction": 2, "attacksLeft": 2} extra {'available': True, 'labelPt': 'Ação extra (Velocidade)', 'allowedActions': ['attack', 'dash', 'disengage', 'hide', 'use-an-object'], 'allowedTextPt': 'Só: Atacar (uma arma), Disparada, Desengajar, Esconder, Usar um objeto'}
+   Nilo -> Gárgula equipment:handaxe d20=3: {"outcome": "ATTACK_OUTCOME_MISS"} 
+   Nilo -> Gárgula equipment:handaxe d20=3: {"outcome": "ATTACK_OUTCOME_MISS"} 
+   two attacks {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 50, "leftFt": 50, "speedDft": 500, "leftDft": 500}, "attacksPerAction": 2} extra {'available': True, 'labelPt': 'Ação extra (Velocidade)', 'allowedActions': ['attack', 'dash', 'disengage', 'hide', 'use-an-object'], 'allowedTextPt': 'Só: Atacar (uma arma), Disparada, Desengajar, Esconder, Usar um objeto'}
+   Nilo -> Gárgula equipment:handaxe d20=3: REFUSED failed_precondition: the Attack action made all its attacks [{"reason": "ENCOUNTER_BLOCKED_REASON_ATTACKS_USED"}]
+   Nilo -> Gárgula equipment:handaxe d20=3: {"outcome": "ATTACK_OUTCOME_MISS"} 
+   Nilo -> Gárgula equipment:handaxe d20=3: REFUSED failed_precondition: the extra action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_EXTRA_ACTION_UNAVAILABLE"}]
+   with the extra one {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 50, "leftFt": 50, "speedDft": 500, "leftDft": 500}, "attacksPerAction": 2} extra {'labelPt': 'Ação extra (Velocidade)', 'allowedActions': ['attack', 'dash', 'disengage', 'hide', 'use-an-object'], 'allowedTextPt': 'Só: Atacar (uma arma), Disparada, Desengajar, Esconder, Usar um objeto', 'reasonPt': 'A ação extra deste turno já foi usada.'}
+[J5] EndTurn {"encounterId": "1f02346f-65f1-46bb-8739-58a3ad88fcc4", "expectedCombatantId": "35c594d3-5016-4aed-b43a-295e2d3b4f66"} -> {"keys": ["encounter"]}
+## help and dodge
+   help ok
+[J1] EndTurn {"encounterId": "1f02346f-65f1-46bb-8739-58a3ad88fcc4", "expectedCombatantId": "b40d3715-4e95-4cf4-a772-dad1aec8a545"} -> {"keys": ["encounter"]}
+   Nilo reads for equipment:handaxe on Gárgula: {"label": "Gárgula", "state": "COMBATANT_STATE_UNHURT", "distanceFt": 5, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_ADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_HELP", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Ajuda de Runa: vantagem"}]}
+   Nilo -> Gárgula attack:unarmed-strike d20=[18, 2]: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": null, "status": "PENDING_DAMAGE_STATUS_APPLIED"} [["Golpe desarmado", null]]
+   Nilo reads for equipment:handaxe on Gárgula: {"label": "Gárgula", "state": "COMBATANT_STATE_UNHURT", "distanceFt": 5, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_NORMAL"}
+   dodge with the extra action failed_precondition: the extra action does not take this action [{"reason": "ENCOUNTER_BLOCKED_REASON_EXTRA_ACTION_UNAVAILABLE"}]
+[J5] EndTurn {"encounterId": "1f02346f-65f1-46bb-8739-58a3ad88fcc4", "expectedCombatantId": "35c594d3-5016-4aed-b43a-295e2d3b4f66"} -> {"keys": ["encounter"]}
+   the gargoyle on the dodging smith {'combatantId': '35c594d3-5016-4aed-b43a-295e2d3b4f66', 'label': 'Nilo', 'distanceFt': 5, 'cover': 'COVER_DEGREE_NONE', 'rollMode': 'ROLL_MODE_NORMAL'}

@@ -1,0 +1,6 @@
+   out: ok 47 []
+   Nilo -> Gárgula equipment:handaxe d20=2: REFUSED invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces []
+   Nilo -> Gárgula equipment:handaxe d20=18: REFUSED invalid_argument: the roll takes 2 d20: type 2 face(s) in d20_faces []
+   the next hit []
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_AMMUNITION_SPENT", "round": 1, "actorLabel": "Nilo", "hidden": true, "itemUse": {"itemNamePt": "Besta leve", "amount": 1, "left": 4, "outcome": "ITEM_USE_OUTCOME_SPENT", "ammunitionNamePt": "Virote de besta"}}
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_DAMAGE_PART_REMOVED", "round": 1, "actorLabel": "Nilo", "targetLabel": "Gárgula", "key": "feature:subclass-bombardeiro-67eae2--golpe-carregado@mesa", "keyNamePt": "Golpe Carregado", "reason": "não valia"}

@@ -1,0 +1,6 @@
+   Nilo -> Gárgula equipment:handaxe d20=18: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": 3, "status": "PENDING_DAMAGE_STATUS_APPLIED"} [["Machadinha", null]]
+   second hit offers [["Machadinha", true, null], ["Golpe Carregado", true, null]]
+[J5] EndTurn {"encounterId": "7898de8e-bc5f-4aa5-b09b-28fc387ea741", "expectedCombatantId": "14a948ea-616c-416f-9b92-58745e75dc5a"} -> {"keys": ["encounter"]}
+   20 against 19: ATTACK_OUTCOME_HIT
+   window {"hitPointsCurrent": 38, "armorClass": 19} ["STATUS_AWAITING_REACTION"] [["SHIELD", "OPEN"]]

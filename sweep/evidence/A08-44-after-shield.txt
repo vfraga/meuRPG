@@ -1,0 +1,6 @@
+   after the spell {"reactionUsed": true, "hitPointsCurrent": 38, "armorClass": 19} [] []
+   a natural 20: ATTACK_OUTCOME_CRITICAL_HIT
+   window? {"reactionUsed": true, "hitPointsCurrent": 38, "armorClass": 19} ["STATUS_AWAITING_ROLL"] []
+   log for J5: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Gárgula", "targetLabel": "Nilo", "key": "basic:0", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_MISS", "stoppedByReaction": true, "cover": "COVER_DEGREE_NONE"}
+   log for J5: {"kind": "COMBAT_LOG_KIND_REACTION", "round": 1, "actorLabel": "Nilo", "key": "spell:shield", "keyNamePt": "Escudo Arcano", "spell": {"slot": {"level": 1}}}
+   log for J5: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Gárgula", "targetLabel": "Nilo", "key": "basic:1", "keyNamePt": "Garras", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}, "cover": "COVER_DEGREE_NONE"}

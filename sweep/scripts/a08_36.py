@@ -1,0 +1,6 @@
+"""A08 batch 36: a readied crossbow shot let go on the goblin's turn; the once-a-turn dice with it; Extra Attack does not come with it; Dodge; the extra dice on fist and cantrip."""
+from a08_9 import *
+if __name__=='__main__':
+    open_log('A08-36-ready-dodge'); end_any(); rest('LONG',_quiet=True); eq(N,'equipment:crossbow-light',True,n); M.t('SetAmmunition',characterId=N,ammoKey='equipment:crossbow-bolt',quantity=5,_quiet=True); f=Fight([R,N],[('monster:gargoyle',1)],order=['Nilo',G,'Runa'],name='Preparada'); at(f,G,12,7); at(f,'Nilo',5,7); at(f,'Runa',4,3); f.to('Nilo')
+    x=f.do(n,'ReadyAction',combatantId=f.c('Nilo')['id'],triggerText='Quando a gárgula andar',kind='READIED_KIND_ATTACK',actionKey='equipment:crossbow-light',targetCombatantId=f.c(G)['id'],_quiet=True); log(str(x)[:300] if isinstance(x,Err) else [k for k in x]); e=f.e(); log(str({k:v for k,v in e.items() if 'eadied' in k})[:600]); f.end(n); f.to(G); f.do(M,'MoveCombatant',combatantId=f.c(G)['id'],col=10,row=7,_quiet=True)
+    q=(e.get('readiedActions') or e.get('readied') or [{}])[0]; y=f.do(M,'FireReadied',readiedId=q.get('id'),_quiet=True); log('   fired',str(y)[:200] if isinstance(y,Err) else 'ok'); log('   windows',str(f.e(n).get('reactionWindows'))[:700])

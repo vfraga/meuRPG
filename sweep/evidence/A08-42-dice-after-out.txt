@@ -1,0 +1,2 @@
+ATTACK_OUTCOME_HIT
+   the next hit offers [["Machadinha", true, null], ["Golpe Carregado", null, "Já usado neste turno"]]

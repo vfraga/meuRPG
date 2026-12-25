@@ -1,0 +1,6 @@
+   equip equipment:crossbow-light true ok
+["encounter"]
+{}
+[J5] EndTurn {"encounterId": "87892f87-7758-46d6-be01-b76e01bd1e51", "expectedCombatantId": "d0d2de64-423c-4a35-94c4-353e5bef6189"} -> {"keys": ["encounter"]}
+   fired not_found: readied action not found []
+   windows None

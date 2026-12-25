@@ -1,0 +1,3 @@
+   fired ok bolts and turn Gárgula
+   Nilo reads [{'id': '3f9148cd-76d8-4e15-938e-cdc960603078', 'kind': 'REACTION_KIND_READIED', 'status': 'REACTION_WINDOW_STATUS_OPEN', 'groupId': 'b8b6ca3f-d825-44a5-b261-276343ec9703', 'reactorId': 'd0d2de64-423c-4a35-94c4-353e5bef6189', 'reactorLabel': 'Nilo', 'reactorIsPlayer': True, 'forYou': True}]
+   Runa reads None {'titlePt': 'Esperando a reação de Nilo', 'detailPt': 'O turno continua quando responder.'}

@@ -1,0 +1,9 @@
+   dodge ok
+   Nilo -> Gárgula equipment:handaxe d20=18: REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+[J5] EndTurn {"encounterId": "6056cee8-baf6-41d9-afb8-cfcba1a3b884", "expectedCombatantId": "a2fb29e1-8937-42e6-af91-6ced81b5564f"} -> {"keys": ["encounter"]}
+   on the dodging smith {'combatantId': 'a2fb29e1-8937-42e6-af91-6ced81b5564f', 'label': 'Nilo', 'distanceFt': 5, 'cover': 'COVER_DEGREE_NONE', 'rollMode': 'ROLL_MODE_DISADVANTAGE', 'sources': [{'kind': 'ADVANTAGE_SOURCE_KIND_DODGING_TARGET', 'effect': 'ROLL_MODE_DISADVANTAGE', 'textPt': 'Alvo Esquivando e vendo o atacante: desvantagem'}]}
+[["basic:0", "Mordida", "1d6+2"], ["basic:1", "Garras", "1d6+2"]]
+   basic:0 ATTACK_OUTCOME_MISS
+   basic:0 ATTACK_OUTCOME_MISS
+   basic:1 failed_precondition: the call breaks rules that the master has not confirmed [{"rules": ["MASTER_RULE_ATTACKS_USED"], "breaks": [{"rule": "MASTER_RULE_ATTACKS_USED"}]}]
+   basic:1 failed_precondition: the call breaks rules that the master has not confirmed [{"rules": ["MASTER_RULE_ATTACKS_USED"], "breaks": [{"rule": "MASTER_RULE_ATTACKS_USED"}]}]
