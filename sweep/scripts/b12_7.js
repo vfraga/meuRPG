@@ -1,0 +1,8 @@
+const L = require('./br.js'); const { prep, pg, tab, D, py } = require('./prep.js'); const T = JSON.parse(require('fs').readFileSync(process.env.HOME + '/T2.json'));
+(async () => { const { b, r } = await prep(`/campaigns/${T.c}/session`, [['MESTRE', 1280, 1000], ['Brasa', 390, 844], ['Vela', 390, 844]]); const { MESTRE: m, Brasa: br, Vela: v } = r; const w = (x, n = 500) => x.waitForTimeout(n);
+  await L.tap(m, /Efeitos/); await w(m); await m.getByRole('button', { name: /Exaustão/ }).last().click(); await w(m); const d = m.locator('mat-dialog-container, [role=dialog]').last();
+  await d.locator('select').first().selectOption({ label: 'Brasa' }); await w(m, 200); await d.locator('input[value="6"]').check(); await w(m, 200); await d.getByRole('button', { name: 'Salvar' }).click(); await w(m, 800); await D(m, 'after save 6'); await L.shot(m, 'a12-m-exh6-ask');
+  const c = m.locator('mat-dialog-container, [role=dialog]').last().getByRole('button', { name: /morte|Confirmar|matar/i }); console.log('ask btn', await c.count()); if (await c.count()) { await c.last().click(); await w(m, 900); await D(m, 'after confirm'); }
+  py('~/T2.json', 'a12-b7.txt', `t.e=t.enc()['id']; t.show('Brasa','MESTRE','Brasa','Vela'); t.until('Brasa'); t.show('Brasa')`); await w(m, 800);
+  const tx = await L.text(m, 'main'); console.log('order', tx.slice(tx.indexOf('Ordem'), tx.indexOf('Ordem') + 700)); console.log('Confirmar a morte', await m.getByRole('button', { name: /Confirmar a morte/ }).count()); await L.shot(m, 'a12-m-exh6-ui', true); await L.shot(br, 'a12-brasa-exh6', true); console.log('BRASA', (await L.text(br, 'main')).slice(0, 500)); const vt = await L.text(v, 'main'); console.log('VELA', vt.slice(0, 500));
+  await b.close(); })();

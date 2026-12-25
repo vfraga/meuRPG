@@ -199,5 +199,208 @@
   "evidence": "sweep/evidence/a06-m-grupo.png",
   "by_hand": "Open each sheet and scroll to \"Percepção passiva\": about 12 taps, once an evening if he writes them down.",
   "sure": "yes for the session page"
+ },
+ {
+  "id": "p5-A12-1",
+  "area": "A12",
+  "situation": 22,
+  "title": "The master confirms death by exhaustion level 6 and nothing happens: the character stands with 15 hit points, and \"Confirmar a morte\" is nowhere.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "In a fight, \"Efeitos\", \"Exaustão\", Brasa, \"Nível 6\", \"Salvar\".",
+   "The app asks \"Exaustão nível 6: Brasa morre?\"; \"Confirmar a morte\".",
+   "Look at the order, at Brasa's phone and at Vela's, also on Brasa's turn."
+  ],
+  "got": "The dialog says \"Em combate, Brasa vai para a confirmação de morte, como o terceiro teste contra a morte falhado\". The order still reads \"Brasa 15/15\"; the master has no \"Confirmar a morte\"; Brasa reads \"Sua vez, Brasa\", with every attack, and can act.",
+  "should": "The master gets the question \"Confirmar a morte\" / \"Ainda não\", or the character is dead.",
+  "source": "RN \"Exhaustion\": \"At level 6 the master confirms the death.\"; SRD 5.1, Exhaustion: level 6, \"Death\".",
+  "evidence": "sweep/evidence/a12-m-exh6-ask.png, a12-m-exh6-ui.png, a12-brasa-exh6.png, a12-10-six-bless.txt",
+  "by_hand": "\"Dano/Cura\", \"Valor exato\" 0 on the character; then the question of the three failures comes (about 5 taps).",
+  "sure": "yes"
+ },
+ {
+  "id": "p5-A12-2",
+  "area": "A12",
+  "situation": 22,
+  "title": "A character that died of exhaustion comes back with \"Reviver\" still at level 6, so at the next fall every heal refuses them as dead.",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "Brasa dies at exhaustion 6; the master taps \"Reviver\".",
+   "Brasa stands with 1 hit point and level 6.",
+   "She drops to 0; a potion is given to her."
+  ],
+  "got": "Exhaustion level 6 stays; at 0 she has three failures at once and the potion is refused, \"the target is dead\".",
+  "should": "Whoever is alive is not at the level that means death, or the app reminds the master to lower it.",
+  "source": "RN \"Exhaustion\": level 6 is \"death (6)\"; Reviver: \"A dead character can live again with 1 hit point and no death save counted\". The SRD 5.1 says nothing of the level after a revival, so this is how a table plays.",
+  "evidence": "sweep/evidence/a12-10-six-bless.txt, a12-9-new-character.txt",
+  "by_hand": "\"Efeitos\", \"Exaustão\", choose the character, \"Baixar 1 nível\": 4 taps, if he remembers.",
+  "sure": "yes for what happens; what is right is a judgement"
+ },
+ {
+  "id": "p5-A12-3",
+  "area": "A12",
+  "situation": 25,
+  "title": "Bless does not count in a death saving throw: the d4 the player's own page announces is not rolled, asked or mentioned.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Vela casts Bênção on Pensa, Brasa and Folha.",
+   "Pensa drops to 0 and, on her turn, types 8.",
+   "The same with the die rolled by the app; Brasa attacks in the same casting as a control."
+  ],
+  "got": "\"8, falha\"; the roll holds the d20 alone. Brasa's attack has \"Bênção +1d4: 3\". A fallen Folha reads \"Bênção · +1d4 em ataques e resistências\" beside her marks.",
+  "should": "1d4 is added: 8 and a 3 make 11, a success.",
+  "source": "RN \"Death saves\": \"A death saving throw is a saving throw: what gives advantage or disadvantage on every saving throw ... applies to it\"; \"Bless and Bane (a d4 on attack rolls and saving throws ...)\"; SRD 5.1, Bless.",
+  "evidence": "sweep/evidence/a12-11-bless-secret.txt, a12-12-bless-again.txt, a12-folha-joint-three.png",
+  "by_hand": "The player rolls the d4 on the table and types a d20 of 10 or more when it changes the result: the log then holds a false die.",
+  "sure": "yes"
+ },
+ {
+  "id": "p5-A12-4",
+  "area": "A12",
+  "situation": 12,
+  "title": "Nobody can stabilize a fallen friend with a Medicine check: the app has no action for it and the master has no \"Estável\" to set.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "In a fight, a character without Estabilizar kneels by the fallen.",
+   "Look at the turn's \"Outras\" and at the master's \"Dano/Cura\", \"Condições\", \"Mais\"."
+  ],
+  "got": "No first aid among the actions, no check to ask on the combat screen, and only the spell makes somebody \"Estável\".",
+  "should": "An action, Wisdom (Medicine) DC 10, and on a success \"Estável\".",
+  "source": "SRD 5.1, \"Stabilizing a Creature\": \"which requires a successful DC 10 Wisdom (Medicine) check\".",
+  "evidence": "sweep/evidence/a12-10-six-bless.txt, a12-m-mais.png, a12-m-cond.png",
+  "by_hand": "The player rolls in \"Dados\" with the bonus typed; the master then types successes on the fallen one's next three turns, or gives 1 hit point, which is more than the rule gives.",
+  "sure": "yes"
+ },
+ {
+  "id": "p5-A12-5",
+  "area": "A12",
+  "situation": 17,
+  "title": "A creature that drops to 0 is always \"Derrotado\": the last blow cannot knock it out, and an important villain has no death saves.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Brasa brings the goblin to 0 with a sword and says \"I do not kill\".",
+   "The master wants a villain to fall and roll death saves."
+  ],
+  "got": "Nothing asks; \"only a player's character rolls death saves\"; a healing spell refuses it, \"a target is defeated\". The same for a companion the master gave to a player.",
+  "should": "The attacker chooses at the damage; the creature falls unconscious and stable. The master may let a special one roll.",
+  "source": "SRD 5.1, \"Knocking a Creature Out\": \"The creature falls unconscious and is stable.\"; \"Monsters and Death\": \"Mighty villains and special nonplayer characters are common exceptions\".",
+  "evidence": "sweep/evidence/a12-7-monsters.txt, a12-8-shape-exh.txt, a12-25-companion.txt, a12-m-dano-goblin.png",
+  "by_hand": "\"Dano/Cura\", \"Valor exato\" 1, then \"Condições\", \"Inconsciente\", \"Salvar\": about 7 taps; the players then read \"Muito ferido\".",
+  "sure": "yes"
+ },
+ {
+  "id": "p5-A12-6",
+  "area": "A12",
+  "situation": 14,
+  "title": "A stable character never wakes by itself: after \"8 horas\" passed or a long rest they still lie at 0.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Pensa at 0, Vela casts Estabilizar outside a fight.",
+   "The master lets 8 hours pass; in another run he takes a long rest."
+  ],
+  "got": "Pensa stays at 0, unconscious.",
+  "should": "1 hit point after 1d4 hours, or a reminder.",
+  "source": "SRD 5.1: \"A stable creature that isn't healed regains 1 hit point after 1d4 hours.\" RN-02 speaks only of the rest: \"A character at 0 hit points when the rest is taken gains nothing\".",
+  "evidence": "sweep/evidence/a12-28-stable-hours.txt, a12-6-end-rest.txt",
+  "by_hand": "\"Grupo\", \"Ajustar\", 1, \"Salvar\": 4 taps, before the rest or else its benefits are lost.",
+  "sure": "yes"
+ },
+ {
+  "id": "p5-A12-7",
+  "area": "A12",
+  "situation": 15,
+  "title": "After the fight nobody can tell the dying from the stable: the phone and the master's \"Grupo\" say only \"Inconsciente\".",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "Pensa has one failure when the master ends the fight.",
+   "Read her \"Ficha\" and the master's \"Grupo\"; then the same after Estabilizar."
+  ],
+  "got": "In the fight the sheet read \"Testes contra a morte: 0 sucessos, 1 falha\"; after it, the line is gone, though the app keeps the count for the next fight. A stable one reads the same.",
+  "should": "\"Estável\", or the marks, as in the fight.",
+  "source": "RN \"Death saves\": \"The counts stay with the character while it is at 0 hit points, from one fight to the next\".",
+  "evidence": "sweep/evidence/a12-pensa-after-fight.png, a12-pensa-after-fight-ficha.png, a12-m-grupo-stable.png",
+  "by_hand": "The table remembers.",
+  "sure": "yes"
+ },
+ {
+  "id": "p5-A12-8",
+  "area": "A12",
+  "situation": 20,
+  "title": "The question \"Vela quer conjurar Revivificar em Pensa\" stays on the master's page after Pensa is alive, still says that she died, and \"Faz menos de 1 minuto\" does nothing.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "Pensa is dead outside a fight; Vela asks for Revivificar.",
+   "The master, instead of answering, uses \"Reviver\" on Pensa (or a second request was sent and the first one answered).",
+   "Tap \"Faz menos de 1 minuto\"."
+  ],
+  "got": "The card stays over the page with \"Pensa morreu fora de combate\"; the button gives no message.",
+  "should": "The card closes when its target lives, or the button says why it cannot.",
+  "source": "The brief: \"everybody's page ends the same\".",
+  "evidence": "sweep/evidence/a12-m-stale-revivify.png, a12-m-stale-refusal.png, a12-m-revived-card-stays.png, a12-19-revive-while-asked.txt",
+  "by_hand": "\"Já passou\" closes it: 1 tap, though Vela then reads that it cannot be done.",
+  "sure": "yes"
+ },
+ {
+  "id": "p5-A12-9",
+  "area": "A12",
+  "situation": 10,
+  "title": "Who casts a healing spell reads \"Falta rolar o dano\", and after a reload \"Falta rolar o dano do seu ataque\".",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Vela casts Palavra Curativa on the fallen Pensa on the phone.",
+   "Read the card; reload before the roll."
+  ],
+  "got": "\"Falta rolar o dano. Cura em Pensa.\"; after the reload \"Falta rolar o dano do seu ataque. Role para poder encerrar o turno.\" and the button \"Rolar o dano\". The master's button says \"Rolar cura\".",
+  "should": "Words of healing.",
+  "source": "How a table plays: the player made no attack.",
+  "evidence": "sweep/evidence/a12-vela-after-cast.png, a12-vela-heal-reloaded.png",
+  "by_hand": "none needed: the button does roll the healing.",
+  "sure": "yes"
+ },
+ {
+  "id": "p5-A12-10",
+  "area": "A12",
+  "situation": 4,
+  "title": "With three failures the fallen player still reads \"Receber cura de um aliado: você volta a agir · Pode\", and every heal is refused.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Folha fails three death saves; the master has not confirmed yet.",
+   "Read \"Enquanto estiver caída\" on the phone; Vela tries Palavra Curativa on somebody so."
+  ],
+  "got": "\"Pode\", while the server refuses: \"the target is dead and regains no hit points\".",
+  "should": "\"Não pode\", or that the master decides now.",
+  "source": "RN \"Death saves\": \"a character with three failed death saves is dead for every healing\".",
+  "evidence": "sweep/evidence/a12-folha-three-reloaded.png, a12-4-massive.txt",
+  "by_hand": "The master explains it.",
+  "sure": "yes"
+ },
+ {
+  "id": "p5-A12-11",
+  "area": "A12",
+  "situation": 23,
+  "title": "Who takes a long rest with exhaustion level 4 wakes at level 3 with half of their hit points, 19 of 38.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "Rocha has 38 of 38; the master gives level 4: 19 of 19.",
+   "\"Descanso longo\".",
+   "Read her hit points; the same with Brasa in the other table (15 of 31)."
+  ],
+  "got": "The rest fills up to the halved maximum, then the level falls and the maximum doubles: 19 of 38. The list before the rest announces 19 of 19.",
+  "should": "38 of 38: the rest gives back all hit points.",
+  "source": "RN-02, \"Long\": \"all hit points\"; RN \"Exhaustion\": \"Lowering a level never heals\", which speaks of the level, not of the rest; SRD 5.1, \"Long Rest\".",
+  "evidence": "sweep/evidence/a12-31-rest-exhaustion.txt, a12-30-potion-rest.txt",
+  "by_hand": "\"Grupo\", \"Ajustar\", type 38, \"Salvar\": 4 taps.",
+  "sure": "yes for what happens; the texts do not give the order of the two effects"
  }
 ]

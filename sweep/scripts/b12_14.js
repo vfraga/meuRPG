@@ -1,0 +1,10 @@
+const L = require('./br.js'); const { prep, pg, tab, D, py } = require('./prep.js'); const T = JSON.parse(require('fs').readFileSync(process.env.HOME + '/T1.json'));
+(async () => { const { b, r } = await prep(`/campaigns/${T.c}/session`, [['Folha', 390, 844]]); const f = r.Folha; const w = (n) => f.waitForTimeout(n);
+  const see = async k => { const t = await L.text(f, 'main'); console.log(k, 'end:', (await L.btns(f)).match(/Encerrar[^·]*/g), 'marks:', t.includes('Testes contra a morte | Sucessos')); };
+  const st = `c=t.cb('Folha'); print({k:c.get(k) for k in ('state','deathSaveDue','deathFailures','deathSuccesses','turnPartEnded')}); r=t.lines(); L=[x for d in r['rounds'] for x in d['entries']]; L.sort(key=lambda x:int(x.get('seq',0))); print([(x['kind'][16:],x.get('actorLabel'),x.get('byMaster')) for x in L[-3:]])`;
+  const set = (n) => `t.e=t.enc()['id']\nt.end(); t.until('Goblin'); t.hp('Folha', hitPoints=5); t.hp('Folha', hitPoints=0)\nfor i in range(${n}):\n    t.until('Brasa'); t('Folha','PCombatService/RollDeathSave',encounterId=t.e,combatantId=t.id('Folha'),d20Face=5)\n    if i<${n}-1: t.end()\n`;
+  py('~/T1.json', 'a12-b14.txt', set(3) + st); await w(900); await see('3 failures live'); await f.reload(); await w(2500); await see('3 failures reloaded'); await L.shot(f, 'a12-folha-three-reloaded', true);
+  py('~/T1.json', 'a12-b14.txt', set(0) + `t.until('Brasa')\n` + st); await w(900);
+  const s = f.getByRole('button', { name: /Rolar teste contra a morte/ }); await s.first().scrollIntoViewIfNeeded(); await s.first().dblclick({ delay: 40 }); await w(2500); await see('after a double tap');
+  py('~/T1.json', 'a12-b14.txt', `t.e=t.enc()['id']\n` + st); await f.reload(); await w(2500); await see('reloaded');
+  await b.close(); })();

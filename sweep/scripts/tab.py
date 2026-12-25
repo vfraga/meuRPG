@@ -78,6 +78,7 @@ class Tab:
         q = s(who, 'PCombatService/RollDamage', encounterId=s.e, pendingDamageId=p['id'], rollInApp=True)
         if err(q): print('dmg', err(q))
         q = s('MESTRE', 'PCombatService/ApplyPendingDamage', encounterId=s.e, pendingDamageId=p['id'], amount=dmg)
+        if 'DAMAGE_RESOLVED' in str(q): say('  damage applied by itself at the roll'); return r
         if err(q): print('apply', err(q)); sys.exit(1)
         else: say('  applied ' + json.dumps({k: v for k, v in q['pendingDamage'].items() if k in ('appliedAmount','deathFailuresAdded','concentrationDc','instantDeath','targetDefeated','amount','critical')}))
         return q
@@ -91,7 +92,7 @@ class Tab:
         """The caster's turn; one spell on named targets; whatever is left to roll is rolled and applied."""
         s.until(who); r = s(who, 'PCombatService/CastSpell', encounterId=s.e, casterId=s.id(who), spellKey='spell:' + spell, slot=dict(level=level) if level else None, targets=[dict(combatantId=s.id(o)) for o in on], rollInApp=True, **x)
         print(f'{who} casts {spell} on {on}:', err(r) or 'ok')
-        for p in ([z.get('pendingDamage') for z in r.get('cast', {}).get('targets', [])] + s.enc().get('pendingDamages', []) if apply and not err(r) else []):
+        for p in (r.get('cast', {}).get('pendingDamages', []) if apply and not err(r) else []):
             if not p or p.get('status') in ('PENDING_DAMAGE_STATUS_APPLIED', 'PENDING_DAMAGE_STATUS_DISCARDED'): continue
             q = s(who, 'PCombatService/RollDamage', encounterId=s.e, pendingDamageId=p['id'], rollInApp=True)
             q2 = s('MESTRE', 'PCombatService/ApplyPendingDamage', encounterId=s.e, pendingDamageId=p['id'], amount=amount); say(f'   rolled {err(q)} applied {err(q2)}')
@@ -113,4 +114,7 @@ class Tab:
         if err(r): print('setv', n, err(r))
         return r
     def heal_all(s):
-        for n in s.T['ch']: s.setv(n, hitPointsCurrent=s.v(n)['hitPointsMax'], hitPointsTemporary=0, spellSlotsUsed=[dict(level=l, used=0) for l in (1, 2, 3)] if n in ('Pensa', 'Vela', 'Folha') else None)
+        for n in s.T['ch']:
+            if not s.v(n): continue
+            if 'hitPointsMax' not in s.v(n): print(n, 'was dead; the master revives:', err(s('MESTRE', 'HCharacterService/ReviveCharacter', characterId=s.T['ch'][n])) or 'ok')
+            s.setv(n, hitPointsCurrent=s.v(n)['hitPointsMax'], hitPointsTemporary=0, spellSlotsUsed=[dict(level=l, used=0) for l in (1, 2, 3)] if n in ('Pensa', 'Vela', 'Folha') else None)

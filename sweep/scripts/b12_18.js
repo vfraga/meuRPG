@@ -1,0 +1,8 @@
+const L = require('./br.js'); const { prep, pg, tab, D, py } = require('./prep.js'); const T = JSON.parse(require('fs').readFileSync(process.env.HOME + '/T1.json'));
+(async () => {
+  py('~/T1.json', 'a12-21-pc-dead-turn.txt', `t.setv('Pensa',hitPointsCurrent=1); t.fight([('goblin',2)],inits=dict(Pensa=20,Vela=18,Folha=2,Brasa=3,Sombra=4,Rocha=5)); t.until('Goblin 1') or t.until('Goblin 2'); t.hp('Pensa',hitPoints=0); t.until('Vela')`);
+  const { b, r } = await prep(`/campaigns/${T.c}/session`, [['MESTRE', 1280, 1000], ['Vela', 390, 844], ['Pensa', 390, 844]]); const { MESTRE: m, Vela: v, Pensa: p } = r; const w = (x, n = 500) => x.waitForTimeout(n);
+  console.log('VELA BTN', (await L.btns(v)).slice(0, 900)); await v.getByRole('button', { name: /^Magias|magias/ }).first().click().catch(() => console.log('no Magias')); await w(v); await L.shot(v, 'a12-vela-spells'); const h = v.getByRole('button', { name: /Conjurar Palavra Curativa|Palavra Curativa/ }); console.log('PC', await h.count()); if (await h.count()) { await h.first().click(); await w(v, 700); await D(v, 'healing word'); console.log((await L.btns(v)).slice(-700)); await L.shot(v, 'a12-vela-healing-target'); }
+  // the master hits a goblin to 0 from his row and looks for "knock out"
+  await m.getByRole('button').filter({ hasText: 'Goblin' }).filter({ hasText: 'expand_more' }).first().click(); await w(m); console.log('ROW', (await L.btns(m)).match(/[^·]*Goblin[^·]*/g)); await m.getByRole('button', { name: /Dano\/Cura/ }).first().click(); await w(m); await D(m, 'dano'); await L.shot(m, 'a12-m-dano-goblin');
+  await b.close(); })();

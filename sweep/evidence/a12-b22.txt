@@ -1,0 +1,3 @@
+# MESTRE reads Pensa: {"state": "COMBATANT_STATE_DOWN", "hitPointsCurrent": 0, "hitPointsMax": 32, "hitPointsTemporary": 0, "deathSuccesses": 1, "conditions": ["condition:prone"]}
+# MESTRE reads Pensa: {"state": "COMBATANT_STATE_DOWN", "hitPointsCurrent": 0, "hitPointsMax": 32, "hitPointsTemporary": 0, "deathSuccesses": 1, "conditions": ["condition:prone"]}
+# MESTRE reads Pensa: {"state": "COMBATANT_STATE_DOWN", "hitPointsCurrent": 0, "hitPointsMax": 32, "hitPointsTemporary": 0, "deathSuccesses": 1, "conditions": ["condition:prone"]}

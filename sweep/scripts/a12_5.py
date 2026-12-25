@@ -1,0 +1,15 @@
+exec(open('a12_1.py').read().split("say('== 11/1")[0].replace('T2.json','T1.json').replace('a12-1-fall','a12-5-revive'))
+P = t.id('Pensa'); G = lambda n: t.setv(n, spellSlotsUsed=[dict(level=l, used=0) for l in (1, 2, 3)])
+print('state at start'); t.show('Pensa', 'MESTRE')
+if t.cb('Pensa').get('state') == 'COMBATANT_STATE_DEAD': t.ck('MESTRE', 'HCharacterService/ReviveCharacter', characterId=C['Pensa']); t.show('Pensa', *M)
+say('== 29 undo the blow two actions later'); t.hp('Pensa', hitPoints=30); t.cast('Pensa', 'fly', ['Pensa'], 3); t.hp('Pensa', hitPoints=9); t.end(); t.until('Ogro'); t.put('Ogro', 4, 5); t.hit('Ogro', 'Pensa', O, 15, 9); t.show('Pensa', *M); t.until('Vela'); t.cast('Vela', 'healing-word', ['Pensa'], 1, amount=6); t.show('Pensa', *M); t.end()
+for _ in range(5): t.undo(); t.show('Pensa', 'MESTRE')
+say('== 20 dead, then Revivify in the fight'); t.hp('Pensa', hitPoints=5); t.hit('Ogro', 'Pensa', O, 15, 40); t.ck('MESTRE', 'PCombatService/ConfirmDeath', encounterId=t.e, combatantId=P); G('Vela'); t.until('Vela'); t.put('Vela', 3, 6)
+r = t('Vela', 'PCombatService/GetTurnOptions', encounterId=t.e, combatantId=t.id('Vela')); print([(x.get('spell', x).get('key'), x.get('enabled'), x.get('reason')) for x in r['options'].get('spells', []) if 'reviv' in json.dumps(x)])
+for conf in (False, True):
+    r = t('Vela', 'PCombatService/CastSpell', encounterId=t.e, casterId=t.id('Vela'), spellKey='spell:revivify', slot=dict(level=3), targets=[dict(deadTargetId=P)], materialConfirmed=conf); print('revivify, material', conf, err(r) or 'ok')
+t.show('Pensa', *M); log_(n=2); print('slots', t.v('Vela').get('spellSlots')); t.until('Pensa'); print('turn', t.cur()); t.ck('Pensa', 'PCombatService/StandUp', encounterId=t.e, combatantId=P)
+say('== 28 double tap on a death save, both at once'); t.hp('Pensa', hitPoints=0); t.until('Pensa')
+import concurrent.futures as F
+with F.ThreadPoolExecutor(3) as x: rs = list(x.map(lambda w: t.p[w].call('PCombatService/RollDeathSave', dict(campaignId=t.c, encounterId=t.e, combatantId=P, idempotencyKey=key(), rollInApp=True)), ['Pensa', 'Pensa', 'MESTRE']))
+print([err(r) or 'ok' for r in rs]); t.show('Pensa', 'MESTRE')

@@ -1,0 +1,12 @@
+exec(open('a12_1.py').read().split("say('== 11/1")[0].replace('T2.json','T1.json').replace('a12-1-fall','a12-10-six-bless'))
+sx = lambda n, lv, old, **k: t('MESTRE', 'PLastingEffectService/SetExhaustion', combatantId=t.id(n), encounterId=t.e, level=lv, expectedLevel=old, **k)
+b = lambda w='MESTRE': print(w, {k: t.cb('Brasa', w).get(k) for k in ('state', 'hitPointsCurrent', 'hitPointsMax', 'exhaustionLevel', 'deathFailures', 'speedFt')})
+sx('Brasa', 0, t.cb('Brasa').get('exhaustionLevel', 0)); t.setv('Brasa', hitPointsCurrent=31)
+say('== 22 the sixth level'); t.until('Folha'); print(err(sx('Brasa', 6, 0, confirmDeath=True)) or 'ok'); [b(w) for w in M]; log_(n=1); log_('Pensa', 1)
+t.until('Brasa'); print('current', t.cur()); r = t('Brasa', 'PCombatService/TakeAction', encounterId=t.e, combatantId=t.id('Brasa'), actionKey='standard:dodge'); print('Brasa acts:', err(r) or 'ok'); r = t.ck('MESTRE', 'PCombatService/ConfirmDeath', encounterId=t.e, combatantId=t.id('Brasa')); [b(w) for w in M]
+print('revive', err(t('MESTRE', 'HCharacterService/ReviveCharacter', characterId=C['Brasa'])) or 'ok'); b()
+say('== 25 bless on a death save of 8'); t.hp('Pensa', hitPoints=20); t.cast('Vela', 'bless', ['Pensa', 'Sombra', 'Rocha'], 1); t.hp('Pensa', hitPoints=0); t.end(); t.until('Pensa'); t.show('Pensa', 'Pensa')
+print('bless with d4 typed?'); r = save('Pensa', 'Pensa', d20Face=8); log_(n=1); t.show('Pensa', 'MESTRE')
+say('== 30 dragged, by the master or by a friend'); t.until('Vela'); r = t('Vela', 'PCombatService/MoveCombatant', encounterId=t.e, combatantId=t.id('Pensa'), col=3, row=6); print('Vela moves Pensa', err(r)); r = t('MESTRE', 'PCombatService/MoveCombatant', encounterId=t.e, combatantId=t.id('Pensa'), col=2, row=6, forced=True); print('master', err(r) or 'ok')
+for x in ('standard:help', 'standard:search', 'standard:use-an-object'): r = t('Vela', 'PCombatService/TakeAction', encounterId=t.e, combatantId=t.id('Vela'), actionKey=x); print(x, err(r) or 'ok')
+say('== 12 medicine check in the fight'); r = t('MESTRE', 'PContestService/RequestGroupCheck', skillKey='skill:medicine', dc=10, characterIds=[C['Vela']]); print(err(r) or 'ok')

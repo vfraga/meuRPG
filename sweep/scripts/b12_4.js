@@ -1,0 +1,8 @@
+const L = require('./br.js'); const { prep, pg, tab, D, py } = require('./prep.js'); const T = JSON.parse(require('fs').readFileSync(process.env.HOME + '/T1.json'));
+(async () => { const { b, r } = await prep(`/campaigns/${T.c}/session`, [['MESTRE', 1280, 1000], ['Brasa', 390, 844], ['Pensa', 390, 844]]); const { MESTRE: m, Brasa: br, Pensa: p } = r; const w = (x, n = 500) => x.waitForTimeout(n);
+  py('~/T1.json', 'a12-b4.txt', `t.e=t.enc()['id']\nsx = lambda n, lv, old, **k: print(lv, err(t('MESTRE', 'PLastingEffectService/SetExhaustion', combatantId=t.id(n), encounterId=t.e, level=lv, expectedLevel=old, **k)))\nsx('Brasa',0,t.cb('Brasa').get('exhaustionLevel',0)); t.setv('Brasa', hitPointsCurrent=31); sx('Brasa',5,0); t.until('Brasa'); t.setv('Brasa', hitPointsCurrent=15)`);
+  await w(m, 800); await L.shot(br, 'a12-brasa-exh5', true); console.log('EXH5', (await L.text(br, 'main')).slice(0, 900));
+  await m.getByRole('button').filter({ hasText: 'Brasa' }).filter({ hasText: 'expand_more' }).first().click().catch(async () => console.log('NOROW', await L.btns(m))); await w(m); await L.shot(m, 'a12-m-brasa-row'); console.log('BTN', (await L.btns(m)).slice(0, 1500));
+  py('~/T1.json', 'a12-b4.txt', `t.e=t.enc()['id']\nprint(err(t('MESTRE', 'PLastingEffectService/SetExhaustion', combatantId=t.id('Brasa'), encounterId=t.e, level=6, expectedLevel=5, confirmDeath=True)))`);
+  await w(m, 900); await pg(m, 900); await L.shot(m, 'a12-m-exh6'); console.log('confirm btn', await m.getByRole('button', { name: /Confirmar a morte/ }).count()); await pg(br, 900); await L.shot(br, 'a12-brasa-exh6'); await pg(p, 300);
+  await b.close(); })();

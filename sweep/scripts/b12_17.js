@@ -1,0 +1,9 @@
+const L = require('./br.js'); const { prep, pg, tab, D, py } = require('./prep.js'); const T = JSON.parse(require('fs').readFileSync(process.env.HOME + '/T1.json'));
+(async () => {
+  const { b, r } = await prep(`/campaigns/${T.c}/session`, [['MESTRE', 1280, 1000], ['Vela', 390, 844]]); const { MESTRE: m, Vela: v } = r; const w = (x, n = 500) => x.waitForTimeout(n); const has = async k => console.log(k, (await L.text(m, 'main')).includes('Vela quer conjurar Revivificar'));
+  await m.getByRole('button', { name: /Faz menos de 1 minuto/ }).click(); await m.waitForTimeout(400); console.log('MSG', (await L.text(m)).match(/[^|]*(não dá|não pôde|viv[ao]|erro|Erro|tente|já)[^|]*/gi)); await L.shot(m, 'a12-m-stale-refusal');
+  await m.getByRole('button', { name: 'Já passou' }).click(); await w(m, 900); await has('after Já passou');
+  py('~/T1.json', 'a12-19-revive-while-asked.txt', `print(err(t('MESTRE','HCharacterService/MarkCharacterDead',characterId=C['Pensa'])) or 'dead'); t.ck('Vela','PRevivifyService/RequestRevivify',casterCharacterId=C['Vela'],targetCharacterId=C['Pensa'],slot=dict(level=3),materialConfirmed=True)`); await w(m, 900); await has('asked'); 
+  py('~/T1.json', 'a12-19-revive-while-asked.txt', `print(err(t('MESTRE','HCharacterService/ReviveCharacter',characterId=C['Pensa'])) or 'revived'); print(t.v('Pensa').get('hitPointsCurrent')); print([x['status'] for x in t('Vela','PRevivifyService/ListRevivifyRequests')['requests']][:1])`); await w(m, 1000); await has('after Reviver'); await L.shot(m, 'a12-m-revived-card-stays'); const vt = await L.text(v, 'main'); console.log('VELA', vt.match(/[^|]*Revivificar[^|]*\|[^|]*\|[^|]*/)); 
+  const bt = m.getByRole('button', { name: 'Já passou' }); if (await bt.count()) { await bt.click(); await w(m, 800); await has('closed by Já passou'); }
+  await b.close(); })();
