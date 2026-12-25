@@ -388,5 +388,24 @@
   "evidence": "sweep/evidence/A14-undo-under-prompt-J1-390.jpg, A14-two-devices-phone-390.jpg",
   "by_hand": "",
   "sure": true
+ },
+ {
+  "id": "p4-A04-12",
+  "area": "A04",
+  "situation": "A04 S21",
+  "title": "The log says that an ogre squeezing through a gap spent double movement because of 'terreno', on plain floor.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "Paint a wall with one open square",
+   "An ogre walks through the gap",
+   "Read the log on a player's phone"
+  ],
+  "got": "'Ogro anda 3,0 m, gasta 6,0 m de movimento (terreno)', to the master and to the players. The same page marks it 'Espremido'.",
+  "should": "The reason named is the squeeze; a player who reads 'terreno' looks for difficult terrain that is not there.",
+  "source": "rules.md:692 'each squeezed step costs 1.5 m more'",
+  "evidence": "sweep/evidence/A04-squeeze-J2-390.jpg",
+  "by_hand": "",
+  "sure": true
  }
 ]
