@@ -84,7 +84,7 @@
         </div>
       } @else if (mover().last()) {
         <app-move-said [mover]="mover()" />
-      } @else {
+      } @else if (inSight()) {
         <div class="box">
           <p class="box__text">
             <b>Toque num quadrado do mapa</b>&ngsp;

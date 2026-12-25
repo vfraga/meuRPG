@@ -4,6 +4,7 @@ import { sizeOf } from './a11y-support';
 import { type CombatTable, combatRPC, getEncounterRPC, tableForCombat, beginAttackCombatRPC, type Encounter } from './combat-support';
 import type { Scheme, Visit } from './concentration-support';
 import { test } from './diagnostics';
+import { rightwards } from './move-support';
 import { endOpenSessionRPC, openSessionPage, showMapTool } from './live-session-support';
 import { createPointRPC } from './maps-support';
 import { openSceneRPC } from './scene-support';
@@ -157,11 +158,8 @@ export async function letPlayersMoveRPC(m: Page, table: CombatTable): Promise<vo
 }
 
 /** With "Mover Pensantus" open: 4 squares to the right, sent. From (5, 7) the way goes through (7, 7). */
-export async function sendFourRight(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Ir para a direita' }).click();
-  for (let i = 0; i < 3; i++) {
-    await page.getByRole('button', { name: 'Mais um quadrado' }).click();
-  }
+export async function sendFourRight(page: Page, who: 'player' | 'master' = 'player'): Promise<void> {
+  await rightwards(page, who).press(4);
   await expect(page.getByText('Pensantus vai 4 quadrados para a direita')).toBeVisible();
   await page.getByRole('button', { name: 'Mover Pensantus', exact: true }).click();
 }
@@ -204,7 +202,7 @@ export async function trapStopOutside(browser: Browser, who: 'player' | 'master'
       await openSessionPage(m, campaignId);
       await showMapTool(m, 'Tokens');
       await m.getByRole('checkbox', { name: 'Escolher Pensantus para mover' }).check();
-      await sendFourRight(m);
+      await sendFourRight(m, 'master');
       await expect(stopNotice(m)).toContainText(/Parou: uma armadilha disparou\. Pensantus andou 3\s+m\./);
       await visit(m, 'O mestre move o token e uma armadilha dispara', 'parou-mestre');
     }

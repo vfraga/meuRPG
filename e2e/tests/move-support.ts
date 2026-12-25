@@ -87,3 +87,24 @@ export async function tapSquare(page: Page, col: number, row: number): Promise<v
 export async function pickRadio(scope: Page | Locator, text: string | RegExp): Promise<void> {
   await scope.locator('label', { hasText: text }).first().click();
 }
+
+/**
+ * A move to the right outside a fight, pressed with what the screen has (MR-012): under 768 px the player has the view, whose arrow
+ * takes one square a press; the master, and the player from 768 px, have the panel, whose pad takes one and "Mais um quadrado"
+ * the rest.
+ */
+export function rightwards(page: Page, who: 'player' | 'master') {
+  const view = who === 'player' && page.viewportSize()!.width < 768;
+  const first = page.getByRole('button', { name: view ? 'Um quadrado para a direita' : 'Ir para a direita' });
+  const more = view ? first : page.getByRole('button', { name: 'Mais um quadrado' });
+  return {
+    /** The first button, to wait for before pressing. */
+    first,
+    async press(squares: number): Promise<void> {
+      await first.click();
+      for (let i = 1; i < squares; i++) {
+        await more.click();
+      }
+    },
+  };
+}

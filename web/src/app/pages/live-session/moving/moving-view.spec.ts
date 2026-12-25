@@ -186,6 +186,21 @@ describe('MovingView ("Mover Brisa" with the map, on a phone)', () => {
     slid.mockRestore();
   });
 
+  it('follows the token to the chosen square, when it gets there after the player moved the map away', async () => {
+    const slid = vi.spyOn(FogMap.prototype, 'keepInView');
+    const { mover, state, places, settle } = await setup(undefined, true);
+    mover.tap(centerOf(6, 5, { columns: 24, rows: 16 }));
+    await settle();
+    slid.mockClear();
+    places.brisa = [6, 5];
+    await state.refresh();
+    mover.target.set(null);
+    await settle();
+    expect(slid).toHaveBeenCalledTimes(1);
+    expect(slid.mock.calls[0][0]).toEqual(centerOf(6, 5, { columns: 24, rows: 16 }));
+    slid.mockRestore();
+  });
+
   for (const sight of ['loading', 'failed'] as const) {
     it(`on a fog map with the view ${sight} the arrows and the button are off`, async () => {
       const { el, mover, go, settle } = await setup(undefined, true, sight);
@@ -194,6 +209,11 @@ describe('MovingView ("Mover Brisa" with the map, on a phone)', () => {
       const arrows = Array.from(el.querySelectorAll('.adj__btn'));
       expect(arrows.map((a) => a.getAttribute('aria-disabled'))).toEqual(Array(4).fill('true'));
       expect(go().getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it(`on a fog map with the view ${sight} the dock asks for no square`, async () => {
+      const { said } = await setup(undefined, true, sight);
+      expect(said()).toBe('');
     });
   }
 

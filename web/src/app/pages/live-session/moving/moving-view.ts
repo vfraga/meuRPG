@@ -109,24 +109,32 @@ export class MovingView {
   );
 
   /**
-   * The chosen square, or the token's: the same one read again is no change, so it does not take the player's pan away. With no
-   * grid there are no squares, and the point itself tells them apart.
+   * The chosen square, or else the token's. Squares read again as they were are no change, so they do not take the player's
+   * pan away; a token that gets to the chosen square is one.
    */
   private readonly aim = computed(
     () => {
       const token = this.ownToken();
-      const at = this.mover().target() ?? (token ? { xBp: token.xBp, yBp: token.yBp } : null);
-      if (!at) {
-        return null;
-      }
+      const target = this.mover().target();
+      const at = target ?? (token ? { xBp: token.xBp, yBp: token.yBp } : null);
       const grid = this.mover().grid();
-      const { col, row } = this.mover().hasGrid()
-        ? squareAt(at, grid)
-        : { col: at.xBp, row: at.yBp };
-      return { at, grid, key: `${col}:${row}:${grid.columns}x${grid.rows}` };
+      const key = [this.squareKey(target), this.squareKey(token), grid.columns, grid.rows].join();
+      return at && { at, grid, key };
     },
     { equal: (a, b) => a?.key === b?.key },
   );
+
+  /** With no grid there are no squares, and the point itself tells them apart. */
+  private squareKey(at: { xBp: number; yBp: number } | null): string {
+    if (!at) {
+      return '';
+    }
+    if (!this.mover().hasGrid()) {
+      return `${at.xBp}:${at.yBp}`;
+    }
+    const { col, row } = squareAt(at, this.mover().grid());
+    return `${col}:${row}`;
+  }
 
   focusTitle(): void {
     this.title()?.nativeElement.focus({ preventScroll: true });

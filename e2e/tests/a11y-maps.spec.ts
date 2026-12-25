@@ -6,7 +6,7 @@ import { canvasPng, createMapRPC, createPointRPC, placeTokenRPC, revealMapRPC, s
 import { beginAttackCombatRPC, setGridRPC, pensantusCasting, tableForCombat, toren, torenSheet } from './combat-support';
 import { openSceneRPC, tableForScenes } from './scene-support';
 import { printRoute, tableForPrinting } from './print-support';
-import { movingTable, paintRPC, pickRadio, tapSquare } from './move-support';
+import { movingTable, paintRPC, pickRadio, rightwards, tapSquare } from './move-support';
 import { beginFogCombat, moveTo, sessionRoute, setCarriedLightRPC, tableForFog } from './fog-support';
 import { authStatePath, callRPC, newSignedInContext, openActionTab, pensantus } from './support';
 import { movePensantus, pensantusFirst, trapRPC, trapStopOutside, treasureRPC } from './trap-support';
@@ -18,6 +18,7 @@ import { openCombatPanel, openMap, openTurn } from './combat-layout';
 import { waitForEncounterRevision } from './revision-support';
 import { LIT, WIDTHS as SUN_WIDTHS, sunSpot as sunBar, mapCard as sunMapCard, paintStatus as sunPaintStatus, setSunlightRPC, shoot as shootSun, sunSwitch, sunlightTable, viewportOf as sunViewport } from './sunlight-support';
 import { expectScreenPasses, open, sizeOf } from './a11y-support';
+import { showImageRPC } from './table-screen-support';
 import { scanLight } from './light-walks';
 
 /**
@@ -339,15 +340,11 @@ async function scanPlayerMoveScreens(browser: Browser, colorScheme: 'light' | 'd
     await expectScreenPasses(p, `Jogador, o mestre liberou ${where}`);
     await p.getByRole('button', { name: 'Mover Pensantus', exact: true }).click();
     // On a phone it is a view with the map, whose arrows take one square at a time; from 768 px the card's panel.
-    const right = p.getByRole('button', { name: width < 768 ? 'Um quadrado para a direita' : 'Ir para a direita' });
-    const more = width < 768 ? right : p.getByRole('button', { name: 'Mais um quadrado' });
-    await expect(right).toBeVisible();
+    const right = rightwards(p, 'player');
+    await expect(right.first).toBeVisible();
     await p.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running'));
     await expectScreenPasses(p, `Jogador, Mover Pensantus, sem plano ${where}`);
-    await right.click();
-    for (let i = 0; i < 9; i++) {
-      await more.click();
-    }
+    await right.press(10);
     await expectScreenPasses(p, `Jogador, Mover Pensantus, com plano ${where}`);
     await p.getByRole('button', { name: 'Mover Pensantus', exact: true }).click();
     await expect(p.locator('.mr-notice').getByText('O movimento parou antes.', { exact: true })).toBeVisible();
@@ -1856,6 +1853,124 @@ for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as c
   test(`o cartão do mapa do jogador com "Mover" passa no axe e nas conferências de layout no tema ${theme}, no celular`, { tag: ['@a11y', '@MR-012', '@RN-10'] }, async ({ browser }) => {
     test.setTimeout(240_000);
     await scanPhoneMapCardScreens(browser, colorScheme);
+  });
+}
+
+// MR-012, RN-10: the states of the view "Mover Pensantus" on a phone: a map with no grid, the image's row and the group check's card
+// above it, the move that was made, the one that ended after the view closed (said by the map's card) and the server's refusal.
+async function scanMovingViewScreens(browser: Browser, colorScheme: 'light' | 'dark'): Promise<void> {
+  const width = 390;
+  const master = await browser.newContext({ storageState: authStatePath('Mestre Teste'), colorScheme, viewport: sizeOf(1280) });
+  const player = await browser.newContext({ storageState: authStatePath('Jogador Teste'), colorScheme, viewport: sizeOf(width) });
+  const m = await master.newPage();
+  const p = await player.newPage();
+  const where = `(${colorScheme}, ${width}px)`;
+  let campaignId = '';
+  try {
+    await Promise.all([m.goto('/'), p.goto('/')]);
+    const table = await tableForScenes(m, p, `Acessibilidade vista de mover ${Date.now()}`, false);
+    campaignId = table.campaignId;
+    await setGridRPC(m, campaignId, table.mapId, 24);
+    const switchTo = async (mapId: string, enabled: boolean) => {
+      const res = await callRPC(m, 'meurpg.maps.v1.MapService/SetMapPlayersMove', { campaignId, mapId, enabled });
+      expect(res.ok(), await res.text()).toBeTruthy();
+    };
+    await switchTo(table.mapId, true);
+    // A second map, never given a grid.
+    const picture = await uploadImageRPC(m, campaignId, 'Vau', await canvasPng(m, 1200, 800, 'Vau'));
+    const bare = await createMapRPC(m, campaignId, 'Vau sem grade', picture);
+    await revealMapRPC(m, campaignId, bare);
+    await placeTokenRPC(m, campaignId, bare, table.characterId, 2500, 7000);
+    await switchTo(bare, true);
+    await setCurrentMapRPC(m, campaignId, bare);
+
+    const card = p.getByRole('region', { name: /^Mapa ·/ });
+    const move = card.getByRole('button', { name: 'Mover Pensantus', exact: true });
+    const view = p.locator('app-moving-view');
+    const title = p.getByRole('heading', { level: 1, name: 'Mover Pensantus' });
+    const right = view.getByRole('button', { name: 'Um quadrado para a direita' });
+    const go = view.getByRole('button', { name: 'Mover Pensantus', exact: true });
+
+    await openSessionPage(p, campaignId);
+    await move.click();
+    await expect(view.getByText('Este mapa não tem grade: peça ao mestre para mover Pensantus.')).toBeVisible();
+    await expect(right).toHaveCount(0);
+    await expectScreenPasses(p, `A vista, um mapa sem grade ${where}`);
+
+    // The master goes back to the map with the grid: the view closes.
+    await setCurrentMapRPC(m, campaignId, table.mapId);
+    await expect(title).toBeHidden();
+    await expect(p.locator('#session-map-heading')).toContainText('Estrada do Vale');
+    await move.click();
+    await expect(right).toBeVisible();
+
+    // An image shown after the view opened is a row over it.
+    await showImageRPC(m, campaignId, picture);
+    const news = p.getByRole('button', { name: /O mestre está mostrando uma imagem/ });
+    await expect(news).toBeVisible();
+    await expectScreenPasses(p, `A vista, a linha da imagem ${where}`);
+
+    // The master asks for a check: its sheet opens over the view, and the card stays above it once the sheet is put away.
+    await openSessionPage(m, campaignId);
+    await m.getByRole('button', { name: 'Pedir teste em grupo' }).click();
+    const ask = m.getByTestId('group-ask');
+    await ask.getByLabel('Teste', { exact: true }).selectOption({ label: 'Furtividade' });
+    await ask.getByLabel(/^CD \(/).fill('13');
+    await ask.getByRole('button', { name: 'Pedir o teste' }).click();
+    const sheet = p.getByRole('dialog');
+    await expect(sheet.getByText('O mestre pede um teste de Furtividade.')).toBeVisible();
+    await p.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+    const roll = p.getByRole('button', { name: 'Rolar o teste' });
+    await expect(roll).toBeVisible();
+    await expect(news).toBeVisible();
+    expect((await roll.boundingBox())!.y, "the check's card is above the view").toBeLessThan((await title.boundingBox())!.y);
+    await expectScreenPasses(p, `A vista, o cartão do teste em grupo acima ${where}`);
+
+    await right.click();
+    await go.click();
+    await expect(view.getByRole('status').filter({ hasText: 'Pensantus andou 1' })).toBeVisible();
+    await expectScreenPasses(p, `A vista, o personagem andou ${where}`);
+
+    // The answer of the next move is held until the view is closed: the map's card says how it ended.
+    const moveCall = '**/meurpg.maps.v1.MapService/MoveMapTokens';
+    let answer!: () => void;
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    await p.route(moveCall, async (route) => {
+      const response = await route.fetch();
+      await held;
+      await route.fulfill({ response });
+    });
+    await right.click();
+    await go.click();
+    await expect(view.getByRole('button', { name: 'Movendo Pensantus…' })).toBeVisible();
+    await view.getByRole('button', { name: 'Voltar à sessão' }).click();
+    await expect(title).toBeHidden();
+    answer();
+    await expect(p.locator('app-late-move .mr-notice').filter({ hasText: 'Pensantus andou 1' })).toBeVisible();
+    await expectScreenPasses(p, `O cartão do mapa, o movimento que terminou depois ${where}`);
+    await p.unroute(moveCall);
+
+    // The server's own refusal: the page's next reads of the map are lost, so the view does not learn that the switch went off.
+    await move.click();
+    await expect(right).toBeVisible();
+    await p.route('**/meurpg.maps.v1.MapService/GetMap', (route) => route.abort());
+    await switchTo(table.mapId, false);
+    await right.click();
+    await go.click();
+    await expect(view.getByRole('alert').filter({ hasText: 'O mestre voltou a mover os tokens.' })).toBeVisible();
+    await expectScreenPasses(p, `A vista, o servidor recusa o movimento ${where}`);
+  } finally {
+    await endOpenSessionRPC(m, campaignId);
+    await master.close();
+    await player.close();
+  }
+}
+
+for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as const) {
+  test(`os estados da vista "Mover" do jogador passam no axe e nas conferências de layout no tema ${theme}, no celular`, { tag: ['@a11y', '@MR-012', '@RN-10'] }, async ({ browser }) => {
+    test.setTimeout(240_000);
+    await scanMovingViewScreens(browser, colorScheme);
   });
 }
 
