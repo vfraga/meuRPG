@@ -1,0 +1,5 @@
+## S29 second run: the master gives Dara a creature in the fight; does it join?
+   REFUSED 404 {"code": "not_found", "message": "character not found"}
+   REFUSED 400 {"code": "failed_precondition", "message": "a player's character joins a combat once", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_CHARACTER_ALREADY_IN_FIGHT"}}]}
+order, a round later: ['Dara', 'Vex', 'Orin', 'Brasa', 'Orc 2', 'Orc 1', 'Guarda', 'Zif', 'Pena']
+Dara's creatures: ['Tito', 'Bolota']

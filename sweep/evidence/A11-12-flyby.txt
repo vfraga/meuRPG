@@ -1,0 +1,31 @@
+[('Orin', 22), ('Dara', 21), ('Orc 2', 21), ('Vex', 18), ('Bandido', 18), ('Brasa', 17), ('Orc 1', 13), ('Zif', 4), ('Pena', 2)]
+
+## C2.1 the owl helps Brasa against Orc 1
+   REFUSED 400 {"code": "invalid_argument", "message": "action_key is not one of the standard or feature actions"}
+
+## C2.2 the owl flies on out of the orc's reach (Flyby)
+provoked: True | offers: [('Pena', 'Orc 1')]
+    window OPPORTUNITY Orc 1 {'trigger': {'actorLabel': 'Pena', 'targetLabel': 'Orc 1'}}
+
+## C2.3 the wizard casts Shocking Grasp through the owl beside the orc (range: touch, familiar within 100 ft)
+   REFUSED 400 {"code": "failed_precondition", "message": "the target is beyond the attack's range", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 20}}]}
+
+## C2.4 Brasa attacks with the owl's help
+    Brasa -> Orc 1 MISS [3] 9 AC None NORMAL [] NONE
+ROLL_MODE_NORMAL None
+
+## C2.5 the orc kills the owl
+    Orc 1 -> Pena HIT [17] 22 AC 11 NORMAL [] NONE
+    damage APPLIED 8 after None parts [] steps [] 
+    Pena: hp 0/1 t0 DEFEATED @12,7 mv48 []  [] wild=  ds=0/0
+    Pena: hp 0/1 t0 DEFEATED @12,7 mv48 []  [] wild=  ds=0/0
+
+## C2.6 orc's move and two undos
+    Pena: hp 1/1 t0 UNHURT @12,7 mv48 []  [] wild=  ds=0/0
+    Pena: hp 1/1 t0 UNHURT @12,7 mv48 []  [] wild=  ds=0/0
+cards of the wizard: {'creatures': [{'monsterKey': 'monster:owl', 'monsterNamePt': 'Coruja', 'name': 'Pena', 'source': 'CREATURE_SOURCE_MASTER', 'attack': 3, 'hitPointsCurrent': 1, 'hitPointsMax': 1, 'createdAt': '2026-12-25T00:21:05.131692Z', 'armorClass': 11}]}
+   [Mestre] MOVED {"actorLabel": "Pena", "distanceFt": 11, "spentDft": 112}
+   [Mestre] MOVED {"actorLabel": "Pena", "distanceFt": 11}
+   [Mestre] TURN_PART_ENDED {"actorLabel": "Dara", "byMaster": true}
+   [Mestre] TURN_PART_ENDED {"actorLabel": "Vex", "byMaster": true}
+   [Mestre] ATTACK {"actorLabel": "Brasa", "targetLabel": "Orc 1", "keyNamePt": "Espada longa", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceSides": 20, "faces": [3], "modifier": 6

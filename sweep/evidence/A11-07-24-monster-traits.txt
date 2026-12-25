@@ -1,0 +1,21 @@
+Second run, 25 Dec 00:17 UTC, API, table C. 'riders []' = nothing left open for the master to answer.
+## S7 zombie with 6 hit points takes 6 slashing (Undead Fortitude: Constitution save DC 11, or 1 hit point)
+    Brasa -> Zumbi HIT [15] 21 AC None NORMAL [] NONE
+    damage APPLIED 6 after None parts [] steps [] 
+   riders []
+    Zumbi: hp 0/22 t0 DEFEATED @11,8 mv20 []  [] wild=  ds=0/0
+   [Mestre] ATTACK {"actorLabel": "Brasa", "targetLabel": "Zumbi", "keyNamePt": "Espada longa", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceSides": 20, "faces": [15], "modifier": 6, "total": 21, "physical": tru
+
+## S24 boar charges 20+ ft in a line and hits (Charge: +1d6 slashing, Strength save DC 11 or prone)
+    Javali -> Brasa HIT [19] 22 AC 16 NORMAL [] NONE
+   damage asked: {'attackKey': 'basic:0', 'diceSides': 6, 'bonus': 1, 'damageTypePt': 'cortante'}
+    damage ROLLED 4 after None parts [] steps [] 
+   riders []
+    Brasa: hp 45/49 t0  @10,8 mv30 []  [] wild=  ds=0/0
+    Javali: hp 11/11 t0 UNHURT @11,8 mv10 []  [] wild=  ds=0/0
+
+## S24 lion's pounce (20 ft, claw, save or prone, bonus bite)
+    Leao -> Brasa HIT [19] 24 AC 16 NORMAL [] NONE
+    damage ROLLED 6 after None parts [] steps [] 
+   riders []
+    Brasa: hp 43/49 t0  @10,8 mv30 []  [] wild=  ds=0/0

@@ -164,5 +164,204 @@
   "evidence": "sweep/evidence/A08-32-net-line-390.png, sweep/evidence/A08-32-net-hit-player-390.png",
   "by_hand": "none",
   "sure": "yes"
+ },
+ {
+  "id": "p7-A11-1",
+  "area": "A11",
+  "situation": 10,
+  "title": "The dragon's legendary tail attack never works: the button answers \"Esse ataque não está na ficha da criatura. Nada foi gasto.\"",
+  "kind": "stuck",
+  "often": "rare",
+  "steps": [
+   "Fight with an Adult Red Dragon of the bestiary (at the start, or by \"Adicionar combatente\")",
+   "At the end of another's turn, open \"Ações lendárias\"",
+   "Tap \"Atacar\" at \"Ataque de cauda\""
+  ],
+  "got": "A red line on top says the attack is not on the creature's sheet, though the same panel shows \"Cauda: +14 · 2d8 + 8\" and the dragon has \"Cauda\" among its attacks. No target is asked, nothing is spent. Same for both dragons, each time.",
+  "should": "The master picks a target and rolls the tail, 1 legendary action spent.",
+  "source": "SRD 5.1, Adult Red Dragon, Legendary Actions: \"Tail Attack. The dragon makes a tail attack.\" docs/product/rules.md RN-45: \"A rules limit that no signed product decision covers follows SRD 5.1.\"",
+  "evidence": "sweep/evidence/A11-10-tail-attack-refused.png",
+  "by_hand": "The master rolls outside, takes the damage off by \"Dano/Cura\" (about 5 taps), and spends 1 action on \"Detectar\" to keep the count.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A11-2",
+  "area": "A11",
+  "situation": 12,
+  "title": "The owl that flies away from an orc provokes an opportunity attack, though owls have Flyby.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Wizard's owl beside an orc",
+   "The owl moves out of the orc's reach"
+  ],
+  "got": "The move says it provokes, and an opportunity window opens for the orc on the master's page. In one run the master took it and the owl fell.",
+  "should": "No opportunity attack: the owl flies off freely.",
+  "source": "SRD 5.1, Owl: \"Flyby. The owl doesn't provoke opportunity attacks when it flies out of an enemy's reach.\" docs/product/rules.md RN-45: \"A rules limit that no signed product decision covers follows SRD 5.1.\"",
+  "evidence": "sweep/evidence/A11-12-flyby.txt",
+  "by_hand": "The master must know the trait and refuse the window (1 tap each time).",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A11-3",
+  "area": "A11",
+  "situation": 13,
+  "title": "The familiar's card says a touch spell can be cast through it, and the app refuses that spell as out of reach.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Wizard with a familiar owl (Convocar Familiar), 6 squares away and beside an orc, reaction free",
+   "On the wizard's turn, cast Toque Chocante at the orc"
+  ],
+  "got": "Refused: 30 ft too far. No choice to cast through the owl anywhere. The card reads \"Quem conjurou pode fazer uma magia de toque pelo familiar, se ele estiver a até 30 m; o familiar usa a reação dele para isso.\" The master who casts for the wizard gets the range warning.",
+  "should": "The spell goes through the familiar within 100 ft and spends its reaction.",
+  "source": "SRD 5.1, Find Familiar: \"when you cast a spell with a range of touch, your familiar can deliver the spell as if it had cast the spell.\" The app's own card says it.",
+  "evidence": "sweep/evidence/A11-13-touch-through-familiar.txt, sweep/evidence/A11-13-14-familiar-card-390.png",
+  "by_hand": "The master casts for the wizard from their own page and goes past the range warning; nobody spends the owl's reaction.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A11-4",
+  "area": "A11",
+  "situation": 14,
+  "title": "A wizard cannot send the familiar to its pocket and call it back: \"Dispensar\" only ends it, and a new one takes the ritual of 1 hour.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Wizard's sheet, Criaturas, \"Dispensar\""
+  ],
+  "got": "\"Pena some da sua ficha e do mapa. Para ter um familiar de novo, é preciso conjurar Convocar Familiar outra vez (ritual de 1 hora).\" No other choice.",
+  "should": "As an action it goes to a pocket dimension, and as an action it comes back within 30 ft.",
+  "source": "SRD 5.1, Find Familiar: \"As an action, you can temporarily dismiss your familiar. It disappears into a pocket dimension where it awaits your summons.\" stories.md MR-037 says only \"dismiss it\". docs/product/rules.md RN-45: \"A rules limit that no signed product decision covers follows SRD 5.1.\"",
+  "evidence": "sweep/evidence/A11-13-14-familiar-card-390.png",
+  "by_hand": "The master takes the owl out of the fight or the map and puts it back; in a fight there is no way back for it (p7-A11-9).",
+  "sure": "yes; the evidence shows the only choice the app gives"
+ },
+ {
+  "id": "p7-A11-5",
+  "area": "A11",
+  "situation": 7,
+  "title": "A zombie brought to 0 by a sword is \"Derrotado\" at once, and nobody is told that Undead Fortitude asks a save.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Zombie with 6 hit points",
+   "Fighter hits it for 6 slashing"
+  ],
+  "got": "0 hit points, \"Derrotado\", for all three pages; no save, no card, no reminder. Two runs.",
+  "should": "A Constitution save, DC 5 + the damage (11 here); on a success it stays at 1 hit point.",
+  "source": "SRD 5.1, Zombie, \"Undead Fortitude\". docs/product/rules.md RN-45: \"A rules limit that no signed product decision covers follows SRD 5.1.\" No product sentence about it found; rules.md:1068 (\"the app does not read the text\") speaks of a trait written on a table creature.",
+  "evidence": "sweep/evidence/A11-07-24-monster-traits.txt",
+  "by_hand": "The master remembers it, rolls the save outside the app and gives 1 hit point by \"Dano/Cura\" (about 4 taps); the players have already read that it fell.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A11-6",
+  "area": "A11",
+  "situation": 9,
+  "title": "The troll regains nothing at the start of its turn, and nothing reminds the master.",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "Troll at 40 of 84",
+   "End the turn before its own; no fire, no acid"
+  ],
+  "got": "Still 40 of 84, no line and no reminder. Two runs.",
+  "should": "10 hit points back at the start of its turn, or a reminder.",
+  "source": "SRD 5.1, Troll: \"Regeneration. The troll regains 10 hit points at the start of its turn.\" docs/product/rules.md RN-45: \"A rules limit that no signed product decision covers follows SRD 5.1.\" No product sentence about it found; rules.md:1068 (\"the app does not read the text\") speaks of a trait written on a table creature.",
+  "evidence": "sweep/evidence/A11-09-regeneration.txt",
+  "by_hand": "The master uses \"Dano/Cura\" on each of its turns (about 4 taps).",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A11-7",
+  "area": "A11",
+  "situation": 24,
+  "title": "A boar that charges, or a lion that pounces, hits like one that stood still: no extra damage, no save against falling, no reminder.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "The boar runs 30 ft and hits with its tusks",
+   "The lion runs 20 ft and hits with its claw"
+  ],
+  "got": "Plain damage (1d6 + 1 for the boar); no card for the master to answer. The boar was run twice, the lion once.",
+  "should": "The boar adds 1d6 and asks a Strength save DC 11 or prone; the lion asks its save and may bite.",
+  "source": "SRD 5.1, Boar \"Charge\", Lion \"Pounce\". docs/product/rules.md RN-45: \"A rules limit that no signed product decision covers follows SRD 5.1.\" No product sentence about it found; rules.md:1068 (\"the app does not read the text\") speaks of a trait written on a table creature.",
+  "evidence": "sweep/evidence/A11-07-24-monster-traits.txt",
+  "by_hand": "The master types a bigger damage, rolls the save outside and marks \"Derrubado\" in Condições (about 6 taps).",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A11-8",
+  "area": "A11",
+  "situation": 23,
+  "title": "The attack of the table's own construct is explained in English in the middle of a Portuguese page: \"Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 6 (1d8+2) force damage.\"",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Table creature written in Portuguese with the attack \"Pinça\"",
+   "The artificer's phone, the construct's block"
+  ],
+  "got": "Under \"Pinça\" and its Portuguese numbers stands an English sentence nobody at the table wrote.",
+  "should": "Portuguese, or nothing: the line above already says it all.",
+  "source": "docs/product/stories.md:1464 and 1748 keep English for the text of the SRD; this text is not the SRD's.",
+  "evidence": "sweep/evidence/A11-23-construct-english-390.png",
+  "by_hand": "none needed; it is only read",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A11-9",
+  "area": "A11",
+  "situation": 29,
+  "title": "A creature the master gives to a player during a fight cannot get into that fight.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Fight running",
+   "The master gives Dara a guard (then a mastiff)",
+   "\"Adicionar combatente\", and wait for the next round"
+  ],
+  "got": "The creature is on Dara's sheet and never in the order. \"Adicionar combatentes\" says \"Nenhum personagem do grupo para entrar\", and the search finds only the bestiary. Two creatures, two runs.",
+  "should": "The master chooses it and it joins with its own initiative, as a conjured one does.",
+  "source": "stories.md MR-037: \"Given a character's creature, when its turn comes, then it enters the combat order with its own action economy, and the player controls it.\" The rest is how a table plays: an ally handed over in mid-fight.",
+  "evidence": "sweep/evidence/A11-29-given-creature-no-way-in.png, sweep/evidence/A11-29-given-creature.txt",
+  "by_hand": "The master adds one of the bestiary, marks it \"aliado\" and plays it for the player.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A11-10",
+  "area": "A11",
+  "situation": 12,
+  "title": "The player's page calls the owl Pena \"dela\" in one line and \"o Pena\" in the next.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "A familiar named Pena",
+   "The owner's phone, the creature's block"
+  ],
+  "got": "\"Ainda não é a vez dela.\" and right under it \"Mover o Pena\"; above, \"A sua Pena espera a vez dele\".",
+  "should": "One gender in the whole block, or words without any.",
+  "source": "Correct Portuguese; the same block disagrees with itself.",
+  "evidence": "sweep/evidence/A11-12-owl-phone-390.png",
+  "by_hand": "none needed; it is only read",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A11-11",
+  "area": "A11",
+  "situation": 23,
+  "title": "The log says the artificer casts the construct on himself: \"Nilo conjura Guardião de Latão no Nilo\".",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "The artificer uses the feature that makes the construct",
+   "Read the log"
+  ],
+  "got": "The line reads as a spell cast on Nilo.",
+  "should": "A line that says the construct came, as \"Nilo chama o Guardião de Latão\".",
+  "source": "How a table reads it; the feature summons a creature.",
+  "evidence": "sweep/evidence/A11-23-log-line.png",
+  "by_hand": "none needed; it is only read",
+  "sure": "yes"
  }
 ]

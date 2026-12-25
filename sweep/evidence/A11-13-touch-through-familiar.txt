@@ -1,0 +1,7 @@
+[('Orin', 22), ('Dara', 21), ('Vex', 18), ('Brasa', 17), ('Orc 1', 10), ('Bandido', 10), ('Zif', 4), ('Orc 2', 2), ('Pena', 2)]
+
+## S13 Shocking Grasp through the familiar (source FAMILIAR) beside the orc, 30 ft from the wizard, familiar's reaction free
+   REFUSED 400 {"code": "failed_precondition", "message": "the target is beyond the attack's range", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 30}}]}
+option: [{'attack': {'key': 'spell:shocking-grasp', 'name': 'Shocking Grasp', 'namePt': 'Toque Chocante', 'attackBonus': 6, 'damage': '2d8', 'damageTypePt': 'elétrico', 'kind': 'ATTACK_KIND_SPELL', 'damageDice': {'count': 2, 'sides': 8}, 'damageTypeKey': 'damage-type:lightning', 'beams': 1, 'spellDice': '2d8', 'magical': True}, 'enabled': True}]
+familiar's reaction: {'action': {'available': True}, 'bonusAction': {'available': True}, 'reaction': {'available': True}, 'movement': {'speedFt': 60, 'leftFt': 60, 'speedDft': 600, 'leftDft': 600}, 'attacksPerAction': 1, 'attacksLeft': 1}
+   REFUSED 400 {"code": "failed_precondition", "message": "the call breaks rules that the master has not confirmed", "details": [{"type": "meurpg.play.v1.MasterRuleWarning", "debug": {"rules": ["MASTER_RULE_SPELL_RANGE"], "breaks": [{"rule": "MASTER_RULE_SPELL_RANGE", "missingFt": 30, "targetId": "5a9362c8-19dc-4ee3-8563-e4311717f940"}]}}]}
