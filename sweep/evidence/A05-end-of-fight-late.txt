@@ -1,0 +1,12 @@
+
+fim do combate → Pena >13 s, lê: Rodada 1 | M | Vez do mestre | Su · Rebite >13 s, lê: Rodada 1 | M | Vez do mestre | Su · Musgo >13 s, lê: Rodada 1 | M | Vez do mestre | Su · Cinza >13 s, lê: Rodada 1 | M | Vez do mestre | Su · Faisca >13 s, lê: Rodada 1 | M | Vez do mestre | Su
+
+fim do combate → Pena >13 s, lê: Rodada 1 · Medida · em seguida: M · Rebite >13 s, lê: Rodada 1 | F | Vez de Faisca e Pe · Musgo >13 s, lê: Rodada 1 | F | Vez de Faisca e Pe · Cinza >13 s, lê: Rodada 1 | F | Vez de Faisca e Pe · Faisca >13 s, lê: Rodada 1 · Medida · em seguida: M
+servidor: ENCOUNTER_STATUS_ENDED 2026-12-25T01:01:58.289365Z mestre/live: False
+01:02:16
+Pena Rodada 1 · Medida · em seguida: Musgo | link | T
+Rebite Rodada 1 | F | Vez de Faisca e Pena | link | Tur
+Musgo Rodada 1 | F | Vez de Faisca e Pena | link | Tur
+Cinza Rodada 1 | F | Vez de Faisca e Pena | link | Tur
+Faisca Rodada 1 · Medida · em seguida: Musgo | link | T
+M Combate encerrado

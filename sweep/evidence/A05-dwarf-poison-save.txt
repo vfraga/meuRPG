@@ -1,0 +1,11 @@
+trap 'Dardos envenenados' (SRD preset). Rebite is a hill dwarf (Resiliência Anã). Rolls as the server stored them.
+{"attack": {"bonus": 8, "count": 4, "damage": {"dice": "1d4", "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}}, "save": {"ability": "ABILITY_CONSTITUTION", "dc": 15, "appliesTo": "TRAP_SAVE_APPLIES_HIT", "onFail": {"damage": [{"dice": "2d10", "damageTypeKey": "damage-type:poison", "damageTypePt": "veneno"}]}, "onPass": "TRAP_PASS_OUTCOME_HALF"}, "targets": "TRAP_TARGETS_MANUAL"}
+Rede que cai Musgo SAVE_OUTCOME_FAILED [8] + 0 ROLL_MODE_NORMAL {'dc': 10, 'bonusKnown': True}
+Dardos envenenados Rebite SAVE_OUTCOME_SAVED [13] + 5 ROLL_MODE_NORMAL {'dc': 15, 'bonusKnown': True}
+Dardos envenenados Rebite SAVE_OUTCOME_FAILED [1] + 5 ROLL_MODE_NORMAL {'dc': 15, 'bonusKnown': True}
+Dardos envenenados Rebite SAVE_OUTCOME_SAVED [14] + 5 ROLL_MODE_NORMAL {'dc': 15, 'bonusKnown': True}
+Dardos envenenados Rebite SAVE_OUTCOME_SAVED [19] + 5 ROLL_MODE_NORMAL {'dc': 15, 'bonusKnown': True}
+Dardos envenenados Rebite SAVE_OUTCOME_SAVED [14] + 5 ROLL_MODE_NORMAL {'dc': 15, 'bonusKnown': True}
+Dardos envenenados Rebite SAVE_OUTCOME_SAVED [19] + 5 ROLL_MODE_NORMAL {'dc': 15, 'bonusKnown': True}
+Dardos envenenados Rebite SAVE_OUTCOME_FAILED [7] + 5 ROLL_MODE_NORMAL {'dc': 15, 'bonusKnown': True}
+Dardos envenenados Rebite SAVE_OUTCOME_SAVED [14] + 5 ROLL_MODE_NORMAL {'dc': 15, 'bonusKnown': True}

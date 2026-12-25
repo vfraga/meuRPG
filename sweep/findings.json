@@ -551,5 +551,317 @@
   ],
   "by_hand": "8 taps",
   "sure": "yes"
+ },
+ {
+  "id": "p6-A05-1",
+  "area": "A05",
+  "situation": 3,
+  "title": "On a phone a player moves without seeing the map, and where the map is there is nothing to move with",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "On a fog map the master turns on \"Os jogadores movem os próprios personagens\"",
+   "On a 390 px phone open the session and tap \"Mover Musgo\"",
+   "Open \"Ver mapa\" and look for a way to move there; drag or tap the own token"
+  ],
+  "got": "The move sheet is eight arrows and a count of squares, with no map behind or in it. \"Ver mapa\" is another page, with the map and no \"Mover\", no line that says who moves; dragging and tapping the token do nothing. To walk a room the player goes back and forth between two pages and counts squares.",
+  "should": "The map and the moving on one screen, or the button under the map.",
+  "source": "docs/product/stories.md:284 \"when a player looks at the map, then a line under it says who moves … with the button \"Mover Brisa\" for their own character\"",
+  "evidence": [
+   "sweep/evidence/A05-03-move-phone.png",
+   "sweep/evidence/A05-03-map-page-phone.png",
+   "sweep/evidence/A05-03-full-screen-phone.png",
+   "sweep/evidence/A05-walk.txt"
+  ],
+  "by_hand": "Count squares on the map page, go back, set arrow and number, go to the map page again to see the result.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A05-2",
+  "area": "A05",
+  "situation": 8,
+  "title": "When a player walks into a trap, the master's screen says nothing",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "The master looks at the tab \"Mapa\" with \"Tokens\" open",
+   "A player walks from the phone into the area of an armed trap (done with the net and with the darts)",
+   "Search the whole page of the master for a word about it, and poll it every 50 ms for 5 seconds"
+  ],
+  "got": "The player reads \"Parou: uma armadilha disparou.\" The master reads nothing: only the trap's sign on the map loses its small eye. The firing, and the damage that waits for the master, stand in the tab \"Armadilhas\" below the map and nowhere else; the tabs \"Cena\" and \"Grupo\" do not speak of it, and the tab carries no mark that something waits.",
+  "should": "The master reads the same line at once, and sees that damage waits.",
+  "source": "docs/product/stories.md:1235 \"the trap fires, and the mover and the master read \"Parou: uma armadilha disparou.\"\"",
+  "evidence": [
+   "sweep/evidence/A05-08-net-fires-master.png",
+   "sweep/evidence/A05-09-darts-master.png",
+   "sweep/evidence/A05-09-damage-waiting-master.png",
+   "sweep/evidence/A05-walk.txt"
+  ],
+  "by_hand": "Hear it from the player, open \"Armadilhas\", scroll down, apply.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A05-3",
+  "area": "A05",
+  "situation": 8,
+  "title": "A net outside a fight says \"ficou Impedido e Derrubado\", but the character has no condition and simply walks on",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "No fight; a character walks into \"Rede que cai\" (or \"Fosso simples\")",
+   "Read the log line",
+   "Look at the sheet on the phone and at \"Efeitos em jogo\" of the master; move the character again"
+  ],
+  "got": "The log of everybody says \"ficou Impedido e Derrubado\". The sheet shows nothing, the master's \"Efeitos em jogo\" says \"Nenhum efeito nos personagens agora\", and the druid leaves the net with the next tap.",
+  "should": "Either the condition is there until somebody ends it, or the line says that the master has to keep it.",
+  "source": "SRD 5.1, Collapsing Roof/Falling Net: \"Those in the area are trapped under the net and restrained\"; docs/product/stories.md:1236 gives conditions to combatants only, and does not say what the line means outside a fight",
+  "evidence": [
+   "sweep/evidence/A05-08-sheet-after-net-phone.png",
+   "sweep/evidence/A05-08-group-tab-master.png",
+   "sweep/evidence/A05-walk.txt"
+  ],
+  "by_hand": "The master remembers who is in the net and tells the player not to move, or adds the effect by hand.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A05-4",
+  "area": "A05",
+  "situation": 9,
+  "title": "The dwarf saves against a poison trap with one d20: Resiliência Anã is left out and nobody is told",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Hill dwarf on the map, trap \"Dardos envenenados\" from the list of the app",
+   "Fire it at the dwarf until darts hit; read the saves"
+  ],
+  "got": "Eight saves in four firings, each one die in normal mode (\"passou no teste (1d20 (13) + 5 = 18)\"). The resistance of the same trait is counted in the damage card (\"Resistência a veneno (anão): 6 → 3\"), the advantage is not, and no reminder stands there.",
+  "should": "Two dice, the better counts, with the name of the trait.",
+  "source": "docs/product/rules.md:778 \"the dwarf's Resiliência Anã against poison … apply by themselves when the app knows what the save is against: … and a trap's (poison, charm, fear)\"",
+  "evidence": [
+   "sweep/evidence/A05-dwarf-poison-save.txt",
+   "sweep/evidence/A05-walk.txt"
+  ],
+  "by_hand": "The dwarf's player rolls a second d20 and the master changes the damage.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A05-5",
+  "area": "A05",
+  "situation": 7,
+  "title": "The phone's map opens on the middle of the party, so whoever walks ahead opens the map and is not on it",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Five tokens spread over two or three rooms",
+   "The one who is ahead opens \"Ver mapa\" on a 390 px phone"
+  ],
+  "got": "The view shows the friends behind; the own token is outside the picture, with nothing at the edge that says where. The same on every opening, for the druid and the dwarf. A tap on the own name above the map brings it.",
+  "should": "The own character in view when the page opens.",
+  "source": "How a table plays: one opens the map to see where one stands. The documents do not speak of the first view.",
+  "evidence": [
+   "sweep/evidence/A05-07-map-opens-without-me-phone.png",
+   "sweep/evidence/A05-07-dark-room-torch-phone.png"
+  ],
+  "by_hand": "Tap the own name after each opening.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A05-6",
+  "area": "A05",
+  "situation": 10,
+  "title": "Outside a fight a player steps into a trap they already found, with no question and no word that it fired",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "A player finds \"Fosso simples\" with \"Procurar armadilhas\"; it is on their map",
+   "With no fight, move that character onto its square",
+   "Done twice"
+  ],
+  "got": "No question. The move sheet says in green \"Musgo andou 1 (1,5 m).\"; behind it the log reads \"Musgo caiu na armadilha Fosso simples: 5 de concussão …\".",
+  "should": "The screen asks \"Isso entra no Fosso simples. Mover assim mesmo?\", as it does in a fight.",
+  "source": "docs/product/stories.md:1237 \"a movement that would enter a trap the character knows, when the player plans it, then the screen asks \"Isso entra no Fosso escondido. Mover assim mesmo?\"\"",
+  "evidence": [
+   "sweep/evidence/A05-10-known-pit-no-question-phone.png",
+   "sweep/evidence/A05-walk.txt"
+  ],
+  "by_hand": "The player keeps the trap's square in mind while moving with arrows; the master takes the damage back.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A05-7",
+  "area": "A05",
+  "situation": 16,
+  "title": "A party that splits over two floors has one map: only one half can play at a time",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Two of five take the stairs; the master uses \"Ir para Segundo andar\" and \"Pôr o grupo no mapa\" for the two",
+   "Look at the phones of the three who stayed",
+   "Start a fight below for the two"
+  ],
+  "got": "All five phones change to the second floor. The three above read \"Seu personagem não está neste mapa\", and lose \"Mover\" and the light; they can open the first floor from the list, but only to look. To let them walk the master moves \"Mapa atual\" back, which takes the two below along. During the fight below the master has no map choice at all. The dialog for a new fight has all five ticked, and the second map starts with the players' moving off again.",
+  "should": "Each player's phone follows the map where their character is, and the master changes sides without pulling anybody along.",
+  "source": "How a table plays: \"vamos nos dividir\" is an ordinary evening. The documents know one current map (docs/product/stories.md:279) and say nothing of a party on two.",
+  "evidence": [
+   "sweep/evidence/A05-16-left-behind-phone.png",
+   "sweep/evidence/A05-16-floor2-musgo-phone.png",
+   "sweep/evidence/A05-16-start-fight-master.png",
+   "sweep/evidence/A05-walk.txt"
+  ],
+  "by_hand": "Change the current map at every change of scene, each time with a tap for all five; move the characters of the other half oneself.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A05-8",
+  "area": "A05",
+  "situation": 16,
+  "title": "Whoever goes down the stairs also stays standing on the floor above",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Put two of the characters on the second map with \"Pôr o grupo no mapa\"",
+   "Look at the first map as one who stayed; make the first map the current one again; let the warlock move"
+  ],
+  "got": "The warlock and the halfling stand at the stairs of the first floor and on the second floor at once. The three above see them there, and the warlock walks two squares on the floor where the character is not. The live page offers only \"Esconder\" for a token, not taking it off.",
+  "should": "A character is in one place; setting them on another map takes them off the first, or asks.",
+  "source": "How a table plays; docs/product/stories.md:281 speaks of tokens on one map only",
+  "evidence": [
+   "sweep/evidence/A05-16-floor1-ghosts-phone.png",
+   "sweep/evidence/A05-walk.txt"
+  ],
+  "by_hand": "Hide each token on the old floor, and show it again on the way back.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A05-9",
+  "area": "A05",
+  "situation": 17,
+  "title": "After the master ends a fight the phones go on showing it, up to 25 seconds, with \"Sua vez\" and live buttons",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Five phones at 390 px in a fight on the map",
+   "The master ends the fight",
+   "Measure on each phone the time to \"O combate acabou\""
+  ],
+  "got": "Four fights, two ended on the screen and two by the same call. In the last two no phone of the five had noticed after 13 seconds; 18 seconds after the end the wizard still read \"Sua vez, Pena\" and \"Encerrar a minha parte\". In the second fight two phones changed after 4 seconds and two after more than 15. The line \"Combate encerrado\" stands in the log below at once. All settled by themselves within about 25 seconds.",
+  "should": "The end reaches every phone as fast as a move does.",
+  "source": "docs/product/stories.md:275 \"the player's phone shows the change without reloading the page\"",
+  "evidence": [
+   "sweep/evidence/A05-end-late-phone.png",
+   "sweep/evidence/A05-end-of-fight-late.txt",
+   "sweep/evidence/A05-walk.txt"
+  ],
+  "by_hand": "Say it aloud and wait, or reload the page.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A05-10",
+  "area": "A05",
+  "situation": 6,
+  "title": "A torch burns for ever, and anybody has one",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "The druid, with no torch on the sheet, picks \"Tocha\" under \"Luz que você carrega\"",
+   "The master passes 1 hour, then gives a long rest"
+  ],
+  "got": "The torch burns through both. \"Lanterna coberta\" and \"Luz\" can be picked by everybody too, without the thing or the cantrip. The master reads \"Passou 1 hora. Nenhum efeito acabou.\"",
+  "should": "At least a word to the master when the hour is over; the game time is there.",
+  "source": "SRD 5.1, Equipment: \"A torch burns for 1 hour\". The documents do not speak of it.",
+  "evidence": [
+   "sweep/evidence/A05-06-light-sheet-phone.png",
+   "sweep/evidence/A05-06-fog-tab-master.png",
+   "sweep/evidence/A05-walk.txt"
+  ],
+  "by_hand": "The master writes down when each torch was lit and how many are left.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A05-11",
+  "area": "A05",
+  "situation": 5,
+  "title": "Outside a fight two characters can stand on one square, and one of them disappears from the map",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Move the druid onto the warlock's square; or two players tap the same square in the same second"
+  ],
+  "got": "Both moves are taken. The map draws one letter over the other: the warlock is gone from every page, the master's too, with no sign that two stand there. Seen in the hall, behind door A and in the last room.",
+  "should": "The second one stops beside, as the app does when a group moves, or the map shows that two stand there.",
+  "source": "SRD 5.1, \"Moving Around Other Creatures\": \"you can't willingly end your move in its space\"; docs/product/stories.md:282 \"if one does not fit, nobody moves and the screen says who is in the way\" (for a group)",
+  "evidence": [
+   "sweep/evidence/A05-05-two-on-one-square-phone.png",
+   "sweep/evidence/A05-03-map-page-phone.png",
+   "sweep/evidence/A05-walk.txt"
+  ],
+  "by_hand": "Notice it from the list of names above the map and move one away.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A05-12",
+  "area": "A05",
+  "situation": 14,
+  "title": "What was in the chest reaches no sheet: potion, wand and 250 PO are typed again by the master",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Place a treasure with a potion, a wand and 250 PO; mark it as found by the dwarf",
+   "Look at the dwarf's sheet; look for a way from the treasure to it"
+  ],
+  "got": "The chest and its text stand on the map; the sheet says \"Nenhum item mágico\" and \"Sem moedas\". The player's sheet is locked. The master leaves the session page, opens the sheet, searches each item in a list, picks its variety, and opens the editor for the coins.",
+  "should": "From the found treasure, give this to that character.",
+  "source": "How a table plays. docs/product/stories.md:1436 asks only that the treasure is shown with who found it.",
+  "evidence": [
+   "sweep/evidence/A05-14-found-phone.png",
+   "sweep/evidence/A05-14-add-item-master.png",
+   "sweep/evidence/A05-walk.txt"
+  ],
+  "by_hand": "Two searches in \"Adicionar item mágico\" and one change in \"Editar ficha\", away from the live page.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A05-13",
+  "area": "A05",
+  "situation": 17,
+  "title": "Outside a fight nothing can be undone: a slip on the arrows fires a trap for good",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "No fight; a player taps the wrong arrow and walks into a trap",
+   "The master looks for an undo, or for a way to arm the trap again, on the live page"
+  ],
+  "got": "No \"Desfazer\" on the master's page and none on the phone. The fired trap offers \"Marcar como desarmada\" and \"Disparar em mais alguém\", not to arm it again; everybody has seen it.",
+  "should": "The last walk and what it fired can be taken back, as in a fight.",
+  "source": "How a table plays. docs/product/stories.md:1238 gives the undo of a firing in a combat; nothing speaks of outside.",
+  "evidence": [
+   "sweep/evidence/A05-09-damage-waiting-master.png",
+   "sweep/evidence/A05-walk.txt"
+  ],
+  "by_hand": "Refuse the damage, drag the token back, open the map's editor and set the trap to \"Armada\"; the players know it anyway.",
+  "sure": "yes"
+ },
+ {
+  "id": "p6-A05-14",
+  "area": "A05",
+  "situation": 12,
+  "title": "The solved riddle stays on top of every phone, above the map of the next fight",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Show a riddle; a player solves it",
+   "Go on: move, start a fight",
+   "Look at a 390 px phone"
+  ],
+  "got": "\"Resolvido pelo grupo · O rosto de pedra · Ver o quebra-cabeça\" keeps the first third of the phone for the rest of the session, through two fights and on another floor, and pushes the map down and the turn to the lower edge. The player cannot put it away.",
+  "should": "Once solved it goes, or shrinks to a line.",
+  "source": "docs/product/stories.md:291 \"In a combat the player's screen is the map first\"",
+  "evidence": [
+   "sweep/evidence/A05-15-sees-phone.png",
+   "sweep/evidence/A05-end-late-phone.png",
+   "sweep/evidence/A05-16-left-behind-phone.png"
+  ],
+  "by_hand": "The master remembers to close the riddle in the tab \"Cena\"; else every player scrolls at every turn.",
+  "sure": "yes"
  }
 ]
