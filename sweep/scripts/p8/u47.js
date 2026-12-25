@@ -1,0 +1,7 @@
+const u = require('./ui'); const { table, open, shot, text, cast, dlg, dbtn, tap, tab, api, square, logs, run, nt } = u;
+// spirit guardians and spiritual weapon by the cleric, on the phone, and the next turn of each
+run(async () => { console.log(api('z', "t.fight([('ogre','Og',(9,8)),('orc','O1',(9,11))], first=['P','B','W','Og','O1'], pos={'P':(3,8),'W':(2,12),'B':(5,10)}); t.nt('P'); print(t.cur())"));
+ const tb = table('z'); const p = await open(tb, 'P', 1);
+ await cast(p, 'Espíritos Guardiões'); console.log('G1', (await dlg(p)).slice(0, 1200), JSON.stringify(await dbtn(p))); await shot(p, 'ui-P-guardians-sheet'); await tap(p, /onjurar Esp/, 1).catch(e => console.log(String(e).slice(0, 80))); await p.waitForTimeout(1200); console.log('G2', (await dlg(p)).slice(0, 700)); await shot(p, 'ui-P-guardians'); await u.shut(p);
+ console.log(api('z', "t.nt('B'); win(t,'M'); t.settle(); t.dmg(); show(t,'Brasa begins inside','B')"));
+ console.log(api('z', "t.nt('P')")); await p.waitForTimeout(1200); await cast(p, 'Arma Espiritual'); console.log('W0', ((await text(p, 'main')).match(/Arma Espiritual · .{0,300}/g) || [])[0]); await square(p, 8, 11).catch(() => 0); await p.waitForTimeout(500); await shot(p, 'ui-P-weapon'); console.log('W1', (await dlg(p)).slice(0, 900)); await p.getByRole('button', { name: /Escolher na lista/ }).click({ timeout: 2500 }).catch(() => console.log('no list')); await p.waitForTimeout(500); console.log('W2', (await dlg(p)).slice(0, 1200)); await shot(p, 'ui-P-weapon-2'); });

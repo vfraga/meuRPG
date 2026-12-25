@@ -1,0 +1,15 @@
+Pensa ['condition:deafened']
+
+SIL [
+  'Equipado | swords | Adaga | , Arma | Guardar  | grátis | Carregados | Nenhum. | P | Prece | Jogador | hourglass_empty | Silêncio | Concentração: Silêncio | P | Vez | Pensa | Jogador | Surdo | B | Brasa | Jogador | O | Ogro | Ileso | O | Orc | Ileso',
+  ' coluna 15, linha 12 | directions_walk | Restam 7,5 m · 5 quadrados | Registro do combate | expand_less | Prece conjura Silêncio (2º nível) | Pensa | Mago 5, Gnomo das Rochas | Pontos de vida: 32 de 32 | 32 | de 32 | Pontos de vida | Classe de Arma',
+  ' de 4 | 2º | 3 livres de 3 | 3º | 2 livres de 2 | check | Avisar na minha vez (som e vibração) | Zonas ativas (1) | A | Silêncio · Prece | Esfera de 6 m de raio | Aqui: Pensa, Ogro, Orc | Só aparecem as zonas que o seu personagem vê. | flag | Encer'
+]
+A1 no dialog
+A2 Atacar com Raio de Fogo | Ação · +7 para acertar · 2d10 de fogo · alcance 36 m | close | check | Alvo | 2 | Rolar | 3 | Dano | check | Alvo | Ogro · Ileso · a 4,5 m | Trocar | info | Se acertar um objeto inflamável que ninguém veste nem carrega, ele pega fogo: o mestre aplica isso. | Como rolar o d20 | radio_button_checked | Normal | sugerido | radio_button_unchecked | Vantagem | radio_button_unchecked | Desvantagem | casino | Rolar no app | Digitar o resultado
+A2b ["Fechar","casino/Rolar 2d10 no app","Digitar o resultado"]
+A3 Atacar com Raio de Fogo | Ação · +7 para acertar · 2d10 de fogo · alcance 36 m | close | check | Alvo | check | Rolar | 3 | Dano | check | Alvo | Ogro | check | Rolar | 24 | 1d20 (17) + 7 = 24 | check | Acertou | info | Se acertar um objeto inflamável que ninguém veste nem carrega, ele pega fogo: o mestre aplica isso. | Acertou: role o dano. | casino | Rolar 2d10 no app | Digitar o resultado
+True
+[('Mg', 53, ['condition:deafened']), ('O1', 15, ['condition:deafened'])]
+
+M  | undo | Desfazer última ação | Rodada 3 | em andamento | auto_awesome | Pensa conjura Despedaçar (2º nível): o Ogro resistiu (CD 15), 0 de dano (metade) | Uma criatura feita de material inorgânico, como pedra, cristal ou metal, tem desvantagem no teste de resistência. | Um objeto não mágico na área que ninguém veste nem carrega também sofre o dano: o mestre aplica isso. | skip_next | A rodada 3 começou | Rodada 2 | encerrada | arrow_forward | Pensa anda 9,0 m (pelo mestre) | auto_awesome | Pensa atira no Ogro com o Raio de Fogo: acertou, 6 de dano | Se acertar um objeto inflamável que ninguém veste nem carrega, ele pega fogo: o mestre aplica isso. | auto_awesome | Prece conjura Silêncio (2º nível) | skip_next | A rodada 2 começou | Rodada 1 | encerrada | arrow_forward | Prece anda 15,7 m (pelo mestre) | arrow_forward | Prece anda 15,7 m (pelo mestre) | flag | Combate iniciado: Luta | A

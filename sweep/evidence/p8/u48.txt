@@ -1,0 +1,13 @@
+Prece
+
+Palavra Curativa :: Conjurar Palavra Curativa | help_outline | close | Ação bônus · alcance 18 m · cura | Espaço de magia a gastar | 1º nível | 4 livres de 4 | check_circle | 2º nível | 3 livres de 3 | radio_button_unchecked | 3º nível | 2 livres de 2 | radio_button_unchecked | E
+Raio Guiador :: Conjurar Raio Guiador | help_outline | close | Ação · alcance 36 m · ataque de magia · 4d6 de radiante | Espaço de magia a gastar | 1º nível | 4 livres de 4 | check_circle | 2º nível | 3 livres de 3 | radio_button_unchecked | 3º nível | 2 livres de 2 | radio_b
+Raio Orientador not found
+Raio Orientador :: no dialog
+Palavra Curativa em Massa :: Conjurar Palavra Curativa em Massa | help_outline | close | Ação bônus · alcance 18 m · cura | Espaço de magia a gastar | 3º nível | 2 livres de 2 | check_circle | Escolha até 6 alvos (só quem você vê) | P | Prece | você | radio_button_unchecked | B | Brasa | 
+AW Você conjurou Arma Espiritual | close | 2º nível | Orc | close | Errou | Ileso | 1d20 (2) + 6 = 8 | Espaços de 2º nível: 2 livres de 3 | Sua ação bônus foi usada. | Voltar à sua vez
+
+NEXT [
+  ', coluna 10, linha 9 | directions_walk | Restam 9,0 m · 6 quadrados | Registro do combate | expand_less | Prece conjura Arma Espiritual (2º nível): no Orc: errou | Prece | Clérigo 5, Humano | Pontos de vida: 38 de 38 | 38 | de 38 | Pontos de vida | Classe de Armadura | 14 | auto_awesomeEspaços '
+] []
+ZONES Zonas ativas (1) | A | Espíritos Guardiões · Prece | Esfera de 4,5 m de raio · Sabedoria CD 14 · 3d8 radiante, metade se passar · velocidade pela metade | schedule | restam 10 min | Concentração de Prece | Aqui: Prece, Brasa | Só aparecem as zonas que o seu personagem vê. | flag | Encerrar turno | casino | Rola []

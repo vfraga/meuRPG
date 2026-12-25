@@ -1,0 +1,6 @@
+const u = require('./ui'); const { table, open, shot, text, cast, dlg, dbtn, tap, tab, api, square, logs, run, nt } = u;
+// spiritual weapon on the next turn: every tab of the turn card, and the master's page
+run(async () => { console.log(api('z', "t.fight([('ogre','Og',(9,8)),('orc','O1',(7,11))], first=['P','B','W','Og','O1'], pos={'P':(3,8),'W':(2,12),'B':(5,10)}); t.nt('P'); r=tr(t.cast,'P','spiritual-weapon',['O1'],lvl=2); t.settle(); t.dmg(); t.nt('P'); o=t.opts('P','P'); print('again?', tr(t.cast,'P','spiritual-weapon',['O1'],by='P') is not None); print('options that name it', [k for k,v in o['options'].items() if 'spiritual' in json.dumps(v)], [a['attack']['key'] for a in o['options']['attacks']]); print('effects', [e['sourceNamePt'] for x in t.E()['combatants'] for e in x.get('effects',[])])"));
+ const tb = table('z'); const [p, m] = await Promise.all([open(tb, 'P', 1), open(tb, 'M', 0)]);
+ for (const n of [/^(swords\s*)?Ataques/, /Magias/, /^(more_horiz\s*)?Outras/]) { await tab(p, n).catch(() => 0); await p.waitForTimeout(400); console.log(String(n), ((await text(p, 'main')).match(/.{0,60}Arma Espiritual.{0,140}/g) || []).slice(0, 3)); await shot(p, 'ui-P-weapon-next-' + String(n).replace(/\W/g, '').slice(-7), 1); }
+ console.log('M', ((await text(m, 'main')).match(/.{0,80}Arma Espiritual.{0,140}/g) || []).slice(0, 4)); });

@@ -1,0 +1,53 @@
+
+## silence laid
+conditions {'Mg': None, 'O1': None, 'Prece': None, 'P': None, 'Pensa': None, 'W': None, 'Brasa': None, 'B': None} | W reads of Mg [None] | B reads of W [None]
+slots [{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}]
+  REFUSED failed_precondition: the caster cannot speak where it stands: a spell with a verbal component cannot be cast []
+  REFUSED invalid_argument: this cantrip is an attack roll: use RollAttack []
+  REFUSED failed_precondition: the caster cannot speak where it stands: a spell with a verbal component cannot be cast []
+slots after [{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}] None
+  REFUSED failed_precondition: the caster cannot speak where it stands: a spell with a verbal component cannot be cast []
+conditions {'Mg': ['condition:deafened'], 'O1': ['condition:deafened'], 'Prece': None, 'P': None, 'Pensa': None, 'W': None, 'Brasa': None, 'B': None} | W reads of Mg [None] | B reads of W [None]
+
+## thunder into the silence
+  M log | SPELL_CAST Prece -> Silêncio {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M log | MOVED Pensa -> {"byMaster": true}
+  M ord | Prece (3,8) hp 38 CONC:spell:silence
+  M ord | Pensa (4,9) hp 32
+  M ord | Mago (13,9) hp 40 UNHURT ['condition:deafened']
+  M ord | Orc (14,11) hp 15 UNHURT ['condition:deafened']
+  W log | SPELL_CAST Prece -> Silêncio {"slot": {"level": 2}, "concentrating": true}
+  W log | MOVED Pensa -> {"byMaster": true}
+  W ord | Prece (3,8) CONC:spell:silence
+  W ord | Pensa (4,9)
+  B log | SPELL_CAST Prece -> Silêncio {"slot": {"level": 2}, "concentrating": true}
+  B log | MOVED Pensa -> {"byMaster": true}
+  B ord | Prece (3,8) CONC:spell:silence
+  B ord | Pensa (4,9)
+pend 0
+
+## damage
+  REFUSED invalid_argument: this spell has no area to place on this map: list its targets []
+
+## spiritual weapon
+  M log | SPELL_CAST Pensa -> Despedaçar <Mago: FAILED [10+0=10] dc15 ? trovejante[1+4+3+0=8] APPLIED  {}> {"slot": {"level": 2}}
+  M ord | Pensa (4,9) hp 32 A
+  W log | SPELL_CAST Pensa -> Despedaçar <Mago: FAILED  dc15 8 trovejante[1+4+3+0=8] APPLIED  {}> {"slot": {"level": 2}}
+  W ord | Pensa (4,9) A
+
+## and a cantrip
+
+## silence ends
+  M log | EFFECT Prece -> spell:silence {"effect": {"sourceKey": "spell:silence", "sourceNamePt": "Silêncio", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Prece"], "reason": "concentration"}}
+  M log | CONDITIONS_CHANGED -> Prece {"concentrationEndedKey": "spell:silence", "concentrationEnded": true}
+  M ord | Prece (3,8) hp 38
+  M ord | Mago (13,9) hp 40 UNHURT
+  M ord | Orc (14,11) hp 15 UNHURT
+  W log | EFFECT Prece -> spell:silence {"effect": {"sourceKey": "spell:silence", "sourceNamePt": "Silêncio", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Prece"], "reason": "concentration"}}
+  W log | CONDITIONS_CHANGED -> Prece {"concentrationEnded": true}
+  W ord | Prece (3,8)
+  B log | SPELL_CAST Pensa -> Despedaçar <Mago: FAILED  dc- 8 trovejante APPLIED  {}> {"slot": {"level": 2}}
+  B log | EFFECT Prece -> spell:silence {"effect": {"sourceKey": "spell:silence", "sourceNamePt": "Silêncio", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Prece"], "reason": "concentration"}}
+  B log | CONDITIONS_CHANGED -> Prece {"concentrationEnded": true}
+  B ord | Prece (3,8)
+conditions {'Mg': None, 'O1': None, 'Prece': None, 'P': None, 'Pensa': None, 'W': None, 'Brasa': None, 'B': None} | W reads of Mg [None] | B reads of W [None]

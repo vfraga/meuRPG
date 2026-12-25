@@ -1,0 +1,1 @@
+{'P': [{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}], 'W': [{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}]}

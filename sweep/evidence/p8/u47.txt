@@ -1,0 +1,31 @@
+Prece
+
+G1 Conjurar Espíritos Guardiões | help_outline | close | Ação · pessoal · esfera de 4,5 m de raio · resistência de Sabedoria · 3d8 de radiante, metade se resistir | Espaço de magia a gastar | 3º nível | 2 livres de 2 | check_circle | Tipo de dano | Radiante | check_circle | Necrótico | radio_button_unchecked | Só o tipo escolhido causa dano. | 2 | Quem está na área | P | B | P | O | O | Prece, coluna 4, linha 9 | Brasa, coluna 6, linha 11 | Pensa, coluna 3, linha 13 | Orc, coluna 10, linha 12 | Ogro, coluna 10, linha 9 | Área da magia | Ponto de origem | Quem você vê na área | 2 criaturas | P | Prece (você) | B | Brasa | warning | Aliado | a 3,0 m de você | 2 criaturas na área | info | A conjuração não atinge ninguém. | auto_awesome | Conjurar Espíritos Guardiões | Cancelar ["Detalhes de Espíritos Guardiões","Fechar","","","","auto_awesome/Conjurar Espíritos Guardiões","Cancelar"]
+G2 Espíritos Guardiões conjurado | close | 3º nível | Espaços de 3º nível: 1 livre de 2 | Você está concentrado em Espíritos Guardiões. | Sua ação foi usada. | Voltar à sua vez
+
+## Brasa begins inside
+  M log | MONSTERS_ADDED -> {"hidden": true, "monsters": [{"combatantId": "5497f804-3a27-4f34-bd42-c467633f06f3", "label": "Ogro", "hitPoints": 59}, {"combatantId": "79131a6a-a823-4bfe-a825-cbd31f4acb95", "label": "Orc", "hitPoints": 15}]}
+  M log | COMBAT_BEGUN ->
+  M log | MOVED Prece -> {"byMaster": true}
+  M log | MOVED Prece -> {"byMaster": true}
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M log | SPELL_CAST Prece -> Espíritos Guardiões {"slot": {"level": 3}, "concentrating": true, "zoneLaid": true}
+  M ord | Prece (3,8) hp 38 CONC:spell:spirit-guardians A
+  M ord | Brasa (5,10) hp 49
+  M ord | Pensa (2,12) hp 32
+  M ord | Orc (9,11) hp 15 UNHURT
+  M ord | Ogro (9,8) hp 59 UNHURT
+  B log | COMBAT_BEGUN ->
+  B log | MOVED Prece -> {"byMaster": true}
+  B log | MOVED Prece -> {"byMaster": true}
+  B log | SPELL_CAST Prece -> Espíritos Guardiões {"slot": {"level": 3}, "concentrating": true}
+  B ord | Prece (3,8) CONC:spell:spirit-guardians
+  B ord | Brasa (5,10)
+  B ord | Pensa (2,12)
+  B ord | Orc (9,11) UNHURT
+  B ord | Ogro (9,8) UNHURT
+
+
+W0 undefined
+W1 no dialog
+W2 Conjurar Arma Espiritual | help_outline | close | Ação bônus · alcance 18 m · ataque de magia · 1d8 + MOD de energia | Espaço de magia a gastar | 2º nível | 3 livres de 3 | check_circle | 3º nível | 1 livre de 2 | radio_button_unchecked | Escolha o alvo (só quem você vê) | P | Prece | você | radio_button_unchecked | B | Brasa | a 3,0 m | radio_button_unchecked | P | Pensa | a 6,0 m | radio_button_unchecked | O | Orc | Ileso · a 9,0 m | radio_button_unchecked | O | Ogro | Ileso · a 9,0 m | radio_button_unchecked | casino | Conjurar e rolar no app | Digitar o resultado

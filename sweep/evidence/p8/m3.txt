@@ -1,0 +1,28 @@
+['condition:deafened']
+    def hit(t, k, tg, face=15, key=None, by=None, **kw):
+        if not key: key = next(a['attack']['key'] for a in t.opts(k)['options']['attacks'])
+        b = dict(attackerId=t.id(k), attackKey=key, targetId=t.id(tg), **kw)
+        if face is None: return t.do(by or k, 'RollAttack', rollInApp=True, **b)
+        try: return t.do(by or k, 'RollAttack', d20Face=face, **b)
+        except Err as e:
+            if 'takes 2 d20' in str(e): print('  (two d20)'); return t.do(by or k, 'RollAttack', d20Faces=[face, face], **b)
+            raise
+
+spell:fire-bolt True True
+  REFUSED invalid_argument: attack_key is not one of the attacker's attacks []
+fire-bolt False True
+
+## fire bolt in silence
+  M log | SPELL_CAST Prece -> Silêncio {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M log | ATTACK Pensa -> Ogro Raio de Fogo HIT [17+7=24] ?  AWAITING_ROLL {"targetArmorClass": 11}
+  M ord | Prece (3,8) hp 38 CONC:spell:silence A
+  M ord | Pensa (10,9) hp 32 ['condition:deafened'] A
+  M ord | Ogro (13,9) hp 59 UNHURT ['condition:deafened']
+  M ord | Orc (14,11) hp 15 UNHURT ['condition:deafened']
+  W log | SPELL_CAST Prece -> Silêncio {"slot": {"level": 2}, "concentrating": true}
+  W log | ATTACK Pensa -> Ogro Raio de Fogo HIT [17+7=24] ?  AWAITING_ROLL
+  W ord | Prece (3,8) CONC:spell:silence
+  W ord | Pensa (10,9) ['condition:deafened'] A
+  B log | SPELL_CAST Prece -> Silêncio {"slot": {"level": 2}, "concentrating": true}
+  B log | ATTACK Pensa -> Ogro Raio de Fogo HIT ?  AWAITING_ROLL
+  B ord | Prece (3,8) CONC:spell:silence

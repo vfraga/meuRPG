@@ -1,0 +1,55 @@
+  REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+
+## bless
+  M log | SPELL_CAST Prece -> Bênção <Prece:   dc-   {}> <Pensa:   dc-   {}> <Brasa:   dc-   {}> <Ogro:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  M ord | Prece (3,8) hp 38 CONC:spell:bless A
+  B log | SPELL_CAST Prece -> Bênção <Prece:   dc-   {}> <Pensa:   dc-   {}> <Brasa:   dc-   {}> <Ogro:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  B ord | Prece (3,8) CONC:spell:bless
+[('P', [('Bênção', None)]), ('W', [('Bênção', None)]), ('B', [('Bênção', None)])]
+  REFUSED invalid_argument: the roll takes 1 more die(s): type their faces in extra_die_faces []
+
+## blessed attack
+  M log | MOVED Brasa -> {"byMaster": true}
+  M ord | Brasa (6,10) hp 49
+  B log | MOVED Brasa -> {"byMaster": true}
+  B ord | Brasa (6,10)
+
+## spirit guardians: bless goes
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M log | EFFECT Prece -> Pensa {"hidden": true, "effect": {"sourceKey": "spell:bless", "sourceNamePt": "Bênção", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Pensa", "Brasa", "Ogro", "Prece"], "reason": "concentration"}}
+  M log | SPELL_CAST Prece -> Espíritos Guardiões {"slot": {"level": 3}, "concentrating": true, "concentrationEndedKey": "spell:bless", "concentrationEnded": true}
+  M ord | Prece (3,8) hp 38 CONC:spell:spirit-guardians A
+  W log | SPELL_CAST Prece -> Bênção <Prece:   dc-   {}> <Pensa:   dc-   {}> <Brasa:   dc-   {}> <Ogro:   dc-   {}> {"slot": {"level": 2}, "concentrating": true}
+  W log | MOVED Brasa -> {"byMaster": true}
+  W log | SPELL_CAST Prece -> Espíritos Guardiões {"slot": {"level": 3}, "concentrating": true, "concentrationEnded": true}
+  W ord | Prece (3,8) CONC:spell:spirit-guardians
+  W ord | Brasa (6,10)
+  B log | SPELL_CAST Prece -> Espíritos Guardiões {"slot": {"level": 3}, "concentrating": true, "concentrationEnded": true}
+  B ord | Prece (3,8) CONC:spell:spirit-guardians
+
+## ogre near the priest
+  M log | MOVED Ogro ->
+  M ord | Ogro (5,7) hp 59 UNHURT
+  W log | MOVED Ogro ->
+  W ord | Ogro (5,7) UNHURT
+  REFUSED failed_precondition: the bonus action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_BONUS_ACTION_USED"}]
+
+## weapon, then a cantrip
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M log | SPELL_CAST Prece -> Arma Espiritual <Orc:   dc-   {"outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [7], "modifier": 6, "total": 13}, "targetArmorClass": 15, "coverBonus": 2}> {"slot": {"level": 2}}
+  M log | SPELL_CAST Prece -> Chama Sagrada <Orc: SAVED [19+1=20] dc14   {}>
+  M ord | Prece (3,8) hp 38 CONC:spell:spirit-guardians AB
+  W log | SPELL_CAST Prece -> Arma Espiritual <Orc:   dc-   {"outcome": "ATTACK_OUTCOME_MISS"}> {"slot": {"level": 2}}
+  W log | SPELL_CAST Prece -> Chama Sagrada <Orc: SAVED  dc-   {}>
+
+## mass healing word
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M log | SPELL_CAST Prece -> Palavra Curativa em Massa <Prece:   dc- ?  AWAITING_ROLL  {}> <Pensa:   dc- ?  AWAITING_ROLL  {}> <Brasa:   dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  M ord | Prece (3,8) hp 38 CONC:spell:spirit-guardians B
+  W log | SPELL_CAST Prece -> Palavra Curativa em Massa <Prece:   dc- ?  AWAITING_ROLL  {}> <Pensa:   dc- ?  AWAITING_ROLL  {}> <Brasa:   dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  B log | MOVED Ogro ->
+  B log | SPELL_CAST Prece -> Arma Espiritual <Orc:   dc-   {"outcome": "ATTACK_OUTCOME_MISS"}> {"slot": {"level": 2}}
+  B log | SPELL_CAST Prece -> Chama Sagrada <Orc: SAVED  dc-   {}>
+  B log | SPELL_CAST Prece -> Palavra Curativa em Massa <Prece:   dc- ?  AWAITING_ROLL  {}> <Pensa:   dc- ?  AWAITING_ROLL  {}> <Brasa:   dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  B ord | Ogro (5,7) UNHURT
+[('P', [{'level': 1, 'total': 4}, {'level': 2, 'total': 3, 'used': 2}, {'level': 3, 'total': 2, 'used': 2}])]

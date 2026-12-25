@@ -363,5 +363,94 @@
   "evidence": "sweep/evidence/p8/ui-M-rebuke.png",
   "by_hand": "none",
   "sure": "yes"
+ },
+ {
+  "id": "p8-A09-21",
+  "area": "A09",
+  "situation": 41,
+  "title": "A wizard standing inside a Silence still casts Raio de Fogo (Fire Bolt), and it hits.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "A fight on a map; the cleric casts Silêncio (Silence) so that the wizard and an ogre are inside.",
+   "On the wizard's turn, on a phone, they tap \"Atacar\" beside Raio de Fogo, choose the ogre, \"Rolar no app\", and roll the damage."
+  ],
+  "got": "The wizard's phone shows \"Surdo\" and the silence on the map, and offers the cantrip as always. The attack is rolled, hits, and the ogre loses 6 points; the master's log reads \"Pensa atira no Ogro com o Raio de Fogo: acertou, 6 de dano\". No page says the silence forbids it. In the same place Bola de Fogo, Passo Nebuloso and an NPC's Mísseis Mágicos are refused. Only Raio de Fogo was tried of the cantrips with an attack roll.",
+  "should": "The cantrip is refused inside the sphere, costing nothing, as the other spells with a verbal component are.",
+  "source": "docs/product/rules.md, line 1832: \"cannot cast a spell with a verbal component: the cast is refused and costs nothing\"; the SRD 5.1, Fire Bolt: \"Components: V, S\"",
+  "evidence": "sweep/evidence/p8/m2.txt, sweep/evidence/p8/m3.txt, sweep/evidence/p8/u46.txt, sweep/evidence/p8/ui-W-in-silence.png, sweep/evidence/p8/ui-W-cantrip-in-silence.png",
+  "by_hand": "the master notices, and undoes the attack",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-22",
+  "area": "A09",
+  "situation": 41,
+  "title": "A wizard inside a Silence who casts Bola de Fogo reads \"Não foi possível falar com o servidor agora. Tente de novo em instantes.\"",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "The cleric casts Silêncio over the wizard.",
+   "On a phone, the wizard opens Bola de Fogo, chooses the point and the targets, and taps \"Conjurar Bola de Fogo\"."
+  ],
+  "got": "Nothing is spent, which is right, but the sheet stays open and blames the connection; the same tap again would say the same. Nothing before it, in the list of spells or in the sheet, says that the wizard cannot speak there.",
+  "should": "The wizard reads that the silence keeps them from casting a spell with a verbal component.",
+  "source": "docs/product/rules.md, line 1832: \"the cast is refused and costs nothing\". The words to show are not written down; that the reason is said is how a table plays",
+  "evidence": "sweep/evidence/p8/m2.txt, sweep/evidence/p8/u45.txt, sweep/evidence/p8/ui-W-in-silence-cast.png, sweep/evidence/p8/ui-W-in-silence-after.png",
+  "by_hand": "none; the wizard has to guess that they must step out first",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-23",
+  "area": "A09",
+  "situation": "S49",
+  "title": "On the turns after Arma Espiritual (Spiritual Weapon) was cast, the cleric has nothing to move the weapon or strike with it again.",
+  "kind": "by-hand",
+  "often": "each fight",
+  "steps": [
+   "A cleric casts Arma Espiritual at an orc, on a phone.",
+   "The next turn of the cleric begins; they open Ataques, Magias and Outras."
+  ],
+  "got": "The first strike is rolled by the app. On the next turn no tab offers the strike, no line or token says the weapon is there or for how long; the only button casts the spell again, for another slot. The master's page names it nowhere either.",
+  "should": "As a bonus action on each turn for 1 minute the cleric moves the weapon up to 20 feet and repeats the attack, without a slot.",
+  "source": "the SRD 5.1, Spiritual Weapon: \"As a bonus action on your turn, you can move the weapon up to 20 feet and repeat the attack\". docs/product/rules.md, line 812, leaves later attacks to the master, \"such as the attacks of Flame Blade and Vampiric Touch\", and does not name this one",
+  "evidence": "sweep/evidence/p8/u48.txt, sweep/evidence/p8/u49.txt, sweep/evidence/p8/ui-P-weapon-cast.png, sweep/evidence/p8/ui-P-weapon-next-Ataques.png, sweep/evidence/p8/ui-P-weapon-next-Magias.png, sweep/evidence/p8/ui-P-weapon-next-sOutras.png",
+  "by_hand": "roll d20 and damage with \"Dados\" or real dice, the master compares the armor class and takes the points off the target's card; nobody marks the bonus action",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-24",
+  "area": "A09",
+  "situation": "S49",
+  "title": "The spell list and the cast sheet read \"1d8 + MOD de energia\" and \"cura 1d4 + mod.\" where the cleric's own number should be.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "A cleric with Wisdom 16 opens Magias on a phone, or the sheet of Arma Espiritual."
+  ],
+  "got": "Arma Espiritual: \"1d8 + MOD de energia\"; Palavra Curativa and Palavra Curativa em Massa: \"cura 1d4 + mod.\". The mace beside them has its number worked out. The roll itself adds the right modifier.",
+  "should": "The number the character adds: \"1d8 + 3\".",
+  "source": "how a table plays: the phone is where a player reads what they will roll, and one who types the result has to know what to add",
+  "evidence": "sweep/evidence/p8/u47.txt, sweep/evidence/p8/u49.txt, sweep/evidence/p8/ui-P-weapon-2.png, sweep/evidence/p8/ui-P-guardians-zone.png",
+  "by_hand": "the player looks for the modifier on the Ficha tab (1 tap)",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-25",
+  "area": "A09",
+  "situation": "S50",
+  "title": "Before Espíritos Guardiões (Spirit Guardians) is cast, the sheet warns that an ally is in the area, never says the spirits spare the ally, and its map draws no area.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "A cleric with Brasa 3 m away opens Espíritos Guardiões on a phone.",
+   "They read \"Quem está na área\", then cast it; Brasa begins the next turn inside."
+  ],
+  "got": "The map in the sheet is bare, though its legend has \"Área da magia\" and \"Ponto de origem\". Under it: \"Prece (você)\", \"Brasa, warning: Aliado, a 3,0 m de você\", \"2 criaturas na área\". Once cast, the area is drawn on the scene's map and Brasa is asked nothing, which is right; the zone's card still lists \"Aqui: Prece, Brasa\" and no page says who is spared.",
+  "should": "The cleric sees the 15 feet around them before they spend the slot, and reads who the spirits leave alone.",
+  "source": "the SRD 5.1, Spirit Guardians: \"When you cast this spell, you can designate any number of creatures you can see to be unaffected by it\"; docs/product/rules.md, line 1801, knows of \"a creature that Spirit Guardians holds and does not spare\"",
+  "evidence": "sweep/evidence/p8/u47.txt, sweep/evidence/p8/u48.txt, sweep/evidence/p8/ui-P-guardians-sheet.png, sweep/evidence/p8/ui-P-guardians-zone.png",
+  "by_hand": "none; the cleric casts it and watches",
+  "sure": "yes"
  }
 ]
