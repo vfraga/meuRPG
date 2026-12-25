@@ -345,6 +345,157 @@
   "sure": "seen on one character, after two saves; a class skill the background repeats is asked for again, as it should be"
  },
  {
+  "id": "p2-A14-1",
+  "area": "A14",
+  "situation": 1,
+  "title": "The undo asks \"Desfazer o ataque do Ferro ao Goblin 2 (6 de dano)?\" and takes back only the damage; the attack still stands and needs a second undo.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The master applies the damage of an attack or a spell with area damage to the wrong target",
+   "Registro, \"Desfazer última ação\": the question names the whole attack or spell",
+   "\"Desfazer\""
+  ],
+  "got": "Only the last step goes (the damage, then the roll or the save, then the cast). For the lightning bolt the same words \"Desfazer a magia Relâmpago da Sálvia?\" came three times in a row. The log then reads \"falta rolar o dano\", on every page. For a move the question is only \"Desfazer a última ação?\".",
+  "should": "The question says what this tap takes back, or one tap takes back what it names.",
+  "source": "stories.md:417 \"The master undoes the last action by name (\\\"Desfazer o ataque do Capitão Goblin ao Toren (5 de dano)?\\\")\"; rules.md:246",
+  "evidence": "sweep/evidence/a14-desfazer-pergunta.png, a14-desfeito-1.png, a14-raio.txt",
+  "by_hand": "Tap undo again and read the log after each tap",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A14-2",
+  "area": "A14",
+  "situation": 4,
+  "title": "Marking the forgotten cover, hiding a creature, correcting a character or removing an NPC makes \"Desfazer última ação\" vanish without a word, with the wrong hit still standing.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Ferro hits Goblin 2; the master remembers the cover",
+   "Row of the goblin, Mais, \"Marcar cobertura\", \"Três quartos\" (it says \"Aplica na hora\")",
+   "Look for \"Desfazer última ação\" to take the hit back"
+  ],
+  "got": "The button is gone and nothing says why. The hit stays a hit, the action stays used and the player still owes the damage. After the damage is rolled the undo comes back, but takes only the damage. The same after hiding or showing a creature, after \"Ajustar\" on a character and after \"Remover do combate\".",
+  "should": "Taking back the last action stays possible, or the page says before the tap that marking this closes it.",
+  "source": "rules.md:246 \"undoes the last action\"; combat.proto UndoLastAction says any later event leaves nothing to undo, but no product text tells the master; how a table plays",
+  "evidence": "sweep/evidence/a14-cobertura-sem-desfazer.png, a14-rodada7.txt",
+  "by_hand": "Discard the damage; the lost action cannot be given back",
+  "sure": "yes (cover once with two tries at the undo, hide and show, correction twice, removal twice)"
+ },
+ {
+  "id": "p2-A14-3",
+  "area": "A14",
+  "situation": 2,
+  "title": "A wrong damage the master corrects on the character stays in the log and in the highlights: \"Tanque, 18 de dano, Cinza\" on every phone, for a hit that was 8.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "The master applies 18 in place of 8 to Cinza",
+   "Two actions later: row, Dano/Cura, +10, \"Salvar ajuste\"",
+   "End the fight"
+  ],
+  "got": "The hit points are right. No line in the log, for the master or for the players, says that there was a correction (the same correction on an NPC has a line), and the card at the end gives the 18 to everybody, beside \"O que foi desfeito não entra\".",
+  "should": "The log says the master corrected it, as it does for an NPC, and the highlights do not celebrate a typing mistake.",
+  "source": "glossary.md:46, the session history holds \"HP corrections\"; stories.md MR-032: \"only the HP that actually came off\" counts",
+  "evidence": "sweep/evidence/a14-encerrado.png, a14-segunda.txt, a14-destaques-corrigido.png, a14-destaques-corrigido-390.png",
+  "by_hand": "Say it aloud; the card cannot be changed",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A14-4",
+  "area": "A14",
+  "situation": 3,
+  "title": "\"Encerrar o turno de Cinza\", while the master acts for a player, ends an unused turn at one tap; \"Próximo turno\" and the player's own button ask first.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Turn of a character that has not acted",
+   "\"Agir por Cinza\"",
+   "\"Encerrar o turno de Cinza\", in the place where \"Próximo turno\" was"
+  ],
+  "got": "The turn passes with action, bonus action and movement unused. No question, and nothing brings it back: no undo, no line, no way to act out of turn. In the same turn \"Próximo turno\" asks \"Passar a vez de Cinza, que ainda não agiu?\" and the phone asks \"Ainda tem ação disponível. Encerrar mesmo?\".",
+  "should": "The same question as on the other two buttons.",
+  "source": "stories.md:416 (the question, \"a turn that passed does not come back\"), stories.md:365, stories.md:1720 \"as the player has them\"",
+  "evidence": "sweep/evidence/a14-agir-encerrar.png, a14-turno-encerrado-cedo.png, a14-passar-a-vez.png, a14-jogador-encerra-390.png",
+  "by_hand": "Roll at the table and use Dano/Cura",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A14-5",
+  "area": "A14",
+  "situation": 6,
+  "title": "The dialog of conditions tells the master \"Os jogadores veem as condições de quem eles veem\", but six of them are read only by the character's own player.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Row of a character, \"Condições\"",
+   "Read the text over the list, mark \"Envenenado\", \"Salvar condições\"",
+   "Read the phones of the other players"
+  ],
+  "got": "The other players read nothing about the poison, as the rules decide, and the panel \"Efeitos\" says \"Jogadores veem: Não\". The dialog told the master the contrary.",
+  "should": "The dialog says which conditions the others do not read.",
+  "source": "rules.md:815-820: charmed, deafened, exhaustion, frightened, invisible and poisoned \"are readable only by the character's player and the master\"",
+  "evidence": "sweep/evidence/a14-condicoes.png, a14-depois-de-corrigir.png",
+  "by_hand": "Tell the table aloud",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A14-6",
+  "area": "A14",
+  "situation": 17,
+  "title": "After the master takes back a player's attack, the phone still says \"Acertou: role o dano\", and the damage is answered with \"Esse combate não existe mais, ou você não o vê. Recarregue a página.\"",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "A player hits the wrong creature on the phone and asks the master to take it back",
+   "The master undoes the attack; the player still has the attack sheet open",
+   "The player types the damage and confirms"
+  ],
+  "got": "The sheet never learns of the undo. The error says that the fight is gone, while it goes on behind the sheet. The same words come when the master hides the target between the hit and the damage: there the action is used as well and the player cannot roll.",
+  "should": "The sheet closes or says that the master took the attack back.",
+  "source": "sweep brief, everybody's page ends the same; the opportunity attack already does it: \"O mestre respondeu por você ou retirou a oferta\"",
+  "evidence": "sweep/evidence/a14-jogador-desfeito-390.png, a14-jogador-dano-desfeito-390.png, a14-escondido-depois-dano-390.png, a14-corrente2-dialogo-390.png",
+  "by_hand": "Close the sheet and attack again",
+  "sure": "yes"
+ },
+ {
+  "id": "p2-A14-7",
+  "area": "A14",
+  "situation": 18,
+  "title": "Removing an NPC wipes its attacks from the players' log: Urze lost 8 hit points and no player's page says to whom; the master reads \"ataca o Urze\" with no name.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Goblin 1 hits Urze for 8, everybody reads the line",
+   "Row of Goblin 1, Mais, \"Remover do combate\", \"Remover\"",
+   "Read the log on the master's page and on the phones"
+  ],
+  "got": "The line disappears for every player, the hit points stay lost. The master keeps it without the name and marked \"Só o mestre vê\". No line says that the goblin was removed.",
+  "should": "What the table saw stays in the log, with the name.",
+  "source": "glossary.md:46: the session's events are \"kept in order and never altered\"",
+  "evidence": "sweep/evidence/a14-registro-removido.txt, a14-removido.png",
+  "by_hand": "none: remember it",
+  "sure": "yes (both fights)"
+ },
+ {
+  "id": "p2-A14-8",
+  "area": "A14",
+  "situation": 13,
+  "title": "A character's initiative typed wrong cannot be put right once the fight has begun.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "The master types 1 in place of 14 for Latão and taps \"Começar o combate\"",
+   "In round 1, look for a way to change it: row, Mais; the bar; the character's menu"
+  ],
+  "got": "Before the start there is \"Editar a iniciativa de Latão\". After it the menu has only Inspiration, conditions and cover, and the server answers \"your initiative is already set\"; only ties can be reordered. The character plays last in every round.",
+  "should": "\"Editar\" stays for the master, or the start warns that the order is closed.",
+  "source": "how a table plays; no product text decides it",
+  "evidence": "sweep/evidence/a14-iniciativa-errada.png, a14-iniciativa.txt",
+  "by_hand": "End the fight and set it up again, or play out of order on paper",
+  "sure": "yes"
+ },
+ {
   "id": "p2-A15-1",
   "area": "A15",
   "situation": 7,
