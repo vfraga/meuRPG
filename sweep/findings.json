@@ -350,5 +350,43 @@
   "evidence": "sweep/evidence/A14-hidden-attacker.txt, A14-hidden-attacker-form-M.jpg",
   "by_hand": "The master taps 'Vantagem' (1 tap) and shows the creature (2 taps), if he remembers",
   "sure": false
+ },
+ {
+  "id": "p4-A14-9",
+  "area": "A14",
+  "situation": "A14 S13, correcting who is in the fight",
+  "title": "A player's character cannot leave a running fight: when the player has to go home, or the character runs away, the master passes its turn every round until the fight ends.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Fight running with five characters",
+   "Open Pavio's card in 'Ordem', 'Mais'",
+   "Look for 'Remover do combate'"
+  ],
+  "got": "The menu has 'Dar Inspiração', 'Mudar condições' and 'Marcar cobertura'; the ogre's has 'Remover do combate'. The call answers 'a player's combatant cannot leave a combat that is running'. The token stays on the map, is a target and blocks the way.",
+  "should": "The master takes the character out, as he takes a creature out, and it may come back.",
+  "source": "No product rule found that settles it (only the proto's comment on RemoveCombatant says 'only in SETUP'); how a table plays",
+  "evidence": "sweep/evidence/A14-reinforcements.txt, A14-order-menu-Pavio.jpg",
+  "by_hand": "",
+  "sure": true
+ },
+ {
+  "id": "p4-A14-10",
+  "area": "A14",
+  "situation": "A14 S17, undo while the prompt is open",
+  "title": "When the master undoes an attack while the player's Shield prompt is open, the player reads 'O mestre respondeu por você'.",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "An ogre hits the wizard; the phone asks 'Usar Escudo Arcano?'",
+   "The master undoes the attack from the log",
+   "Look at the phone"
+  ],
+  "got": "'O mestre respondeu por você: esta reação já não espera a sua resposta.' Nobody answered: the attack no longer exists. The player believes the hit stands. The same words come when the player answers on their own second device: the laptop said 'Deixar passar' and the phone reads 'O mestre respondeu por você'.",
+  "should": "The prompt says that the attack was undone, or closes.",
+  "source": "All pages say the same; undo.md: the undo of an attack closes its windows",
+  "evidence": "sweep/evidence/A14-undo-under-prompt-J1-390.jpg, A14-two-devices-phone-390.jpg",
+  "by_hand": "",
+  "sure": true
  }
 ]
