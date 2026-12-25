@@ -1052,5 +1052,76 @@
   "evidence": "sweep/evidence/s37-after.png",
   "by_hand": "read the fight's log",
   "sure": "yes for the words; it may be meant for casts outside a fight"
+ },
+ {
+  "id": "p9-A16-58",
+  "area": "A16",
+  "situation": 39,
+  "title": "The master cannot take a player out of the campaign, and a player cannot leave it.",
+  "kind": "missing",
+  "often": "rare",
+  "steps": [
+   "Campaign page, tab Mesa: the card \"Membros\" with seven people, each with \"jogador\".",
+   "Look for a way to take one out: the card, the character's menu, the character's page."
+  ],
+  "got": "The card has no action on a person who is in. Only someone still waiting for approval can be refused. Zeca, let in by a link, stays and reads the campaign.",
+  "should": "The master can take out a person who came in by mistake or left the group.",
+  "source": "how a table plays; no sentence about it was found in rules.md or stories.md",
+  "evidence": "sweep/evidence/s39-members.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-59",
+  "area": "A16",
+  "situation": 39,
+  "title": "The sheet breaks the class name in the middle of a word: \"Engenhoque / iro 4\".",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Laptop 1366 px, master, open Bento's sheet (class \"Engenhoqueiro\", 13 letters)."
+  ],
+  "got": "\"Engenhoque\" on one line, \"iro 4\" on the next, though the row has room to spare. \"Halfling Pés-Leves\" breaks as well, at its hyphen.",
+  "should": "A one-word class name reads whole.",
+  "source": "the page itself",
+  "evidence": "sweep/evidence/s39-dead-ask.png",
+  "by_hand": "none needed",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-60",
+  "area": "A16",
+  "situation": 40,
+  "title": "A treasure found two sessions ago is announced as new, over the map, on a new player's first turn.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "The chest \"Arca do moleiro\" was found in an earlier session.",
+   "Zeca, who joined today, opens session 3 on a phone (390x844); a fight begins; it is Zeca's turn."
+  ],
+  "got": "A green notice covers the top of the map: \"Tila, Bento, Iara, Caio e Lena encontraram: Arca do moleiro. 120 PO, uma poção de cura\". It has to be closed by hand.",
+  "should": "Only a find of this moment is announced.",
+  "source": "how a table plays; the notice's own words",
+  "evidence": "sweep/evidence/s40-turn.png",
+  "by_hand": "close it",
+  "sure": "yes that it shows; seen once, on one device"
+ },
+ {
+  "id": "p9-A16-61",
+  "area": "A16",
+  "situation": 40,
+  "title": "\"Toque num inimigo com anel\": a friend beside the attacker wears the same ring.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Phone, Pipa's turn, beside Goblin 1 and with Lena on the next diagonal square.",
+   "\"Atacar\" with the longsword."
+  ],
+  "got": "The goblin and Lena both have the red ring, the same size and colour; the line below says \"Toque num inimigo com anel.\"",
+  "should": "A friend's ring looks different, or the line says \"num alvo\".",
+  "source": "the page itself",
+  "evidence": "sweep/evidence/s40-attack.png",
+  "by_hand": "read the letter in the token",
+  "sure": "yes"
  }
 ]
