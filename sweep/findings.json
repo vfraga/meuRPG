@@ -863,5 +863,28 @@
   ],
   "by_hand": "The master remembers to close the riddle in the tab \"Cena\"; else every player scrolls at every turn.",
   "sure": "yes"
+ },
+ {
+  "id": "p6-A05-15",
+  "area": "A05",
+  "situation": 15,
+  "title": "While a fight runs, a character who is not in it vanishes from the map and cannot take a step",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Five characters on one map; the master starts a fight with the three in the last room",
+   "Look at the master's map and at the phones of the two who stayed in another room",
+   "Let one of the two walk towards the noise"
+  ],
+  "got": "The two are drawn on no map, not on their own phone either: the druid sees the light of the torch with nobody in it. There is no \"Mover\"; the server answers that the tokens move through the combat. Once the master adds them with \"Adicionar combatentes\" they stand where they stood, roll initiative and go on.",
+  "should": "They stay on the map, and walk until they join.",
+  "source": "How a table plays: \"I heard it, I run there\" is the first thing the others say. The documents do not say what somebody outside the fight sees or does on its map.",
+  "evidence": [
+   "sweep/evidence/A05-15-outside-phone.png",
+   "sweep/evidence/A05-15-three-in-fight-master.png",
+   "sweep/evidence/A05-late-joiners-and-riddle.txt"
+  ],
+  "by_hand": "The master takes everybody into every fight, or adds each one at the first word.",
+  "sure": "yes"
  }
 ]

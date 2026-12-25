@@ -1,0 +1,71 @@
+O enigma de novo; dois respondem certo no mesmo instante
+Pena -> ERRO failed_precondition: the puzzle is solved: nothing moves any more [{"reason": "PUZZLE_BLOCKED_REASON_SOLVED"}]
+Cinza -> {"run": {"puzzleId": "379db3ce-1fbd-43df-bf44-64202b985b56", "name": "O rosto de pedra", "kind": "PUZZLE_KIND_RIDDLE", "config": {"riddle": {"text": "Tenho cidades sem casas, rios sem água e matas sem árvores. O que sou?"}}, "state": {"riddle": {}}, "revision": 2, "solved": true, "solvedAt": "2026-12-25T01:07:09.054315Z", "solvedByName": "Cinza", "lastMove": {"characterName": "Cinza", "at": "2026-12-25T01:07:09.05431
+[('Faisca', 20, 14, None, ''), ('Rebite', 17, 7, None, ''), ('Musgo', 13, 7, 'light:torch', ''), ('Cinza', 20, 13, None, ''), ('Pena', 18, 12, None, '')]
+Luta com um esqueleto a vista, tres dentro; dois entram depois
+Traceback (most recent call last):
+  File "/root/play-6-notes/pyrepl.py", line 11, in do_POST
+    try: exec(src,G)
+         ~~~~^^^^^^^
+  File "<string>", line 13, in <module>
+  File "/root/p6/sweep/scripts/mesa.py", line 151, in fight
+    for l,(c,rw) in at.items(): s.m('MoveCombatant',combatantId=s.id(l),col=c,row=rw)
+                                ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/p6/sweep/scripts/mesa.py", line 165, in m
+    def m(s,meth,**b): return s.do('Mestre',meth,**b)
+                              ~~~~^^^^^^^^^^^^^^^^^^^
+  File "/root/p6/sweep/scripts/mesa.py", line 162, in do
+    r=s.by[who].call(m,campaignId=s.cid,encounterId=s.enc,**b)
+  File "/root/p6/sweep/scripts/mesa.py", line 55, in call
+    raise Err(d.get('code',st),d.get('message',''),[x.get('debug',x.get('type')) for x in d.get('details',[])])
+mesa.Err: not_found: combatant not found []
+Pena Pular para o conteúdo | MeuRPG | description | Anotações | menu | chevron_left | Sessão 2 | Ao vivo | casino | Dados | extension | Resolvido pelo grupo | O rosto de pedra | Enigma · todos jogam juntos | Ver o quebra-cabeça | O mestre mostrou o quebra-cabeça O rosto de pedra. | swords | Combate: Luta | Role a iniciativa | Ela decide a ordem dos turnos: um d20 mais o seu bônus. | 1d20 + 3 | Bônus de iniciativa de Pena: +3 | casino | Rolar no app | Digitar o resultado | casino | Seus dados nesta campanha: | No app. | Mudar | Quem já rolou | P | Pena | hourglass_empty | Falta você | C | Cinza | hourglass_empty | Esperando | F | Faisca | hourglass_empty | Esperando | Os inimigos rolam com o mestr
+Musgo Pular para o conteúdo | MeuRPG | description | Anotações | menu | chevron_left | Sessão 2 | Ao vivo | casino | Dados | extension | Resolvido pelo grupo | O rosto de pedra | Enigma · todos jogam juntos | Ver o quebra-cabeça | O mestre mostrou o quebra-cabeça O rosto de pedra. | person_off | Seu personagem não está neste combate. O mestre escolhe quem luta. Quando o combate começar, você o vê aqui. | Quem já rolou | P | Pena | hourglass_empty | Esperando | C | Cinza | hourglass_empty | Esperando | F | Faisca | hourglass_empty | Esperando | Os inimigos rolam com o mestre. Você os verá na ordem quando o combate começar. | lightbulb | Luz que você carrega | Tocha | Mudar | casino | Rolagens da me
+[Mestre] R1 ACTIVE vez=Esqueleto espera=-
+    Esqueleto 20 (24,15) PV13 CA13+0 mov30
+    Pena 15 (18,12) PV32 CA13+0 mov30
+    Cinza 11 (20,13) PV38 CA13+0 mov30
+    Faisca 8 (20,14) PV38 CA16+0 mov25
+Pena ve: [('Esqueleto', True, 24, 15), ('Pena', True, 18, 12), ('Cinza', True, 20, 13), ('Faisca', True, 20, 14)]
+Musgo (fora) ve: [('Pena', True, 18, 12), ('Cinza', True, 20, 13), ('Faisca', True, 20, 14)]
+| casino | Dados | extension | Resolvido pelo grupo | O rosto de pedra | Enigma · todos jogam juntos | Ver o quebra-cabeça | O mestre mostrou o quebra-cabeça O rosto de pedra. | Combate · Rodada 1 | M | Vez do mestre | P | Pena | Jogador | C | Cinza | Jogador | F | Faisca | Jogador | Primeiro andar | open_in_full | P | C | F | Pena, coluna 19, linha 13 | Cinza, coluna 21, linha 14 | Faisca, coluna 21, linha 15 | Registro do combate | expand_less | Combate iniciado: Luta | Musgo | Druida 4, Humano | Pontos de vida: 31 de 31 | 31 | de 31 | Pontos de vida | Classe de Armadura | 13 | auto_awesomeEspaços de magia | 1º | 4 livres de 4 | 2º | 3 livres de 3 | check | Avisar na minha vez (som e vibração) | lightbulb | Luz que você carrega | Tocha | Mudar | casino | Rolagens da mesa | expand_more | 
+M botões: [M] A:Voltar para a campanha Mesa p6 A05-floor.txt · B:tv expand_more Tela da mesa · B:Dados · B:Sessão · B:skip_next Próximo turno · B:flag Encerrar combate · B:Luz do sol: desligada · B:Adicionar combatente · B:Recolher a ordem de iniciativa · B:E Esqueleto Vez Inic. 20 · CA 13 13/13 expand_more · B:P Pena Inic. 15 · Mago 5 · CA 13 32/32 expand_more · B:C Cinza Inic. 11 · Bruxo 5 · CA 13 38/38 expand_more · B:F Faisca Inic. 8 · Artífice da Mesa 5 · CA 16 38/38 expand_m · B:fullscreen Ver mapa · I:checkbox · I:checkbox · B:Porta aberta, coluna 23, linha 6. Abrir as opções da porta · B:Porta aberta, coluna 8, linha 7. Abrir as opções da porta · B:Porta aberta, coluna 8, linha 16. Abrir as opções da porta · B:swords Turno · B:chat_bubble_outline Conversa · B:Mais ações de Esqueleto · I:radio · I:radio · I:radio · I:radio · I:radio · B:casino Rolar ataque · B:Digitar o resultado · B:bolt Ações padrão Disparada, Desengajar, Esquivar… expand_mo · B:Agarrar ou empurrar por um NPC · B:history Registro expand_more · B:hourglass_empty Efeitos expand_more · B:lightbulb Névoa e luz expand_more · B:warning Armadilhas 3 expand_more · B:star_outline Tesouro 1 expand_more · B:extension Quebra-cabeças expand_more
+Musgo, botão Mover: nenhum
+M dialogo [M janela] Adicionar combatentes | Quem entra agora rola a iniciativa e age quando chegar a sua vez. A vez de agora não muda. | close | Grupo | 0 de 2 entra no combate | check | Incluir Rebite | R | Rebite | Anão da Colina · Artífice da Mesa 3 | casino | No app | check | Incluir Musgo | M | Musgo | Humano · Druida 4 | casino | No app | NPCs da campanha | 0 NPCs no combate · Escondido: ligado = só você vê | Nenhum NPC ainda. Crie um na página da campanha para ele poder entrar no combate. | visibility_off | Quem está escondido só você vê, até você revelar durante o combate. Cada NPC rola a própria iniciativa. | Adicionar criatura | search | Escolha quem entra. | Cancelar | Adicionar
+fora da luta, fichas do mapa: [('Faisca', 20, 14, None, ''), ('Rebite', 17, 7, None, ''), ('Musgo', 13, 7, 'light:torch', ''), ('Cinza', 20, 13, None, ''), ('Pena', 18, 12, None, '')]
+Musgo tenta andar:
+failed_precondition: a combat is on the map: the tokens move through the combat [{"reason": "MAP_BLOCKED_REASON_COMBAT_RUNNING"}]
+EXC TimeoutError: locator.click: Timeout 1500ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: /^Adicionar$/ })[22m
+
+[Mestre] R1 ACTIVE vez=Esqueleto espera=-
+    Esqueleto 20 (24,15) PV13 CA13+0 mov30
+    Pena 15 (18,12) PV32 CA13+0 mov30
+    Cinza 11 (20,13) PV38 CA13+0 mov30
+    Faisca 8 (20,14) PV38 CA16+0 mov25
+Traceback (most recent call last):
+  File "/root/play-6-notes/pyrepl.py", line 11, in do_POST
+    try: exec(src,G)
+         ~~~~^^^^^^^
+  File "<string>", line 2, in <module>
+  File "/root/p6/sweep/scripts/mesa.py", line 160, in id
+    raise KeyError(l)
+KeyError: 'Rebite'
+[M janela] Adicionar combatentes | Quem entra agora rola a iniciativa e age quando chegar a sua vez. A vez de agora não muda. | close | Grupo | 2 de 2 entram no combate | check | Incluir Rebite | R | Rebite | Anão da Colina · Artífice da Mesa 3 | casino | No ap
+M depois: [M] chevron_left | Mesa p6 A05-floor.txt | Sessão 2 | Ao vivo | desde 01:02 | tv | expand_more | Tela da mesa | casino | Dados | expand_more | Sessão | Combate · Luta | Rodada 1 | E | Vez do Esqueleto | Em seguida: Pena | skip_next | Próximo turno | flag | Encerrar combate | wb_twilight | swords | Ordem | add | left_panel_close | E | Esqueleto | Vez | Inic. 20 · CA 13 | 13/13 | expand_more | Esqueleto, é a vez, 13 de 13 PV | P | Pena | Inic. 15 · Mago 5 · CA 13 | 32/32 | expand_more | Pena, 32 de 32 PV | C | Cinza | Inic. 11 · Bruxo 5 · CA 13 | 38/38 | expand_more | Cinza, 38 de 38 PV | F | Faisca | Inic. 8 · Artífice da Mesa 5 · CA 16 | 38/38 | expand_more | Faisca, 38 de 38 PV | R | Rebite | hourglass_emptyFalta a iniciativa | 30/30 | expand_more | Rebite, Falta a iniciativa, 30 de 30 PV | M | Musgo | hourglass_emptyFalta a iniciativa | 31/31 | expand_more | Musgo, Falta a iniciativa, 31 d
+[Mestre] R1 ACTIVE vez=Esqueleto espera=-
+    Esqueleto 20 (24,15) PV13 CA13+0 mov30
+    Pena 15 (18,12) PV32 CA13+0 mov30
+    Cinza 11 (20,13) PV38 CA13+0 mov30
+    Faisca 8 (20,14) PV38 CA16+0 mov25
+    Rebite - (17,7) PV30 CA17+0 mov25
+    Musgo - (13,7) PV31 CA13+0 mov30
+[Mestre] R1 ACTIVE vez=Esqueleto espera=-
+    Esqueleto 20 (24,15) PV13 CA13+0 mov30
+    Pena 15 (18,12) PV32 CA13+0 mov30
+    Musgo 12 (13,7) PV31 CA13+0 mov30
+    Cinza 11 (20,13) PV38 CA13+0 mov30
+    Rebite 10 (17,7) PV30 CA17+0 mov25
+    Faisca 8 (20,14) PV38 CA16+0 mov25
+Musgo ve: [('Pena', 18, 12), ('Musgo', 13, 7), ('Cinza', 20, 13), ('Rebite', 17, 7), ('Faisca', 20, 14)]
