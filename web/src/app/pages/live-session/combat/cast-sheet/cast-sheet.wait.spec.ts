@@ -3,12 +3,14 @@
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { create } from '@bufbuild/protobuf';
+import { Code, ConnectError } from '@connectrpc/connect';
 
 import { DiceMode, DicePreference } from '../../../../../gen/meurpg/campaigns/v1/campaigns_pb';
 import {
   AreaPlacement,
   CombatantKind,
   EncounterStatus,
+  HeldRollKind,
   PreviewSpellAreaResponseSchema,
   ReactionKind,
   ReactionWaitSchema,
@@ -145,7 +147,7 @@ async function open(over: Over = {}) {
   const button = (label: string) => buttons().find((b) => flat(b).endsWith(label));
   const casts = () => buttons().filter((b) => flat(b).includes('Conjurar'));
   const hold = async (encounterAt = combat({ revision: 2 })) => {
-    sheet.held(encounterAt);
+    sheet.waiting.hold(encounterAt, combat({ reactionWait: undefined }));
     await settle();
   };
   /** A newer combat arrives. */
@@ -319,7 +321,10 @@ describe('CastSheet: while the cast waits', () => {
 
   it('asks the question about the caster’s own d20 in the card’s place', async () => {
     const h = await cast();
-    const offer = heldLucky([1], 5, { holdId: 'hold-cast-wait' });
+    const offer = heldLucky([1], 5, {
+      holdId: 'hold-cast-wait',
+      kind: HeldRollKind.SPELL_ATTACK,
+    });
     await h.newer({ reactionWait: undefined }, mine({ heldRollOffer: offer }));
     expect(h.el.querySelector('app-held-roll-prompt')).not.toBeNull();
     expect(flat(h.el)).not.toContain('A resposta veio');
@@ -345,7 +350,10 @@ describe('CastSheet: while the cast waits', () => {
     });
     h.button('Conjurar Feitiço')!.click();
     await h.settle();
-    const offer = heldLucky([1], 5, { holdId: 'hold-cast-wait-2' });
+    const offer = heldLucky([1], 5, {
+      holdId: 'hold-cast-wait-2',
+      kind: HeldRollKind.SPELL_ATTACK,
+    });
     await h.newer({ reactionWait: undefined }, mine({ heldRollOffer: offer }));
     h.button('Ficar com o 1')!.click();
     await h.settle();
@@ -417,7 +425,7 @@ describe('CastSheet: while the cast waits', () => {
       client: { markReactionRolling: () => Promise.resolve(combat()) },
     });
     await h.hold();
-    expect(onHeld).toHaveBeenCalledWith(expect.objectContaining({ revision: 2 }));
+    expect(onHeld).toHaveBeenCalledWith(expect.objectContaining({ revision: 1 }));
     expect(flat(h.el)).toContain('A sua conjuração se resolve quando ele responder.');
     expect(flat(h.el)).not.toContain('Nada foi gasto');
     expect(h.el.querySelector('[data-testid="release-gone"]')).toBeNull();
@@ -425,5 +433,68 @@ describe('CastSheet: while the cast waits', () => {
     await h.newer({ reactionWait: undefined }, mine({ reactionUsed: true }));
     expect(flat(h.el)).toContain('Volte à sessão para ver como ficou.');
     expect(h.el.querySelector('[data-testid="release-gone"]')).toBeNull();
+  });
+});
+
+describe('CastSheet: a retry answered late', () => {
+  const lost = new ConnectError('gone', Code.Unavailable);
+  const late = (over: Record<string, unknown> = {}, me = mine()) =>
+    combat({ revision: 3, reactionWait: undefined, ...over }, me);
+
+  async function retried(
+    reply = late(),
+    data: Record<string, unknown> = {},
+    between?: () => object,
+  ) {
+    const castSpell = vi
+      .fn()
+      .mockRejectedValueOnce(lost)
+      .mockRejectedValueOnce(new CastHeld(reply));
+    const h = await open({
+      data: { preset: { chosen: ['g1'], dealt: new Map() }, ...data },
+      client: { castSpell },
+    });
+    h.button('Conjurar Feitiço')!.click();
+    await h.settle();
+    if (between) {
+      h.state.apply(between() as never);
+      await h.settle();
+    }
+    h.button('Conjurar Feitiço')!.click();
+    await h.settle();
+    expect(castSpell).toHaveBeenCalledTimes(2);
+    expect(castSpell.mock.calls[1][7]).toBe(castSpell.mock.calls[0][7]);
+    return h;
+  }
+
+  it('says the answer came to the player, with the filled button', async () => {
+    const h = await retried();
+    expect(h.status()).toContain('A resposta veio. Volte à sua vez para ver como ficou.');
+    expect(flat(h.el)).not.toContain('Esperando');
+    expect(h.button('Voltar à sua vez')!.classList.contains('mat-mdc-unelevated-button')).toBe(
+      true,
+    );
+  });
+
+  it('closes the master’s', async () => {
+    const h = await retried(late(), { master: true, npcName: 'Sálvia' });
+    expect(h.close).toHaveBeenCalled();
+  });
+
+  it('reads what was used from before the first request, past a read that showed it spent', async () => {
+    const after = () => combat({ revision: 3 }, mine({ actionUsed: true }));
+    const h = await retried(after(), {}, after);
+    expect(h.status()).toContain('A resposta veio. Volte à sua vez para ver como ficou.');
+    expect(flat(h.el)).not.toContain('Esperando');
+  });
+
+  it('asks the d20 question the reply’s own copy carries', async () => {
+    const offer = heldLucky([1], 5, {
+      holdId: 'hold-late',
+      kind: HeldRollKind.SPELL_ATTACK,
+    });
+    const h = await retried(late({}, mine({ heldRollOffer: offer })));
+    expect(h.el.querySelector('app-held-roll-prompt')).not.toBeNull();
+    expect(flat(h.el)).not.toContain('A resposta veio');
   });
 });

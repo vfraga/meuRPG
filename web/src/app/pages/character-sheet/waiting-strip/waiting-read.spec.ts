@@ -8,7 +8,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { combatant, encounter, reactionWindow } from '../../../core/combat/combat-testing';
 import { contestView } from '../../../core/combat/contest-testing';
-import { ContestPurpose } from '../../../../gen/meurpg/play/v1/contest_types_pb';
+import { ContestPurpose, ContestStatus } from '../../../../gen/meurpg/play/v1/contest_types_pb';
 import { nextTurn } from '../../../../test-settle';
 import { CombatClient } from '../../../core/combat/combat-client';
 import { ContestClient } from '../../../core/combat/contest-client';
@@ -187,5 +187,46 @@ describe('WaitingRead: a grapple or a shove', () => {
     answer([contest(ContestPurpose.SHOVE)]);
     await nextTurn();
     expect(w.question()).toBeNull();
+  });
+
+  const won = (over: object = {}) =>
+    contestView({
+      purpose: ContestPurpose.SHOVE,
+      status: ContestStatus.AWAITING_OUTCOME,
+      initiatorId: 'me',
+      defenderId: 'g1',
+      youChoose: true,
+      ...over,
+    } as never);
+  const plain = (q: { icon: string; title: string; line: string } | null) =>
+    q && { ...q, line: q.line.replace(/\u00a0/g, ' ') };
+
+  it("says the choice of a won shove with the sheet's title and first line", async () => {
+    const w = await read(
+      wrestle(),
+      vi.fn(() => Promise.resolve([won()])),
+    );
+    expect(plain(w.question())).toEqual({
+      icon: 'sports_kabaddi',
+      title: 'Empurrar o Goblin 1',
+      line: 'Você venceu a disputa. Escolha o que fazer com o Goblin 1.',
+    });
+  });
+
+  it('takes the first contest of the list that asks, as the session does', async () => {
+    const answer = contestView({ id: 'ct1', initiatorId: 'g1', youAnswer: true } as never);
+    const w = await read(
+      wrestle(),
+      vi.fn(() => Promise.resolve([won({ id: 'ct0' }), answer])),
+    );
+    expect(w.question()?.title).toBe('Empurrar o Goblin 1');
+  });
+
+  it('says nothing to a player for whom the choice does not wait, as when nothing waits', async () => {
+    const theirs = vi.fn(() => Promise.resolve([won({ youChoose: false })]));
+    const other = await read(wrestle(), theirs);
+    const nothing = await read(wrestle({ reactionWindows: [] }), theirs);
+    expect(other.question()).toBeNull();
+    expect(nothing.question()).toBeNull();
   });
 });

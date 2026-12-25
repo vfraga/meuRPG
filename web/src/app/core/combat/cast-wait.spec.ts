@@ -2,11 +2,12 @@ import { create } from '@bufbuild/protobuf';
 
 import {
   EncounterStatus,
+  HeldRollKind,
   HeldRollOfferSchema,
   ReactionKind,
   ReactionWaitSchema,
 } from '../../../gen/meurpg/play/v1/combat_pb';
-import { type CastWait, CastWaitWatch, castWaitState } from './cast-wait';
+import { CastBefore, type CastWait, CastWaitWatch, castWaitState } from './cast-wait';
 import { combatant, encounter, reactionWindow } from './combat-testing';
 
 const wait = create(ReactionWaitSchema, { titlePt: 'Esperando o mestre' });
@@ -20,7 +21,7 @@ const windowOf = (kind: ReactionKind, id = 'r', groupId = 'g', over: object = {}
 const asked = { reactionWindows: [windowOf(ReactionKind.COUNTERSPELL)] };
 
 const held = (release = false, encounterAt = at()): CastWait => ({
-  encounter: encounterAt,
+  before: encounterAt,
   casterId: 'p',
   release,
 });
@@ -28,13 +29,23 @@ const held = (release = false, encounterAt = at()): CastWait => ({
 const kind = (w: CastWait, now: ReturnType<typeof at> | null) => castWaitState(w, now).kind;
 
 describe('castWaitState', () => {
-  it('waits on the combat of the cast, whatever it says of the wait', () => {
+  it('reads the combat the reply brought as any other copy: with no reaction_wait the wait is over', () => {
     const w = held(false, at({ reactionWait: undefined }));
-    expect(kind(w, w.encounter)).toBe('waiting');
+    expect(kind(w, w.before)).toBe('answered');
   });
 
   it('waits while a newer combat still waits and the caster used nothing', () => {
     expect(kind(held(), at())).toBe('waiting');
+  });
+
+  it('keeps the first copy of a key through its retries, and another key takes its own', () => {
+    const before = new CastBefore();
+    const [first, later] = [at(), at({}, caster({ actionUsed: true }))];
+    before.sending('k', first);
+    before.sending('k', later);
+    expect(before.of(later)).toBe(first);
+    before.sending('k2', later);
+    expect(before.of(first)).toBe(later);
   });
 
   it('is answered by a newer combat with no reaction_wait', () => {
@@ -61,12 +72,21 @@ describe('castWaitState', () => {
   });
 
   it("asks the caster's own d20 before anything else", () => {
-    const offer = create(HeldRollOfferSchema, { holdId: 'h1' });
+    const offer = create(HeldRollOfferSchema, { holdId: 'h1', kind: HeldRollKind.SPELL_ATTACK });
     const state = castWaitState(
       held(),
       at({ reactionWait: undefined }, caster({ heldRollOffer: offer })),
     );
     expect(state).toEqual({ kind: 'question', offer });
+  });
+
+  it('leaves the question of another roll of the caster alone: it is not the cast’s', () => {
+    const offer = create(HeldRollOfferSchema, { holdId: 'h2', kind: HeldRollKind.CONTEST });
+    const state = castWaitState(
+      held(),
+      at({ reactionWait: undefined }, caster({ heldRollOffer: offer })),
+    );
+    expect(state).toEqual({ kind: 'answered' });
   });
 
   it.each([
@@ -121,7 +141,7 @@ describe('CastWaitWatch', () => {
       title: 'Esperando a reação de Elowen',
       detail: 'Nada foi gasto até a resposta. A pergunta está em “Reações a uma magia”, no turno.',
     });
-    const quiet = at({ reactionWait: undefined });
+    const quiet = at({ reactionWait: create(ReactionWaitSchema, {}) });
     const other = new CastWaitWatch(() => quiet, true);
     other.hold(held(false, quiet));
     expect(other.card()?.title).toBe('Esperando uma resposta');

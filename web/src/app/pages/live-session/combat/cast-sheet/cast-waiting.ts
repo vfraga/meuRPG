@@ -14,7 +14,7 @@ import { CastWaitWatch } from '../../../../core/combat/cast-wait';
 import { circleLabel } from '../../../../core/combat/combat-grid';
 import type { HeldFollow } from '../../../../core/held-rolls/held-follow';
 import type { DonePart } from '../../../../shared/cast-wait/cast-done-parts';
-import { followCastWait } from '../../../../shared/cast-wait/follow-cast-wait';
+import { followCastWait, waitExit } from '../../../../shared/cast-wait/follow-cast-wait';
 import type { CastArea } from './cast-area';
 import type { CastChoices } from './cast-choices';
 import type { CastQuestions } from './cast-questions';
@@ -46,8 +46,8 @@ export class CastWaiting {
     if (!this.on() || this.questions.held.offer()) {
       return null;
     }
-    const look = this.wait.answered() ? ('filled' as const) : ('outlined' as const);
-    return { look, label: this.closeLabel, testid: null };
+    const out = waitExit(this.wait, this.closeLabel, this.closeLabel);
+    return out && { ...out, testid: null };
   });
   private readonly closeLabel: string;
 
@@ -85,14 +85,14 @@ export class CastWaiting {
   }
 
   /** The cast was held: what was chosen stays as done steps, and nothing is left to cast with. */
-  hold(encounter: Encounter): void {
+  hold(reply: Encounter, before: Encounter): void {
     const { data } = this.s;
     this.parts.set(this.chosen());
-    data.state.apply(encounter);
-    this.wait.hold({ encounter, casterId: data.casterId, release: !!data.release });
+    data.state.apply(reply);
+    this.wait.hold({ before, casterId: data.casterId, release: !!data.release });
     this.s.typing.set(false);
     this.host.finishRelease();
-    data.release?.onHeld?.(encounter);
+    data.release?.onHeld?.(before);
   }
 
   private chosen(): DonePart[] {

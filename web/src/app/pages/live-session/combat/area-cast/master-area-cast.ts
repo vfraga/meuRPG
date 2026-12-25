@@ -390,7 +390,7 @@ export class MasterAreaCast {
           : null);
       const res = await this.masterWarning.send(
         () => combatSubject(this.data.state.encounter(), this.data.caster.id, this.data.name),
-        this.key.keyFor([slot, area, this.flow.wall(), revealHidden, roll]),
+        this.waiting.sending(this.key.keyFor([slot, area, this.flow.wall(), revealHidden, roll])),
         (confirmedRules, key) =>
           this.api.casts.castSpell(
             this.data.campaignId,

@@ -21,6 +21,7 @@ import { nextTurn } from '../../../test-settle';
 import { fakeCombatClient } from '../../core/combat/combat-client-testing';
 import { EncounterStatus, ReactionWaitSchema } from '../../../gen/meurpg/play/v1/combat_pb';
 import { create } from '@bufbuild/protobuf';
+import { Code, ConnectError } from '@connectrpc/connect';
 import { MasterRule } from '../../../gen/meurpg/play/v1/rule_warning_pb';
 import { answerWarnings, warningError } from '../rule-warning/rule-warning-testing';
 
@@ -254,15 +255,17 @@ describe('SummonSheet in a combat: a summoning that waits for an answer', () => 
       ...over,
     } as never);
 
-  async function held(master = false) {
+  async function held(master = false, send?: ReturnType<typeof vi.fn>) {
     const api = new FakeCreaturesClient();
     api.options = summonAnswer([beastSpell()], [[3, 2, 2]]);
     api.catalog = [summary('monster:wolf', 'Lobo', { challengeRating: '1/4' })];
     const state = new CombatState();
     state.apply(after({ revision: 1, reactionWait: undefined }));
-    const castSpell = vi.fn(async () => {
-      throw new CastHeld(after());
-    });
+    const castSpell =
+      send ??
+      vi.fn(async () => {
+        throw new CastHeld(after());
+      });
     const close = vi.fn();
     const data: SummonSheetData = {
       campaignId: 'camp',
@@ -337,6 +340,34 @@ describe('SummonSheet in a combat: a summoning that waits for an answer', () => 
     );
     h.state.apply(after({ revision: 4, status: EncounterStatus.ENDED }));
     await h.settle();
+    expect(h.close).toHaveBeenCalled();
+  });
+
+  const lateSend = () =>
+    vi
+      .fn()
+      .mockRejectedValueOnce(new ConnectError('gone', Code.Unavailable))
+      .mockRejectedValueOnce(new CastHeld(after({ revision: 3, reactionWait: undefined })));
+  const again = async (h: Awaited<ReturnType<typeof held>>) => {
+    h.buttons()
+      .find((b) => flat(b)?.includes('Conjurar Animais'))!
+      .click();
+    await h.settle();
+  };
+
+  it('says the answer came on a retry answered late', async () => {
+    const h = await held(false, lateSend());
+    await again(h);
+    expect(h.castSpell).toHaveBeenCalledTimes(2);
+    expect(flat(h.el)).toContain('A resposta veio');
+    expect(h.button('Voltar à sua vez')!.classList.contains('mat-mdc-unelevated-button')).toBe(
+      true,
+    );
+  });
+
+  it('closes the master’s sheet on a retry answered late', async () => {
+    const h = await held(true, lateSend());
+    await again(h);
     expect(h.close).toHaveBeenCalled();
   });
 

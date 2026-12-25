@@ -34,7 +34,8 @@ import { wallBody, type WallChoice } from './spell-wall';
 import { HeldRollAsked, heldOfferOf } from '../held-rolls/held-roll-offer';
 import { type ZoneMoveTarget, zoneMoveTarget } from './zone-move-target';
 
-/** A combat with no cast: somebody may answer it first, nothing was spent, and the sheet waits. */
+/** A combat with no cast: the server held it for somebody's answer. Whether it still waits is what the combat says, the
+ * reply's own included (`castWaitState`): a retry answered late brings a fight where nothing waits. */
 function heldIfNoCast(res: { readonly encounter?: Encounter; readonly cast?: unknown }): void {
   if (res.encounter && !res.cast) {
     throw new CastHeld(res.encounter);

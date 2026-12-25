@@ -240,6 +240,13 @@ export class MasterRelease {
     }
   }
 
+  /** A retry answered late: the reply's own combat may already say that nothing waits. */
+  private judgeReply(waiting: ReleaseWaiting): void {
+    if (waiting.kind === 'reactions') {
+      this.reconcile(this.heldSince!, waiting);
+    }
+  }
+
   private othersText(): string {
     return `A jogada de ${this.window.reactorLabel} espera as reações de outros. Assim que responderem, ela acontece.`;
   }
@@ -413,6 +420,7 @@ export class MasterRelease {
         this.owed ??= await damageIdsNow(this.readsOf(), actionKey);
         this.waiting.set(waiting);
         host.waits(waiting.text);
+        this.judgeReply(waiting);
       } else {
         host.answered(answer, res.result?.result);
         if (!res.attackRoll && !res.cast) {

@@ -1,7 +1,7 @@
 import { type ElementRef, computed, signal } from '@angular/core';
 
 import type { Encounter } from '../../../gen/meurpg/play/v1/combat_pb';
-import { CastWaitWatch } from '../../core/combat/cast-wait';
+import { CastBefore, CastWaitWatch } from '../../core/combat/cast-wait';
 import { pluralName } from '../../core/combat/creature-names';
 import type { DonePart } from '../cast-wait/cast-done-parts';
 import { followCastWait, waitExit } from '../cast-wait/follow-cast-wait';
@@ -12,6 +12,7 @@ import type { SummonCombat } from './summon-sheet-data';
  * injection context; out of a combat nothing is ever held. */
 export class SummonWaiting {
   readonly wait: CastWaitWatch;
+  private readonly before = new CastBefore();
   /** The creatures chosen, as they were when the cast was held. */
   readonly parts = signal<readonly DonePart[]>([]);
   /** The one way out once there is no more to choose: after the result, or while the cast waits. */
@@ -38,9 +39,14 @@ export class SummonWaiting {
     });
   }
 
+  /** The key as the request is sent: the combat on the page now is the one from before the cast (`CastBefore`). */
+  sending(key: string): string {
+    return this.before.sending(key, this.combat?.state.encounter() ?? null);
+  }
+
   /** The cast was held: the choices stay as a done step. The sheet keeps its key, with nothing left to tap. */
   hold(
-    encounter: Encounter,
+    reply: Encounter,
     rows: readonly ChoiceRow[],
     counts: Readonly<Record<string, number>>,
   ): void {
@@ -53,7 +59,8 @@ export class SummonWaiting {
       return n ? [`${n} ${n > 1 ? pluralName(r.title) : r.title}`] : [];
     });
     this.parts.set([{ cap: 'Criaturas', names }]);
-    combat.state.apply(encounter);
-    this.wait.hold({ encounter, casterId: combat.casterId, release: false });
+    const before = this.before.of(reply);
+    combat.state.apply(reply);
+    this.wait.hold({ before, casterId: combat.casterId, release: false });
   }
 }

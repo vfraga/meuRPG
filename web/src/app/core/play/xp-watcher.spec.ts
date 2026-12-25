@@ -270,6 +270,27 @@ describe('XpWatcher (E7-10)', () => {
     expect(onCombat).toHaveBeenLastCalledWith(true);
   });
 
+  it('asks for the combat alone when a reaction window opens or closes', async () => {
+    const onForm = vi.fn();
+    const onCombat = vi.fn();
+    const watcher = TestBed.inject(XpWatcher);
+    watcher.follow('camp-1', vi.fn(), undefined, undefined, onForm, undefined, undefined, onCombat);
+    await nextTurn();
+    calls[0].push({ kind: 'reactionWindowOpened', encounterId: 'enc-1', windowId: 'w-1' });
+    calls[0].push({
+      kind: 'reactionWindowClosed',
+      encounterId: 'enc-1',
+      windowId: 'w-1',
+      closedByItself: false,
+      passedAlone: false,
+      text: '',
+    });
+    await nextTurn();
+    expect(onCombat.mock.calls).toEqual([[false], [false]]);
+    expect(onForm).not.toHaveBeenCalled();
+    watcher.follow(null, vi.fn());
+  });
+
   it('asks for the combat alone when a heartbeat has a newer number, and again only if that read failed', async () => {
     const onChange = vi.fn();
     const onForm = vi.fn();

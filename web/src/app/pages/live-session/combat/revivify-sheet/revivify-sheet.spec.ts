@@ -536,10 +536,10 @@ describe('RevivifySheet: a Revivificar that waits for an answer', () => {
       ...over,
     } as never);
 
-  async function held(master = false) {
+  async function held(master = false, cast?: () => Promise<unknown>) {
     const h = await mount(true, {
       master,
-      cast: () => Promise.reject(new CastHeld(after())),
+      cast: cast ?? (() => Promise.reject(new CastHeld(after()))),
     });
     await click(h, 'Próximo');
     await tick(h);
@@ -572,6 +572,38 @@ describe('RevivifySheet: a Revivificar that waits for an answer', () => {
     const back = button(h, 'Voltar à sua vez')!;
     expect(back.classList.contains('mat-mdc-unelevated-button')).toBe(true);
     expect(document.activeElement).toBe(back);
+  });
+
+  it('tells no result under the title while it waits, nor once the answer came', async () => {
+    const h = await held();
+    const sub = () => text(h.el.querySelector('.frame__sub'));
+    expect(sub()).toBe('3º nível · 1 ação · toque · Ilaria, Clérigo 5');
+    h.state.apply(after({ revision: 3, reactionWait: undefined }));
+    await settle(h);
+    expect(sub()).toBe('3º nível · 1 ação · toque · Ilaria, Clérigo 5');
+  });
+
+  const lateCast = () => {
+    const send = vi
+      .fn()
+      .mockRejectedValueOnce(new ConnectError('gone', Code.Unavailable))
+      .mockRejectedValueOnce(new CastHeld(after({ revision: 3, reactionWait: undefined })));
+    return () => send();
+  };
+
+  it('says the answer came on a retry answered late', async () => {
+    const h = await held(false, lateCast());
+    await click(h, 'Conjurar Revivificar');
+    expect(h.cast).toHaveBeenCalledTimes(2);
+    expect(text(h.el)).toContain('A resposta veio. Volte à sua vez para ver como ficou.');
+    const back = button(h, 'Voltar à sua vez')!;
+    expect(back.classList.contains('mat-mdc-unelevated-button')).toBe(true);
+  });
+
+  it('closes the master’s sheet on a retry answered late', async () => {
+    const h = await held(true, lateCast());
+    await click(h, 'Conjurar Revivificar');
+    expect(h.closed).toHaveBeenCalled();
   });
 
   it('closes when the fight ends, and the master’s when the wait does', async () => {

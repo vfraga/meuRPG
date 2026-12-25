@@ -955,6 +955,20 @@ describe("ReactionQueue, a readied action's window (#582, board 582-05)", () => 
       });
     }
 
+    it('reads the reply’s own combat on a retry answered late: it does not say it waits', async () => {
+      const s = await open();
+      api.answerReaction.mockImplementation(async () => ({
+        encounter: encounter(gone(5) as never),
+        result: { used: false },
+      }));
+      await typeD20(s, '14');
+      stepButton(s.el, 'Confirmar 14').click();
+      await settle(s.fixture);
+      await settle(s.fixture);
+      expect(plain(step(s.el).textContent)).not.toContain('espera as reações de outros');
+      expect(plain(step(s.el).textContent)).toContain(RESOLVED);
+    });
+
     it('keeps the focus on the answer: the heading, then "Fechar", then the queue’s heading', async () => {
       const s = await open();
       api.answerReaction.mockImplementation(async () => {

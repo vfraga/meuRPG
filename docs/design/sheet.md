@@ -8,7 +8,7 @@ The browser draws what the server sends and computes no rule: multiclass prerequ
 - **Pieces:** the ability medallion, the AC shield, number boxes, proficiency rows and header fields (`pages/character-sheet/ability-medallions`, `sheet-header`, `proficiency-column`, `combat-column`, `features-panel`, `story-panel`).
 - **Scores an item gives:** the medallion shows the higher of the character's own score and the item's. The notice "Habilidade acima de 20." reads the own score, so an item never causes it. After the server's sentence, whoever can edit reads "O valor que um item dá vai em “Valor com item”, no editor." while the sheet has no item score.
 - **Order:** see [Principles](README.md#principles). One column under 768 px, two on a tablet, four from 1200 px.
-- **The question that waits** (`waiting-strip`): while a player reads any sheet in a campaign with an open session, a reaction, a save, an opportunity attack or the answer to a grapple or a shove of a running fight that waits for them is said in a strip.
+- **The question that waits** (`waiting-strip`): while a player reads any sheet in a campaign with an open session, a reaction, a save, an opportunity attack, the answer to a grapple or a shove, or the choice of a won shove ("derrubar ou empurrar") of a running fight that waits for them is said in a strip.
   It is the first thing of the page, pinned under the app bar, with the title of the sheet the live session opens, one line with no number, and an outlined "Responder" to the session.
   It is a `role="status"` region that is empty when nothing waits, and the focus stays where it is.
   It takes room, and the line a scrolled player was reading stays in place.

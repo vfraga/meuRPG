@@ -2259,7 +2259,7 @@ async function scanOtherWaitingCasts(browser: Browser, colorScheme: 'light' | 'd
     await area.getByRole('button', { name: 'Confirmar local' }).click();
     await area.getByRole('button', { name: 'Conjurar Bola de Fogo' }).click();
     await expect(area.getByText('Esperando a reação de Elowen')).toBeVisible();
-    await expect(area.getByRole('button', { name: /^Conjurar|Mudar o local/ })).toHaveCount(0);
+    await expect(area.getByRole('button', { name: /^(Conjurar|Mudar o local)/ })).toHaveCount(0);
     await expectScreenPasses(m, `A área do mestre, a magia que espera ${where}`);
   } finally {
     for (const id of campaigns) {

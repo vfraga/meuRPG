@@ -21,6 +21,7 @@ import { ActionEconomy } from '../../../../gen/meurpg/rules/v1/rules_pb';
 import type { CombatState } from '../../../core/combat/combat-state';
 import type { ContestClient } from '../../../core/combat/contest-client';
 import { ContestState } from '../../../core/combat/contest-state';
+import { contestAsk, firstContestAsk } from '../../../core/combat/contest-ask';
 import { isSettled } from '../../../core/combat/contest-view';
 import { helpAllies, helpTargets } from '../../../core/combat/help-view';
 import { openContestAnswerSheet } from './contest-answer-sheet/contest-answer-sheet';
@@ -72,15 +73,7 @@ export class ContestHost {
 
   /** The contests that wait for this player's answer or choice, as the server reads them. */
   readonly pending = computed(() =>
-    this.deps.isMaster()
-      ? []
-      : this.contests
-          .contests()
-          .filter(
-            (c) =>
-              (c.status === ContestStatus.AWAITING_DEFENDER && c.youAnswer) ||
-              (c.status === ContestStatus.AWAITING_OUTCOME && c.youChoose),
-          ),
+    this.deps.isMaster() ? [] : this.contests.contests().filter((c) => contestAsk(c) !== null),
   );
   /** The keys of the Hide actions the character has ("standard:hide", the rogue's Cunning Action). */
   readonly hideKeys = computed(
@@ -110,21 +103,18 @@ export class ContestHost {
   }
 
   private openNext(list: ReturnType<ContestState['contests']>): void {
-    for (const c of list) {
-      const answer = c.status === ContestStatus.AWAITING_DEFENDER && c.youAnswer;
-      const choose = c.status === ContestStatus.AWAITING_OUTCOME && c.youChoose;
-      const key = `${answer ? 'answer' : 'choose'}:${c.id}`;
-      if ((answer || choose) && !this.handled.has(key)) {
-        this.handled.add(key);
-        if (answer) {
-          this.openAnswer(c.id);
-        } else {
-          this.openContest(c.purpose, c.initiatorId, c.id);
-        }
-        return;
-      }
+    const next = firstContestAsk(list, (c, ask) => this.handled.has(`${ask}:${c.id}`));
+    if (!next) {
+      this.reopenDecided(list);
+      return;
     }
-    this.reopenDecided(list);
+    const { contest, ask } = next;
+    this.handled.add(`${ask}:${contest.id}`);
+    if (ask === 'answer') {
+      this.openAnswer(contest.id);
+    } else {
+      this.openContest(contest.purpose, contest.initiatorId, contest.id);
+    }
   }
 
   /** A sheet that was hidden while its contest waited comes back once the contest is decided. */

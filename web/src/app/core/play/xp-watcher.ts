@@ -33,7 +33,7 @@ export class XpWatcher {
    * player sent it again or it was revived (`character_changes_requested`, `character_resubmitted`,
    * `character_revived`), with that character. `onCombat` is for what waits in the running fight: on every
    * `encounter_changed` and every `ready`, the first included, and with `over` when the session ends or cannot be read
-   * any more; it may answer whether its read worked. A heartbeat with a newer number asks it alone (a hint may have been
+   * any more, and on a reaction window that opens or closes; it may answer whether its read worked. A heartbeat with a newer number asks it alone (a hint may have been
    * lost), and again at the next one if it answered `false`. */
   follow(
     campaignId: string | null,
@@ -91,6 +91,9 @@ export class XpWatcher {
           onForm?.(null);
           void onCombat?.(false);
         },
+        // A window that opens or closes with no change of the fight: only the question that waits reads again.
+        onReactionWindowOpened: () => void onCombat?.(false),
+        onReactionWindowClosed: () => void onCombat?.(false),
         onXpChanged: onChange,
         onCreaturesChanged: onCreatures,
         onContentChanged: onContent,

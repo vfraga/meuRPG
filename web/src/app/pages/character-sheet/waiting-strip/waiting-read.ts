@@ -64,7 +64,7 @@ export class WaitingRead {
     if (!e || !contest) {
       return waitingQuestion(e);
     }
-    return contestQuestion(e, await this.contests(campaignId, e.id), contest);
+    return contestQuestion(e, await this.contests(campaignId, e.id));
   }
 
   private async run(campaignId: string, generation: number): Promise<boolean> {

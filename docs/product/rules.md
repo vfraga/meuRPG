@@ -1545,7 +1545,7 @@ An opportunity offer that waits stays when its reactor is blinded and still sens
 The player of an NPC's reaction reads "Esperando o mestre".
 A cast that somebody may answer first waits, and nothing is spent while it does: its caster reads "Esperando o mestre", whoever holds it, and then "A resposta veio", with no word of who may answer, that it is a reaction, or what became of the spell (a readied spell released on the map spent its slot when it was readied, so its caster reads nothing about spending).
 The master casting for somebody reads who is waited for.
-A player who is reading a character sheet is told there of a reaction, a saving throw, an opportunity attack or the answer to a grapple or a shove that waits for them, and of nobody else's, with "Responder" to the live session.
+A player who is reading a character sheet is told there of a reaction, a saving throw, an opportunity attack, the answer to a grapple or a shove, or the choice of a won shove that waits for them, and of nobody else's, with "Responder" to the live session.
 The concentration save, or the save an effect asks on damage, that a damage roll asks of a creature of the master's the attacker's player does not see holds nothing: the game goes on, and the master answers it when they choose.
 A saving throw of an effect or of concentration that a creature of the master's makes is in the wait only of a player who sees that creature.
 The master answers for every NPC, and may answer for a player (the prompt says so).

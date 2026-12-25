@@ -1,6 +1,8 @@
 import { expect, type Browser, type Page } from '@playwright/test';
 
 import { attackCombatSquares, beginAttackCombatRPC, getEncounterRPC, pensantusCasting, tableForCombat } from './combat-support';
+import { grog, rollsTable } from './combat-rolls-support';
+import { contestRPC, idOf } from './contests-support';
 import { endOpenSessionRPC } from './live-session-support';
 import { authStatePath, callRPC, pensantus } from './support';
 
@@ -65,6 +67,36 @@ export async function sheetQuestionTable(
       await endOpenSessionRPC(m, campaignId);
       await master.close();
       await player.close();
+    },
+  };
+}
+
+/** A fight where Grog acts first, beside Goblin 1: his shove waits for him once the master has answered it. */
+export async function shoveSheetTable(browser: Browser, name: string, width: number, colorScheme?: 'light' | 'dark') {
+  const { m, p, table, campaignId, done } = await rollsTable(browser, name, grog, {}, { Grog: 20, 'Goblin 1': 5, 'Capitão Goblin': 4, 'Goblin 2': 3 }, { colorScheme, playerWidth: width });
+  return {
+    m,
+    p,
+    done,
+    sheet: `/campaigns/${campaignId}/characters/${table.characterId}`,
+    /** Grog shoves Goblin 1 and wins: the choice "derrubar ou empurrar" now waits for the player. */
+    win: async () => {
+      const enc = await getEncounterRPC(m, campaignId);
+      const started = await contestRPC(p, 'StartContest', {
+        campaignId,
+        encounterId: enc.id,
+        initiatorId: idOf(enc, 'Grog'),
+        targetId: idOf(enc, 'Goblin 1'),
+        purpose: 'CONTEST_PURPOSE_SHOVE',
+        roll: { d20Faces: { faces: [20] } },
+      });
+      await contestRPC(m, 'RespondContest', {
+        campaignId,
+        encounterId: enc.id,
+        contestId: (started.contest as { id: string }).id,
+        skill: 'CONTEST_SKILL_ATHLETICS',
+        roll: { d20Faces: { faces: [2] } },
+      });
     },
   };
 }

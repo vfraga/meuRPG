@@ -1,7 +1,8 @@
 import { expect } from '@playwright/test';
 
 import { test } from './diagnostics';
-import { ELOWEN, sheetQuestionTable } from './sheet-question-support';
+import { closeSheet } from './contests-support';
+import { ELOWEN, sheetQuestionTable, shoveSheetTable } from './sheet-question-support';
 
 // A question that waits for a player shows over their open character sheet (RN-31): a player who reads a spell in the middle of a
 // fight learns that everybody waits for them, and "Responder" takes them to it.
@@ -65,6 +66,36 @@ test('a pergunta de um jogador não aparece na ficha aberta pelo mestre', { tag:
     await expect(t.p.getByRole('link', { name: 'Responder' })).toBeVisible();
     await expect(t.m.getByRole('link', { name: 'Responder' })).toHaveCount(0);
     expect(reads).toEqual([]);
+  } finally {
+    await t.done();
+  }
+});
+
+test('o empurrão vencido enquanto o jogador lê a ficha aparece sobre ela, e "Responder" abre a escolha', { tag: ['@RN-31', '@RN-34'] }, async ({ browser }) => {
+  test.setTimeout(240_000);
+  const t = await shoveSheetTable(browser, 'Empurrão sobre a ficha', 390);
+  const { p } = t;
+  try {
+    await p.goto(t.sheet);
+    await expect(p.getByRole('heading', { level: 1, name: 'Grog' })).toBeVisible();
+    await expect(p.getByRole('link', { name: 'Responder' })).toHaveCount(0);
+    await t.win();
+
+    const strip = p.getByRole('status').filter({ hasText: 'Você venceu a disputa.' });
+    await expect(strip).toContainText('Empurrar o Goblin 1');
+    await expect(strip).toContainText('Escolha o que fazer com o Goblin 1.');
+    await strip.getByRole('link', { name: 'Responder' }).click();
+    const choice = p.getByRole('dialog');
+    await expect(choice).toContainText('Você venceu a disputa.');
+    await choice.locator('label', { hasText: 'Derrubar' }).click();
+    await choice.getByRole('button', { name: 'Confirmar' }).click();
+    await expect(choice.getByRole('button', { name: 'Confirmar' })).toBeHidden();
+    await closeSheet(choice);
+
+    // Nothing waits any more: the sheet says nothing.
+    await p.goto(t.sheet);
+    await expect(p.getByRole('heading', { level: 1, name: 'Grog' })).toBeVisible();
+    await expect(p.getByRole('link', { name: 'Responder' })).toHaveCount(0);
   } finally {
     await t.done();
   }

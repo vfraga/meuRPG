@@ -306,7 +306,7 @@ describe('the answer to a grapple or a shove', () => {
   });
 
   it("says a grapple with the sheet's title and question, without the rule it cites", () => {
-    const got = contestQuestion(fight(), [mine()], 'ct1');
+    const got = contestQuestion(fight(), [mine()]);
     expect(got && { ...got, line: plain(got.line) }).toEqual({
       icon: 'sports_kabaddi',
       title: 'Goblin 1 tenta agarrar você',
@@ -315,16 +315,30 @@ describe('the answer to a grapple or a shove', () => {
   });
 
   it('says a shove', () => {
-    expect(contestQuestion(fight(), [mine({ purpose: ContestPurpose.SHOVE })], 'ct1')?.title).toBe(
+    expect(contestQuestion(fight(), [mine({ purpose: ContestPurpose.SHOVE })])?.title).toBe(
       'Goblin 1 tenta empurrar você',
     );
   });
 
   it("says nothing of a contest that is not the player's to answer", () => {
-    expect(contestQuestion(fight(), [mine({ youAnswer: false })], 'ct1')).toBeNull();
-    expect(
-      contestQuestion(fight(), [mine({ status: ContestStatus.AWAITING_OUTCOME })], 'ct1'),
-    ).toBeNull();
-    expect(contestQuestion(fight(), [mine()], 'other')).toBeNull();
+    expect(contestQuestion(fight(), [mine({ youAnswer: false })])).toBeNull();
+    expect(contestQuestion(fight(), [mine({ status: ContestStatus.AWAITING_OUTCOME })])).toBeNull();
+    expect(contestQuestion(fight(), [])).toBeNull();
+  });
+
+  it("says the choice of a won shove with the sheet's title and first line", () => {
+    const won = contestView({
+      purpose: ContestPurpose.SHOVE,
+      status: ContestStatus.AWAITING_OUTCOME,
+      initiatorId: 'me',
+      defenderId: 'g1',
+      youChoose: true,
+    } as never);
+    const got = contestQuestion(fight(), [won]);
+    expect(got && { ...got, line: plain(got.line) }).toEqual({
+      icon: 'sports_kabaddi',
+      title: 'Empurrar o Goblin 1',
+      line: 'Você venceu a disputa. Escolha o que fazer com o Goblin 1.',
+    });
   });
 });

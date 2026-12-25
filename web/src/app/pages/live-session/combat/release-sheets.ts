@@ -103,8 +103,8 @@ export class ReleaseSheets {
 
   /** The player's cast sheet in release mode; closing it without the cast shows the window again. */
   private playerSheet(data: CastSheetData, windowId: string): void {
-    const onHeld = (encounter: Encounter) =>
-      this.windows().releaseHeld(windowId, { encounter, casterId: data.casterId, release: true });
+    const onHeld = (before: Encounter) =>
+      this.windows().releaseHeld(windowId, { before, casterId: data.casterId, release: true });
     openSheet<CastSheet, CastSheetData, boolean>(this.ctx.dialog, this.ctx.bottomSheet, CastSheet, {
       data: data.release ? { ...data, release: { ...data.release, onHeld } } : data,
       ariaLabel: `Soltar ${data.name}`,

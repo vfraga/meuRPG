@@ -1545,7 +1545,7 @@ Uma oferta de ataque de oportunidade que espera continua quando o reator está c
 O jogador da reação de um NPC lê "Esperando o mestre".
 Uma magia que alguém pode responder antes fica à espera, e nada é gasto enquanto isso: quem a conjura lê "Esperando o mestre", seja quem for que a segura, e depois "A resposta veio", sem nada sobre quem pode responder, sobre ser uma reação ou sobre o que aconteceu com a magia (uma magia preparada solta no mapa já gastou o espaço ao ser preparada, então quem a conjura não lê nada sobre gasto).
 O mestre que conjura por alguém lê quem se espera.
-Um jogador que está lendo uma ficha é avisado ali de uma reação, um teste de resistência, um ataque de oportunidade ou a resposta a um agarrar ou empurrar que espera por ele, e de mais ninguém, com "Responder" para a sessão ao vivo.
+Um jogador que está lendo uma ficha é avisado ali de uma reação, um teste de resistência, um ataque de oportunidade, a resposta a um agarrar ou empurrar ou a escolha de um empurrão vencido que espera por ele, e de mais ninguém, com "Responder" para a sessão ao vivo.
 O teste de concentração, ou o teste que um efeito pede ao sofrer dano, que uma rolagem de dano pede a uma criatura do mestre que o jogador de quem atacou não vê não segura nada: o jogo segue, e o mestre responde quando quiser.
 O teste de resistência de um efeito ou de concentração que uma criatura do mestre faz só entra na espera de um jogador que vê essa criatura.
 O mestre responde por todo NPC, e pode responder por um jogador (o aviso diz isso).

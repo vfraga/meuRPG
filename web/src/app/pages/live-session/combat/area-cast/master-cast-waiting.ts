@@ -1,7 +1,7 @@
 import { type ElementRef, computed } from '@angular/core';
 
 import type { Encounter } from '../../../../../gen/meurpg/play/v1/combat_pb';
-import { CastWaitWatch } from '../../../../core/combat/cast-wait';
+import { CastBefore, CastWaitWatch } from '../../../../core/combat/cast-wait';
 import type { ReleaseWatch } from '../../../../core/combat/release-watch';
 import { followCastWait, waitExit } from '../../../../shared/cast-wait/follow-cast-wait';
 import type { MasterAreaCastData } from './master-area-cast-data';
@@ -11,6 +11,7 @@ import type { MasterAreaCastData } from './master-area-cast-data';
  * context. */
 export class MasterCastWaiting {
   readonly wait: CastWaitWatch;
+  private readonly before = new CastBefore();
   /** The window of a release went away under the map (the player answered first): the map goes and the one button is
    * "Voltar à sessão". A window that a held cast used did not go away. */
   readonly gone = computed(() => {
@@ -43,9 +44,15 @@ export class MasterCastWaiting {
     followCastWait(this.wait, { master: true, close: host.close, button: host.button });
   }
 
+  /** The key as the request is sent: the combat on the page now is the one from before the cast (`CastBefore`). */
+  sending(key: string): string {
+    return this.before.sending(key, this.data.state.encounter());
+  }
+
   /** The cast was held. The dialog keeps its key, with nothing left to tap. */
-  hold(encounter: Encounter): void {
-    this.data.state.apply(encounter);
-    this.wait.hold({ encounter, casterId: this.data.caster.id, release: !!this.data.release });
+  hold(reply: Encounter): void {
+    const before = this.before.of(reply);
+    this.data.state.apply(reply);
+    this.wait.hold({ before, casterId: this.data.caster.id, release: !!this.data.release });
   }
 }

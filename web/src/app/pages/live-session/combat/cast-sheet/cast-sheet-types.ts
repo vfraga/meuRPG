@@ -39,7 +39,7 @@ export interface CastRelease {
   /** The level the spell was held at; 0 for a cantrip. */
   readonly slotLevel: number;
   /** Told when the server holds the player's release, with the combat it answered: the window stays closed until that wait ends. */
-  readonly onHeld?: (encounter: Encounter) => void;
+  readonly onHeld?: (before: Encounter) => void;
 }
 
 /** What the page hands the cast sheet. */

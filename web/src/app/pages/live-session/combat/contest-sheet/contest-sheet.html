@@ -189,7 +189,7 @@
       @if (stage() === 'choice') {
         <div class="mr-notice mr-notice--success note" role="status">
           <mat-icon aria-hidden="true">check_circle</mat-icon>
-          <p><b>Você venceu a disputa.</b> {{ shove().lead }}</p>
+          <p><b>{{ shove().won }}</b> {{ shove().lead }}</p>
         </div>
         <div class="list" role="radiogroup" aria-label="O que fazer">
           <label class="card" [class.card--on]="outcome() === Outcome.PRONE">

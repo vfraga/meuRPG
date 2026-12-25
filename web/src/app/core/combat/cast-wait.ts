@@ -4,6 +4,7 @@ import {
   type Combatant,
   type Encounter,
   EncounterStatus,
+  HeldRollKind,
   type HeldRollOffer,
   type ReactionWindow,
   ReadiedKind,
@@ -16,8 +17,8 @@ import { MASTER_WAIT_TITLE, reactionWait } from './reactions';
 
 /**
  * A cast that waits for somebody's answer (RN-31): `CastSpell` answers with the combat and no cast, nothing is spent, and the
- * sheet keeps what was chosen until a newer combat says the wait is over. A player reads the same words whatever holds the
- * cast: never who may answer, nor that it is a reaction (RN-10).
+ * sheet keeps what was chosen until the combat, the reply's own included, says the wait is over. A player reads the same words
+ * whatever holds the cast: never who may answer, nor that it is a reaction (RN-10).
  */
 
 /** What the client throws for a cast that waits: not an error, but the call has no cast to give. */
@@ -28,9 +29,13 @@ export class CastHeld extends Error {
   }
 }
 
-/** The cast that waits: the combat the server answered it with, who casts, and whether it releases a readied spell. */
+/**
+ * The cast that waits: the combat the page had before the first request of the cast (what the caster had used is read
+ * from it), who casts, and whether it releases a readied spell. Whether it still waits is what the combat says now, the
+ * reply's own included.
+ */
 export interface CastWait {
-  readonly encounter: Encounter;
+  readonly before: Encounter;
   readonly casterId: string;
   readonly release: boolean;
 }
@@ -45,22 +50,43 @@ export type CastWaitState =
   | { readonly kind: 'ended' };
 
 /**
- * Where the wait stands in the combat as it is now. Any combat other than the one of the cast is newer than it. It is over
- * with no `reaction_wait`, or with the action or the bonus action (the reaction, for a release) used where it was not at
- * the cast: a cast that landed may open another wait at once.
+ * The page's copy of the combat from before the first request of an idempotency key, kept through its retries: a read
+ * between a lost reply and the retry may already show the cost spent. Another key is another cast.
+ */
+export class CastBefore {
+  private key = '';
+  private copy: Encounter | null = null;
+
+  /** Call as the request is sent, with the page's copy at that moment. */
+  sending(key: string, now: Encounter | null): string {
+    if (key !== this.key) {
+      this.key = key;
+      this.copy = now;
+    }
+    return key;
+  }
+
+  /** The copy of the key last sent; `reply` only with a page that had no combat. */
+  of(reply: Encounter): Encounter {
+    return this.copy ?? reply;
+  }
+}
+
+/**
+ * Where the wait stands in the combat as it is now, the reply's own copy read like any other: a retry answered late brings
+ * a fight where nothing waits. A question about the caster's own d20 of a spell attack comes first. The wait is over with no
+ * `reaction_wait`, or with the action or the bonus action (the reaction, for a release) used where it was not before the
+ * cast: a cast that landed may open another wait at once.
  */
 export function castWaitState(wait: CastWait, now: Encounter | null): CastWaitState {
-  if (!now || now.id !== wait.encounter.id || now.status === EncounterStatus.ENDED) {
+  if (!now || now.id !== wait.before.id || now.status === EncounterStatus.ENDED) {
     return { kind: 'ended' };
   }
-  if (now === wait.encounter) {
-    return { kind: 'waiting' };
-  }
   const caster = (e: Encounter) => e.combatants.find((c) => c.id === wait.casterId);
-  const then = caster(wait.encounter);
+  const then = caster(wait.before);
   const me = caster(now);
   const offer = me && heldOfferOf(me);
-  if (offer) {
+  if (offer?.kind === HeldRollKind.SPELL_ATTACK) {
     return { kind: 'question', offer };
   }
   const waits = now.reactionWait && !spentSince(then, me, wait.release);
@@ -146,7 +172,7 @@ export class CastWaitWatch {
     }
     return {
       icon: 'hourglass_top',
-      title: this.master ? this.serverTitle(w) : MASTER_WAIT_TITLE,
+      title: this.master ? this.serverTitle() : MASTER_WAIT_TITLE,
       detail: this.master ? this.masterLine(w) : w.release ? WAITS : `${WAITS} ${NOTHING_SPENT}`,
     };
   });
@@ -163,7 +189,7 @@ export class CastWaitWatch {
   /** A release spent its slot at the readying. The question is pointed at only when the queue draws that heading: a lone
    * NPC or a player whose answer came to the master has a card without it. */
   private masterLine(w: CastWait): string {
-    const asked = reactionCards(this.encounter() ?? w.encounter).some(
+    const asked = reactionCards(this.encounter() ?? w.before).some(
       (c) => c.type === 'queue' && c.title === SPELL_REACTIONS_TITLE,
     );
     return [w.release ? '' : MASTER_NOTHING_SPENT, asked ? MASTER_QUESTION : '']
@@ -172,8 +198,8 @@ export class CastWaitWatch {
   }
 
   /** The master reads who is waited for, as the server writes it. */
-  private serverTitle(w: CastWait): string {
+  private serverTitle(): string {
     const now = this.encounter();
-    return (now && reactionWait(now)?.title) ?? reactionWait(w.encounter)?.title ?? UNTITLED;
+    return (now && reactionWait(now)?.title) ?? UNTITLED;
   }
 }

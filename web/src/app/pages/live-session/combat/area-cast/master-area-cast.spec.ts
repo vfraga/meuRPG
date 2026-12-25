@@ -655,3 +655,22 @@ describe('MasterAreaCast: an area spell that waits for an answer', () => {
     expect(ended.close).toHaveBeenCalled();
   });
 });
+
+describe('MasterAreaCast: a retry answered late', () => {
+  const lost = new ConnectError('gone', Code.Unavailable);
+  const late = encounter({ id: 'enc', revision: 3, combatants: [zuk, toren, g3] } as never);
+
+  it('closes by itself: the reply’s own combat says nothing waits', async () => {
+    const state = new CombatState();
+    state.apply(encounter({ id: 'enc', combatants: [zuk, toren, g3] } as never));
+    const send = vi.fn().mockRejectedValueOnce(lost).mockRejectedValueOnce(new CastHeld(late));
+    const h = await open(HiddenAreaHitRule.REVEAL, false, '', false, send, { state });
+    h.button('Conjurar Bola de Fogo').click();
+    await h.settle();
+    expect(h.close).not.toHaveBeenCalled();
+    h.button('Conjurar Bola de Fogo').click();
+    await h.settle();
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(h.close).toHaveBeenCalled();
+  });
+});

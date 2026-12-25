@@ -3,7 +3,7 @@ import { test } from './diagnostics';
 import { openSheetTab, endOpenSessionRPC, openSessionPage, openLive, startSessionRPC } from './live-session-support';
 import { tableForMaps } from './maps-support';
 import { beginAttackCombatRPC, startEncounterRPC, tableForCombat, toren, torenSheet } from './combat-support';
-import { ELOWEN, sheetQuestionTable } from './sheet-question-support';
+import { ELOWEN, sheetQuestionTable, shoveSheetTable } from './sheet-question-support';
 import { tableForScenes } from './scene-support';
 import { createNoteRPC } from './notes-support';
 import { bardSpells, bardWithoutInstruments, tableWithOpenChoices, takeOutInstrumentsRPC } from './choices-support';
@@ -2100,6 +2100,34 @@ for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as c
     test(`a pergunta que espera, sobre a ficha, passa no axe e nas conferências de layout no tema ${theme}, a ${width} px`, { tag: ['@a11y', '@RN-31'] }, async ({ browser }) => {
       test.setTimeout(180_000);
       await scanQuestionOverSheet(browser, colorScheme, width);
+    });
+  }
+}
+
+/** The strip with the choice of a won shove, over the player's sheet. */
+async function scanChoiceOverSheet(browser: Browser, colorScheme: 'light' | 'dark', width: number): Promise<void> {
+  const where = `no tema ${colorScheme} em ${width}`;
+  const t = await shoveSheetTable(browser, 'Acessibilidade empurrão na ficha', width, colorScheme);
+  const { p } = t;
+  try {
+    await p.goto(t.sheet);
+    await expect(p.getByRole('heading', { level: 1, name: 'Grog' })).toBeVisible();
+    await t.win();
+    const answer = p.getByRole('link', { name: 'Responder' });
+    await expect(p.getByRole('status').filter({ hasText: 'Você venceu a disputa.' })).toBeVisible();
+    await expectScreenPasses(p, `Ficha, a escolha do empurrão ${where}`);
+    expect((await boxOf(answer)).height, 'o alvo de "Responder"').toBeGreaterThanOrEqual(44);
+    expect(await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `rolagem lateral ${where}`).toBeLessThanOrEqual(0);
+  } finally {
+    await t.done();
+  }
+}
+
+for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as const) {
+  for (const width of [390, 768, 1280]) {
+    test(`a escolha do empurrão vencido, sobre a ficha, passa no axe e nas conferências de layout no tema ${theme}, a ${width} px`, { tag: ['@a11y', '@RN-31'] }, async ({ browser }) => {
+      test.setTimeout(180_000);
+      await scanChoiceOverSheet(browser, colorScheme, width);
     });
   }
 }

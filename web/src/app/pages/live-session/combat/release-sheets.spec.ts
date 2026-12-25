@@ -154,7 +154,7 @@ describe('ReleaseSheets, the map of a readied action (#857, #856)', () => {
     sheets.open('w1');
     await nextTurn();
     dialogOpen.mock.calls[0][1].data.release.onHeld(encounter);
-    expect(held).toHaveBeenCalledWith('w1', { encounter, casterId: 'pen', release: true });
+    expect(held).toHaveBeenCalledWith('w1', { before: encounter, casterId: 'pen', release: true });
   });
 
   it('opens the master’s area dialog with the held slot for "Soltar por Pensantus", and shows no window again', async () => {

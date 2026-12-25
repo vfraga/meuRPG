@@ -6,7 +6,7 @@ import {
   type PoolDie,
   type RayDie,
 } from '../../../../core/combat/combat-client-types';
-import { CastHeld } from '../../../../core/combat/cast-wait';
+import { CastBefore, CastHeld } from '../../../../core/combat/cast-wait';
 import { ActionKey, newKey } from '../../../../core/connect/idempotency';
 import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
 import { releaseRefusal } from '../../../../core/combat/release-text';
@@ -33,6 +33,7 @@ export class CastCaller {
   private castKey = newKey();
   /** The faces of several rays are part of the request: other faces are another cast, the same ones a retry. */
   private readonly rayKey = new ActionKey();
+  private readonly before = new CastBefore();
 
   constructor(
     private readonly s: CastState,
@@ -56,8 +57,8 @@ export class CastCaller {
       readonly windowClosed?: () => void;
       /** The reactor's name when the master releases the spell: the refusals he reads name the reactor. */
       readonly reactor?: string;
-      /** The cast waits for somebody's answer: the sheet keeps what was chosen. */
-      readonly held: (encounter: Encounter) => void;
+      /** The cast waits for somebody's answer: the sheet keeps what was chosen. `before` is the combat from before it. */
+      readonly held: (reply: Encounter, before: Encounter) => void;
     },
   ) {}
 
@@ -144,6 +145,7 @@ export class CastCaller {
             picked: targets.reduce((n, t) => n + (t.darts || 1), 0),
             beyondFt: (id) => rows.get(id)?.beyondFt,
           });
+        this.before.sending(key, data.state.encounter());
         const res = await this.host.warning.send(subject, key, (confirmedRules, sendKey) =>
           this.host.api.casts.castSpell(
             data.campaignId,
@@ -179,7 +181,7 @@ export class CastCaller {
         }
         if (err instanceof CastHeld) {
           // The key stays: nothing is left to tap, and the same cast would get the same answer.
-          this.host.held(err.encounter);
+          this.host.held(err.encounter, this.before.of(err.encounter));
         } else if (this.questions.asks(err)) {
           // The d20 is rolled and kept for a question: the Inspiração is spent already.
           this.host.md.fav.spent();

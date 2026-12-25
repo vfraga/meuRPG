@@ -20,7 +20,7 @@ import { Code, ConnectError } from '@connectrpc/connect';
 import type { Observable } from 'rxjs';
 
 import type { PreviewRevivifyResponse } from '../../../../../gen/meurpg/play/v1/revivify_pb';
-import { CastHeld, CastWaitWatch } from '../../../../core/combat/cast-wait';
+import { CastBefore, CastHeld, CastWaitWatch } from '../../../../core/combat/cast-wait';
 import { CombatClient } from '../../../../core/combat/combat-client';
 import { combatErrorMessage, encounterBlocked } from '../../../../core/combat/combat-errors';
 import type { CombatState } from '../../../../core/combat/combat-state';
@@ -203,16 +203,18 @@ export class RevivifySheet {
       ? `Revivificar em ${this.target()?.name}`
       : 'Revivificar',
   );
+  /** A held cast has no result to tell: the line is the caster's, as on the first step. */
   protected readonly subtitle = computed(() =>
-    this.step() === 'confirm'
+    this.shown() === 'confirm'
       ? `${this.target()?.name ?? ''} volta à vida com 1 PV.`
-      : this.step() === 'result'
+      : this.shown() === 'result'
         ? 'Resultado'
         : sheetSubtitle(this.data.casterName, this.data.classes),
   );
 
   /** One key for the cast, kept across a retry of the same target and slot. */
   private readonly keys = new ActionKey();
+  private readonly before = new CastBefore();
   private seq = 0;
 
   constructor() {
@@ -303,6 +305,7 @@ export class RevivifySheet {
       const key = this.keys.keyFor({ target: target.id, slot: [slot.level, slot.pact] });
       const c = this.data.combat;
       if (c) {
+        this.before.sending(key, c.state.encounter());
         const res = await this.warning.send(
           () => combatSubject(c.state.encounter(), c.casterId, 'Revivificar'),
           key,
@@ -345,7 +348,11 @@ export class RevivifySheet {
           { cap: 'Espaço de magia', line: `${circleLabel(slot.level)}, com os diamantes` },
         ]);
         c.state.apply(err.encounter);
-        this.wait.hold({ encounter: err.encounter, casterId: c.casterId, release: false });
+        this.wait.hold({
+          before: this.before.of(err.encounter),
+          casterId: c.casterId,
+          release: false,
+        });
         return;
       }
       this.fail(err);

@@ -167,7 +167,7 @@ describe('ReactionSheets, the window of a readied action (#857, #856)', () => {
   });
 
   const OTHERS = 'O turno continua quando ele responder.';
-  const heldOf = (encounter: Encounter) => ({ encounter, casterId: 'pen', release: true });
+  const heldOf = (before: Encounter) => ({ before, casterId: 'pen', release: true });
 
   it('keeps the window of its own held release closed, though another readied action holds the line', () => {
     const { sheets, opened, answered, now } = setup('open', { detail: OTHERS });
@@ -188,6 +188,14 @@ describe('ReactionSheets, the window of a readied action (#857, #856)', () => {
     waiting();
     sheets.reopenReadied('w1');
     expect(opened).toHaveLength(2);
+  });
+
+  it('keeps nothing closed when the reply’s own combat says the wait is over', () => {
+    const { sheets, opened, answered } = setup('open', { detail: OTHERS });
+    const late = answered();
+    sheets.releaseHeld('w1', heldOf(late));
+    sheets.openOwn(late, me());
+    expect(opened).toHaveLength(1);
   });
 
   it('shows nothing again when the window is gone', () => {

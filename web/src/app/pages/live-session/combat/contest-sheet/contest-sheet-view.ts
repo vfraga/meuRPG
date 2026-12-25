@@ -21,6 +21,7 @@ import type { CheckDie, StartContestInput } from '../../../../core/combat/contes
 import {
   sheetTitle,
   sheetTitleWith,
+  shoveChoiceWords,
   isSettled,
   named,
   proneLine,
@@ -221,7 +222,7 @@ export function startInputOf(
 export function shoveTextOf(contest: ContestView | undefined, other: Who) {
   const c = contest?.shoveChoice;
   return {
-    lead: `Escolha o que fazer com ${named(other)}.`,
+    ...shoveChoiceWords(other),
     prone: proneLine(other),
     push: pushLine(c?.pushBlocked ?? ShoveBlockedReason.UNSPECIFIED),
     pushOff: !c || !c.pushAvailable,

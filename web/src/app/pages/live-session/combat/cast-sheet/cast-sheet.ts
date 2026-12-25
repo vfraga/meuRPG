@@ -17,7 +17,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 
 import { DiceMode, DicePreference } from '../../../../../gen/meurpg/campaigns/v1/campaigns_pb';
-import { AreaPlacement, type Encounter } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { AreaPlacement } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { RollMode } from '../../../../../gen/meurpg/play/v1/combat_rolls_pb';
 import type { SpellGrantOption } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { effectivePreference } from '../../../../core/campaigns/dice-labels';
@@ -306,7 +306,7 @@ export class CastSheet {
       // Only a release has a window to lose: an ordinary cast shows every refusal's sentence.
       windowClosed: this.release ? () => this.watch?.closedByServer() : undefined,
       reactor: this.data.master ? this.release?.reactorLabel : undefined,
-      held: (encounter) => this.held(encounter),
+      held: (reply, before) => this.waiting.hold(reply, before),
     },
   );
   /** Tells the caster that the master answered the question for them: the question goes and a line takes its place. */
@@ -417,10 +417,6 @@ export class CastSheet {
   protected readonly heading = computed(() =>
     this.waiting.on() ? this.data.name : this.tx.title(),
   );
-
-  protected held(encounter: Encounter): void {
-    this.waiting.hold(encounter);
-  }
 
   /** "Confirmar local" (or the second tap): the list of who is inside. */
   protected confirmArea(): Promise<boolean> {

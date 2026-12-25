@@ -3,13 +3,21 @@ import {
   EncounterStatus,
   type ReactionWindow,
 } from '../../../gen/meurpg/play/v1/combat_pb';
-import { type ContestView, ContestStatus } from '../../../gen/meurpg/play/v1/contest_types_pb';
+import type { ContestView } from '../../../gen/meurpg/play/v1/contest_types_pb';
 import { abilityName } from '../effects/ability-choice';
 import { effectSaveTitle } from '../effects/effects';
 import { zoneCasterLabel } from '../effects/zone-save';
 import { releaseWaits } from './cast-wait';
 import { playerLabels, ownCombatant } from './combat-view';
-import { defenderAsk, defenderTitle } from './contest-view';
+import { firstContestAsk } from './contest-ask';
+import {
+  defenderAsk,
+  defenderTitle,
+  named,
+  sheetTitleWith,
+  shoveChoiceWords,
+  whoIs,
+} from './contest-view';
 import { leavingReachText, offersToAnswer, reactorIsOwn } from './opportunity';
 import { featureWindowView, isFeatureWindow } from './reaction-feature';
 import { MANEUVER_ASK, THROW_ASK } from './reaction-prompts';
@@ -103,23 +111,35 @@ export function waitingContestId(e: Encounter | null): string {
   return window ? contestIdOf(window) : '';
 }
 
-/** The answer a grapple or a shove asks of the caller, from the contests as they read them. */
+/**
+ * What a grapple or a shove asks of the caller, from the contests as they read them: the first of the list that asks, as
+ * the session opens it (the defender's answer, or the choice of a won shove), in the words of that sheet.
+ */
 export function contestQuestion(
   e: Encounter,
   contests: readonly ContestView[],
-  id: string,
 ): WaitingQuestion | null {
-  const contest = contests.find(
-    (c) => c.id === id && c.status === ContestStatus.AWAITING_DEFENDER && c.youAnswer,
-  );
-  if (!contest) {
+  const next = firstContestAsk(contests);
+  if (!next) {
     return null;
   }
-  const initiator = e.combatants.find((c) => c.id === contest.initiatorId)?.label ?? '';
-  const ask = defenderAsk(initiator);
+  const { contest, ask } = next;
+  const label = (id: string) => e.combatants.find((c) => c.id === id);
+  const icon = 'sports_kabaddi';
+  if (ask === 'choose') {
+    const target = whoIs(label(contest.defenderId));
+    const words = shoveChoiceWords(target);
+    return {
+      icon,
+      title: sheetTitleWith(contest.purpose, named(target)),
+      line: `${words.won} ${words.lead}`,
+    };
+  }
+  const initiator = label(contest.initiatorId)?.label ?? '';
+  const words = defenderAsk(initiator);
   return {
-    icon: 'sports_kabaddi',
+    icon,
     title: defenderTitle(initiator || 'Alguém', contest.purpose),
-    line: `${ask.lead} ${ask.athletics} ${ask.or} ${ask.acrobatics} ${ask.against}.`,
+    line: `${words.lead} ${words.athletics} ${words.or} ${words.acrobatics} ${words.against}.`,
   };
 }
