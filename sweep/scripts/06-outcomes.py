@@ -16,7 +16,7 @@ O={
 12:"`right`. Server away 12 s. P, M and O came back alone, signed in, same round, turn, hit points and area.",
 13:F(20)+". 30 XP each (150 divided by five, not the 50 written above) reached five sheets once. M: 2 taps, and 1 for the XP.",
 14:F(21,22)+". Hit dice went down once. M: 2 taps.",
-15:F(23,24)+". Laying the treasure: 8 taps, 39 s; drinking the potion 4 taps, 35 s. Not played: two people taking the potion at once.",
+15:F(23,24)+". Laying the treasure: 8 taps, 39 s; drinking the potion 4 taps, 35 s. Two people taking the potion at once cannot happen: a found chest is only read, there is nothing to take; the potion is written on a sheet by hand.",
 16:F(25,26,27,30)+". Ogres squeezed, the late player joined in the order, the Moonbeam burnt who came in.",
 17:F(31,32,33,34)+". Prone, 0 hit points, the death save (double tap, one success), Healing Word 3 + 2 = 5 and still prone: right on both devices.",
 18:"`right`. The phone read \"Reconectando…\" while away for two turns and the present round 14 s after the network was back; the laptop went on; O noticed nothing.",
@@ -37,7 +37,7 @@ O={
 33:F(51)+". The page asks first when the player has not acted, and when a damage waits.",
 34:F(52)+". The page warns of the instant death; one undo gave back 27 HP, standing. The concentration was not tested: the druid's spell had not been cast.",
 35:F(53,54)+".",
-36:"`right`; and "+F(55)+". The wrong monster: shown with 2 taps, hidden with 2; no page, answer or log line of a player names it after. The wrong floor was not played.",
+36:"`right`; and "+F(55)+". The wrong monster: shown with 2 taps, hidden with 2; no page, answer or log line of a player names it after. The wrong floor: 41.",
 37:F(56,57)+". The question warns of a second long rest in the session.",
 38:"`right` for the XP: 4 taps, 9 s, from the campaign page; the history keeps it as \"Desfeito\" (rules.md:348). The level given twice: not played, there is no such call.",
 39:F(58,59)+". What was written cannot happen: nobody can be removed. In a running fight a player's character cannot be taken out either; a death by hand is asked first (\"A morte não se desfaz\").",
@@ -49,5 +49,5 @@ for l in L:
     m=re.match(r'(\d+)\. ',l)
     out.append(l)
     if m: cur=int(m[1])
-    if l.startswith('    Then:') and cur in O: out.append('    **Outcome:** '+O[cur])
+    if re.match(r' {3,4}Then:',l) and cur in O: out.append('    **Outcome:** '+O[cur])
 open(p,'w').write('\n'.join(out)); print(sum('**Outcome:**' in x for x in out))

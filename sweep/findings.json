@@ -964,20 +964,20 @@
   "id": "p9-A16-53",
   "area": "A16",
   "situation": 35,
-  "title": "When the master ends a fight, the players' pages go on showing it for 8 to 25 seconds, with the turn and its buttons.",
+  "title": "When the master ends a fight that began, or saw a restart of the server, seconds before, the players' pages go on showing it for 8 to 25 seconds, with the turn and its buttons.",
   "kind": "false",
-  "often": "each fight",
+  "often": "now and then",
   "steps": [
-   "Five players, each on a laptop and a phone; a fight in round 1, Tila's turn.",
-   "The master ends the fight.",
+   "Five players, each on a laptop and a phone; a fight begins, Tila's turn.",
+   "About 5 to 15 s after its beginning, or after a restart of the server, the master ends the fight.",
    "Read all pages after 3 s; time when \"O combate acabou\" shows."
   ],
-  "got": "The master's two pages change in 0,6 s. After 3 s the six player pages read (two laptops, four phones) still showed the fight; Tila reads \"Sua vez, Tila\", \"Atacar\", \"Encerrar turno\", and the button still asks \"Encerrar mesmo?\". On the laptops the summary came after 11,4-12,1 s; 20,3-24,6 s when the server had restarted during the fight; 7,6-8,9 s in the third fight. In one end of seven the laptops seemed to change at 1 s. The phones' time was not measured well (their log says \"Combate encerrado\" at once, below a live turn).",
+  "got": "The master's two pages change in 0,6 s. After 3 s the six player pages read (two laptops, four phones) still showed the fight; Tila reads \"Sua vez, Tila\", \"Atacar\", \"Encerrar turno\", and the button still asks \"Encerrar mesmo?\". On the laptops the summary came after 11,4-12,1 s; after 20,3-24,6 s with the restart. In the third fight, an ordinary one, it took 7,6-8,9 s. Three other fights, ended a minute or more after their beginning or the restart, ended in 0,7-1,0 s on all pages.",
   "should": "The end reaches the players as fast as a turn does (under 1 s).",
   "source": "nothing lost, nothing twice, all pages end the same",
   "evidence": "sweep/evidence/s35-3s.png, sweep/evidence/s35-3s-f.png",
   "by_hand": "the master says it aloud, or the player reloads",
-  "sure": "yes for the delay; the cause of its length is not known"
+  "sure": "yes for the delay (five ends of eight); that it hangs on how old the fight or the connection is, is a guess from those eight"
  },
  {
   "id": "p9-A16-54",
@@ -1123,5 +1123,43 @@
   "evidence": "sweep/evidence/s40-attack.png",
   "by_hand": "read the letter in the token",
   "sure": "yes"
+ },
+ {
+  "id": "p9-A16-62",
+  "area": "A16",
+  "situation": 42,
+  "title": "One player's concentration save holds back the breath's damage on everybody else.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "A breath hits Bento, Iara, Caio and Lena; the master applies the damage one by one.",
+   "Caio's damage opens his concentration save, and he does not answer.",
+   "Apply Bento's and Lena's."
+  ],
+  "got": "The two \"Aplicar 6 de dano\" buttons look ready; pressing gives \"Um teste de concentração ainda espera resposta.\" and nothing is applied.",
+  "should": "The others' damage goes in, or the buttons say that they wait for Caio.",
+  "source": "how a table plays: the four are hit at the same time",
+  "evidence": "sweep/evidence/s42-left.png",
+  "by_hand": "apply the one who concentrates last, or answer the save for the player",
+  "sure": "yes; that the turn waits for a save may be meant"
+ },
+ {
+  "id": "p9-A16-63",
+  "area": "A16",
+  "situation": 44,
+  "title": "On a phone, a player who is hit while waiting sees nothing: the sentence about it is only for screen readers, and the hit points are below the screen.",
+  "kind": "missing",
+  "often": "each fight",
+  "steps": [
+   "Fight without a map, Bento's player on a phone (390x844) on \"Cena\", not his turn.",
+   "A wolf hits Bento for 7, another for 6; the master applies both.",
+   "Look at the phone without scrolling."
+  ],
+  "got": "Nothing on the visible screen changes. \"O Lobo 1 acertou você: 6 de dano perfurante. 18 de 31 pontos de vida\" is on the page one pixel high; the number 18 stands about 930 px down, the log line about 850 px down.",
+  "should": "The player sees that they were hit and what is left.",
+  "source": "how a table plays; the page has the sentence, and only some can read it",
+  "evidence": "sweep/evidence/s44-bia-f.png, sweep/evidence/s44-bia-f2.png",
+  "by_hand": "scroll, open \"Ficha\", or be told",
+  "sure": "yes in a fight without a map; on a map the same place was not measured"
  }
 ]
