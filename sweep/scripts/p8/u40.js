@@ -1,0 +1,5 @@
+const u = require('./ui'); const { table, open, shot, text, dlg, dbtn, tap, tab, api, run } = u;
+// the plants left on Brasa: where the master can take them off between two fights
+run(async () => { console.log(api('y', "r=t.M.raw(C,'GetEncounter',dict(campaignId=t.camp))[1].get('encounter')\nif r and not r.get('endedAt') and r.get('id'): t.end()\nprint([(x['characterName'],x['titlePt']) for x in t.M('play.v1.LastingEffectService','ListCharacterEffects',campaignId=t.camp).get('effects',[])])"));
+ const m = await open(table('y'), 'M', 0); await m.getByRole('button', { name: /Agora não/ }).click().catch(() => 0); await m.waitForTimeout(400); await m.getByText(/Voltar à sessão/).first().click().catch(() => 0); await m.waitForTimeout(1300);
+ await m.getByText(/^Grupo$/).first().click(); await m.waitForTimeout(900); const z = await text(m, 'main'); console.log('GROUP', /planta|Impedid/.test(z), z.slice(z.indexOf('Grupo'), z.indexOf('Grupo') + 1500)); await shot(m, 'ui-M-plants-group', 1); console.log(JSON.stringify((await u.btns(m)).filter(x => /ncerrar|feito/.test(x)))); });

@@ -1,0 +1,366 @@
+[
+ {
+  "id": "p8-A09-1",
+  "area": "A09",
+  "situation": 18,
+  "title": "While a Counterspell can still answer a cast, the person who cast reads \"o servidor não respondeu. Tente de novo\", and the cast goes through all the same.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "A fight on a map with an enemy mage; the wizard has Counterspell and a slot of level 3.",
+   "The master casts Bola de Fogo (or Voo; or Espíritos Guardiões for a priest) for the monster, within 18 m of the wizard.",
+   "The wizard's phone asks about Contramágica.",
+   "The wizard taps \"Deixar passar\".",
+   "The other way round: the wizard casts Bola de Fogo on the phone within 18 m of the mage, and the master taps \"Deixar passar\"."
+  ],
+  "got": "The cast sheet stays open with \"Não deu para conjurar a magia: o servidor não respondeu. Tente de novo.\", for the master and, the other way round, for the player. The call answered 200, without a cast. After the reaction passes the spell is on (slot spent, targets saved, damage waiting) and the sheet still says it failed; pressing the button again says the same. With the wizard far away the same cast closes the sheet as it should.",
+  "should": "The person who cast reads that the table waits for a reaction, and then what the spell did.",
+  "source": "docs/product/rules.md, RN-31 (line 42): \"the game waits for the reactor, the master answers for every NPC, and a player of an NPC's reaction reads only \\\"Esperando o mestre\\\"\"",
+  "evidence": "sweep/evidence/p8/u31-v.txt, sweep/evidence/p8/u31-u.txt, sweep/evidence/p8/u32-mage-point.txt, sweep/evidence/p8/ui-M-npc-mage-Mago.png, sweep/evidence/p8/u33-pass.txt, sweep/evidence/p8/u34.txt, sweep/evidence/p8/u35.txt, sweep/evidence/p8/ui-M-held-pass.png, sweep/evidence/p8/ui-M-held-pass-answered.png, sweep/evidence/p8/ui-W-held.png, sweep/evidence/p8/ui-W-held-after.png",
+  "by_hand": "close the sheet (1 tap); the damage roll then waits on the turn card",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-2",
+  "area": "A09",
+  "situation": 34,
+  "title": "A character an enemy druid entangled is still \"Impedido\", with speed 0, in the next fight, after the druid is gone and even after a long rest.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "The master plays a druid that casts Constrição (Entangle); Brasa fails the save.",
+   "The master ends the fight.",
+   "The table takes a long rest.",
+   "A new fight begins, with an orc and a wolf and no druid."
+  ],
+  "got": "Brasa opens the new fight with \"Você está Impedido. Deslocamento 0\", the effect \"Preso pelas plantas\", \"Dura enquanto quem a conjurou se concentrar\", with nobody named as the caster. Brasa's first step is refused. Between the fights the sheet says the same; no page asks about it when the fight ends. A web that the druid's side kept was not tried.",
+  "should": "Entangle lasts at most a minute and only while its caster concentrates: it is over once that druid is out of play, and long before eight hours pass.",
+  "source": "docs/product/rules.md, line 1581: \"A lasting spell ends when the master ends it, when the caster stops concentrating or casts another concentration spell, or when a rest covers the whole duration (a short rest is 1 hour, a long rest 8)\"; the SRD 5.1, Entangle: \"Concentration, up to 1 minute\"",
+  "evidence": "sweep/evidence/p8/q2.txt, sweep/evidence/p8/j3.txt, sweep/evidence/p8/u19.txt, sweep/evidence/p8/u23.txt, sweep/evidence/p8/u40.txt, sweep/evidence/p8/ui-B-plants-next-fight.png, sweep/evidence/p8/ui-B-plants-after.png, sweep/evidence/p8/ui-M-plants-group.png",
+  "by_hand": "the master: \"Grupo\", then \"Encerrar\" beside the effect (2 taps), if they notice it; in the new fight, \"Efeitos\", then \"Encerrar\" (2 taps)",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-3",
+  "area": "A09",
+  "situation": "S9",
+  "title": "Bordão Místico (Shillelagh) spends the bonus action and changes nothing about the club.",
+  "kind": "by-hand",
+  "often": "each fight",
+  "steps": [
+   "The druid holds a club and casts Bordão Místico on it.",
+   "They look at the attack."
+  ],
+  "got": "The club still reads \"+3 para acertar · 1d4\"; the master's \"Efeitos\" shows nothing; the caster reads \"A magia foi conjurada: o mestre resolve o efeito.\"",
+  "should": "For a minute the club hits with the druid's Wisdom and deals 1d8.",
+  "source": "The SRD 5.1, Shillelagh (\"you can use your spellcasting ability instead of Strength for the attack and damage rolls of melee attacks using that weapon, and the weapon's damage die becomes a d8\"). docs/product/stories.md, line 354, decides only the words for \"a spell with no known effect\".",
+  "evidence": "sweep/evidence/p8/ui-D-shillelagh-club.png, sweep/evidence/p8/ui-D-shillelagh-after.png",
+  "by_hand": "on each attack the druid rolls their own d20 and damage and the master applies another value: about 4 taps an attack",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-4",
+  "area": "A09",
+  "situation": "S48",
+  "title": "Voo (Fly) gives no flying speed: the friend still has only \"Andar\" and \"Saltar\".",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "The wizard casts Voo (level 3) on Brasa.",
+   "On their turn Brasa opens \"Mover\" on the phone."
+  ],
+  "got": "The speeds are unchanged, no label says Voo, and a move by flying is refused. The wizard reads \"A magia foi conjurada: o mestre resolve o efeito.\"",
+  "should": "A flying speed of 18 m while the spell lasts.",
+  "source": "The SRD 5.1, Fly: \"The target gains a flying speed of 60 feet for the duration.\" docs/product/rules.md, line 684, has the speed: \"a fly speed everywhere while the creature is in the air\".",
+  "evidence": "sweep/evidence/p8/ui-W-fly-after.png, sweep/evidence/p8/ui-B-fly-move.png",
+  "by_hand": "the master drags the token with \"Movimento forçado\" (2 taps a move); nothing counts the 18 m",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-5",
+  "area": "A09",
+  "situation": 32,
+  "title": "Dissipar Magia ends nothing: the enemy's spell and concentration stay as they were.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "An enemy priest holds Espíritos Guardiões; or the wizard holds Velocidade on a friend.",
+   "The druid or the wizard casts Dissipar Magia (level 3) on the one who carries the spell."
+  ],
+  "got": "The slot and the action are spent; the effect, the area and the concentration stay on every page. The caster reads \"o mestre resolve o efeito\". Nothing asks for the check against a spell of level 4 or more.",
+  "should": "A spell of level 3 or lower on the target ends at once; a higher one asks a check of 10 + its level.",
+  "source": "The SRD 5.1, Dispel Magic: \"Any spell of 3rd level or lower on the target ends. For each spell of 4th level or higher on the target, make an ability check using your spellcasting ability.\"",
+  "evidence": "sweep/evidence/p8/k4.txt, sweep/evidence/p8/e2.txt, sweep/evidence/p8/f3.txt",
+  "by_hand": "the master opens \"Efeitos\" and taps \"Encerrar\" (2 taps), and works out the check",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-6",
+  "area": "A09",
+  "situation": 22,
+  "title": "Esquentar Metal (Heat Metal) says the druid may repeat the damage as a bonus action, and no button does it.",
+  "kind": "by-hand",
+  "often": "each fight",
+  "steps": [
+   "The druid casts Esquentar Metal on a knight in armour; the first damage lands.",
+   "On the next turn they look for the repeat."
+  ],
+  "got": "The cast note reads \"pode usar uma ação bônus, em cada turno seguinte, para causar o dano de novo\". On the next turn the only button is the cast itself: it spends the action and another slot and starts the concentration again.",
+  "should": "2d8 again for a bonus action, no slot.",
+  "source": "The SRD 5.1, Heat Metal: \"Until the spell ends, you can use a bonus action on each of your subsequent turns to cause this damage again.\"",
+  "evidence": "sweep/evidence/p8/ui-D-heat-metal-after.png, sweep/evidence/p8/ui-D-heat-metal-next-turn.png, sweep/evidence/p8/c2.txt",
+  "by_hand": "the druid rolls on the table and the master corrects the hit points: about 4 taps a turn; the bonus action is not marked",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-7",
+  "area": "A09",
+  "situation": 31,
+  "title": "On later turns Convocar Relâmpagos (Call Lightning) offers only a new cast, which spends another 3rd level slot, though its own note says it should not.",
+  "kind": "by-hand",
+  "often": "each fight",
+  "steps": [
+   "The druid casts Convocar Relâmpagos with a level 3 slot.",
+   "On the next turn, still concentrating, they open the spell on the phone and call the bolt."
+  ],
+  "got": "The sheet asks for \"Espaço de magia a gastar: 3º nível, 1 livre de 2\" and warns \"É o seu último espaço de 3º nível\"; afterwards \"0 livres de 2\" and \"A sua concentração anterior acabou\". The note of the same result reads \"chamar outro raio, sem gastar outro espaço\". A call without a slot is refused.",
+  "should": "Another bolt for an action, with no slot, in the same concentration.",
+  "source": "The SRD 5.1, Call Lightning: \"On each of your turns until the spell ends, you can use your action to call down lightning in this way again, targeting the same point or a different one.\"",
+  "evidence": "sweep/evidence/p8/u17.txt, sweep/evidence/p8/u20.txt, sweep/evidence/p8/ui-D-call-lightning-again.png, sweep/evidence/p8/ui-D-call-lightning-second.png",
+  "by_hand": "cast with the slot and have the master give it back (\"Grupo\", \"Ajustar\"): about 4 taps a turn",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-8",
+  "area": "A09",
+  "situation": 17,
+  "title": "When every target of a held spell has saved, the caster still reads \"Concentrado em\", on nothing.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "The warlock casts Imobilizar Pessoa on a bandit, who saves at once.",
+   "Or: the wizard hits an ogre with Raio do Enfraquecimento and at the end of its turn the ogre saves, which ends the spell."
+  ],
+  "got": "The effect is gone, and the caster's card keeps \"Concentrado em Imobilizar Pessoa\" (or Raio do Enfraquecimento). Damage would ask for a save for nothing, and the next concentration spell warns that it ends this one.",
+  "should": "With no target left the spell is over, and so is the concentration.",
+  "source": "The SRD 5.1, Ray of Enfeeblement: \"On a success, the spell ends\", and Hold Person: \"On a success, the spell ends on the target\". The product decides it so for Invisibility (docs/product/rules.md, line 852): \"The concentration ends with the last target.\"",
+  "evidence": "sweep/evidence/p8/k1.txt, sweep/evidence/p8/u36.txt, sweep/evidence/p8/u21.txt, sweep/evidence/p8/ui-K-concentrating-on-nothing.png",
+  "by_hand": "the caster taps \"Encerrar concentração\" (1 tap)",
+  "sure": "yes for Ray of Enfeeblement; for a first save against Hold Person the text is silent and a table would say the same"
+ },
+ {
+  "id": "p8-A09-9",
+  "area": "A09",
+  "situation": 14,
+  "title": "Whoever is caught in a web or in the plants has no button to break free with their action.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Brasa begins the turn in the wizard's Teia, fails and is \"Impedido\".",
+   "On the phone they look through \"Ataques\", \"Guerreiro\" and \"Outras\"."
+  ],
+  "got": "The effect says that an action and a Strength check against the spell's DC set them free. \"Outras\" offers Disparada, Desengajar, Esquivar, Ajudar, Esconder, Procurar and \"Usar um objeto\": none asks that check. The master's side offers only \"Encerrar\".",
+  "should": "An action that rolls Strength against the DC and, on a success, ends the restraint.",
+  "source": "docs/product/rules.md, RN-37, Entangle: \"it can use its action for a Strength check against the spell's DC to free itself, as with the web\"",
+  "evidence": "sweep/evidence/p8/u18.txt, sweep/evidence/p8/u30.txt, sweep/evidence/p8/ui-B-web-actions.png, sweep/evidence/p8/ui-M-web-effects.png",
+  "by_hand": "the player spends any action and rolls a die, the master compares and ends the effect under \"Efeitos\": about 6 taps",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-10",
+  "area": "A09",
+  "situation": 9,
+  "title": "Fogo das Fadas, Padrão Hipnótico and Lentidão ask for a list of names where the spell has a cube: creatures 24 m apart are taken together, and a friend in the middle can be left out.",
+  "kind": "missing",
+  "often": "each fight",
+  "steps": [
+   "Two bandits stand 24 m apart, each 12 m from the casters.",
+   "The druid casts Fogo das Fadas on both; the wizard casts Lentidão, then Padrão Hipnótico, on both.",
+   "On the phone: the druid opens Fogo das Fadas with a friend beside an orc."
+  ],
+  "got": "Every cast is taken. The sheet lists everybody with a circle to tick (\"Quem a magia atinge\"); no point is asked and nothing says how near they must be.",
+  "should": "The player places the cube, or at least a pick that no cube of 6, 9 or 12 m can hold is refused.",
+  "source": "docs/product/rules.md, RN-23, line 1121 ff.: \"The app never refuses a legal cast; where it cannot check the exact shape, it checks only what any legal cast must meet\", and \"On a map a player's picks that break these limits are refused\". The SRD 5.1: \"a 20-foot cube within range\" (Faerie Fire), \"a 30-foot cube\" (Hypnotic Pattern), \"a 40-foot cube\" (Slow).",
+  "evidence": "sweep/evidence/p8/k8.txt, sweep/evidence/p8/u21.txt, sweep/evidence/p8/ui-D-faerie-fire.png, sweep/evidence/p8/ui-W-hypnotic.png",
+  "by_hand": "the master judges it by eye and undoes the cast",
+  "sure": "yes that it happens; no, because RN-23 names only three spells with a closeness limit and may mean to leave the rest to the table"
+ },
+ {
+  "id": "p8-A09-11",
+  "area": "A09",
+  "situation": 17,
+  "title": "With a higher slot, Imobilizar Pessoa takes two people who stand 24 m apart.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Two bandits stand 24 m apart, each 12 m from the wizard.",
+   "The wizard casts Imobilizar Pessoa with a level 3 slot on both."
+  ],
+  "got": "Both make the save; nothing is said about the distance between them.",
+  "should": "The second pick is refused: they must be within 9 m of each other.",
+  "source": "The SRD 5.1, Hold Person: \"The humanoids must be within 30 feet of each other when you target them.\" docs/product/rules.md, RN-23: \"Some spells take several creatures that must stay near each other\", and \"On a map a player's picks that break these limits are refused\".",
+  "evidence": "sweep/evidence/p8/k8.txt",
+  "by_hand": "the master judges it by eye and undoes the cast",
+  "sure": "yes that it happens; no, because RN-23 does not name this spell"
+ },
+ {
+  "id": "p8-A09-12",
+  "area": "A09",
+  "situation": "S36",
+  "title": "An ogre under Raio do Enfraquecimento still deals its full damage, and nothing tells the master to halve it.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "The wizard hits an ogre with Raio do Enfraquecimento; it reads \"Enfraquecido\".",
+   "The ogre hits Brasa with its club."
+  ],
+  "got": "\"2d8 (5, 5) + 4 = 14 de concussão\", \"Aplicar 14 de dano\". The app keeps the effect and asks its save at the end of each turn, but the damage card says nothing of the spell.",
+  "should": "7, or a note on the damage card.",
+  "source": "The SRD 5.1, Ray of Enfeeblement: \"On a hit, the target deals only half damage with weapon attacks that use Strength until the spell ends.\"",
+  "evidence": "sweep/evidence/p8/u39.txt, sweep/evidence/p8/k1.txt, sweep/evidence/p8/j5.txt, sweep/evidence/p8/ui-M-enfeeble-damage.png",
+  "by_hand": "\"Aplicar outro valor\" and type the half (3 taps), if the master remembers",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-13",
+  "area": "A09",
+  "situation": 23,
+  "title": "After Velocidade (Haste) the wizard reads that the master resolves the effect, though the app has already applied it.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "The wizard casts Velocidade on themselves or on Brasa."
+  ],
+  "got": "\"A magia foi conjurada: o mestre resolve o efeito.\", while the target's card already shows CA +2 and twice the speed.",
+  "should": "The result says what the spell gave.",
+  "source": "docs/product/stories.md, line 354: \"Given a spell with no known effect, when it is cast, then the app says \\\"A magia foi conjurada: o mestre resolve o efeito.\\\"\" Haste is among the \"Examples the app applies\" (docs/product/rules.md, line 844).",
+  "evidence": "sweep/evidence/p8/u30.txt, sweep/evidence/p8/ui-W-haste.png, sweep/evidence/p8/ui-W-haste-2.png, sweep/evidence/p8/ui-B-haste.png",
+  "by_hand": "none needed; the master may add it a second time by mistake",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-14",
+  "area": "A09",
+  "situation": 19,
+  "title": "With the phone and the laptop open, the player answers on the phone and the laptop says \"O mestre respondeu por você\".",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "The wizard has the session open on a phone and on a laptop.",
+   "An orc hits; both ask about Escudo Arcano.",
+   "The wizard casts it on the phone."
+  ],
+  "got": "The laptop: \"O mestre respondeu por você: esta reação já não espera a sua resposta.\" The master had not touched it. The same with Contramágica.",
+  "should": "The laptop says it was answered on another page, or shows the result.",
+  "source": "Neither the rules nor the SRD speak of it: everybody's page ends the same, and nobody reads something that did not happen.",
+  "evidence": "sweep/evidence/p8/u27.txt, sweep/evidence/p8/ui-W-second-page.png, sweep/evidence/p8/ui-W-first-page.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-15",
+  "area": "A09",
+  "situation": 37,
+  "title": "After the master undoes a fireball, the wizard's phone still shows it as cast, with its damage, the slot spent and the action used.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "The wizard casts Bola de Fogo on the phone and rolls; the result stays open.",
+   "The master taps \"Desfazer última ação\" twice, for the damage and for the cast."
+  ],
+  "got": "The result sheet keeps \"29 de fogo\", \"Espaços de 3º nível: 1 livre de 2\" and \"Sua ação foi usada\", beside orcs that now read \"Ileso\". Nothing says that it was undone. Once closed, the turn card is right (2 slots, action free).",
+  "should": "The sheet closes, or says that the master undid it.",
+  "source": "Neither the rules nor the SRD speak of the open sheet: everybody's page ends the same.",
+  "evidence": "sweep/evidence/p8/u22.txt, sweep/evidence/p8/ui-W-undone-0.png, sweep/evidence/p8/ui-W-undone-1.png",
+  "by_hand": "close the sheet (1 tap)",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-16",
+  "area": "A09",
+  "situation": 37,
+  "title": "Taking back a fireball asks the master the same question twice, and the first yes takes back only the damage.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "After a rolled Bola de Fogo the master taps \"Desfazer última ação\" and confirms.",
+   "They tap it again."
+  ],
+  "got": "Both times: \"Desfazer a magia Bola de Fogo da Pensa?\". After the first the hit points are back and the slot and the action are not; a master who stops there leaves the wizard without the slot.",
+  "should": "The question says what goes: the damage first, the cast second.",
+  "source": "docs/product/stories.md, line 417: \"The master undoes the last action by name (\\\"Desfazer o ataque do Capitão Goblin ao Toren (5 de dano)?\\\")\"",
+  "evidence": "sweep/evidence/p8/u22.txt, sweep/evidence/p8/j4.txt",
+  "by_hand": "tap it a second time (2 taps)",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-17",
+  "area": "A09",
+  "situation": 36,
+  "title": "Typing the dice of a fireball, the player reads \"Role 8d6 para o dano: some os dois\".",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The wizard casts Bola de Fogo and taps \"Digitar o resultado\"."
+  ],
+  "got": "\"some os dois\" for eight dice.",
+  "should": "\"some todos\", or the number of dice.",
+  "source": "How a table plays: a new player adds two of the eight dice.",
+  "evidence": "sweep/evidence/p8/ui-W-fireball-99.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-18",
+  "area": "A09",
+  "situation": 18,
+  "title": "The answer to a Counterspell is written in wrong Portuguese when the spell is masculine: \"a Cone de Frio de Mago (5º nível) foi anulada\".",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "An enemy mage casts Cone de Frio.",
+   "The wizard casts Contramágica."
+  ],
+  "got": "In the log everybody reads \"Pensa usou Contramágica: a Cone de Frio de Mago (5º nível) foi anulada\". With Bola de Fogo, \"a Bola de Fogo de Mago\", without \"do\".",
+  "should": "\"o Cone de Frio do Mago (5º nível) foi anulado\".",
+  "source": "How a table plays: the page is in Portuguese.",
+  "evidence": "sweep/evidence/p8/u41.txt, sweep/evidence/p8/ui-B-counter-log.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-19",
+  "area": "A09",
+  "situation": 20,
+  "title": "After Repreensão Infernal the warlock never reads how much it burned.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "An ogre hits the warlock, who answers with Repreensão Infernal on the phone.",
+   "The ogre's save is rolled."
+  ],
+  "got": "The phone reads only \"Reação usada\"; the log says that the ogre failed the save and took fire, with no number.",
+  "should": "The caster reads the damage they dealt, as after a fireball.",
+  "source": "How a table plays, and the app's own cards for the other spells (\"36 de fogo\").",
+  "evidence": "sweep/evidence/p8/ui-K-rebuke-after.png, sweep/evidence/p8/ui-K-turn.png",
+  "by_hand": "ask the master",
+  "sure": "yes"
+ },
+ {
+  "id": "p8-A09-20",
+  "area": "A09",
+  "situation": 20,
+  "title": "While Repreensão Infernal waits for the ogre's save, the master's header says it waits for Kael.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "An ogre hits Kael, who casts Repreensão Infernal."
+  ],
+  "got": "The header reads \"Esperando a reação de Kael\"; the panel below reads \"Esperando você\", with the save to roll.",
+  "should": "Both say that the master's roll is what the table waits for.",
+  "source": "docs/product/rules.md, RN-31: \"The aggressor's save is the master's and cannot be passed\"",
+  "evidence": "sweep/evidence/p8/ui-M-rebuke.png",
+  "by_hand": "none",
+  "sure": "yes"
+ }
+]

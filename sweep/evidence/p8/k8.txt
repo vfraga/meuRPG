@@ -1,0 +1,5 @@
+the two bandits stand 80 ft apart, each 40 ft from the casters
+hold-person taken ['FAILED', 'SAVED']
+slow taken ['FAILED', 'SAVED']
+hypnotic-pattern taken ['FAILED', 'SAVED']
+faerie-fire taken ['FAILED', 'SAVED']

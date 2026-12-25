@@ -1,0 +1,6 @@
+const u = require('./ui'); const { table, open, shot, text, cast, dlg, dbtn, tap, tab, api, square, logs, run, nt } = u;
+// 18: what the log says on a screen after a counterspell of a Cone de Frio
+run(async () => { console.log(api('v', `t.fight([('mage','Pr',(8,9)),('ogre','Og',(24,14))], first=['Pr','W','D','K','B','Og'], pos={'W':(4,8),'D':(4,10),'K':(4,6),'B':(12,10)}); t.nt('Pr'); tr(t.cast,'Pr','cone-of-cold',lvl=5,dir=(1,0),by='M',pact=False); print(len(t.windows('W')))`));
+ const tb = table('v'); const [m, w, b] = await Promise.all([open(tb, 'M', 0), open(tb, 'W', 1), open(tb, 'B', 1)]); console.log('W', (await dlg(w)).slice(0, 100));
+ await tap(w, /Usar Contram/, 1).catch(e => console.log(String(e).slice(0, 90))); await w.waitForTimeout(1500); console.log('W2', (await dlg(w)).slice(0, 300)); await tap(w, /Rolar no app/, 1).catch(() => 0); await w.waitForTimeout(1500); console.log('W3', (await dlg(w)).slice(0, 400)); await u.shut(w);
+ console.log('LOG M', (await logs(m, 600))); console.log('MT', ((await text(m, 'body')).match(/.{0,120}Cone de Frio.{0,120}/g) || []).join(' ## ')); await shot(m, 'ui-M-counter-log', 1); console.log('LOG B', await logs(b, 300)); await shot(b, 'ui-B-counter-log'); });
