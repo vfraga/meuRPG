@@ -226,7 +226,7 @@
   "id": "p4-A14-2",
   "area": "A14",
   "situation": "S14",
-  "title": "A turn ended by mistake cannot be given back: not by 'Desfazer', and the master's attack in that player's name is refused without 'Fazer mesmo assim'.",
+  "title": "After a player ends the turn by mistake, the master cannot play the forgotten attack for them: it is refused as out of turn, without the 'Fazer mesmo assim' that other rules have.",
   "kind": "by-hand",
   "often": "each session",
   "steps": [
@@ -234,8 +234,8 @@
    "The master looks for a way back, then attacks as Breu"
   ],
   "got": "Nothing to undo; the attack is refused with 'it is not this combatant's turn' (NOT_YOUR_TURN) for the player and for the master, with no rule to confirm. Only the move is possible.",
-  "should": "The turn is Breu's again, or the master may play the forgotten attack over the rule, as they may over reach or a spent action.",
-  "source": "how a table plays. RN-19 says of the undo only: 'it closes at the end of a turn, as for every action'",
+  "should": "The master plays the forgotten attack over the rule, as over reach or a spent action.",
+  "source": "stories.md:322 decides that a part does not reopen, and the app asks before the player ends it; that the master may not play it either is decided nowhere found. How a table plays: the master says 'fine, roll it now'",
   "evidence": "sweep/evidence/A14-early-turn.txt",
   "by_hand": "Roll real dice, write the damage on the target by hand and take the slot off the caster's sheet: about 6 taps and two numbers typed.",
   "sure": "yes"
@@ -293,5 +293,62 @@
   "evidence": "sweep/evidence/A14-mark-dead-dialog.jpg",
   "by_hand": "none needed",
   "sure": "yes"
+ },
+ {
+  "id": "p4-A14-6",
+  "area": "A14",
+  "situation": "A14 S1, chain a",
+  "title": "The question 'Desfazer o ataque do Goblin à Rocha (7 de dano)?' does not undo the attack: it only takes the damage off, asks the same words again, and the attack is gone after the third time.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "A goblin hits a character for 7 and the damage is applied",
+   "Master opens the log and taps 'Desfazer última ação', then 'Desfazer'",
+   "Look at the log and the goblin's action",
+   "Do it again twice"
+  ],
+  "got": "1st: hit points back, the attack stays 'esperando o mestre aplicar', the action still used. 2nd: the same question word for word, the damage roll goes. 3rd: the attack goes. Six taps after the log is open. A move before it is asked as 'Desfazer a última ação?', without its name. A master who stops after the first question and attacks the right target is warned that the action is used.",
+  "should": "The question names what that step takes back, or the attack named is undone.",
+  "source": "stories.md:417 'The master undoes the last action by name (\"Desfazer o ataque do Capitão Goblin ao Toren (5 de dano)?\")'; undo.md:3 'undoes one step'",
+  "evidence": "sweep/evidence/A14-undo-steps-screen.txt, A14-undo-step1-M.jpg, A14-chain-a-4.txt",
+  "by_hand": "",
+  "sure": true
+ },
+ {
+  "id": "p4-A14-7",
+  "area": "A14",
+  "situation": "A14 S23",
+  "title": "A long rest given by mistake cannot be taken back: the master must write the old numbers of every character by hand.",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "End a fight, Grupo, 'Descanso longo', confirm",
+   "Look for a way back"
+  ],
+  "got": "No 'Desfazer' anywhere on the page. Hit points, slots, hit dice and uses are set again one character at a time in 'Ajustar', and the page no longer shows what they were.",
+  "should": "One way back, or the old numbers to copy from.",
+  "source": "rests-and-resources.md:113 'The master corrects a wrong recovery with AdjustCharacterVitals; there is no undo' decides the lack of undo; nothing gives the old numbers. How a table plays",
+  "evidence": "sweep/evidence/A14-after-long-rest-M.jpg",
+  "by_hand": "'Ajustar' for each of five characters, one field for each thing that came back, about 4 to 10 taps each, from memory",
+  "sure": false
+ },
+ {
+  "id": "p4-A14-8",
+  "area": "A14",
+  "situation": "A14 S9, hidden creature twist",
+  "title": "A creature the app itself marks 'Escondido (só você vê)' attacks with 'Normal · sugerido': no advantage, no reason, and the attack does not show it.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Skeleton put in the fight hidden",
+   "On its turn, next to a character, open the attack card",
+   "Read 'Como rolar o d20', roll"
+  ],
+  "got": "'Normal · sugerido', one d20. After the hit the creature is still hidden from everybody and nothing asks the master whether to show it.",
+  "should": "Advantage suggested, as for a creature that used 'Esconder', and a reminder that the attack gives its place away.",
+  "source": "SRD 'Unseen Attackers and Targets'; rules.md:1674 'A hidden attacker has advantage against a creature that has not noticed it (\"Atacante não visto\"), and the attack gives its position away, hit or miss' (written for the Hide action)",
+  "evidence": "sweep/evidence/A14-hidden-attacker.txt, A14-hidden-attacker-form-M.jpg",
+  "by_hand": "The master taps 'Vantagem' (1 tap) and shows the creature (2 taps), if he remembers",
+  "sure": false
  }
 ]

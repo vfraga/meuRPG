@@ -1,0 +1,31 @@
+[M] MoveCombatant {"encounterId": "e7ab7956-9730-4e93-89ee-e4497443349f", "combatantId": "06275904-ce58-4079-8f8a-4d086694be9e", "col": 14, "row": 8, "forced": true}
+  -> 200 {"encounter": {"id": "e7ab7956-9730-4e93-89ee-e4497443349f", "name": "Emboscada", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 2, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "cd43b0b1-27bd-4154-9295-3e0cbc74c29d", "combatants": [{"id": "a588f40f-c1bc-4a6f-b3e5-8f6d1f2970c0", "label": "Breu", "kind": "COMBATANT_KIND_PLAYER", "characterId": "80a175f4-c5fc-45b5-9ac2-7ddb938610cf", "initiative": 22, "initiativeBonus": 2, "initiativeFace": 20, "placed": true, "col": 14, "row": 12, "speedFt": 30, "movementLeftFt": 30, "hitPointsCurrent": 38, "hitPointsMax": 38, "hitPointsTemporary": 0, "armorClass": 13, "side": "COMBATANT_SIDE_PARTY", 
+[J2] GetEncounter {"encounterId": "e7ab7956-9730-4e93-89ee-e4497443349f"}
+  -> 200 {"encounter": {"id": "e7ab7956-9730-4e93-89ee-e4497443349f", "name": "Emboscada", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 2, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "cd43b0b1-27bd-4154-9295-3e0cbc74c29d", "combatants": [{"id": "a588f40f-c1bc-4a6f-b3e5-8f6d1f2970c0", "label": "Breu", "kind": "COMBATANT_KIND_PLAYER", "characterId": "80a175f4-c5fc-45b5-9ac2-7ddb938610cf", "initiative": 22, "placed": true, "col": 14, "row": 12, "side": "COMBATANT_SIDE_PARTY", "size": "CREATURE_SIZE_MEDIUM", "coverMark": "COVER_DEGREE_NONE"}, {"id": "6e409e00-f181-463b-a9ac-588fca48b62c", "label": "Urze", "kind": "COMBATANT_KIND_PLAYER", "min
+hidden skeleton in order for J2? false
+[M] EndTurn {"encounterId": "e7ab7956-9730-4e93-89ee-e4497443349f", "expectedCombatantId": "cd43b0b1-27bd-4154-9295-3e0cbc74c29d", "expectedRound": 2, "discardPendingDamage": true}
+  -> 200 {"encounter": {"id": "e7ab7956-9730-4e93-89ee-e4497443349f", "name": "Emboscada", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 2, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "06275904-ce58-4079-8f8a-4d086694be9e", "combatants": [{"id": "a588f40f-c1bc-4a6f-b3e5-8f6d1f2970c0", "label": "Breu", "kind": "COMBATANT_KIND_PLAYER", "characterId": "80a175f4-c5fc-45b5-9ac2-7ddb938610cf", "initiative": 22, "initiativeBonus": 2, "initiativeFace": 20, "placed": true, "col": 14, "row": 12, "speedFt": 30, "movementLeftFt": 30, "hitPointsCurrent": 38, "hitPointsMax": 38, "hitPointsTemporary": 0, "armorClass": 13, "side": "COMBATANT_SIDE_PARTY", 
+Esqueleto
+[J2] GetEncounter {"encounterId": "e7ab7956-9730-4e93-89ee-e4497443349f"}
+  -> 200 {"encounter": {"id": "e7ab7956-9730-4e93-89ee-e4497443349f", "name": "Emboscada", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 2, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "masterTurn": true, "combatants": [{"id": "a588f40f-c1bc-4a6f-b3e5-8f6d1f2970c0", "label": "Breu", "kind": "COMBATANT_KIND_PLAYER", "characterId": "80a175f4-c5fc-45b5-9ac2-7ddb938610cf", "initiative": 22, "placed": true, "col": 14, "row": 12, "side": "COMBATANT_SIDE_PARTY", "size": "CREATURE_SIZE_MEDIUM", "coverMark": "COVER_DEGREE_NONE"}, {"id": "6e409e00-f181-463b-a9ac-588fca48b62c", "label": "Urze", "kind": "COMBATANT_KIND_PLAYER", "mine": true, "characterId": "ed8e2431-0119-48
+[J2] GetEncounter {"encounterId": "e7ab7956-9730-4e93-89ee-e4497443349f"}
+  -> 200 {"encounter": {"id": "e7ab7956-9730-4e93-89ee-e4497443349f", "name": "Emboscada", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 2, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "masterTurn": true, "combatants": [{"id": "a588f40f-c1bc-4a6f-b3e5-8f6d1f2970c0", "label": "Breu", "kind": "COMBATANT_KIND_PLAYER", "characterId": "80a175f4-c5fc-45b5-9ac2-7ddb938610cf", "initiative": 22, "placed": true, "col": 14, "row": 12, "side": "COMBATANT_SIDE_PARTY", "size": "CREATURE_SIZE_MEDIUM", "coverMark": "COVER_DEGREE_NONE"}, {"id": "6e409e00-f181-463b-a9ac-588fca48b62c", "label": "Urze", "kind": "COMBATANT_KIND_PLAYER", "mine": true, "characterId": "ed8e2431-0119-48
+J2 reads the turn of ["Breu", "Urze", "Rocha", "Goblin", "Sálvia", "Ogro", "Pavio"] null
+[M] RollAttack {"encounterId": "e7ab7956-9730-4e93-89ee-e4497443349f", "attackerId": "06275904-ce58-4079-8f8a-4d086694be9e", "attackKey": "basic:0", "targetId": "a588f40f-c1bc-4a6f-b3e5-8f6d1f2970c0", "rollInApp": true}
+  -> 400 {"code": "failed_precondition", "message": "the call breaks rules that the master has not confirmed", "details": [{"type": "meurpg.play.v1.MasterRuleWarning", "value": "CgECEioIAhAPGiRhNTg4ZjQwZi1jMWJjLTRhNmYtYjNlNS04ZjZkMWYyOTcwYzA", "debug": {"rules": ["MASTER_RULE_REACH"], "breaks": [{"rule": "MASTER_RULE_REACH", "missingFt": 15, "targetId": "a588f40f-c1bc-4a6f-b3e5-8f6d1f2970c0"}]}}]}
+Esqueleto attacks Breu {"ERR": 400, "code": "failed_precondition", "msg": "the call breaks rules that the master has not confirmed", "details": [{"rules": ["MASTER_RULE_REACH"], "breaks": [{"rule": "MASTER_RULE_REACH", "missingFt": 15, "targetId": "a588f40f-c1bc-4a6f-b3e5-8f6d1f2970c0"}]}]}
+M
+   log COMBAT_BEGUN  >  {} {}
+   log TURN_PART_ENDED Urze >  {"byMaster": true} {}
+   log ATTACK Ogro > Rocha {"keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT"} {"amount": 6}
+   log TURN_PART_ENDED Urze >  {"byMaster": true} {}
+J2
+   log COMBAT_BEGUN  >  {} {}
+   log TURN_PART_ENDED Urze >  {"byMaster": true} {}
+   log ATTACK Ogro > Rocha {"keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT"} {"amount": 6}
+   log TURN_PART_ENDED Urze >  {"byMaster": true} {}
+J3
+   log COMBAT_BEGUN  >  {} {}
+   log TURN_PART_ENDED Urze >  {"byMaster": true} {}
+   log ATTACK Ogro > Rocha {"keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_HIT"} {"amount": 6}
+   log TURN_PART_ENDED Urze >  {"byMaster": true} {}

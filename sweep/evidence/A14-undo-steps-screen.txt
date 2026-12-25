@@ -1,0 +1,9 @@
+0 Registro do combate|undo|Desfazer última ação|Rodada 2|em andamento|swords|Goblin ataca a Rocha com a Cimitarra: acertou, 7 de dano|arrow_forward|Goblin anda 4,5 m|flag|Urze encerrou a parte dele (pelo mestre)|skip_next|A rodada 2 começou|Rodada 1|encerrada|swords|Ogro ataca a Rocha com a Clava grande: acertou, 6 de dano descart
+1 ASK Desfazer o ataque do Goblin à Rocha (7 de dano)?
+1 LOG Registro do combate|undo|Desfazer última ação|Rodada 2|em andamento|swords|Goblin ataca a Rocha com a Cimitarra: acertou, 7 de dano, esperando o mestre aplicar|arrow_forward|Goblin anda 4,5 m|flag|Urze encerrou a parte dele (pelo mestre)|sk
+2 ASK Desfazer o ataque do Goblin à Rocha (7 de dano)?
+2 LOG Registro do combate|undo|Desfazer última ação|Rodada 2|em andamento|swords|Goblin ataca a Rocha com a Cimitarra: acertou, falta rolar o dano|arrow_forward|Goblin anda 4,5 m|flag|Urze encerrou a parte dele (pelo mestre)|skip_next|A rodada 2 
+3 ASK Desfazer o ataque do Goblin à Rocha?
+3 LOG Registro do combate|undo|Desfazer última ação|Rodada 2|em andamento|arrow_forward|Goblin anda 4,5 m|flag|Urze encerrou a parte dele (pelo mestre)|skip_next|A rodada 2 começou|Rodada 1|encerrada|swords|Ogro ataca a Rocha com a Clava grande: 
+4 ASK Desfazer a última ação?
+4 LOG Registro do combate|Voltar|Desfazer|Rodada 2|em andamento|flag|Urze encerrou a parte dele (pelo mestre)|skip_next|A rodada 2 começou|Rodada 1|encerrada|swords|Ogro ataca a Rocha com a Clava grande: acertou, 6 de dano descartado|flag|Urze en

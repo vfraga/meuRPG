@@ -1,0 +1,9 @@
+[J1] RollAttack {"encounterId": "752a6269-ebdf-4e8b-828c-acb2d07fbb95", "attackerId": "9e104d1f-c885-4689-88c2-314a80c988fa", "attackKey": "spell:fire-bolt", "targetId": "b178f731-59b8-4833-be60-5ba8d059d8fc", "rollInApp": true}
+  -> 400 {"code": "failed_precondition", "message": "the action of this turn is used", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CA8", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}}]}
+[M] RollAttack {"encounterId": "752a6269-ebdf-4e8b-828c-acb2d07fbb95", "attackerId": "9e104d1f-c885-4689-88c2-314a80c988fa", "attackKey": "spell:fire-bolt", "targetId": "b178f731-59b8-4833-be60-5ba8d059d8fc", "rollInApp": true}
+  -> 200 {"encounter": {"id": "752a6269-ebdf-4e8b-828c-acb2d07fbb95", "name": "Beira do rio", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 2, "mapId": "a05334e0-a649-4cb5-a97a-d0c6a6f738c2", "gridColumns": 20, "gridRows": 14, "currentCombatantId": "9e104d1f-c885-4689-88c2-314a80c988fa", "combatants": [{"id": "b4a4204e-0b03-470e-ab77-87f56fc8311f", "label": "Rocha", "kind": "COMBATANT_KIND_PLAYER", "characterId": "0253b67b-2dbb-4d29-9a90-d267e24f88ce", "initiative": 21, "initiativeBonus": 1, "initiativeFace": 20, "placed": true, "col": 10, "row": 8, "speedFt": 30, "movementLeftFt": 30, "hitPointsCurrent": 36, "hitPointsMax": 36, "hitPointsTemporary": 0, "armorClass": 18, "side": "COMBATANT_SIDE_PARTY
+master and player attack at once ["ok", {"ERR": 400, "code": "failed_precondition", "msg": "the action of this turn is used", "details": [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]}]
+[["Goblin 1", "ATTACK_OUTCOME_HIT", null], ["Sálvia", "ATTACK_OUTCOME_MISS", true]]
+   log ATTACK Goblin 1 > Sálvia {"keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT"} {"amount": 6}
+   log REACTION_WINDOW Sálvia >  {} {}
+   log ATTACK Sálvia > Goblin 2 {"keyNamePt": "Raio de Fogo", "outcome": "ATTACK_OUTCOME_MISS", "byMaster": true} {}

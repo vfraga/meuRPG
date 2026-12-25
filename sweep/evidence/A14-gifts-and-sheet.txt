@@ -1,0 +1,23 @@
+### S21
+[M] UpdateCharacter {"characterId": "398674ea-313b-4854-b97d-d455779b2614", "revision": 1, "name": "Sálvia", "sheet": {"full": {"baseScores": {"strength": 8, "dexterity": 14, "constitution": 14, "intelligence": 15, "wisdom": 12, "charisma": 8}, "raceKey": "race:elf", "subraceKey": "subrace:high-elf", "classes": [{"classKey": "class:wizard", "level": 5, "subclassKey": "subclass:evocation"}], "customBackground": {"name": "Aventureiro", "skillKeys": ["skill:insight", "skill:animal-handling"]}, "skillProficiencyKeys": ["skill:arcana", "skill:investigation"], "extraAbilityBonuses": {"charisma": 2}, "hitPoints": {"meth
+  -> 200 {"character": {"id": "398674ea-313b-4854-b97d-d455779b2614", "campaignId": "40be3ae1-1a04-425b-832f-9c04c3e7ed91", "kind": "CHARACTER_KIND_PLAYER", "state": "CHARACTER_STATE_LOCKED", "name": "Sálvia", "playerUserId": "e7580996-75e2-434f-8b0b-8105025d9a8f", "sheet": {"full": {"baseScores": {"strength": 8, "dexterity": 14, "constitution": 14, "intelligence": 15, "wisdom": 12, "charisma": 8}, "raceKey": "race:elf", "subraceKey": "subrace:high-elf", "classes": [{"classKey": "class:wizard", "level": 5, "subclassKey": "subclass:evocation"}], "customBackground": {"name": "Aventureiro", "skillKeys": ["skill:insight", "skill:animal-handling"]}, "skillProficiencyKeys": ["skill:arcana", "skill:investig
+master gives 50 PO ok
+J1 sheet {"gold": 50}
+[J2] GetCharacter {"characterId": "398674ea-313b-4854-b97d-d455779b2614"}
+  -> 404 {"code": "not_found", "message": "character not found"}
+J2 asks for the sheet {"ERR": "404", "code": "not_found", "msg": "character not found", "details": "[]"}
+[M] GrantFavor {"characterId": "398674ea-313b-4854-b97d-d455779b2614"}
+  -> 200 {}
+inspiration ok
+[M] GetFavor {"characterId": "398674ea-313b-4854-b97d-d455779b2614"}
+  -> 200 {"holders": [{"characterId": "398674ea-313b-4854-b97d-d455779b2614", "characterName": "Sálvia"}]}
+M {"holders": [{"characterId": "398674ea-313b-4854-b97d-d455779b2614", "characterName": "Sálvia"}]}
+[J1] GetFavor {"characterId": "398674ea-313b-4854-b97d-d455779b2614"}
+  -> 200 {"holders": [{"characterId": "398674ea-313b-4854-b97d-d455779b2614", "characterName": "Sálvia"}]}
+J1 {"holders": [{"characterId": "398674ea-313b-4854-b97d-d455779b2614", "characterName": "Sálvia"}]}
+[J2] GetFavor {"characterId": "398674ea-313b-4854-b97d-d455779b2614"}
+  -> 200 {}
+J2 {}
+[M] AdjustCharacterVitals {"characterId": "398674ea-313b-4854-b97d-d455779b2614", "expectedRevision": 19, "spellSlotsUsed": [{"level": 2, "used": 0}]}
+  -> 200 {"vitals": {"characterId": "398674ea-313b-4854-b97d-d455779b2614", "name": "Sálvia", "playerUserId": "e7580996-75e2-434f-8b0b-8105025d9a8f", "hitPointsCurrent": 32, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "revision": 20, "updatedAt": "2026-12-25T00:03:11.566162Z", "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3, "attunementOpen": true, "prepareOpen": true}}
+restore a slot spent by mistake ok
