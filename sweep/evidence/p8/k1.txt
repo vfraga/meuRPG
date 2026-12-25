@@ -1,0 +1,70 @@
+[{"id": "c23767ad-bf08-4c0c-b015-233750183e53", "groupId": "cfdf403a-235b-41f3-9860-9f1fc1cbc724", "encounterId": "99e7783f-fedc-4900-a007-f9d98ce0476a", "targetIds": ["c3b27cac-aedb-4f04-9c91-f669a5ac211f"], "targetLabels": ["Ogro"], "sourceKind": "EFFECT_SOURCE_KIND_SPELL", "sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "casterId": "be796d39-7598-4a4e-887c-97332acfccb3", "originPt": "De Pensa", "concentration": true, "durationKind": "EFFECT_DURATION_KIND_ROUNDS", "endsAt": {"round": 13, "combatantId": "be796d39-7598-4a4e-887c-97332acfccb3", "phase": "EFFECT_PHASE_START"}, "roundsLeft": 10, "clockTextPt": "Restam 10 rodadas: acaba no turno de Pensa, na rodada 13.", "endSave": {"ability": "con", "abilityNamePt": "Constituição", "phase": "EFFECT_PHASE_END", "dc": 15}, "tagsPt": ["Causa só metade do dano com armas que usam Força"], "playerVisible": true, "audience": "EFFECT_AUDIENCE_ALL", "endTextPt": "Restam 10 rodadas: acaba no turno de Pensa, rodada 13.", "playersSeePt": "Enfraquecido"}]
+Og None W concentrates on spell:ray-of-enfeeblement
+## after
+  M log | MONSTERS_ADDED -> {"hidden": true, "monsters": [{"combatantId": "c3b27cac-aedb-4f04-9c91-f669a5ac211f", "label": "Ogro", "hitPoints": 59}, {"combatantId": "0c8bd713-4421-4f0a-9a87-6785deb0929a", "label": "Orc", "hitPoints": 15}]}
+  M log | COMBAT_BEGUN ->
+  M log | MOVED Pensa -> {"byMaster": true}
+  M log | MOVED Pensa -> {"byMaster": true}
+  M log | SPELL_CAST Pensa -> Raio do Enfraquecimento <Ogro:   dc-   {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 7, "total": 22}, "targetArmorClass": 11}> {"byMaster": true, "slot": {"level": 2}, "concentrating": true}
+  M log | ATTACK Ogro -> Brasa Clava grande HIT [18+6=24] 6 concussão[1+1+4=6] APPLIED {"hitPointsAfter": 43, "targetArmorClass": 16}
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | TURN_PART_ENDED Ogro ->
+  M log | EFFECT Ogro -> spell:ray-of-enfeeblement {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "con", "d20": 9, "total": 12, "dc": 15}}
+  M log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "concentration"}}
+  M log | SPELL_CAST Pensa -> Raio do Enfraquecimento <Ogro:   dc-   {"outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [3], "modifier": 7, "total": 10}, "targetArmorClass": 11}> {"slot": {"level": 2}, "concentrating": true, "concentrationEndedKey": "spell:ray-of-enfeeblement", "concentrationEnded": true}
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | SPELL_CAST Pensa -> Raio do Enfraquecimento <Ogro:   dc-   {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 7, "total": 19}, "targetArmorClass": 11}> {"slot": {"level": 2}, "concentrating": true, "concentrationEndedKey": "spell:ray-of-enfeeblement", "concentrationEnded": true}
+  M log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  M log | TURN_PART_ENDED Ogro ->
+  M log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "saved"}}
+  M log | EFFECT Ogro -> spell:ray-of-enfeeblement {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro"], "ability": "con", "d20": 12, "total": 15, "dc": 15}}
+  M ord | Pensa (2,6) hp 32 CONC:spell:ray-of-enfeeblement
+  M ord | Kael (2,8) hp 38
+  M ord | Dara (5,12) hp 38
+  M ord | Ogro (6,9) hp 59 UNHURT
+  M ord | Brasa (5,9) hp 43
+  M ord | Orc (12,14) hp 15 UNHURT
+  W log | COMBAT_BEGUN ->
+  W log | MOVED Pensa -> {"byMaster": true}
+  W log | MOVED Pensa -> {"byMaster": true}
+  W log | SPELL_CAST Pensa -> Raio do Enfraquecimento <Ogro:   dc-   {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 7, "total": 22}}> {"byMaster": true, "slot": {"level": 2}, "concentrating": true}
+  W log | ATTACK Ogro -> Brasa Clava grande HIT 6 concussão APPLIED
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | TURN_PART_ENDED Ogro ->
+  W log | EFFECT Ogro -> spell:ray-of-enfeeblement {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "con"}}
+  W log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "concentration"}}
+  W log | SPELL_CAST Pensa -> Raio do Enfraquecimento <Ogro:   dc-   {"outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [3], "modifier": 7, "total": 10}}> {"slot": {"level": 2}, "concentrating": true, "concentrationEndedKey": "spell:ray-of-enfeeblement", "concentrationEnded": true}
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | SPELL_CAST Pensa -> Raio do Enfraquecimento <Ogro:   dc-   {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": 7, "total": 19}}> {"slot": {"level": 2}, "concentrating": true, "concentrationEndedKey": "spell:ray-of-enfeeblement", "concentrationEnded": true}
+  W log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  W log | TURN_PART_ENDED Ogro ->
+  W log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "saved"}}
+  W log | EFFECT Ogro -> spell:ray-of-enfeeblement {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro"], "ability": "con"}}
+  W ord | Pensa (2,6) CONC:spell:ray-of-enfeeblement
+  W ord | Kael (2,8)
+  W ord | Dara (5,12)
+  W ord | Ogro (6,9) UNHURT
+  W ord | Brasa (5,9)
+  W ord | Orc (12,14) UNHURT
+  B log | COMBAT_BEGUN ->
+  B log | MOVED Pensa -> {"byMaster": true}
+  B log | MOVED Pensa -> {"byMaster": true}
+  B log | SPELL_CAST Pensa -> Raio do Enfraquecimento <Ogro:   dc-   {"outcome": "ATTACK_OUTCOME_HIT"}> {"byMaster": true, "slot": {"level": 2}, "concentrating": true}
+  B log | ATTACK Ogro -> Brasa Clava grande HIT 6 concussão APPLIED
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | TURN_PART_ENDED Ogro ->
+  B log | EFFECT Ogro -> spell:ray-of-enfeeblement {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "con"}}
+  B log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "concentration"}}
+  B log | SPELL_CAST Pensa -> Raio do Enfraquecimento <Ogro:   dc-   {"outcome": "ATTACK_OUTCOME_MISS"}> {"slot": {"level": 2}, "concentrating": true, "concentrationEnded": true}
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | SPELL_CAST Pensa -> Raio do Enfraquecimento <Ogro:   dc-   {"outcome": "ATTACK_OUTCOME_HIT"}> {"slot": {"level": 2}, "concentrating": true, "concentrationEnded": true}
+  B log | TURN_PART_ENDED Dara -> {"byMaster": true}
+  B log | TURN_PART_ENDED Ogro ->
+  B log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "saved"}}
+  B log | EFFECT Ogro -> spell:ray-of-enfeeblement {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro"], "ability": "con"}}
+  B ord | Pensa (2,6) CONC:spell:ray-of-enfeeblement
+  B ord | Kael (2,8)
+  B ord | Dara (5,12)
+  B ord | Ogro (6,9) UNHURT
+  B ord | Brasa (5,9)
+  B ord | Orc (12,14) UNHURT

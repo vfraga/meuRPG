@@ -1,0 +1,36 @@
+
+## 35 pushed into the moonbeam
+  M log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M log | EFFECT Dara -> Ogro spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "con", "d20": 5, "total": 8, "dc": 14, "amount": 5, "reason": "zone_enter"}}
+  M log | SPELL_CAST Pensa -> Onda Trovejante <Ogro: FAILED [5+3=8] dc15 7 trovejante[1+6+0=7] APPLIED  {"pushedFt": 10}> {"slot": {"level": 1}}
+  M ord | Dara (2,12) hp 38 CONC:spell:moonbeam A
+  M ord | Pensa (4,8) hp 32 A
+  M ord | Ogro (7,8) hp 47 HURT
+  W log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true}
+  W log | SPELL_CAST Pensa -> Onda Trovejante <Ogro: FAILED  dc15 7 trovejante[1+6+0=7] APPLIED  {"pushedFt": 10}> {"slot": {"level": 1}}
+  W log | EFFECT Dara -> Ogro spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Ogro"], "ability": "con", "amount": 5, "reason": "zone_enter"}}
+  W ord | Dara (2,12) CONC:spell:moonbeam
+  W ord | Pensa (4,8) A
+  W ord | Ogro (7,8) HURT
+  M zone | Raio Lunar at {'col': 9, 'row': 9} n=5 left=10 in=['Og'] dc=14 mv=None  notes=['master_moonlight']
+
+## 35 after
+C2 after {'Pensa': (32, None, None, 4, 8), 'Kael': (38, None, None, 4, 6), 'Dara': (38, None, None, 4, 10), 'Brasa': (41, None, None, 11, 9), 'Orc 2': (0, 'COMBATANT_STATE_DEFEATED', None, 12, 9), 'Orc 3': (7, 'COMBATANT_STATE_BADLY_HURT', None, 13, 9), 'Orc 1': (0, 'COMBATANT_STATE_DEFEATED', None, 12, 11)}
+  REFUSED failed_precondition: the target is defeated [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_DEFEATED"}]
+stop invalid_argument: expected_event_id must be a UUID []
+C2 undone in 1 steps; the same as before: False {'o': ({'Pensa': (32, None, None, 4, 8), 'Kael': (38, None, None, 4, 6), 'Dara': (38, None, None, 4, 10), 'Brasa': (49, None, None, 11, 9), 'Orc 2': (15, 'COMBATANT_STATE_UNHURT', None, 12, 9), 'Orc 3': (15, 'COMBATANT_STATE_UNHURT', None, 13, 9), 'Orc 1': (15, 'COMBATANT_STATE_UNHURT', None, 12, 11)}, {'Pensa': (32, None, None, 4, 8), 'Kael': (38, None, None, 4, 6), 'Dara': (38, None, None, 4, 10), 'Brasa': (41, None, None, 11, 9), 'Orc 2': (0, 'COMBATANT_STATE_DEFEATED', None, 12, 9), 'Orc 3': (7, 'COMBATANT_STATE_BADLY_HURT', None, 13, 9), 'Orc 1': (0, 'COMBATANT_STATE_DEFEATED', None, 12, 11)}), 'sl': ({'W': ([{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}], None, 32), 'K': (None, {'slotLevel': 3, 'total': 2}, 38), 'D': ([{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}], None, 38), 'B': (None, None, 49)}, {'W': ([{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2, 'used': 1}], None, 32), 'K': (None, {'slotLevel': 3, 'total': 2}, 38), 'D': ([{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}], None, 38), 'B': (None, None, 41)}), 'turn': ('Pensa', 'Dara')}
+  REFUSED failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+again False
+
+## C2 done again
+  M log | SPELL_CAST Pensa -> Bola de Fogo <Brasa: SAVED [17+2=19] dc15 8 fogo[3+1+1+4+1+3+2+2+0=17] APPLIED half  {}> <Orc 2: FAILED [8+1=9] dc15 17 fogo[3+1+1+4+1+3+2+2+0=17] APPLIED DOWN  {}> <Orc 3: SAVED [20+1=21] dc15 8 fogo[3+1+1+4+1+3+2+2+0=17] APPLIED half  {}> <Orc 1: FAILED [1+1=2] dc15 17 fogo[3+1+1+4+1+3+2+2+0=17] APPLIED DOWN  {}> {"slot": {"level": 3}}
+  M ord | Pensa (4,8) hp 32 A
+  M ord | Brasa (11,9) hp 41
+  M ord | Orc 2 (12,9) hp 0 DEFEATED
+  M ord | Orc 3 (13,9) hp 7 BADLY_HURT
+  M ord | Orc 1 (12,11) hp 0 DEFEATED
+  B log | SPELL_CAST Pensa -> Bola de Fogo <Brasa: SAVED [17+2=19] dc- 8 fogo APPLIED half  {}> <Orc 2: FAILED  dc- 17 fogo APPLIED DOWN  {}> <Orc 3: SAVED  dc- 8 fogo APPLIED half  {}> <Orc 1: FAILED  dc- 17 fogo APPLIED DOWN  {}> {"slot": {"level": 3}}
+  B ord | Orc 2 (12,9) DEFEATED
+  B ord | Orc 3 (13,9) BADLY_HURT
+  B ord | Orc 1 (12,11) DEFEATED
+[5, 4, 4, 4, 4]

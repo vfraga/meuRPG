@@ -1,0 +1,69 @@
+B [{'effectId': '0b5939bc-6d98-4b7f-9a62-90d846dae437', 'textPt': 'Preso pelas plantas'}] 30
+
+## C4 the orc fells B
+  M log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  M log | TURN_PART_ENDED Mago -> {"hidden": true}
+  M log | ATTACK Orc -> Brasa Machado grande HIT [19+5=24] 10 cortante[7+3=10] APPLIED {"hitPointsAfter": 0, "targetArmorClass": 18, "fell": ["Brasa"]}
+  M ord | Pensa (4,8) hp 32 ['condition:restrained'] CONC:spell:haste ['Preso pelas plantas'] A
+  M ord | Brasa (5,12) hp 0 DOWN ['condition:restrained', 'condition:prone'] ['Preso pelas plantas']
+  M ord | Orc (6,12) hp 15 UNHURT ['condition:restrained'] ['Preso pelas plantas'] A
+  B log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  B log | ATTACK Orc -> Brasa Machado grande HIT 10 cortante APPLIED {"fell": ["Brasa"]}
+  B ord | Pensa (4,8) ['condition:restrained'] CONC:spell:haste ['Preso pelas plantas']
+  B ord | Brasa (5,12) DOWN ['condition:restrained', 'condition:prone'] ['Preso pelas plantas']
+  D log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  D log | ATTACK Orc -> Brasa Machado grande HIT 10 cortante APPLIED {"fell": ["Brasa"]}
+  D ord | Pensa (4,8) ['condition:restrained'] CONC:spell:haste ['Preso pelas plantas']
+  D ord | Brasa (5,12) DOWN ['condition:restrained', 'condition:prone'] ['Preso pelas plantas']
+counter window 1
+{"result": {"kind": "REACTION_KIND_COUNTERSPELL", "used": true, "counterspell": {"countered": true, "spellKey": "spell:fireball", "spellNamePt": "Bola de Fogo", "spellLevel": 3}}}
+
+## C4 countered
+  M log | SPELL_CAST Mago -> Bola de Fogo {"slot": {"level": 3}}
+  M log | REACTION_WINDOW Pensa -> {"reactionTextPt": "Pensa usou Contramágica (espaço de 3º nível): a Bola de Fogo de Mago (3º nível) foi anulada, sem teste."}
+  M ord | Pensa (4,8) hp 32 ['condition:restrained'] CONC:spell:haste ['Preso pelas plantas'] R
+  M ord | Mago (12,8) hp 40 UNHURT A
+  B log | SPELL_CAST Mago -> Bola de Fogo {"slot": {"level": 3}}
+  B log | REACTION_WINDOW Pensa -> {"reactionTextPt": "Pensa usou Contramágica: a Bola de Fogo de Mago foi anulada."}
+B before the cure {}
+
+## C4 B up again
+  M log | TURN_PART_ENDED Mago -> {"hidden": true}
+  M log | MOVED Dara -> {"byMaster": true}
+  M ord | Dara (5,11) hp 38
+  B log | MOVED Dara -> {"byMaster": true}
+  B ord | Dara (5,11)
+  D log | SPELL_CAST Mago -> Bola de Fogo {"slot": {"level": 3}}
+  D log | REACTION_WINDOW Pensa -> {"reactionTextPt": "Pensa usou Contramágica: a Bola de Fogo de Mago foi anulada."}
+  D log | MOVED Dara -> {"byMaster": true}
+  D ord | Dara (5,11)
+B after {} None
+  REFUSED failed_precondition: the call breaks rules that the master has not confirmed [{"rules": ["MASTER_RULE_REACH"], "breaks": [{"rule": "MASTER_RULE_REACH", "missingFt": 20, "targetId": "89119163-2556-47e4-961e-dca9e7db50e1"}]}]
+
+## C4 W falls: haste ends
+  M log | SPELL_CAST Dara -> Curar Ferimentos <Brasa:   dc- 9 [5+1+3=9] APPLIED  {}> {"slot": {"level": 2}}
+  M log | MOVED Orc ->
+  M ord | Pensa (4,8) hp 1 ['condition:restrained'] CONC:spell:haste ['Preso pelas plantas'] R
+  M ord | Dara (5,11) hp 38 A
+  M ord | Brasa (5,12) hp 9 ['condition:prone', 'condition:restrained'] ['Preso pelas plantas']
+  M ord | Orc (4,13) hp 15 UNHURT ['condition:restrained'] ['Preso pelas plantas']
+  W log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  W log | ATTACK Orc -> Brasa Machado grande HIT 10 cortante APPLIED {"fell": ["Brasa"]}
+  W log | SPELL_CAST Mago -> Bola de Fogo {"slot": {"level": 3}}
+  W log | REACTION_WINDOW Pensa -> {"reactionTextPt": "Pensa usou Contramágica: a Bola de Fogo de Mago foi anulada."}
+  W log | MOVED Dara -> {"byMaster": true}
+  W log | SPELL_CAST Dara -> Curar Ferimentos <Brasa:   dc- 9  APPLIED  {}> {"slot": {"level": 2}}
+  W log | MOVED Orc ->
+  W ord | Pensa (4,8) ['condition:restrained'] CONC:spell:haste ['Preso pelas plantas'] R
+  W ord | Dara (5,11)
+  W ord | Brasa (5,12) ['condition:prone', 'condition:restrained'] ['Preso pelas plantas']
+  W ord | Orc (4,13) UNHURT ['condition:restrained'] ['Preso pelas plantas']
+  B log | SPELL_CAST Dara -> Curar Ferimentos <Brasa:   dc- 9  APPLIED  {}> {"slot": {"level": 2}}
+  B log | MOVED Orc ->
+  B ord | Brasa (5,12) ['condition:prone', 'condition:restrained'] ['Preso pelas plantas']
+  B ord | Orc (4,13) UNHURT ['condition:restrained'] ['Preso pelas plantas']
+B [{'effectId': '0b5939bc-6d98-4b7f-9a62-90d846dae437', 'textPt': 'Preso pelas plantas'}] ['condition:prone', 'condition:restrained']
+  REFUSED failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+D conc None
+after the fight, casts still on: {"active": [{"id": "04cb0997-11d4-4f13-b73f-ddfb0c960759", "spellKey": "spell:haste", "spellNamePt": "Velocidade", "casterId": "3bb4a625-5200-472f-b556-8095f4cc6b02", "casterName": "Pensa", "status": "OUTSIDE_CAST_STATUS_ACTIVE", "slotLevel": 3, "concentrating": true, "lasts": true, "durationSeconds": 48, "restEnds": "REST_THAT_ENDS_SHORT", "startedAt": "2026-12-25T00:28:03.168303Z", "castAt": "2026-12-25T00:28:03.168303Z", "targets": [{"characterId": "d04dd604-b27d-46b9-bb8e-5a9d87c89cc9", "name": "Brasa"}]}], "log": [{"id": "04cb0997-11d4-4f13-b73f-ddfb0c960759", "spellKey": "spell:haste", "spellNamePt": "Velocidade", "casterId": "3bb4a625-5200-472f-b556-8095f4cc6b02", "casterName": "Pensa", "status": "OUTSIDE_CAST_STATUS_ACTIVE", "slotLevel": 3, "concentrating": true, "lasts": true, "durationSeconds": 48, "restEnds": "REST_THAT_ENDS_SHORT", "startedAt": "2026-12-25T00:28:03.168303Z", 
+vit D {}

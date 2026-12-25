@@ -1,0 +1,32 @@
+fight 1, begun fight edc218d8
+    Druida a7eca17a None []
+    Pensa e17cc5d3 None []
+    Dara e3951640 None []
+    Kael 41049a7a None []
+    Brasa 4e7e84d2 None []
+    Orc bfeac20b None []
+    Lobo f935fa6e None []
+entangled fight edc218d8
+    Druida a7eca17a None []
+    Pensa e17cc5d3 None []
+    Dara e3951640 None []
+    Kael 41049a7a None []
+    Brasa 4e7e84d2 ['condition:restrained'] [('Preso pelas plantas', 'De Druida', 'Dura enquanto Druida se concentrar.')]
+    Orc bfeac20b None []
+    Lobo f935fa6e None []
+--- fight 1 ends; druid and orc are not in the next one
+outside {'W': [('Preso pelas plantas', 'Dura enquanto quem a conjurou se concentrar', None)], 'K': [('Preso pelas plantas', 'Dura enquanto quem a conjurou se concentrar', None)], 'D': [('Preso pelas plantas', 'Dura enquanto quem a conjurou se concentrar', None)], 'B': [('Preso pelas plantas', 'Dura enquanto quem a conjurou se concentrar', None)]}
+--- after a long rest
+outside {'W': [('Preso pelas plantas', 'Dura enquanto quem a conjurou se concentrar', None)], 'K': [('Preso pelas plantas', 'Dura enquanto quem a conjurou se concentrar', None)], 'D': [('Preso pelas plantas', 'Dura enquanto quem a conjurou se concentrar', None)], 'B': [('Preso pelas plantas', 'Dura enquanto quem a conjurou se concentrar', None)]}
+fight 2, begun fight d8ee3ef5
+    Pensa 13430bbf None []
+    Dara 2b642d5f None []
+    Kael ea711d3d None []
+    Brasa fcc2cb4e ['condition:restrained'] [('Preso pelas plantas', 'Do mestre', 'Dura enquanto quem a conjurou se concentrar.')]
+    Orc 861e8564 None []
+    Lobo 7298598b None []
+W walks True
+D walks True
+K walks True
+  REFUSED failed_precondition: that is beyond your movement [{"reason": "ENCOUNTER_BLOCKED_REASON_TOO_FAR", "missingFt": 5, "missingDft": 50}]
+B walks False

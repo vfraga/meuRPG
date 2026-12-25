@@ -1,0 +1,99 @@
+left over Orc Preso pelas plantas True
+left over Pensa Preso pelas plantas True
+left over Brasa Preso pelas plantas True
+left over Brasa Velocidade True
+## C3 spikes
+  M log | SPELL_CAST Dara -> Crescer Espinhos {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M ord | Dara (5,10) hp 38 CONC:spell:spike-growth A
+  W log | SPELL_CAST Dara -> Crescer Espinhos {"slot": {"level": 2}, "concentrating": true}
+  W ord | Dara (5,10) CONC:spell:spike-growth
+  REFUSED invalid_argument: spell_key is not one of the caster's spells []
+null
+## S44 vampiric touch
+  M ord | Dara (5,10) hp 3 CONC:spell:spike-growth A
+  M ord | Kael (5,8) hp 10
+  K log | SPELL_CAST Dara -> Crescer Espinhos {"slot": {"level": 2}, "concentrating": true}
+  K ord | Dara (5,10) CONC:spell:spike-growth
+  B log | SPELL_CAST Dara -> Crescer Espinhos {"slot": {"level": 2}, "concentrating": true}
+  B ord | Dara (5,10) CONC:spell:spike-growth
+## S36 ray of enfeeblement
+  M log | SPELL_CAST Pensa -> Raio do Enfraquecimento <Ogro:   dc-   {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [8], "modifier": 7, "total": 15}, "targetArmorClass": 11}> {"slot": {"level": 2}, "concentrating": true}
+  M ord | Pensa (2,6) hp 32 CONC:spell:ray-of-enfeeblement A
+  M ord | Ogro (6,9) hp 59 UNHURT ['Enfraquecido']
+  W log | SPELL_CAST Pensa -> Raio do Enfraquecimento <Ogro:   dc-   {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [8], "modifier": 7, "total": 15}}> {"slot": {"level": 2}, "concentrating": true}
+  W ord | Pensa (2,6) CONC:spell:ray-of-enfeeblement A
+  W ord | Ogro (6,9) UNHURT ['Enfraquecido']
+  B log | SPELL_CAST Pensa -> Raio do Enfraquecimento <Ogro:   dc-   {"outcome": "ATTACK_OUTCOME_HIT"}> {"slot": {"level": 2}, "concentrating": true}
+  B ord | Pensa (2,6) CONC:spell:ray-of-enfeeblement
+  B ord | Ogro (6,9) UNHURT ['Enfraquecido']
+  REFUSED invalid_argument: spell_key is not one of the caster's spells []
+[{"id": "4375d249-b987-4559-853e-3a2409c969f1", "attackerId": "90daba35-510f-4643-af4d-a097970625f1", "targetId": "86648b6c-58b2-4005-96c3-fad8a51e3998", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 2, "diceSides": 8, "bonus": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}]
+## C3 the ogre fells D
+  M log | EFFECT Dara -> spell:spike-growth {"effect": {"sourceKey": "spell:spike-growth", "sourceNamePt": "Crescer Espinhos", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  M log | CONDITIONS_CHANGED -> Dara {"concentrationEndedKey": "spell:spike-growth", "concentrationEnded": true}
+  M log | ATTACK Ogro -> Dara Clava grande HIT [18+6=24] 12 concussão[4+4+4=12] APPLIED {"hitPointsAfter": 0, "targetArmorClass": 14, "fell": ["Dara"]}
+  M ord | Dara (5,10) hp 0 DOWN ['condition:prone'] A
+  M ord | Ogro (6,9) hp 59 UNHURT ['Enfraquecido'] A
+  D log | SPELL_CAST Dara -> Crescer Espinhos {"slot": {"level": 2}, "concentrating": true}
+  D log | SPELL_CAST Pensa -> Raio do Enfraquecimento <Ogro:   dc-   {"outcome": "ATTACK_OUTCOME_HIT"}> {"slot": {"level": 2}, "concentrating": true}
+  D log | ATTACK Ogro -> Dara Clava grande HIT 12 concussão APPLIED {"fell": ["Dara"]}
+  D log | EFFECT Dara -> spell:spike-growth {"effect": {"sourceKey": "spell:spike-growth", "sourceNamePt": "Crescer Espinhos", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  D log | CONDITIONS_CHANGED -> Dara {"concentrationEndedKey": "spell:spike-growth", "concentrationEnded": true}
+  D ord | Dara (5,10) DOWN ['condition:prone'] A
+  D ord | Pensa (2,6) CONC:spell:ray-of-enfeeblement
+  D ord | Ogro (6,9) UNHURT ['Enfraquecido']
+  W log | ATTACK Ogro -> Dara Clava grande HIT 12 concussão APPLIED {"fell": ["Dara"]}
+  W log | EFFECT Dara -> spell:spike-growth {"effect": {"sourceKey": "spell:spike-growth", "sourceNamePt": "Crescer Espinhos", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  W log | CONDITIONS_CHANGED -> Dara {"concentrationEnded": true}
+  W ord | Dara (5,10) DOWN ['condition:prone']
+D death due None
+turn Dara
+{"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [2], "total": 2}, "outcome": "DEATH_SAVE_OUTCOME_FAILURE", "successes": 1, "failures": 1, "mode": "ROLL_MODE_NORMAL"}}
+  REFUSED failed_precondition: the character is down [{"reason": "ENCOUNTER_BLOCKED_REASON_COMBATANT_DOWN"}]
+  REFUSED invalid_argument: spell_key is not one of the caster's spells []
+  REFUSED invalid_argument: attack_key is not one of the attacker's attacks []
+## S44 the next turn
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M log | TURN_PART_ENDED Ogro -> {"hidden": true}
+  M log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "saved"}}
+  M log | EFFECT Ogro -> spell:ray-of-enfeeblement {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro"], "ability": "con", "d20": 19, "total": 22, "dc": 15}}
+  M log | DEATH_SAVE Dara -> {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "total": 11, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1, "mode": "ROLL_MODE_NORMAL"}, "byMaster": true}
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M log | DEATH_SAVE Dara -> {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [2], "total": 2}, "outcome": "DEATH_SAVE_OUTCOME_FAILURE", "successes": 1, "failures": 1, "mode": "ROLL_MODE_NORMAL"}}
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M log | DEATH_SAVE Dara -> {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "total": 11, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 2, "failures": 1, "mode": "ROLL_MODE_NORMAL"}, "byMaster": true}
+  M ord | Dara (5,10) hp 0 DOWN ['condition:prone']
+  M ord | Pensa (2,6) hp 32 CONC:spell:ray-of-enfeeblement
+  M ord | Ogro (6,9) hp 59 UNHURT
+  K log | SPELL_CAST Pensa -> Raio do Enfraquecimento <Ogro:   dc-   {"outcome": "ATTACK_OUTCOME_HIT"}> {"slot": {"level": 2}, "concentrating": true}
+  K log | ATTACK Ogro -> Dara Clava grande HIT 12 concussão APPLIED {"fell": ["Dara"]}
+  K log | EFFECT Dara -> spell:spike-growth {"effect": {"sourceKey": "spell:spike-growth", "sourceNamePt": "Crescer Espinhos", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Dara"], "reason": "concentration"}}
+  K log | CONDITIONS_CHANGED -> Dara {"concentrationEnded": true}
+  K log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "saved"}}
+  K log | EFFECT Ogro -> spell:ray-of-enfeeblement {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro"], "ability": "con"}}
+  K log | DEATH_SAVE Dara -> {"deathSave": {"outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1}, "byMaster": true}
+  K log | DEATH_SAVE Dara -> {"deathSave": {"outcome": "DEATH_SAVE_OUTCOME_FAILURE", "successes": 1, "failures": 1}}
+  K log | DEATH_SAVE Dara -> {"deathSave": {"outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 2, "failures": 1}, "byMaster": true}
+  K ord | Dara (5,10) DOWN ['condition:prone']
+  K ord | Pensa (2,6) CONC:spell:ray-of-enfeeblement
+## C3 the master heals D
+  M ord | Dara (5,10) hp 9 ['condition:prone']
+  D log | EFFECT Pensa -> Ogro {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Ogro"], "reason": "saved"}}
+  D log | EFFECT Ogro -> spell:ray-of-enfeeblement {"effect": {"sourceKey": "spell:ray-of-enfeeblement", "sourceNamePt": "Raio do Enfraquecimento", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Ogro"], "ability": "con"}}
+  D log | DEATH_SAVE Dara -> {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "total": 11, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1, "mode": "ROLL_MODE_NORMAL"}, "byMaster": true}
+  D log | DEATH_SAVE Dara -> {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [2], "total": 2}, "outcome": "DEATH_SAVE_OUTCOME_FAILURE", "successes": 1, "failures": 1, "mode": "ROLL_MODE_NORMAL"}}
+  D log | DEATH_SAVE Dara -> {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "total": 11, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 2, "failures": 1, "mode": "ROLL_MODE_NORMAL"}, "byMaster": true}
+  D ord | Dara (5,10) ['condition:prone']
+  D ord | Ogro (6,9) UNHURT
+D ['condition:prone'] None
+  REFUSED invalid_argument: this cantrip is an attack roll: use RollAttack []
+## S8 produce flame, no target
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  (two d20)
+## S8 thrown
+  M log | ATTACK Dara -> Orc Criar Chamas HIT [15+15+6=21] 7 fogo[2+5+0=7] APPLIED {"hitPointsAfter": 8, "targetArmorClass": 13}
+  M ord | Dara (5,10) hp 9 ['condition:prone'] A
+  M ord | Orc (9,14) hp 8 HURT
+  D log | ATTACK Dara -> Orc Criar Chamas HIT [15+15+6=21] 7 fogo[2+5+0=7] APPLIED
+  D ord | Dara (5,10) ['condition:prone'] A
+  D ord | Orc (9,14) HURT

@@ -1,0 +1,23 @@
+vampiric ['W']
+## 33 D heals B within reach
+  M log | SPELL_CAST Dara -> Curar Ferimentos <Brasa:   dc- 9 [6+3=9] APPLIED  {}> {"slot": {"level": 1}}
+  M ord | Dara (4,11) hp 38 A
+  M ord | Pensa (4,9) hp 10
+  M ord | Brasa (5,12) hp 14
+  B log | SPELL_CAST Dara -> Curar Ferimentos <Brasa:   dc- 9  APPLIED  {}> {"slot": {"level": 1}}
+  REFUSED failed_precondition: the target is beyond the spell's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 5}]
+  REFUSED failed_precondition: the target is beyond the spell's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 5}]
+  REFUSED failed_precondition: the target is beyond the spell's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 5}]
+  REFUSED failed_precondition: the target is beyond the spell's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 5}]
+## S44 vampiric touch hits: W heals half
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M ord | Dara (4,11) hp 38
+  W log | SPELL_CAST Dara -> Curar Ferimentos <Brasa:   dc- 9  APPLIED  {}> {"slot": {"level": 1}}
+  REFUSED invalid_argument: summon is for a summoning spell, and a summoning spell needs it []
+  REFUSED invalid_argument: creature_key is not an SRD creature []
+null
+## joined
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}

@@ -1,0 +1,18 @@
+
+## S44 vampiric touch
+  M log | ACTION Pensa -> Toque Vampírico 6  APPLIED {"byMaster": true}
+  M log | SPELL_CAST Pensa -> Toque Vampírico <Ogro:   dc- 12 necrótico[4+3+5+0=12] APPLIED  {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 7, "total": 20}, "targetArmorClass": 11}> {"slot": {"level": 3}, "concentrating": true}
+  M ord | Pensa (5,9) hp 16 CONC:spell:vampiric-touch A
+  M ord | Ogro (6,9) hp 47 HURT
+  W log | SPELL_CAST Pensa -> Toque Vampírico <Ogro:   dc- 12 necrótico[4+3+5+0=12] APPLIED  {"outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 7, "total": 20}}> {"slot": {"level": 3}, "concentrating": true}
+  W log | ACTION Pensa -> Toque Vampírico 6  APPLIED {"byMaster": true}
+  W ord | Pensa (5,9) CONC:spell:vampiric-touch A
+  W ord | Ogro (6,9) HURT
+  B log | SPELL_CAST Pensa -> Toque Vampírico <Ogro:   dc- 12 necrótico APPLIED  {"outcome": "ATTACK_OUTCOME_HIT"}> {"slot": {"level": 3}, "concentrating": true}
+  B log | ACTION Pensa -> Toque Vampírico {"byMaster": true}
+  B ord | Pensa (5,9) CONC:spell:vampiric-touch
+  B ord | Ogro (6,9) HURT
+W 16
+ways [None, None, None, None, None, None, None]
+  REFUSED invalid_argument: attack_key is not one of the attacker's attacks []
+['AddCombatantsRequest', 'AddCombatantsRequest', 'AddMonstersRequest', 'AddMonstersRequest']

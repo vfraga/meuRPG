@@ -288,6 +288,7 @@ _seen = {}
 def show(t, title, who='WB', quiet=False):
     """what is new or changed in the log for the master and each player, and in the order"""
     if title: print('\n##', title)
+    who = ''.join(w for w in who if w in t.ch)
     for w in 'M' + ''.join(sorted(set(who + ''.join(t.ch)))) if quiet else 'M' + who:
         l = {e['id']: dig(e) for e in t.log(w)}; old = _seen.get((t.enc, w), {})
         _seen[(t.enc, w)] = l

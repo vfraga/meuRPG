@@ -1,0 +1,57 @@
+before ('turn', 'Pensa', 'W slots', [0, 0, 0], 'hp', [49, 59, 59, 38], 'D conc', None, 'undoable', 'ebf65364')
+fireball ('turn', 'Pensa', 'W slots', [0, 0, 1], 'hp', [15, 25, 42, 38], 'D conc', None, 'undoable', '10526a29')
+  REFUSED failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+walk ('turn', 'Pensa', 'W slots', [0, 0, 1], 'hp', [15, 25, 42, 38], 'D conc', None, 'undoable', 'd170af23')
+  REFUSED failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+undo 1 ('turn', 'Pensa', 'W slots', [0, 0, 1], 'hp', [15, 25, 42, 38], 'D conc', None, 'undoable', '10526a29')
+undo 2 ('turn', 'Pensa', 'W slots', [0, 0, 1], 'hp', [49, 25, 42, 38], 'D conc', None, 'undoable', '3ae11fe3')
+undo 3 ('turn', 'Pensa', 'W slots', [0, 0, 1], 'hp', [49, 59, 59, 38], 'D conc', None, 'undoable', 'aa1125f8')
+undo 4 ('turn', 'Pensa', 'W slots', [0, 0, 0], 'hp', [49, 59, 59, 38], 'D conc', None, 'undoable', 'ebf65364')
+undo 5 ('turn', 'Pensa', 'W slots', [0, 0, 0], 'hp', [49, 59, 59, 38], 'D conc', None, 'undoable', '7a7f7d7c')
+undo 6 ('turn', 'Pensa', 'W slots', [0, 0, 0], 'hp', [49, 59, 59, 38], 'D conc', None, 'undoable', '7e114d16')
+undo 7 ('turn', 'Pensa', 'W slots', [0, 0, 0], 'hp', [49, 59, 59, 38], 'D conc', None, 'undoable', '104e5d7e')
+undo 8 ('turn', 'Pensa', 'W slots', [0, 0, 0], 'hp', [49, 59, 59, 38], 'D conc', None, 'undoable', '6fefc0d1')
+undo 9 ('turn', 'Pensa', 'W slots', [0, 0, 0], 'hp', [49, 59, 59, 38], 'D conc', None, 'undoable', 'a7cc1c5e')
+all as before: True
+again ('turn', 'Pensa', 'W slots', [0, 0, 1], 'hp', [21, 59, 31, 10], 'D conc', None, 'undoable', 'a6f2371f')
+## log at the end
+  M log | SPELL_CAST Pensa -> Relâmpago <Kael: FAILED [12+2=14] dc15 28 elétrico[4+3+6+4+2+2+5+2+0=28] APPLIED  {}> <Dara: FAILED [7+5=12] dc15 28 elétrico[4+3+6+4+2+2+5+2+0=28] APPLIED  {}> <Brasa: FAILED [2+4=6] dc15 28 elétrico[4+3+6+4+2+2+5+2+0=28] APPLIED  {}> <Ogro 1: FAILED [8+1=9] dc15 28 elétrico[4+3+6+4+2+2+5+2+0=28] APPLIED  {}> {"slot": {"level": 3}}
+  M log - gone: MOVED Pensa -> {"byMaster": true}
+  M ord | Pensa (None,18) hp 32 A
+  M ord | Kael (2,18) hp 10
+  M ord | Dara (4,18) hp 10
+  M ord | Brasa (6,18) hp 21
+  M ord | Ogro 1 (10,18) hp 31 HURT
+  W log | SPELL_CAST Pensa -> Relâmpago <Kael: FAILED  dc15 28 elétrico[4+3+6+4+2+2+5+2+0=28] APPLIED  {}> <Dara: FAILED  dc15 28 elétrico[4+3+6+4+2+2+5+2+0=28] APPLIED  {}> <Brasa: FAILED  dc15 28 elétrico[4+3+6+4+2+2+5+2+0=28] APPLIED  {}> <Ogro 1: FAILED  dc15 28 elétrico[4+3+6+4+2+2+5+2+0=28] APPLIED  {}> {"slot": {"level": 3}}
+  W log - gone: MOVED Pensa -> {"byMaster": true}
+  W ord | Pensa (None,18) A
+  W ord | Kael (2,18)
+  W ord | Dara (4,18)
+  W ord | Brasa (6,18)
+  W ord | Ogro 1 (10,18) HURT
+  B log | SPELL_CAST Pensa -> Relâmpago <Kael: FAILED  dc- 28 elétrico APPLIED  {}> <Dara: FAILED  dc- 28 elétrico APPLIED  {}> <Brasa: FAILED [2+4=6] dc- 28 elétrico APPLIED  {}> <Ogro 1: FAILED  dc- 28 elétrico APPLIED  {}> {"slot": {"level": 3}}
+  B log - gone: MOVED Pensa -> {"byMaster": true}
+  B ord | Pensa (None,18)
+  B ord | Kael (2,18)
+  B ord | Dara (4,18)
+  B ord | Brasa (6,18)
+  B ord | Ogro 1 (10,18) HURT
+  REFUSED invalid_argument: spell_key is not one of the caster's spells []
+[{"id": "57924970-5006-4d79-be8e-3a859ed66445", "attackerId": "7ced27b5-064c-49ff-886c-dbe2f140aaf6", "targetId": "dd80d314-be69-407f-b709-564b048c1078", "attackKey": "spell:eldritch-blast", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 10, "bonus": 4, "damageTypeKey": "damage-type:force", "damageTypePt": "energia"}]
+hex ('turn', 'Kael', 'W slots', [0, 0, 1], 'hp', [21, 52, 31, 10], 'D conc', None, 'undoable', '0411d5d6')
+## hex and beam
+  M log | ATTACK Kael -> Ogro 2 Rajada Mística HIT [15+7=22] 7 energia[3+4=7] APPLIED {"hitPointsAfter": 52, "targetArmorClass": 11}
+  M ord | Kael (2,18) hp 10 A
+  M ord | Ogro 2 (12,9) hp 52 HURT
+  K log | SPELL_CAST Pensa -> Relâmpago <Kael: FAILED [12+2=14] dc- 28 elétrico APPLIED  {}> <Dara: FAILED  dc- 28 elétrico APPLIED  {}> <Brasa: FAILED  dc- 28 elétrico APPLIED  {}> <Ogro 1: FAILED  dc- 28 elétrico APPLIED  {}> {"slot": {"level": 3}}
+  K log | ATTACK Kael -> Ogro 2 Rajada Mística HIT [15+7=22] 7 energia[3+4=7] APPLIED
+  K log - gone: MOVED Pensa -> {"byMaster": true}
+  K ord | Pensa (None,18)
+  K ord | Kael (2,18) A
+  K ord | Dara (4,18)
+  K ord | Brasa (6,18)
+  K ord | Ogro 2 (12,9) HURT
+  K ord | Ogro 1 (10,18) HURT
+undo 1 ('turn', 'Kael', 'W slots', [0, 0, 1], 'hp', [21, 59, 31, 10], 'D conc', None, 'undoable', '4b383dcc') {'slotLevel': 3, 'total': 2} None
+undo 2 ('turn', 'Kael', 'W slots', [0, 0, 1], 'hp', [21, 59, 31, 10], 'D conc', None, 'undoable', 'none') {'slotLevel': 3, 'total': 2} None
+undo refused invalid_argument: expected_event_id must be a UUID []

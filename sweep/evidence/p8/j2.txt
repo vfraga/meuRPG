@@ -1,0 +1,36 @@
+A slots [{'level': 1, 'total': 4}, {'level': 2, 'total': 2}] spells [('spell:ajuste-fino@mesa', [1, 2]), ('spell:cure-wounds', [1, 2]), ('spell:faisca-guiada@mesa', [1, 2])]
+## 28 the spark, level 2 slot
+  M log | SPELL_CAST Aço -> Faísca Guiada <Ogro: FAILED [10-1=9] dc15 ?  AWAITING_ROLL  {}> {"slot": {"level": 2}}
+  M ord | Aço (4,10) hp 38 A
+  A log | SPELL_CAST Aço -> Faísca Guiada <Ogro: FAILED  dc15 ?  AWAITING_ROLL  {}> {"slot": {"level": 2}}
+  A ord | Aço (4,10) A
+  K log | SPELL_CAST Aço -> Faísca Guiada <Ogro: FAILED  dc- ?  AWAITING_ROLL  {}> {"slot": {"level": 2}}
+[{"id": "d154a3c8-1584-4af1-b11a-bfe7e91d618f", "attackerId": "3126eb32-2ada-470c-ab48-96d3aab14cae", "targetId": "c6bf9f3f-c824-408b-a720-a6cb1e53a71c", "attackKey": "spell:faisca-guiada@mesa", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 3, "diceSides": 6, "damageTypeKey": "damage-type:lightning", "damageTypePt": "elétrico", "castId": "a156584a-5b47-4bc2-a262-d183b235bd94", "actionNamePt": "Faísca Guiada"}]
+## 28 damage
+  M log | SPELL_CAST Aço -> Faísca Guiada <Ogro: FAILED [10-1=9] dc15 9 elétrico[2+5+2+0=9] APPLIED  {}> {"slot": {"level": 2}}
+  M ord | Ogro (8,9) hp 50 HURT
+  A log | SPELL_CAST Aço -> Faísca Guiada <Ogro: FAILED  dc15 9 elétrico[2+5+2+0=9] APPLIED  {}> {"slot": {"level": 2}}
+  A ord | Ogro (8,9) HURT
+  K log | SPELL_CAST Aço -> Faísca Guiada <Ogro: FAILED  dc- 9 elétrico APPLIED  {}> {"slot": {"level": 2}}
+  K ord | Ogro (8,9) HURT
+## 27 both tune K
+  M log | TURN_PART_ENDED Orc -> {"hidden": true}
+  M log | SPELL_CAST Aço -> Ajuste Fino <Kael:   dc-   {}> {"slot": {"level": 1}, "concentrating": true}
+  M log | EFFECT Aço -> Kael {"effect": {"sourceKey": "spell:ajuste-fino@mesa", "sourceNamePt": "Ajuste Fino", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Kael"], "reason": "replaced"}}
+  M log | SPELL_CAST Zinco -> Ajuste Fino <Kael:   dc-   {}> {"slot": {"level": 1}, "concentrating": true}
+  M ord | Aço (4,10) hp 38 CONC:spell:ajuste-fino@mesa A
+  M ord | Zinco (4,7) hp 38 CONC:spell:ajuste-fino@mesa A
+  M ord | Kael (4,8) hp 38 ['Ajustado']
+  K log | SPELL_CAST Aço -> Ajuste Fino <Kael:   dc-   {}> {"slot": {"level": 1}, "concentrating": true}
+  K log | EFFECT Aço -> Kael {"effect": {"sourceKey": "spell:ajuste-fino@mesa", "sourceNamePt": "Ajuste Fino", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Kael"], "reason": "replaced"}}
+  K log | SPELL_CAST Zinco -> Ajuste Fino <Kael:   dc-   {}> {"slot": {"level": 1}, "concentrating": true}
+  K ord | Aço (4,10) CONC:spell:ajuste-fino@mesa
+  K ord | Zinco (4,7) CONC:spell:ajuste-fino@mesa
+  K ord | Kael (4,8) ['Ajustado']
+[('Ajuste Fino', 'De Zinco')]
+  REFUSED invalid_argument: the roll takes 1 more die(s): type their faces in extra_die_faces []
+null
+after A stops [('Ajuste Fino', 'De Zinco')]
+after Z stops []
+  REFUSED failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
+  REFUSED failed_precondition: it is not this combatant's turn [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}]
