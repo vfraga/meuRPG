@@ -282,9 +282,9 @@
   "often": "now and then",
   "steps": [
    "The boar runs 30 ft and hits with its tusks",
-   "The lion runs 20 ft and hits with its claw"
+   "The lion runs 25 ft and hits with its claw"
   ],
-  "got": "Plain damage (1d6 + 1 for the boar); no card for the master to answer. The boar was run twice, the lion once.",
+  "got": "Plain damage (1d6 + 1 for the boar); no card for the master to answer. Each was run twice.",
   "should": "The boar adds 1d6 and asks a Strength save DC 11 or prone; the lion asks its save and may bite.",
   "source": "SRD 5.1, Boar \"Charge\", Lion \"Pounce\". docs/product/rules.md RN-45: \"A rules limit that no signed product decision covers follows SRD 5.1.\" No product sentence about it found; rules.md:1068 (\"the app does not read the text\") speaks of a trait written on a table creature.",
   "evidence": "sweep/evidence/A11-07-24-monster-traits.txt",
@@ -362,6 +362,42 @@
   "source": "How a table reads it; the feature summons a creature.",
   "evidence": "sweep/evidence/A11-23-log-line.png",
   "by_hand": "none needed; it is only read",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A11-12",
+  "area": "A11",
+  "situation": 21,
+  "title": "The horse, the imp and the conjured wolves have an action nobody can use: their pages show only the attack and \"Mover\", no Disparada, Desengajar, Esquivar or Ajudar.",
+  "kind": "missing",
+  "often": "each fight",
+  "steps": [
+   "Fighter mounts a trained warhorse; on their turn, open the horse's block on the phone",
+   "Or: the imp's own turn, the wolves' turn"
+  ],
+  "got": "\"Ação: Disponível\", the attack, \"Mover\". The horse's block even says \"A montaria que leva alguém só pode usar Disparada, Desengajar ou Esquivar.\" and has none of the three. The master's page has none for them either. The server offers all of them as free. The owl of Find Familiar, which cannot attack, does show the eight buttons.",
+  "should": "The same buttons the owl has: the horse dashes or disengages with its rider, the imp helps or hides, a wolf dodges.",
+  "source": "docs/product/stories.md MR-037: a creature \"enters the combat order with its own action economy, and the player controls it\". SRD 5.1, Mounted Combat: \"it has only three action options: Dash, Disengage, and Dodge.\"",
+  "evidence": "sweep/evidence/A11-21-horse-turn-390.png, sweep/evidence/A11-15-imp-turn-390.png, sweep/evidence/A11-12-owl-turn-390.png, sweep/evidence/A11-15-21-actions-offered.txt, sweep/evidence/A11-16-wolves-turn-390.png",
+  "by_hand": "For the Dash the master moves the token as a forced move (about 4 taps); Disengage, Dodge and Help have to be remembered by the table.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A11-13",
+  "area": "A11",
+  "situation": 15,
+  "title": "The warlock's imp cannot turn invisible or change its shape: neither its player nor the master finds those actions.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Warlock with an imp of the Pact of the Chain",
+   "On the imp's turn look for Invisibilidade on the phone, then as the master"
+  ],
+  "got": "The phone shows only \"Ferroada\". Asked directly, the player is refused (\"only the master uses the actions of a stat block\") and so is the master (\"only an NPC uses the actions of a stat block\").",
+  "should": "The action spent and a reminder with the text, as an imp of the master's has.",
+  "source": "SRD 5.1, Imp: \"Invisibility. The imp magically turns invisible until it attacks or until its concentration ends.\" RN-41 gives such actions to \"the NPC's card\" and says nothing of a player's creature. docs/product/rules.md RN-45: \"A rules limit that no signed product decision covers follows SRD 5.1.\"",
+  "evidence": "sweep/evidence/A11-15-21-actions-offered.txt, sweep/evidence/A11-15-imp-turn-390.png",
+  "by_hand": "The master marks \"Invisível\" in Condições (about 4 taps) and the action stays unspent.",
   "sure": "yes"
  }
 ]

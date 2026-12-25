@@ -1,0 +1,9 @@
+Zif server offers the imp's player: [('Disparada', True), ('Desengajar', True), ('Esquivar', True), ('Ajudar', True), ('Esconder', True), ('Preparar', True), ('Procurar', True), ('Usar um objeto', True)]
+mounted True
+server offers the mount: [('Atacar', False), ('Disparada', True), ('Desengajar', True), ('Esquivar', True), ('Ajudar', False), ('Esconder', False), ('Preparar', False), ('Procurar', False), ('Usar um objeto', False)]
+The imp's invisibility (action of its stat block), asked by its player and by the master:
+Zif
+   REFUSED 403 {"code": "permission_denied", "message": "only the master uses the actions of a stat block"}
+player: False
+   REFUSED 400 {"code": "failed_precondition", "message": "only an NPC uses the actions of a stat block", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_CREATURE_ACTION_UNAVAILABLE"}}]}
+master: False
