@@ -1,0 +1,6 @@
+A window of Vex is open on the server and his phone shows only the old sheet: check | Reação usada | Rodada 2 | Reação usada | Fechar
+after "Fechar": local_fire_department | Você sofreu dano | Goblin · Arco curto · a 12 m · Rodada 1 | Usar Repreensão Infernal contra o Goblin? A criatura faz um teste de resistência de Destreza (CD 13) e sofre 3d10 de fogo, ou metade se passar. Gasta a sua reação, que só volta no começo do seu próximo turno. | Como pagar | Espaço de pacto | 2º nível · 1 livre | check_circle | Reação | Alcance 18 m: está a 12 m | Usar Repreensão Infernal | Deixar passar | info | Se você não responder, passa sozinho em 30 s.
+question there now? 1
+master bar 300 ms later: Rodada 1 | G | Vez do Goblin | Em seguida: Nilo | hourglass_top | Falta responder por Vex | skip_next | Próximo turno | flag | Encerrar combate | wb_twilight | 
+master bar 1200 ms later: Rodada 1 | G | Vez do Goblin | Em seguida: Nilo | hourglass_top | Falta o teste do Goblin | skip_next | Próximo turno | flag | Encerrar combate | wb_twilight | 
+master bar 2500 ms later: Rodada 1 | G | Vez do Goblin | Em seguida: Nilo | hourglass_top | Falta o teste do Goblin | skip_next | Próximo turno | flag | Encerrar combate | wb_twilight | 

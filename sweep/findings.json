@@ -659,19 +659,20 @@
   "id": "p7-A16-15",
   "area": "A16",
   "situation": 11,
-  "title": "After Vex answered, the master's bar still says \"Esperando a reação de Vex\", while the game waits for the master.",
-  "kind": "false",
+  "title": "After Vex's Repreensão Infernal the game waits for the master's roll, and the roll is out of his sight; once the bar even said \"Esperando a reação de Vex\".",
+  "kind": "confusing",
   "often": "now and then",
   "steps": [
    "A goblin hits Vex; Vex answers with Repreensão Infernal",
-   "The goblin's save is the master's to roll"
+   "The goblin's save is the master's to roll",
+   "The panel \"Turno\" is scrolled down to the attack, where he just rolled"
   ],
-  "got": "The bar stays on \"Esperando a reação de Vex\" and \"Próximo turno\" is grey. What is owed, \"Rolar o teste do Goblin 3\", is in the panel \"Turno\", out of sight until he scrolls. Vex reads only \"Reação usada\".",
-  "should": "The bar says that the goblin's save waits for the master.",
+  "got": "\"Próximo turno\" is grey. \"Rolar o teste\" is at the top of the panel, above what he sees (487 px over the window). The bar says \"Falta o teste do Goblin\"; in the first run it said \"Esperando a reação de Vex\" after Vex had answered. Vex reads only \"Reação usada\".",
+  "should": "The roll comes into sight, and the bar says who is waited for.",
   "source": "How a table plays: both wait for each other, in silence.",
-  "evidence": "sweep/evidence/A16-rebuke-wait.txt, sweep/evidence/A16-waiting-for-vex.png",
-  "by_hand": "Somebody asks aloud; the master scrolls the panel.",
-  "sure": "yes"
+  "evidence": "sweep/evidence/A16-rebuke-second-run.txt, sweep/evidence/A16-rebuke-wait.txt, sweep/evidence/A16-waiting-for-vex.png",
+  "by_hand": "The master scrolls the panel up.",
+  "sure": "the hidden roll: twice in two runs; the wrong words in the bar: once in three runs"
  },
  {
   "id": "p7-A16-16",
@@ -684,10 +685,10 @@
    "Vex answers with Repreensão Infernal; the goblin passes its save",
    "Vex reads his page and the log"
   ],
-  "got": "\"passou no teste de resistência e sofreu metade do fogo\". The master reads 9.",
+  "got": "\"passou no teste de resistência e sofreu metade do fogo\". The master reads 9 (7 in the second run).",
   "should": "The number, as with his other attacks.",
   "source": "He reads the damage of his Rajada Mística; stories.md:1135 even counts this one in the end.",
-  "evidence": "sweep/evidence/A16-rebuke-wait.txt",
+  "evidence": "sweep/evidence/A16-rebuke-second-run.txt",
   "by_hand": "Ask the master.",
   "sure": "yes"
  },
@@ -758,7 +759,7 @@
   "got": "Vex falls. The log has no line of it, and nothing offers to undo it. Put back at 10, Vex is still \"Derrubado\".",
   "should": "A line in the log and the undo, or the old number shown.",
   "source": "How a table plays: the mistake is seen a turn later, when nobody knows the old number.",
-  "evidence": "sweep/evidence/A16-adjust-vex.png, sweep/evidence/A16-after-wrong-adjust.png",
+  "evidence": "sweep/evidence/A16-wrong-adjust.txt, sweep/evidence/A16-adjust-vex.png, sweep/evidence/A16-after-wrong-adjust.png",
   "by_hand": "Remember the number, type it (3 taps), then \"Condições\" and take \"Derrubado\" off (3 taps).",
   "sure": "yes"
  },
@@ -943,6 +944,25 @@
   "source": "How a table plays: people tap it and nothing happens.",
   "evidence": "sweep/evidence/A16-empty-card.png",
   "by_hand": "none needed; it is only read",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-31",
+  "area": "A16",
+  "situation": 11,
+  "title": "A player who left \"Escudo Arcano conjurado\" open is hit again and never sees the new question: the phone goes on saying \"Errou\" and \"Reação usada\".",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Orin answers a hit with Escudo Arcano and does not close the sheet",
+   "A round later the ogre hits him again; his reaction is back",
+   "Look at his phone"
+  ],
+  "got": "The old sheet: \"Escudo Arcano conjurado · Errou · Reação usada\". The question of round 2 is behind it and comes only after \"Fechar\". The master reads \"Esperando a reação de Orin\", later \"Falta responder por\" him. The same with Vex and Repreensão Infernal.",
+  "should": "The new question takes the place of the old answer.",
+  "source": "How a table plays: nobody closes a sheet that says all is done; the table waits for Orin, who is sure he has no reaction.",
+  "evidence": "sweep/evidence/A16-hidden-shield.txt, sweep/evidence/A16-hidden-question.txt, sweep/evidence/A16-hidden-question.png",
+  "by_hand": "Somebody tells him to look; he closes the old sheet (1 tap).",
   "sure": "yes"
  }
 ]

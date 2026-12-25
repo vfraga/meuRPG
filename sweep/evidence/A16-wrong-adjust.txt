@@ -1,0 +1,6 @@
+master opens Dano/Cura on Dara: Ajustar Dara | Druida 3, de Duda | Pontos de vida | máximo 24 | −5 | −1 | +1 | +5 | PV temporários | Somem antes dos PV | remove | add | Espaços de 1º nível | 1 de 4 usados | remove | add | Espaços de 2º nível | 2 de 2 usados | remove | add | Dados de vida | 3d8, 0 de 3 usados | remove | add | Forma
+buttons that undo: []
+a notice? xpand_more | Sessão | Combate · Luta | Rodada 2 | O | Vez do Ogro | Em seguida: Nilo | warning | Falta rolar o dano | skip_next | Próximo turno | flag | Encerrar combate | wb_twilight | swords | Ordem | add | left_panel_close | O | Ogro | Vez | Inic. 16 · CA 11 | 59/59 | expand_m
+    Dara: hp 6/24 t0  @5,8 mv30 [] Pele de Árvore [] wild=  ds=0/0
+log's last entries: [('EFFECT_ENDED', 'Orin', None), ('TURN_PART_ENDED', 'Orin', None), ('ATTACK', 'Ogro', 'Orin')]
+undoableEventId: None

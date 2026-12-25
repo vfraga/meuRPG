@@ -1,0 +1,9 @@
+second run. Vex after using it, sheet: check | Reação usada | Rodada 2 | Reação usada | Fechar
+Vex, page: ["ua vez vem depois da Dara. | Faltam o Goblin e o Orin | Sua reação: Usada até o começo do seu próximo turno. | link | Turno conjunto | iniciativa 10 | Vez | G | Goblin | Ileso | O | Orin | Jogador | Pele de Árvore | link | Tur","ocê | Vex | Jogador | Í | Íris | Jogador | swords | Ações | Reação · Usada | Volta no começo da sua próxima vez. | Masmorra | open_in_full | Vez | G | O | N | G | D | V | Í | Goblin, coluna 13, linha 11 | Orin, coluna 5, linha"]
+master, bar: Rodada 2 | G | Vez de Goblin e Orin | Em seguida: Nilo | hourglass_top | Falta o teste do Goblin | skip_next | Próximo turno | lock | Cada um encerra a parte no painel Tu
+master, panel Turno: | Combate · Luta | Rodada 2 | G | Vez de Goblin e Orin | Em seguida: Nilo | hourglass_top | Falta o teste do Goblin | skip_next | Próximo turno | lock | Cada um encerra a parte no painel Turno | flag | Encerrar combate | wb_twilight | swords | Ordem | add | left_panel_close 
+that button on screen? {"y":-487,"win":900,"seen":false}
+master, bar after the roll: Rodada 2 | G | Vez de Goblin e Orin | Em seguida: Nilo | skip_next | Próximo turno | lock | Cada um encerra a parte no painel Turno | flag | Encerrar combate | wb_twiligh
+Vex, sheet: check | Reação usada | Rodada 2 | Reação usada | Fechar
+Vex log: [" Vex usou Repreensão Infernal contra Goblin: Goblin passou no teste de resistência e sofreu metade do fogo. | Vex | Bruxo 3, Tiefling "]
+master log: [" Vex usou Repreensão Infernal (espaço de 2º nível) contra Goblin: teste de Destreza 1d20 (18) + 2 = 20 contra CD 13: passou; 7 de fogo. | swords | Goblin ataca o Vex com o Arco curto: acertou (CA 15: 13 + 2 de meia cobertura, do mapa), 6 de dano "]
