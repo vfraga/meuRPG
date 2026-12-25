@@ -1,0 +1,17 @@
+## S32 net, 2nd run
+    Brasa -> Bandido HIT [18, 18] 23 AC None DISADVANTAGE ['Além do alcance normal: desvantagem'] NONE
+riders []
+    Bandido: hp 11/11 t0 UNHURT @13,8 mv30 []  [] wild=  ds=0/0
+   [Mestre] ATTACK {"actorLabel": "Brasa", "targetLabel": "Bandido", "keyNamePt": "Rede", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceSides": 20, "faces": [18, 18], "modifier": 5, "total": 23, "physical": true}, "targetArmorClass": 12}
+   [J4    ] ATTACK {"actorLabel": "Brasa", "targetLabel": "Bandido", "keyNamePt": "Rede", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceSides": 20, "faces": [18, 18], "modifier": 5, "total": 23, "physical": true}}
+   [J2    ] ATTACK {"actorLabel": "Brasa", "targetLabel": "Bandido", "keyNamePt": "Rede", "outcome": "ATTACK_OUTCOME_HIT"}
+   econ {'action': {'used': True}, 'bonusAction': {'available': True}, 'reaction': {'available': True}, 'attacksPerAction': 2, 'attacksLeft': 1}
+second attack after net:
+    Brasa -> Bandido HIT [18] 24 AC None NORMAL [] NONE
+    damage APPLIED 11 after None parts [] steps [] 
+    Bandido: hp 0/11 t0 DEFEATED @11,8 mv30 []  [] wild=  ds=0/0
+S18: any choice of knocking out?
+['id', 'label', 'kind', 'characterId', 'initiative', 'initiativeBonus', 'initiativeFace', 'placed', 'col', 'row', 'speedFt', 'movementLeftFt', 'state', 'hitPointsCurrent', 'hitPointsMax', 'hitPointsTemporary', 'defeated', 'armorClass', 'xpValue', 'side', 'size', 'speedDft', 'movementLeftDft', 'coverMark', 'bestiaryCreatureKey', 'challengeRating', 'speedsNow']
+    Bandido: hp None/None t0 DEFEATED @11,8 mv0 []  [] wild=  ds=0/0
+
+## by hand: stable+unconscious?

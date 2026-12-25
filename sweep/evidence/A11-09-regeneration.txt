@@ -1,0 +1,5 @@
+## S9 troll regeneration 2nd run
+    Troll: hp 40/84 t0 BADLY_HURT @14,3 mv30 []  [] wild=  ds=0/0
+[]
+reminders []
+{}

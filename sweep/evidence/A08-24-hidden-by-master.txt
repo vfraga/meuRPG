@@ -1,0 +1,8 @@
+
+## the master hides the goblin with 'Esconder'; it shoots Orin from hiding
+Orin's page lists: ['Brasa', 'Orin', 'Orc']
+    Gob -> Orin HIT [15] 19 AC 12 NORMAL [] NONE
+mode offered and rolled: ROLL_MODE_NORMAL None
+    Orin: hp 25/32 t0  @5,10 mv30 []  [] wild=  ds=0/0
+after the hit, Orin's page lists: ['Brasa', 'Orin', 'Orc']
+Orin's log lines: []

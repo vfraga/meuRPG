@@ -1,0 +1,13 @@
+
+## one short sword on the sheet: longsword, short sword, then the off-hand attack with the same short sword
+    Brasa -> Orc MISS [2] 8 AC None NORMAL [] NONE
+    Brasa -> Orc MISS [2] 8 AC None NORMAL [] NONE
+   bonus attacks offered: [('equipment:shortsword', '1d6', 'OFF_HAND'), ('equipment:handaxe', '1d6', 'OFF_HAND')]
+    Brasa -> Orc HIT [15] 21 AC None NORMAL [] NONE
+{'attackKey': 'equipment:shortsword', 'diceSides': 6, 'damageTypePt': 'perfurante'}
+   econ {'action': {'used': True}, 'bonusAction': {'used': True}, 'reaction': {'available': True}, 'attacksPerAction': 2}
+
+## what the turn offers for a flask of alchemist's fire, a door or an object
+attacks: ['Espada curta', 'Machadinha', 'Espada longa', 'Arco longo', 'Arco longo, corpo a corpo', 'Rede', 'Glaive', 'Golpe desarmado']
+actions: ['Atacar', 'Conjurar uma magia', 'Disparada', 'Desengajar', 'Esquivar', 'Ajudar', 'Esconder', 'Preparar', 'Procurar', 'Usar um objeto']
+['InfuseItem', 'SetEquipped', 'ListMagicItems', 'GetMagicItem']

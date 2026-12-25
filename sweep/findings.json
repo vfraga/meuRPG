@@ -1,0 +1,168 @@
+[
+ {
+  "id": "p7-A08-1",
+  "area": "A08",
+  "situation": 15,
+  "title": "A fighter who strikes first with the short sword and then with the long sword is not offered the bonus attack with the other light weapon.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Level 5 fighter with a short sword, a handaxe and a long sword on the turn",
+   "Attack with the short sword",
+   "Attack with the long sword (Extra Attack), or with an unarmed strike",
+   "Look for the bonus attack"
+  ],
+  "got": "No bonus attack in either order's last step: only the LAST attack of the action counts. Long sword then short sword does offer it.",
+  "should": "The bonus attack with a different light melee weapon is offered: the Attack action had an attack with a light melee weapon.",
+  "source": "SRD 5.1, Two-Weapon Fighting: \"When you take the Attack action and attack with a light melee weapon that you're holding in one hand, you can use a bonus action to attack with a different light melee weapon\"; docs/architecture/play/attacks-and-damage.md: \"after the Attack action with a light melee weapon, a different light melee weapon\"",
+  "evidence": "sweep/evidence/A08-15-off-hand.txt, sweep/evidence/A08-15-after-longsword-390.png",
+  "by_hand": "The player makes the light attack last; if the order is already played, the master acts for the player with another main attack and a warning, and the damage then carries the modifier.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A08-2",
+  "area": "A08",
+  "situation": 15,
+  "title": "With one short sword on the sheet, the bonus attack is offered with the same short sword that just struck.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Fighter with one short sword and one handaxe",
+   "Long sword, then short sword",
+   "Bonus attack with the short sword"
+  ],
+  "got": "The short sword is offered beside the handaxe, and the attack rolls (1d6, bonus action spent).",
+  "should": "Only the other light weapon (the handaxe) is offered.",
+  "source": "SRD 5.1, Two-Weapon Fighting: \"a different light melee weapon that you're holding in the other hand\"",
+  "evidence": "sweep/evidence/A08-15-same-sword-and-flask.txt",
+  "by_hand": "The player picks the handaxe; nothing on the screen says so.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A08-3",
+  "area": "A08",
+  "situation": 32,
+  "title": "A net that hits leaves the target free: no Restrained, no reminder, and no way to break out on the target's turn.",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "Fighter throws the net at a Medium creature, d20 18",
+   "Read the three pages"
+  ],
+  "got": "The log says only \"atira no Orc com a Rede: acertou\"; the target has no condition; nobody is told of the DC 10 check or of the 5 slashing damage. The same fighter then makes the second attack of the action.",
+  "should": "The target is Restrained until freed (DC 10 Strength or 5 slashing damage), or the master is reminded; only one attack in the action when a net is thrown.",
+  "source": "SRD 5.1, Special Weapons, Net: \"A Large or smaller creature hit by a net is restrained until it is freed... you can make only one attack regardless of the number of attacks you can normally make.\"; docs/product/rules.md RN-45: \"A rules limit that no signed product decision covers follows SRD 5.1.\"",
+  "evidence": "sweep/evidence/A08-18-32-net-and-knock-out.txt, sweep/evidence/A08-32-net-hit-player-390.png, sweep/evidence/A08-32-net-hit-master.png",
+  "by_hand": "The master marks Impedido in the order: order, creature, conditions, the condition, save (5 taps), and remembers the escape.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A08-4",
+  "area": "A08",
+  "situation": 18,
+  "title": "A player cannot say \"I knock it out\": the bandit brought to 0 by a sword is \"Derrotado\", with no question to anybody.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Bandit with 11 hit points",
+   "Melee hit for 11",
+   "Look for the choice of knocking out"
+  ],
+  "got": "The bandit reads Derrotado on the three pages; neither the player nor the master is asked, and no control turns it into an unconscious prisoner.",
+  "should": "The attacker may choose, when the damage is dealt, that the creature falls unconscious and is stable.",
+  "source": "SRD 5.1, Knocking a Creature Out: \"the attacker can knock the creature out. The attacker can make this choice the instant the damage is dealt. The creature falls unconscious and is stable.\"; docs/product/rules.md RN-45: \"A rules limit that no signed product decision covers follows SRD 5.1.\"",
+  "evidence": "sweep/evidence/A08-18-32-net-and-knock-out.txt",
+  "by_hand": "Said aloud and left as Derrotado; or the master heals 1 and marks Inconsciente (about 9 taps), and the creature then reads \"Muito ferido\".",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A08-5",
+  "area": "A08",
+  "situation": 21,
+  "title": "A hero has no way to throw alchemist's fire (or acid, or holy water) at a creature.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Fighter's turn",
+   "Look for a flask in the attacks and in \"Outras\""
+  ],
+  "got": "The turn offers the sheet's weapons and \"Usar um objeto\", which does nothing to a target: no attack, no fire damage at the start of the target's turns.",
+  "should": "A ranged attack with an improvised weapon, and 1d4 fire at the start of each of the target's turns until a DC 10 Dexterity check puts it out.",
+  "source": "SRD 5.1, Adventuring Gear, Alchemist's Fire: \"make a ranged attack against a creature or object, treating the alchemist's fire as an improvised weapon. On a hit, the target takes 1d4 fire damage at the start of each of its turns.\"; docs/product/rules.md RN-45: \"A rules limit that no signed product decision covers follows SRD 5.1.\"",
+  "evidence": "sweep/evidence/A08-15-same-sword-and-flask.txt",
+  "by_hand": "Dice rolled in the free dice, the master takes the hit points off by hand each turn.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A08-6",
+  "area": "A08",
+  "situation": 31,
+  "title": "A door or a chest cannot be struck: it is no target of any attack.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Hero beside a closed door, on the turn",
+   "Look for a target that is not a creature"
+  ],
+  "got": "Only creatures of the fight are targets; an object has no armor class or hit points anywhere.",
+  "should": "The party attacks the door with an armor class and hit points the master gives.",
+  "source": "SRD 5.1, Objects: \"characters can destroy any destructible object\", with armor class and hit points; docs/product/rules.md RN-45: \"A rules limit that no signed product decision covers follows SRD 5.1.\" (RN-47 leaves out only \"an object as a spell's target\")",
+  "evidence": "sweep/evidence/A08-15-same-sword-and-flask.txt",
+  "by_hand": "The master opens the door by hand once the table says it broke; the dice are rolled as free dice.",
+  "sure": "yes for the attack; the hit points of an object may be meant as the master's to say"
+ },
+ {
+  "id": "p7-A08-7",
+  "area": "A08",
+  "situation": 24,
+  "title": "A goblin the master hid with \"Esconder\" shoots at a hero who cannot see it with a normal roll, no advantage suggested.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "The master hides the goblin (\"Esconder\" of the order)",
+   "It attacks a hero, who does not have it on the page"
+  ],
+  "got": "The mode suggested and rolled is normal, with no source listed. The same goblin after the action Esconder-se rolls with \"Atacante que o alvo não vê: vantagem\".",
+  "should": "Advantage suggested, as the target does not see the attacker.",
+  "source": "SRD 5.1, Unseen Attackers and Targets: \"When a creature can't see you, you have advantage on attack rolls against it.\"",
+  "evidence": "sweep/evidence/A08-24-hidden-by-master.txt",
+  "by_hand": "The master picks Vantagem before rolling (1 tap), if they remember.",
+  "sure": "no, because the master's \"Esconder\" may be meant only as what the players' pages show"
+ },
+ {
+  "id": "p7-A08-8",
+  "area": "A08",
+  "situation": 30,
+  "title": "The damage of a hit with two kinds of damage reads as one: \"9 + 1 = 10 de concussão\", though 4 of the 10 are energia.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Table artificer, war hammer with the extra die \"Descarga de Faísca\" (energia)",
+   "Critical, dice typed 5 and 4",
+   "Read the damage step of the sheet"
+  ],
+  "got": "\"10 · 9 + 1 = 10 de concussão · dado físico\", with the two parts listed below without their types.",
+  "should": "The total without a type, or each part with its own.",
+  "source": "How a table plays: the master asks how much of each kind when a creature resists one of them.",
+  "evidence": "sweep/evidence/A08-30-damage-line-390.png",
+  "by_hand": "The player remembers which die was which.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A08-9",
+  "area": "A08",
+  "situation": 32,
+  "title": "The line of the net has a hole where its damage would be: \"+5 para acertar ·  · 1,5 m; até 4,5 m com desvantagem\".",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "Fighter with a net, list of attacks and the attack's own sheet"
+  ],
+  "got": "Two separators with nothing between them.",
+  "should": "\"+5 para acertar · 1,5 m; até 4,5 m com desvantagem\", or \"sem dano\".",
+  "source": "Portuguese of the screen",
+  "evidence": "sweep/evidence/A08-32-net-line-390.png, sweep/evidence/A08-32-net-hit-player-390.png",
+  "by_hand": "none",
+  "sure": "yes"
+ }
+]

@@ -1,0 +1,18 @@
+Run 1 and 2, table of a champion fighter level 5 (short sword, handaxe, long sword). d20 typed as 2: every attack misses, the damage does not matter.
+## S15 shortsword, then longsword
+    Brasa -> Orc MISS [2] 8 AC None NORMAL [] NONE
+   bonus attacks offered: []
+    Brasa -> Orc MISS [2] 8 AC None NORMAL [] NONE
+   bonus attacks offered: []
+
+## S15 longsword, then shortsword
+    Brasa -> Orc MISS [2] 8 AC None NORMAL [] NONE
+   bonus attacks offered: []
+    Brasa -> Orc MISS [2] 8 AC None NORMAL [] NONE
+   bonus attacks offered: [('equipment:shortsword', '1d6', 'OFF_HAND'), ('equipment:handaxe', '1d6', 'OFF_HAND')]
+
+## S15 shortsword, then unarmed
+    Brasa -> Orc MISS [2] 8 AC None NORMAL [] NONE
+    Brasa -> Orc MISS [2] 8 AC None NORMAL [] NONE
+   bonus attacks offered: []
+
