@@ -201,6 +201,25 @@
   "sure": "yes for the session page"
  },
  {
+  "id": "p5-A06-12",
+  "area": "A06",
+  "situation": 25,
+  "title": "A class written by the table gives expertise with a tool, and the sheet shows only the tool's name, with no expertise and no bonus.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The master writes a class whose feature gives \"expertise\" with thieves' tools.",
+   "A player makes a character of it at level 5.",
+   "Read \"Proficiências\" on the full sheet."
+  ],
+  "got": "\"Ferramentas de ladrão\", the same as for a plain proficiency; no number and no word that the bonus is doubled.",
+  "should": "\"especialização\", or the bonus to add to the die.",
+  "source": "What the content declares: level \"expertise\", accepted by the editor. How a table plays: the player needs the number, since p5-A06-4 leaves the roll to free dice.",
+  "evidence": "sweep/evidence/a06-tina-full-sheet.png, a06-40-own-tool.txt",
+  "by_hand": "The player remembers it and types the doubled bonus in \"Dados\".",
+  "sure": "yes, seen on the page and in the sheet the server sends"
+ },
+ {
   "id": "p5-A12-1",
   "area": "A12",
   "situation": 22,
@@ -242,18 +261,19 @@
   "id": "p5-A12-3",
   "area": "A12",
   "situation": 25,
-  "title": "Bless does not count in a death saving throw: the d4 the player's own page announces is not rolled, asked or mentioned.",
+  "title": "Bless, or a table's aura of +2 to saves, does not count in a death saving throw: the bonus the player's own page announces is not rolled, asked or mentioned.",
   "kind": "false",
   "often": "now and then",
   "steps": [
    "Vela casts Bênção on Pensa, Brasa and Folha.",
    "Pensa drops to 0 and, on her turn, types 8.",
-   "The same with the die rolled by the app; Brasa attacks in the same casting as a control."
+   "The same with the die rolled by the app; Brasa attacks in the same casting as a control.",
+   "At another table Brasa lies within the aura \"+2 on saves\" of an ally of the table's own class: she types 8."
   ],
-  "got": "\"8, falha\"; the roll holds the d20 alone. Brasa's attack has \"Bênção +1d4: 3\". A fallen Folha reads \"Bênção · +1d4 em ataques e resistências\" beside her marks.",
+  "got": "\"8, falha\"; the roll holds the d20 alone. Brasa's attack has \"Bênção +1d4: 3\". A fallen Folha reads \"Bênção · +1d4 em ataques e resistências\" beside her marks. With the aura: \"8, falha\", total 8, while the same Brasa's Dexterity save against Chama Sagrada adds 4, her 2 and the aura's 2.",
   "should": "1d4 is added: 8 and a 3 make 11, a success.",
   "source": "RN \"Death saves\": \"A death saving throw is a saving throw: what gives advantage or disadvantage on every saving throw ... applies to it\"; \"Bless and Bane (a d4 on attack rolls and saving throws ...)\"; SRD 5.1, Bless.",
-  "evidence": "sweep/evidence/a12-11-bless-secret.txt, a12-12-bless-again.txt, a12-folha-joint-three.png",
+  "evidence": "sweep/evidence/a12-11-bless-secret.txt, a12-12-bless-again.txt, a12-folha-joint-three.png, sweep/evidence/a12-34-own-class-b.txt, a12-35-own-class-c.txt",
   "by_hand": "The player rolls the d4 on the table and types a d20 of 10 or more when it changes the result: the log then holds a false die.",
   "sure": "yes"
  },
@@ -289,7 +309,7 @@
   "got": "Nothing asks; \"only a player's character rolls death saves\"; a healing spell refuses it, \"a target is defeated\". The same for a companion the master gave to a player.",
   "should": "The attacker chooses at the damage; the creature falls unconscious and stable. The master may let a special one roll.",
   "source": "SRD 5.1, \"Knocking a Creature Out\": \"The creature falls unconscious and is stable.\"; \"Monsters and Death\": \"Mighty villains and special nonplayer characters are common exceptions\".",
-  "evidence": "sweep/evidence/a12-7-monsters.txt, a12-8-shape-exh.txt, a12-25-companion.txt, a12-m-dano-goblin.png",
+  "evidence": "sweep/evidence/a12-7-monsters.txt, a12-8-shape-exh.txt, a12-25-companion.txt, a12-m-dano-goblin.png, a12-37-own-class-e.txt",
   "by_hand": "\"Dano/Cura\", \"Valor exato\" 1, then \"Condições\", \"Inconsciente\", \"Salvar\": about 7 taps; the players then read \"Muito ferido\".",
   "sure": "yes"
  },
@@ -402,5 +422,23 @@
   "evidence": "sweep/evidence/a12-31-rest-exhaustion.txt, a12-30-potion-rest.txt",
   "by_hand": "\"Grupo\", \"Ajustar\", type 38, \"Salvar\": 4 taps.",
   "sure": "yes for what happens; the texts do not give the order of the two effects"
+ },
+ {
+  "id": "p5-A12-12",
+  "area": "A12",
+  "situation": 34,
+  "title": "The sheet puts \"Texto do SRD 5.1\" over the features the table wrote itself.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Make a character of a class the master wrote.",
+   "Open the full sheet and read \"Características e traços\"."
+  ],
+  "got": "\"Características e traços\", \"Texto do SRD 5.1\", and right under it \"Remendo rápido\" and \"Mola de segurança\", which are the table's own.",
+  "should": "The line only over what comes from the SRD, or \"da mesa\" on the table's own.",
+  "source": "The SRD 5.1 has no such class or feature; how a table plays: the line tells the player where to look a rule up.",
+  "evidence": "sweep/evidence/a06-tina-full-sheet.png",
+  "by_hand": "none; the player asks the master",
+  "sure": "yes for this class; other pages of own content were not compared"
  }
 ]
