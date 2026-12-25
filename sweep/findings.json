@@ -604,10 +604,10 @@
   "kind": "false",
   "often": "each session",
   "steps": "Sálvia and Urze both have 15. Breu ends the turn on Breu's own page. Watch the master's laptop and Sálvia's phone, once a second.",
-  "got": "After 1 s Sálvia's phone reads 'Turno conjunto com Urze, em seguida: Goblin 6'. The laptop reads 'Vez da Sálvia. Em seguida: Urze' with 'Próximo turno' filled, and turns into 'Vez de Sálvia e Urze. Em seguida: Goblin 6' 18 s after the end. In round 2 it lasted at least 20 s, on the laptop and on the master's phone, until a reload.",
+  "got": "After 1 s Sálvia's phone reads 'Turno conjunto com Urze, em seguida: Goblin 6'. The laptop reads 'Vez da Sálvia. Em seguida: Urze' with 'Próximo turno' filled, and turns into 'Vez de Sálvia e Urze. Em seguida: Goblin 6' 18 s after the end. In round 2 it lasted at least 20 s, on the laptop and on the master's phone, until a reload. The same page also keeps a dead member acting: Rocha kills Goblin 1 in the joint turn of three goblins, and half a minute later the laptop still reads 'Goblin 1, Derrotado, Ainda age', 'Faltam o Goblin 1, o Goblin 2 e o Goblin 3' and its action as 'Disponível', while the attack card is already Goblin 2's; it went away when the master pressed 'Encerrar a parte do Goblin 1'.",
   "should": "The master's page names the two at once, as the players' pages do.",
   "source": "The same app's player pages; the brief's order: all pages the same.",
-  "evidence": "evidence/A07-joint-pc-M.jpg, evidence/A07-joint-J1-390.jpg, evidence/A07-joint-lag-M.jpg",
+  "evidence": "evidence/A07-joint-pc-M.jpg, evidence/A07-joint-J1-390.jpg, evidence/A07-joint-lag-M.jpg, evidence/A07-deadjoint-M.jpg",
   "by_hand": "Reload the page, or wait.",
   "sure": "yes"
  },
@@ -699,6 +699,21 @@
   "source": "How a table plays: an ambush springs at once.",
   "evidence": "evidence/A07-reveal-M.jpg",
   "by_hand": "2 taps for each creature: 14 for the seven that I showed.",
+  "sure": "yes"
+ },
+ {
+  "id": "p4-A07-18",
+  "area": "A07",
+  "situation": "A07 S2, the master types an initiative",
+  "title": "An initiative that the master typed over still says 'o app rolou'.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": "Three goblins rolled 17, 7 and 6. 'Editar' on each, type 19, confirm.",
+  "got": "'Goblin 1 · NPC · CA 15 · PV 7 de 7 · o app rolou · 1d20 (19) + 2 = 21', on all three.",
+  "should": "The line says that the master set it, or says nothing.",
+  "source": "How a table plays. Only the master reads it.",
+  "evidence": "evidence/A07-start3-M.jpg, evidence/A07-joint3-M.jpg",
+  "by_hand": "none needed",
   "sure": "yes"
  }
 ]
