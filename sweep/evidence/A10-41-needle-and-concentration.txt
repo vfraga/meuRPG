@@ -1,0 +1,12 @@
+## in a fight
+[[1, "perfurante"], [17, "veneno"]]
+waiting 2 in the fight None
+applied 1 perfurante not_found: trap damage not found []
+applied 17 veneno not_found: trap damage not found []
+   log for J2: {"kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "round": 1}
+   log for J2: {"kind": "COMBAT_LOG_KIND_SPELL_CAST", "round": 1, "actorLabel": "Bela", "key": "spell:haste", "keyNamePt": "Velocidade", "spell": {"slot": {"level": 3}, "targets": [{"targetId": "9f741c96-0257-4e48-b230-c2d973bddcb3", "targetLabel": "Runa", "cover": "COVER_DEGREE_NONE"}], "concentrating": true}}
+   log for J2: {"kind": "COMBAT_LOG_KIND_TRAP_TRIGGERED", "round": 1, "trap": {"pointId": "1414302d-f7d7-4b7a-a147-b3ea4616fe36", "name": "Agulha", "caught": [{"targetId": "fe6b0cfd-d4c6-44f0-862d-b7499262745e", "targetLabel": "Bela", "characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "save": {"outcome": "SAVE_OUTCOME_SAVED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [18], "modifier": 2, "total": 20}, "mode": "ROLL_MODE_NORMAL"}, "damages": [{"damageId": "b479c5bf-98af-4c0a-8e01-c8f7c95a5646", "status": "PENDING_DAMAGE_STATUS_ROLLED", "roll": {"modifier": 1, "total": 1}, "amount": 1, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, {"damageId": "bfae1662-0669-4c05-9440-4b9dd4ab4293", "status": "PENDING_DAMAGE_STATUS_ROLLED", "roll": {"diceCount": 2, "diceSides": 10, "faces": [7, 10], "total": 17}, "amount": 17, "damageTypeKey": "damage-type:poison", "damageTypePt": "veneno"}], "saves": [{"outcome": "SAVE_OUTCOME_SAVED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [18], "modifier": 2, "total": 20}, "mode": "ROLL_MODE_NORMAL"}]}], "id": "1da68e69-09bf-443b-8d40-8a62a4806693"}}
+   after [Mestre reads] {"label": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "concentrating": true, "concentrationSpell": "spell:haste", "speedFt": 25, "movementLeftFt": 25, "actionUsed": true}
+[Mestre] EndEncounter {"encounterId": "20023014-13e6-4d2b-8036-2aa09ed14f2d"} -> {"keys": ["encounter"]}
+## outside a fight, left for the screen
+[[1, "perfurante"], [14, "veneno"]]

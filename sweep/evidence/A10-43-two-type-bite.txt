@@ -1,0 +1,10 @@
+[["basic:0", "Mordida", "1d10+2"]]
+[Mestre] AnswerReaction {"encounterId": "25df2643-65cb-4828-85fd-836da8e655e5", "windowId": "88a38140-17e6-4ebf-b889-1999712a9275", "answer": "REACTION_CHOICE_PASS"} -> {"keys": ["encounter", "result"]}
+pending {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "amount": null, "diceCount": 1, "diceSides": 10, "damageTypePt": "perfurante"}
+{'id': '9701fe00-f883-4b59-b2a5-221ac57b3e18', 'attackerId': '7a27a10d-a644-4eca-9725-c47fd3fcd186', 'targetId': 'baefd620-7fd1-4ade-9b7f-dd7644958a20', 'attackKey': 'basic:0', 'status': 'PENDING_DAMAGE_STATUS_ROLLED', 'diceCount': 1, 'diceSides': 10, 'bonus': 2, 'damageTypeKey': 'damage-type:piercing', 'damageTypePt': 'perfurante', 'roll': {'diceCount': 1, 'diceSides': 10, 'faces': [5], 'modifier': 2, 'total': 8}, 'amount': 8, 'parts': [{'key': 'weapon', 'labelPt': 'Mordida', 'diceCount': 1, 'd
+applied ok
+  window {'spellKey': 'spell:haste', 'spellNamePt': 'Velocidade', 'damageTaken': 8, 'dc': 10, 'sourceLabel': 'Mordida de Filhote de dragão negro', 'saveBonus': 2, 'bonusKnown': True, 'mode': 'normal'}
+   log for J2: {"kind": "COMBAT_LOG_KIND_SPELL_CAST", "round": 1, "actorLabel": "Bela", "key": "spell:haste", "keyNamePt": "Velocidade", "spell": {"slot": {"level": 3}, "targets": [{"targetId": "9ad50bf6-99fc-4b22-afa6-fcc3caaac68a", "targetLabel": "Runa", "cover": "COVER_DEGREE_NONE"}], "concentrating": true}}
+   log for J2: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Filhote de dragão negro", "targetLabel": "Bela", "key": "basic:0", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "cover": "COVER_DEGREE_NONE"}
+   log for J2: {"kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "round": 1, "actorLabel": "Bela", "reactionTextPt": "Bela manteve a concentração em Velocidade: 1d20 (15) + 2 = 17."}
+[Mestre] EndEncounter {"encounterId": "25df2643-65cb-4828-85fd-836da8e655e5"} -> {"keys": ["encounter"]}

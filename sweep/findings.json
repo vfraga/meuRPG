@@ -542,5 +542,53 @@
   ],
   "by_hand": "The master adds the poison again after the fight, from memory: Grupo, Adicionar efeito, the effect, the character, the time, about 6 taps.",
   "sure": "Yes: twice with the sting, once with the needle on two characters. The rules do not say what the end of a fight does to such a condition."
+ },
+ {
+  "id": "p3-A10-18",
+  "area": "A10",
+  "situation": 38,
+  "title": "One poisoned needle asks the concentrating wizard for two concentration saves",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Bela concentrates on Velocidade",
+   "The master fires the trap \"Agulha envenenada\" at her: 1 perfurante and 2d10 veneno",
+   "The master applies the first damage, then the second"
+  ],
+  "got": "In a fight: a save for 1 damage, CD 10, and then another for 16, CD 10; the second damage cannot be applied until the first save is answered. Outside a fight the master reads \"Teste de Constituição, CD 10\" after each of the two.",
+  "should": "One save for the whole blow, 17 damage, as a wyrmling's bite of piercing and acid asks one.",
+  "source": "rules.md RN-22: \"The concentration save counts the whole blow\"; \"A spell that deals two damage types gives one reminder for the cast, from the sum of what landed\"; outside a combat a trap's damage gives the DC \"over the same whole blow\".",
+  "evidence": [
+   "sweep/evidence/A10-42-needle-in-fight-saves.txt",
+   "sweep/evidence/A10-41-needle-and-concentration.txt",
+   "sweep/evidence/A10-41-two-dcs-screen.txt",
+   "sweep/evidence/A10-41-two-concentration-dcs-390.png",
+   "sweep/evidence/A10-43-two-type-bite.txt"
+  ],
+  "by_hand": "The master discards one of the two damages and adds its number to the other: 1 tap and a number typed.",
+  "sure": "Yes: twice in a fight, once outside; the bite of one attack is the control."
+ },
+ {
+  "id": "p3-A10-19",
+  "area": "A10",
+  "situation": 39,
+  "title": "After a night of sleep the druid's wolf and the smith's cannon still have the wounds of the day before",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Sálvia has a wolf from the master, Runa a cannon from her subclass",
+   "In a fight they drop to 2 of 11 and 4 of 15; the fight ends",
+   "The master gives a short rest, then a long one, then another"
+  ],
+  "got": "2 of 11 and 4 of 15 after each rest and in the next fight. The question of the rest reads \"Todos os PV voltam ao máximo\" and does not say that creatures are left out.",
+  "should": "The companions wake up healed with their owners, or the question says that they do not.",
+  "source": "How a table plays: a companion sleeps with the party. The SRD's Long Rest speaks of \"a character\"; rules.md is silent on creatures.",
+  "evidence": [
+   "sweep/evidence/A10-44-creatures-and-rests.txt",
+   "sweep/evidence/A03-28-cannon-counterspell.txt",
+   "sweep/evidence/A10-44-owner-sheet-390.png"
+  ],
+  "by_hand": "The master, for each creature: the owner's sheet, Criaturas, Corrigir PV, the number, save: about 5 taps.",
+  "sure": "Yes: two creatures, two long rests each."
  }
 ]

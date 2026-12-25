@@ -1,0 +1,11 @@
+the druid's [["Cinza", 11, 11]]
+[["Cinza", 11], ["Sálvia", 24], ["Goblin", 7]]
+[Mestre] EndEncounter {"encounterId": "4b4ace67-9602-4d9a-87d8-333f88865812"} -> {"keys": ["encounter"]}
+after the fight [["Cinza", 2, 11]]
+after a short rest [["Cinza", 2, 11]]
+after a long rest [["Cinza", 2, 11]]
+after another long rest [["Cinza", 2, 11]]
+the cannon [["Canhão Rúnico", 4, 15]]
+    vitals read by J3: {"name": "Sálvia", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": ["1:4/4", "2:2/2"], "pact": null, "res": {"Forma Selvagem": "2/2", "Recuperação Natural": "1/1"}}
+[["Cinza", 2], ["Sálvia", 24], ["Goblin", 7]]
+[Mestre] EndEncounter {"encounterId": "e47a006b-8ffe-4e77-9a7f-2c79477ad1f9"} -> {"keys": ["encounter"]}

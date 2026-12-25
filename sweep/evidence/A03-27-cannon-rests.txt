@@ -1,0 +1,11 @@
+[["Runa", 35], ["Canhão Rúnico", 15], ["Sálvia", 24], ["Ogro", 59]]
+[J3] CastSpell {"encounterId": "be0e9941-e9b7-4ec7-ab29-ab7b0ff47420", "casterId": "118e192a-ca68-46aa-bd7f-f26aaa93d62e", "spellKey": "spell:cure-wounds", "targets": [{"combatantId": "5aff9f68-d717-43e7-8b6d-93b56605e04f"}], "slot": {"level": 1}, "confirmedRules": ["MASTER_RULE_REACH"]} -> REFUSED permission_denied only the master goes past a rule []
+[J3] CastSpell {"encounterId": "be0e9941-e9b7-4ec7-ab29-ab7b0ff47420", "casterId": "118e192a-ca68-46aa-bd7f-f26aaa93d62e", "spellKey": "spell:healing-word", "targets": [{"combatantId": "5aff9f68-d717-43e7-8b6d-93b56605e04f"}], "slot": {"level": 1}} -> {"keys": ["encounter", "cast"]}
+cannon 4
+   down [Mestre reads] {"label": "Runa", "hitPointsCurrent": 0, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "armorClassBonus": 2, "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 10 rodadas: acaba no turno de Runa, na rodada 11."]]}
+   owner down [Mestre reads] {"label": "Canhão Rúnico", "hitPointsCurrent": 4, "hitPointsMax": 15, "hitPointsTemporary": 0, "armorClass": 18, "state": "COMBATANT_STATE_BADLY_HURT", "speedFt": 15, "movementLeftFt": 15}
+   owner down [J1 reads] {"label": "Canhão Rúnico", "hitPointsCurrent": 4, "hitPointsMax": 15, "hitPointsTemporary": 0, "state": "COMBATANT_STATE_BADLY_HURT", "speedFt": 15, "movementLeftFt": 15}
+owner down, his options ['options', 'yourTurn', 'attackTargets', 'criticalRule', 'contestAttackOptions', 'contestState', 'extraAction', 'featureTargets']
+[Mestre] EndEncounter {"encounterId": "be0e9941-e9b7-4ec7-ab29-ab7b0ff47420"} -> {"keys": ["encounter"]}
+after a short rest []
+after a long rest []

@@ -1,0 +1,12 @@
+## the druid heals while the master corrects the same number
+["ok", "aborted: the character's numbers changed since you read them: read them again and try again []"] hp 17 druid slots ["1:3/4", "2:2/2"]
+["ok", "aborted: the character's numbers changed since you read them: read them again and try again []"] hp 17 druid slots ["1:2/4", "2:2/2"]
+["ok", "ok"] hp 27 druid slots ["1:1/4", "2:2/2"]
+## a player spends a die while the master gives a long rest
+failed_precondition: hit dice are spent at the end of a short rest [{"reason": "RESOURCE_BLOCKED_REASON_NO_SHORT_REST"}] hp 35 dice [{"faces": 8, "count": 4}]
+failed_precondition: hit dice are spent at the end of a short rest [{"reason": "RESOURCE_BLOCKED_REASON_NO_SHORT_REST"}] hp 35 dice [{"faces": 8, "count": 4}]
+## haste, then a cast of ten minutes
+   hasted effects: [["Nilo", "Envenenado", "Envenenado", "Dura até o mestre encerrar", null], ["Runa", "Velocidade", "Velocidade", "Dura 1 minuto", 60]] spells running: []
+   one minute later effects: [["Nilo", "Envenenado", "Envenenado", "Dura até o mestre encerrar", null]] spells running: []
+[]
+## the wolf form through the night
