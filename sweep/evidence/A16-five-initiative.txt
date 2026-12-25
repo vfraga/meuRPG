@@ -1,0 +1,12 @@
+Vex Anotações ; Abrir o menu ; Dados ; casino Rolar no app ; Digitar o resultado ; Mudar ; lightbulb Luz que você carrega Nenhuma Mudar ; casino Rolagens da mesa expand_more ; Cena ; Ficha ; Conversa
+Dara Anotações ; Abrir o menu ; Dados ; casino Rolar no app ; Digitar o resultado ; Mudar ; lightbulb Luz que você carrega Nenhuma Mudar ; casino Rolagens da mesa expand_more ; Cena ; Ficha ; Conversa
+Orin Anotações ; Abrir o menu ; Dados ; casino Rolar no app ; Digitar o resultado ; Mudar ; lightbulb Luz que você carrega Nenhuma Mudar ; casino Rolagens da mesa expand_more ; Cena ; Ficha ; Conversa
+Nilo Anotações ; Abrir o menu ; Dados ; casino Rolar no app ; Digitar o resultado ; Mudar ; lightbulb Luz que você carrega Nenhuma Mudar ; casino Rolagens da mesa expand_more ; Cena ; Ficha ; Conversa
+Íris Anotações ; Abrir o menu ; Dados ; casino Rolar no app ; Digitar o resultado ; Mudar ; lightbulb Luz que você carrega Nenhuma Mudar ; casino Rolagens da mesa expand_more ; Cena ; Ficha ; Conversa
+--- five players, one tap each, at the same moment
+Vex no notice | [" Iniciativa de Vex | 19 | 1d20 (17) + 2 = 19 "," Iniciativa: 17. 17 + 2 = 19. | Iniciativa | 17 + 2 = 19 "] | button still there: 0
+Dara ["O combate mudou enquanto você agia. A tela foi atualizada; tente de novo. ","O combate mudou enquanto você agia. A tela foi atualizada; tente de novo. "] | [" Role a iniciativa | Ela decide a ordem dos turnos: um d20 mais o seu bônus. | 1d20 + 3 "," Bônus de iniciativa de Dara: +3 | error | O combate mudou enquanto você agia. A tela foi atualizada; tente de novo. "] | button still there: 1
+Orin no notice | [" Iniciativa de Orin | 3 | 1d20 (1) + 2 = 3 "," Iniciativa: 1. 1 + 2 = 3. | Iniciativa | 1 + 2 = 3 "] | button still there: 0
+Nilo ["O combate mudou enquanto você agia. A tela foi atualizada; tente de novo. ","O combate mudou enquanto você agia. A tela foi atualizada; tente de novo. "] | [" Role a iniciativa | Ela decide a ordem dos turnos: um d20 mais o seu bônus. | 1d20 + 3 "," Bônus de iniciativa de Nilo: +3 | error | O combate mudou enquanto você agia. A tela foi atualizada; tente de novo. "] | button still there: 1
+Íris no notice | [" Iniciativa de Íris | 17 | 1d20 (16) + 1 = 17 "," Iniciativa: 16. 16 + 1 = 17. | Iniciativa | 16 + 1 = 17 "] | button still there: 0
+[('Vex', 19), ('Goblin', 18), ('Íris', 17), ('Orin', 3), ('Nilo', None), ('Guardião de Latão', None), ('Dara', None)]

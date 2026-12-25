@@ -1,0 +1,6 @@
+    window HELLISH_REBUKE Vex {'trigger': {'actorLabel': 'Goblin 3', 'targetLabel': 'Vex', 'actionKey': 'basic:1', 'actionNamePt': 'Arco curto', 'distanceFt': 35, 'damage': 6}, 'hellishRebukeSave': {'aggressorLabel': 'Goblin 3', 'saveDc': 13, 'saveBonus': 2, 'bonusKnown': True}}
+[]
+    Goblin 3: hp 7/7 t0 UNHURT @12,9 mv30 []  [] wild=  ds=0/0
+    Goblin 1: hp 7/7 t0 UNHURT @11,7 mv30 []  [] wild=  ds=0/0
+    Nilo: hp 24/24 t0  @6,6 mv30 []  ['Pele de Árvore'] wild=  ds=0/0
+    Vex: hp 18/24 t0  @5,6 mv30 []  [] wild=  ds=0/0

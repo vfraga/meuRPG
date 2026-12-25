@@ -399,5 +399,550 @@
   "evidence": "sweep/evidence/A11-15-21-actions-offered.txt, sweep/evidence/A11-15-imp-turn-390.png",
   "by_hand": "The master marks \"Invisível\" in Condições (about 4 taps) and the action stays unspent.",
   "sure": "yes"
+ },
+ {
+  "id": "p7-A16-1",
+  "area": "A16",
+  "situation": 7,
+  "title": "When everybody rolls initiative at the same moment, some phones refuse: \"O combate mudou enquanto você agia. A tela foi atualizada; tente de novo.\"",
+  "kind": "by-hand",
+  "often": "each fight",
+  "steps": [
+   "Fight just started, five players each with \"Role a iniciativa\"",
+   "All five tap \"Rolar no app\" together, one tap each"
+  ],
+  "got": "Three rolls went in, Dara's and Nilo's were refused with a red box (shown twice on the page), and they had to tap again. The first time, in the evening's fight, it was Vex's.",
+  "should": "Everybody's roll goes in: the five rolls do not touch each other.",
+  "source": "How a table plays: \"rolem iniciativa\" is said to all at once, so all tap at once.",
+  "evidence": "sweep/evidence/A16-five-initiative.txt",
+  "by_hand": "One more tap for each one refused.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-2",
+  "area": "A16",
+  "situation": 4,
+  "title": "\"Rolagens da mesa\" says \"Ninguém rolou dados nesta sessão ainda\" after two players rolled the check the master asked.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "The master asks Vex and Dara for Persuasão",
+   "Both roll in the app",
+   "Open \"Rolagens da mesa\" on the master's page and on Orin's"
+  ],
+  "got": "Both read \"Ninguém rolou dados nesta sessão ainda. As rolagens da mesa aparecem aqui.\" The list holds only the free rolls of \"Dados\", and the sentence does not say so. Seen in two sessions, and after a reload.",
+  "should": "A sentence that is true: that only free rolls are listed there.",
+  "source": "stories.md:1672 (\"lists the session's free rolls\") and rules.md:1679 (\"no player reads another's roll\") decide what is listed, not this sentence.",
+  "evidence": "sweep/evidence/A16-asked-check.txt",
+  "by_hand": "none needed; it is only read",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-3",
+  "area": "A16",
+  "situation": 4,
+  "title": "When the master closes an asked check, who rolled what is gone from every page.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "The master asks a check, the players roll",
+   "\"Encerrar o teste\""
+  ],
+  "got": "Before closing, each name with its total. After it, only \"1 de 2 passaram; precisa de 1. O grupo passou.\", or, when it is not a group check, only \"Encerrado.\" No list has the totals afterwards.",
+  "should": "The master can still read who passed, until the check is dismissed or later.",
+  "source": "How a table plays: the master closes the box and then tells each player what their own roll found.",
+  "evidence": "sweep/evidence/A16-asked-check.txt, sweep/evidence/A16-check-open.png, sweep/evidence/A16-check-gone.png",
+  "by_hand": "Read and remember before closing, or ask each player aloud.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-4",
+  "area": "A16",
+  "situation": 5,
+  "title": "\"Eu ajudo o Vex\": neither the master, when asking the check, nor the player, when rolling it, can say that this roll has advantage.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "Outside a fight, Nilo says he helps Vex to persuade the guard",
+   "The master opens \"Pedir teste em grupo\"",
+   "Vex opens the ask"
+  ],
+  "got": "The form has who, the skill, the DC and whether to show it. Vex has \"Rolar no app\" and \"Digitar o resultado\".",
+  "should": "Vex rolls two dice and keeps the higher.",
+  "source": "SRD 5.1, \"Working Together\": the character helped \"can make an ability check with advantage\". docs/product/rules.md RN-45: \"A rules limit that no signed product decision covers follows SRD 5.1.\" rules.md:1679: each rolls \"with the usual advantage\"; rules.md:1677 has the help inside a fight.",
+  "evidence": "sweep/evidence/A16-asked-check.txt",
+  "by_hand": "Two real dice, or two rolls in \"Dados\", keep the higher in the head and type it (4 or 5 taps).",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-5",
+  "area": "A16",
+  "situation": 4,
+  "title": "The check says only \"Desvantagem\" and \"Rolar 2d20\"; that it is because of the armour is told after the roll.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The master asks Furtividade of all",
+   "Nilo or Íris, in medium armour, opens the ask"
+  ],
+  "got": "\"Seu teste: +3. Desvantagem. Rolar 2d20 no app\". \"Armadura: desvantagem em Furtividade\" comes with the result.",
+  "should": "The reason beside the word, as in an attack.",
+  "source": "How a table plays: \"por que desvantagem?\" is asked before rolling, not after.",
+  "evidence": "sweep/evidence/A16-disadvantage-no-reason.png",
+  "by_hand": "Ask the master, or look at \"Lembretes\" in the full sheet.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-6",
+  "area": "A16",
+  "situation": 6,
+  "title": "A screen reader says \"O mestre ajustou\" after what the player did.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Dara casts Pele de Árvore on Orin outside a fight; or a player spends a hit die",
+   "Listen to, or read, the hidden line of \"Ficha\""
+  ],
+  "got": "\"O mestre ajustou: 24 de 24 pontos de vida, 0 temporários.\" for Dara and for Orin. The master touched nothing. It is not drawn on the screen, only spoken.",
+  "should": "The line says who did it, or only the new numbers.",
+  "source": "web player-vitals names the master for every change; the words are not true.",
+  "evidence": "sweep/evidence/A16-cast-outside.txt",
+  "by_hand": "none needed; it is only heard",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-7",
+  "area": "A16",
+  "situation": 6,
+  "title": "Vex wants to charm the guard he is talking to, and the list \"Quem recebe\" has only the party.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "The master narrates a guard and speaks as her; no fight",
+   "Vex: \"Conjurar fora do combate\", Enfeitiçar Pessoa"
+  ],
+  "got": "Only his friends are listed. He casts with nobody chosen: the slot is spent, \"Conjuração registrada. O efeito é narrado pelo mestre.\" No target, no DC of the save for the master to roll against.",
+  "should": "The guard can be named, or at least the save and its DC are told.",
+  "source": "How a table plays: a charm outside a fight is nearly always on a person the master plays. RN-32 leaves the effect on an NPC to the master, and he needs to know on whom and against which DC.",
+  "evidence": "sweep/evidence/A16-cast-outside.txt",
+  "by_hand": "Vex says it aloud; the DC is looked up on his full sheet (2 taps and a long scroll).",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-8",
+  "area": "A16",
+  "situation": 6,
+  "title": "\"Nada foi conjurado nesta sessão ainda.\" on a player's sheet, minutes after others cast.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Dara casts Pele de Árvore on Orin outside a fight",
+   "Vex opens \"Ficha\""
+  ],
+  "got": "Vex reads that nothing was cast in this session. Dara and Orin read the spell. In the first session Orin read it after two casts.",
+  "should": "\"Nothing of yours\", or nothing at all.",
+  "source": "The sentence speaks of the session and is only about the character.",
+  "evidence": "sweep/evidence/A16-cast-outside.txt",
+  "by_hand": "none needed; it is only read",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-9",
+  "area": "A16",
+  "situation": 6,
+  "title": "A player casts outside a fight and nothing on the master's page moves.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "The master is on \"Cena\"",
+   "A player casts a spell from \"Ficha\""
+  ],
+  "got": "The page is the same before and after. The cast is in a folded list at the end of \"Grupo\" (\"O que foi conjurado nesta sessão\").",
+  "should": "A line that comes by itself: who, what, on whom.",
+  "source": "How a table plays: the master must narrate it, and there is no order of turns to tell him when to look.",
+  "evidence": "sweep/evidence/A16-cast-outside.txt",
+  "by_hand": "The player says it; the master opens \"Grupo\" and unfolds the list (2 taps and a scroll).",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-10",
+  "area": "A16",
+  "situation": 6,
+  "title": "Who receives Pele de Árvore reads \"Concentração: Pele de Árvore\", as if the concentration were theirs.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Dara casts Pele de Árvore on Nilo, or on Orin",
+   "The receiver opens \"Ficha\", card \"Magias\""
+  ],
+  "got": "\"Nada sendo conjurado agora. Concentração: Pele de Árvore.\" Dara is the one who concentrates.",
+  "should": "\"Concentração: nenhuma\" for the receiver.",
+  "source": "SRD 5.1, \"Concentration\": only the caster concentrates. A wizard who reads this holds back his own spell.",
+  "evidence": "sweep/evidence/A16-cast-outside.txt, sweep/evidence/A16-nilo-concentration.png",
+  "by_hand": "Ask Dara.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-11",
+  "area": "A16",
+  "situation": 7,
+  "title": "\"Iniciar combate\" goes on saying \"0 NPCs no combate\" with an orc and three goblins added.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "\"Iniciar combate\"",
+   "Add an orc and three goblins by \"Adicionar criatura\"",
+   "Read the line at \"NPCs da campanha\""
+  ],
+  "got": "\"0 NPCs no combate\". And typing \"orc\" offers \"Enxame de morcegos\" first, under the edge of the dialog's foot.",
+  "should": "The count holds the creatures added, or the line says what it counts.",
+  "source": "How a table plays: the master reads it as \"they did not go in\" and adds them again.",
+  "evidence": "sweep/evidence/A16-zero-npcs.png",
+  "by_hand": "Scroll and count the rows.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-12",
+  "area": "A16",
+  "situation": 7,
+  "title": "At 1366 px the master's buttons \"Rolar por Íris\" and \"Digitar pelo jogador\" are printed one over the other.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Fight started, some player has not rolled",
+   "Master on a laptop, 1366 px"
+  ],
+  "got": "\"Rolar por ÍrDigitar pelo jogador\" in each waiting row; neither can be read.",
+  "should": "Two buttons that can be read.",
+  "source": "A laptop is the usual screen of a master; the design has the page from 1024 px on.",
+  "evidence": "sweep/evidence/A16-initiative-1366.png",
+  "by_hand": "Guess: the left one rolls, the right one types.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-13",
+  "area": "A16",
+  "situation": 7,
+  "title": "\"Quem está surpreso?\" says that Dara's Stealth of 18 does not beat a passive Perception of 9.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "All roll Furtividade before the fight: Dara 18, Vex 21, Nilo 7, Orin 7",
+   "Start the fight with goblins"
+  ],
+  "got": "\"Percepção passiva 9 · Furtividade de Dara 18 não vence: nota\". It is Nilo's 7 and Orin's 7 that do not. The server's answer has Dara as beating it.",
+  "should": "\"Furtividade de Nilo 7 não vence\".",
+  "source": "SRD 5.1, \"Surprise\"; the arithmetic.",
+  "evidence": "sweep/evidence/A16-surprise.txt, sweep/evidence/A16-initiative-1366.png",
+  "by_hand": "The master remembers the four totals, which are gone (p7-A16-3).",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-14",
+  "area": "A16",
+  "situation": 7,
+  "title": "Orin acts together with a goblin, and his phone does not say so until the turn comes.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Orin and a visible goblin both have initiative 10",
+   "Read the order on Orin's and Vex's phones before that turn"
+  ],
+  "got": "The master's order has the box \"Turno conjunto · iniciativa 10\" around the two. Orin and Vex read the box of Nilo and his construct only; Orin and the goblin stand apart. When the turn runs, it is told.",
+  "should": "The box, on every page.",
+  "source": "docs/product/stories.md:320: \"a player sees only a group that has a player character\"; this one has.",
+  "evidence": "sweep/evidence/A16-joint-turn.txt",
+  "by_hand": "The master says it when it comes.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-15",
+  "area": "A16",
+  "situation": 11,
+  "title": "After Vex answered, the master's bar still says \"Esperando a reação de Vex\", while the game waits for the master.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "A goblin hits Vex; Vex answers with Repreensão Infernal",
+   "The goblin's save is the master's to roll"
+  ],
+  "got": "The bar stays on \"Esperando a reação de Vex\" and \"Próximo turno\" is grey. What is owed, \"Rolar o teste do Goblin 3\", is in the panel \"Turno\", out of sight until he scrolls. Vex reads only \"Reação usada\".",
+  "should": "The bar says that the goblin's save waits for the master.",
+  "source": "How a table plays: both wait for each other, in silence.",
+  "evidence": "sweep/evidence/A16-rebuke-wait.txt, sweep/evidence/A16-waiting-for-vex.png",
+  "by_hand": "Somebody asks aloud; the master scrolls the panel.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-16",
+  "area": "A16",
+  "situation": 11,
+  "title": "Vex never reads how much damage his Repreensão Infernal did.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Vex answers with Repreensão Infernal; the goblin passes its save",
+   "Vex reads his page and the log"
+  ],
+  "got": "\"passou no teste de resistência e sofreu metade do fogo\". The master reads 9.",
+  "should": "The number, as with his other attacks.",
+  "source": "He reads the damage of his Rajada Mística; stories.md:1135 even counts this one in the end.",
+  "evidence": "sweep/evidence/A16-rebuke-wait.txt",
+  "by_hand": "Ask the master.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-17",
+  "area": "A16",
+  "situation": 8,
+  "title": "On the druid's phone the tabs of her turn are a wand, a shield and three dots: no word \"Magias\", no \"Druida\".",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Dara's turn at 390 px, four tabs",
+   "Or Nilo's, once he has a class tab"
+  ],
+  "got": "\"Ataques 6\", then an icon with 9, an icon with 1, an icon with 8. The word shows only on the chosen tab.",
+  "should": "The words.",
+  "source": "docs/design/components.md:46: with more than three tabs \"the icon goes and the type shrinks, so every word and count of three or four tabs stays whole on a 320 px phone\".",
+  "evidence": "sweep/evidence/A16-dara-tabs.png",
+  "by_hand": "Tap each until the spells come.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-18",
+  "area": "A16",
+  "situation": 10,
+  "title": "Casting Sono on a phone: once the area is placed, the only button in sight is \"Mudar o local\".",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Orin at 390 px, Sono, choose the slot, place the area, confirm"
+  ],
+  "got": "The sheet stays at the slot and the map, with \"Mudar o local\" fixed in the foot. \"Conjurar e rolar no app\" is under the edge, after the list of creatures.",
+  "should": "The button that goes on is in the foot.",
+  "source": "How a table plays: he taps \"Mudar o local\" and places it again.",
+  "evidence": "sweep/evidence/A16-sleep-step-2.png",
+  "by_hand": "Scroll the sheet.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-19",
+  "area": "A16",
+  "situation": 13,
+  "title": "The same button \"Dano/Cura\" takes the damage for a goblin and the final total for a character.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Master, order list, \"Dano/Cura\" on a goblin: type 6",
+   "\"Dano/Cura\" on Vex: type 6"
+  ],
+  "got": "For the goblin: \"Dano / Cura / Valor exato\", from 0. For Vex: \"Ajustar Vex\" with 10 in the box, and 6 typed there makes him have 6 hit points.",
+  "should": "The same button asks the same thing.",
+  "source": "How a table plays: \"você leva 6\" is typed as 6.",
+  "evidence": "sweep/evidence/A16-damage-npc.png, sweep/evidence/A16-adjust-vex.png",
+  "by_hand": "Subtract in the head, or tap −5 and −1.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-20",
+  "area": "A16",
+  "situation": 13,
+  "title": "The master sets the wrong character's hit points, and there is no trace of it and no \"Desfazer\".",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Vex has 10; the master sets 0 by mistake and saves",
+   "Look for the way back"
+  ],
+  "got": "Vex falls. The log has no line of it, and nothing offers to undo it. Put back at 10, Vex is still \"Derrubado\".",
+  "should": "A line in the log and the undo, or the old number shown.",
+  "source": "How a table plays: the mistake is seen a turn later, when nobody knows the old number.",
+  "evidence": "sweep/evidence/A16-adjust-vex.png, sweep/evidence/A16-after-wrong-adjust.png",
+  "by_hand": "Remember the number, type it (3 taps), then \"Condições\" and take \"Derrubado\" off (3 taps).",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-21",
+  "area": "A16",
+  "situation": 8,
+  "title": "A result nobody closed covers the page for rounds, and its words change to something that did not happen.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Íris hits Goblin 1 for 2 in round 1 and leaves the result open",
+   "Vex kills Goblin 1",
+   "Íris's turn in round 3"
+  ],
+  "got": "Over \"Sua vez, Íris\" lies \"Atacar com Raio de Fogo … 2 de fogo … Goblin 1: derrotado\". Dara had her Fogo das Fadas open, now with both goblins \"Derrotado\", until after the fight had ended: its button still said \"Voltar à sua vez\".",
+  "should": "The result says what it did then, and gives way when the turn passes.",
+  "source": "How a table plays: a phone is put down after rolling.",
+  "evidence": "sweep/evidence/A16-stale-result.png, sweep/evidence/A16-dara-open-sheet.txt, sweep/evidence/A16-dara-open-sheet.png",
+  "by_hand": "Close it (1 tap), once one understands it is old.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-22",
+  "area": "A16",
+  "situation": 8,
+  "title": "The artificer hits with the hammer and her extra die stays out, unless she sees an empty box above the button.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Íris hits with Martelo de guerra",
+   "\"O que entra no dano\": the hammer, and \"Descarga de Faísca 1d8 de energia\" with an empty box",
+   "Tap \"Rolar 1d8 + 3 no app\""
+  ],
+  "got": "7 damage, without the spark, and nothing says afterwards that it was left out. The spark costs nothing and comes once a turn. Only the master can undo.",
+  "should": "The free die is in, or the app asks.",
+  "source": "How a table plays: nobody leaves a free die out on purpose. The title over the box, \"O que entra no dano\", reads as if it were in.",
+  "evidence": "sweep/evidence/A16-spark-unticked.png",
+  "by_hand": "The master undoes the attack (2 taps), she rolls the damage again with the box ticked.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-23",
+  "area": "A16",
+  "situation": 14,
+  "title": "The players read \"4 de 5 derrotados\" after killing all four enemies.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "A fight with the artificer's construct at the party's side",
+   "Kill all the enemies; the master ends the fight"
+  ],
+  "got": "Every phone: \"Masmorra · 4 rodadas · 4 de 5 derrotados\". The master: \"4 de 4\". The fifth is Nilo's Guardião de Latão. Seen in the second fight too: \"0 de 2\" with one goblin.",
+  "should": "\"4 de 4\" on all pages.",
+  "source": "How a table plays: \"quem fugiu?\"",
+  "evidence": "sweep/evidence/A16-four-of-five.png",
+  "by_hand": "Ask the master.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-24",
+  "area": "A16",
+  "situation": 15,
+  "title": "\"Toque para fechar\" of the dice lies exactly on \"Rolar d8 no app\": a tap a moment late spends another hit die.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Phone, short rest, \"Gastar dados de vida\", \"Rolar d8 no app\"",
+   "The dice tray closes by itself after 8 to 10 seconds",
+   "Tap the place where \"Toque para fechar\" was, just after"
+  ],
+  "got": "A second hit die is rolled and spent (3 left, then 1). It happened to me by accident with Vex, and again on purpose with Íris. No way back for the player.",
+  "should": "A tap meant to close spends nothing.",
+  "source": "docs/design/session.md:232 closes the tray by itself; RN-45 and SRD 5.1, \"Short Rest\": the player decides to spend each die.",
+  "evidence": "sweep/evidence/A16-tray-tap.txt, sweep/evidence/A16-tray-tap.png",
+  "by_hand": "The master gives the die back in \"Ajustar\" and takes the hit points off (5 taps or so).",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-25",
+  "area": "A16",
+  "situation": 15,
+  "title": "The master makes the short rest, and no phone says so.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "Master: \"Grupo\", \"Descanso curto\", \"Descansar\"",
+   "Look at the five phones"
+  ],
+  "got": "Those on \"Cena\" see nothing move. On \"Ficha\" Vex's pact slots go from 1 to 2 in silence; \"Gastar dados de vida\" was there all along.",
+  "should": "A word on each phone that the rest began and what can be done now.",
+  "source": "How a table plays: the rest is the players' moment: dice, Recuperação Arcana.",
+  "evidence": "sweep/evidence/A16-rest-no-notice.png",
+  "by_hand": "The master says it, and explains to each where to tap.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-26",
+  "area": "A16",
+  "situation": 14,
+  "title": "The master gives 50 XP to each, and nothing on the players' phones tells them.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "Fight ended, \"Dar 50 XP a cada um\"",
+   "Look at the phones, on the card \"O combate acabou\", on \"Cena\", on \"Ficha\""
+  ],
+  "got": "No line anywhere in the session, nor in \"A sessão acabou\". It is at the campaign page and in the full sheet.",
+  "should": "A line when it comes, or in the end card.",
+  "source": "How a table plays: \"quanto de XP?\" is the first thing asked after a fight.",
+  "evidence": "sweep/evidence/A16-four-of-five.png, sweep/evidence/A16-full-sheet.png",
+  "by_hand": "Open the full sheet (2 taps), or ask.",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-27",
+  "area": "A16",
+  "situation": 14,
+  "title": "The orc had 30 gold pieces: nobody can write them on a sheet. It reads \"Sem moedas\", for the player and for the master.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "Session open; the player's full sheet, \"Equipamento\"",
+   "The same sheet as the master"
+  ],
+  "got": "The master has \"Adicionar munição\" and \"Adicionar item mágico\"; for coins there is no control on either page.",
+  "should": "The coins found can be written, by one of the two.",
+  "source": "stories.md:142: the sheet lists \"then the coins\". How a table plays: the money is shared right after the fight.",
+  "evidence": "sweep/evidence/A16-full-sheet.png",
+  "by_hand": "The player writes it in \"Anotações\" (4 taps and the typing).",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-28",
+  "area": "A16",
+  "situation": 16,
+  "title": "Session 2 begins and the master reads \"0 fichas travadas.\" over five locked sheets.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "End session 1, start session 2",
+   "Read the card \"Sessão 2 em andamento\""
+  ],
+  "got": "\"0 fichas travadas.\" with a padlock at each of the five characters and, below, \"Todas as fichas estão travadas desde a primeira sessão.\"",
+  "should": "The number of locked sheets, or no line when none was locked now.",
+  "source": "The two sentences are on the same page and deny each other.",
+  "evidence": "sweep/evidence/A16-zero-locked.png",
+  "by_hand": "none needed; it is only read",
+  "sure": "yes"
+ },
+ {
+  "id": "p7-A16-29",
+  "area": "A16",
+  "situation": 17,
+  "title": "\"O que a gente fez da última vez?\": what was narrated in session 1 cannot be read any more by anybody.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "Session 1 had narration and talk in \"Conversa\"",
+   "In session 2, look in \"Conversa\", in \"Sessões anteriores\", \"Resumo\", and in \"Anotações\""
+  ],
+  "got": "\"Conversa\" is empty (\"A conversa começa quando o mestre narrar a cena\"). \"Resumo\" has the damage of the fight. \"Anotações\" is empty unless one wrote.",
+  "should": "The words of an earlier session can be read again from its page.",
+  "source": "How a table plays: a session begins with that question, a week later.",
+  "evidence": "sweep/evidence/A16-session-2.txt",
+  "by_hand": "Somebody remembers, or wrote it down.",
+  "sure": "yes; the product has no sentence that decides it"
+ },
+ {
+  "id": "p7-A16-30",
+  "area": "A16",
+  "situation": 3,
+  "title": "As soon as the master shows a map, the player's \"Cena\" gets an empty box with a drawing of three people in it.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "The master chooses the map; no scene is open",
+   "Player's phone, \"Cena\""
+  ],
+  "got": "A white card with only the icon, no word, above \"Mapa · Masmorra\". It stays all evening.",
+  "should": "A word in it, or no box.",
+  "source": "How a table plays: people tap it and nothing happens.",
+  "evidence": "sweep/evidence/A16-empty-card.png",
+  "by_hand": "none needed; it is only read",
+  "sure": "yes"
  }
 ]

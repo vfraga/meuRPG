@@ -1,0 +1,9 @@
+form: Todos Todos os personagens dos jogadores. / Íris Ana / Nilo Bruno / Dara Duda / Orin Otávio / Vex Vitor / Teste / Teste em grupo (passa se ao menos metade passar) Sem isso, cada rolagem vale sozinha. / CD (1 a 40; vazio: sem CD) / Mostrar a CD aos jogadores Eles leem passou ou falhou; a CD continua só sua. / Para / Mensagem
+checked: ["Dara/Duda","Vex/Vitor","Teste em grupo (passa se ao menos metade"]
+player reads: Teste em grupo | close | Persuasão | 1 | Rolar | 2 | Resultado | info | O mestre pediu um teste de Persuasão de todo o grupo. | Seu teste: +5. | casino | Rolar no app | Digitar o resultado
+player reads: Teste em grupo | close | Persuasão | 1 | Rolar | 2 | Resultado | info | O mestre pediu um teste de Persuasão de todo o grupo. | Seu teste: −1. | casino | Rolar no app | Digitar o resultado
+master, all rolled: 
+master, after "Encerrar o teste": 
+master, Rolagens da mesa: Rolagens da mesa | expand_less | Ninguém rolou dados nesta sessão ainda. As rolagens da mesa aparecem aqui. | chat_bubble_outline | Conversa | groups | 5 na mesa | A conversa começa quando o mestre narrar a
+Orin, Rolagens da mesa: Rolagens da mesa | expand_less | Ninguém rolou dados nesta sessão ainda. As rolagens da mesa aparecem aqui. | Cena | Ficha | Conversa
+Dara reads: Teste em grupo | close | Persuasão | check | Rolar | 2 | Resultado | 4 | 3 | 1d20 (4) − 1 | Seu total: 3. 1d20 (4) − 1. | O mestre encerrou o teste. | Fechar

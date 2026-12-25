@@ -1,0 +1,4 @@
+before: ["Íris · 8 de 24 PV","Restam 3 de 3d8"]
+caption {"x":146.78125,"y":537.296875,"w":96.421875,"h":19.59375} roll button {"x":18,"y":535,"width":354,"height":48}
+tray closed by itself after 10105 ms; ["Íris · 11 de 24 PV","Rolou 1 + 2 = 3 · recuperou 3 PV ","Rolou 1 + 2 = 3 · recuperou 3 PV ","Restam 2 de 3d8"]
+a tap where the caption was, just after: ["Íris · 14 de 24 PV","Rolou 1 + 2 = 3 · recuperou 3 PV ","Rolou 1 + 2 = 3 · recuperou 3 PV ","Rolou 1 + 2 = 3 · recuperou 3 PV ","Resta 1 de 3d8"]

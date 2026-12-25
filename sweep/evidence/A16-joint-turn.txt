@@ -1,0 +1,6 @@
+Vex reads "Turno conjunto": ["dor | Pele de Árvore | link | Turno conjunto | iniciativa 4 | N | Nilo | Jogador | G | Com Nilo | Guardi"]
+Vex order: 
+Orin reads "Turno conjunto": ["dor | Pele de Árvore | link | Turno conjunto | iniciativa 4 | N | Nilo | Jogador | G | Com Nilo | Guardi"]
+Orin order: 
+M reads "Turno conjunto": ["d | left_panel_close | link | Turno conjunto | iniciativa 10 | os dois agem no mesmo turno | G | Goblin "," | Orin, 20 de 20 PV | link | Turno conjunto | iniciativa 4 | os dois agem no mesmo turno | N | Nilo | E"]
+M order: Ordem | add | left_panel_close | link | Turno conjunto | iniciativa 10 | os dois agem no mesmo turno | G | Goblin | CA 15 | 7/7 | expand_more | Goblin, 7 de 7 PV | O | Orin | Mago 3 · CA 16 | 20/20 | expand_more | Orin, 20 de 20 PV | link | Turno conjunto | iniciativa 4 | os dois agem no mesmo turno | N | Nilo | Engenhoqueiro 3 · CA 16 | 24/24 | expand_more | Nilo, 24 de 24 PV | G | Guardião de Latão | Age com a ação bônus 
