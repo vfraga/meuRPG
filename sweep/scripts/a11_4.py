@@ -1,0 +1,15 @@
+from at import *
+t = open_tab('a11-4-held-spell.txt'); C = t.T['ch']; O = 'basic:0'; t.heal_all(); t('MESTRE', 'PPlayService/LeaveWildShape', characterId=C['Lia'])
+t.setv('Folha', resourcesUsed=[dict(key='wild_shape', used=0)])
+t.fight([('ogre', 1)], chars=['Folha', 'Vela'] if 0 else ['Folha', 'Lia', 'Rocha'], inits=dict(Folha=20, Lia=15, Rocha=12)); t.put('Ogro', 8, 6); t.until('Folha')
+say('== 6 Moonbeam held, then the wolf'); r = t('Folha', 'PCombatService/CastSpell', encounterId=t.e, casterId=t.id('Folha'), spellKey='spell:moonbeam', slot=dict(level=2), rollInApp=True, point=dict(col=14, row=3), targets=[]); print('moonbeam', err(r) or 'ok', [k for k in r])
+if err(r): print(json.dumps(r)[:400])
+t.end(); t.until('Folha'); print('bear', err(t('Folha', 'PPlayService/AssumeWildShape', characterId=C['Folha'], beastKey='monster:black-bear')) or 'ok'); shape(t, 'Folha')
+o = t('Folha', 'PCombatService/GetTurnOptions', _q=True, encounterId=t.e, combatantId=t.id('Folha')); say('bear options ' + json.dumps([(x['attack']['key'], x['attack']['attackBonus'], x['attack']['damage']) for x in o['options']['attacks']]) + ' economy ' + json.dumps(o['options']['economy']) + ' actions ' + json.dumps([a.get('key') for a in o['options'].get('actions', [])])[:500])
+t.end(); t.until('Folha'); say('== 6 moving the beam from the form'); z = t.enc().get('zones', []) or t.enc().get('areas', []); print(json.dumps(z, ensure_ascii=False)[:500])
+say('== 3 two attacks with one action'); t.put('Folha', 7, 6)
+for a, d in (('bite', 12), ('claws', 12), ('claws', 12)):
+    r = t('Folha', 'PCombatService/RollAttack', encounterId=t.e, attackerId=t.id('Folha'), targetId=t.id('Ogro'), attackKey='monster:black-bear#' + a, d20Face=d); print(a, err(r) or r['roll']['outcome']); p = r.get('pendingDamage')
+    if p: t('Folha', 'PCombatService/RollDamage', encounterId=t.e, pendingDamageId=p['id'], rollInApp=True)
+say('== 5 healing and temporary hit points'); t.hit('Ogro', 'Folha', O, 18, 7); shape(t, 'Folha'); t.setv('Folha', hitPointsTemporary=5); shape(t, 'Folha', 'MESTRE')
+say('== 4 a blow beyond the beast, a spell held'); t.end(); t.until('Ogro'); t.hit('Ogro', 'Folha', O, 18, 30); shape(t, 'Folha'); e = t.enc(); say('open: ' + str({k: str(v)[:400] for k, v in e.items() if 'oncentration' in k})); last(t, 3)

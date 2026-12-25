@@ -1,0 +1,9 @@
+from at import *
+t = open_tab('a11-12-sight-touch.txt'); C = t.T['ch']; O = 'basic:0'; t.heal_all()
+for w in t.enc().get('reactionWindows', []): t('MESTRE', 'PCombatService/AnswerReaction', encounterId=t.e, windowId=w['id'], answer='REACTION_CHOICE_PASS')
+say('== 11 the eyes'); t.until('Pensa'); r = t('Pensa', 'PPlayService/StartFamiliarSight', characterId=C['Pensa']); print('eyes', err(r) or 'ok'); print('Rocha reads', t.cb('Pensa', 'Rocha').get('conditions'), '| M', t.cb('Pensa').get('conditions'), '| P', {k: v for k, v in t.v('Pensa', 'Pensa').items() if 'amiliar' in k}); t.end(); t.until('Pensa'); print('next turn', t.cb('Pensa').get('conditions'))
+say('== 12 a touch spell through the owl'); t.put('Pensa', 3, 6); t.put('Coruja', 8, 5); r = t('Pensa', 'PCombatService/CastSpell', encounterId=t.e, casterId=t.id('Pensa'), spellKey='spell:shocking-grasp', targets=[dict(combatantId=t.id('Ogro'))], d20Face=15); print('P casts', err(r) or 'ok')
+r = t('MESTRE', 'PCombatService/CastSpell', encounterId=t.e, casterId=t.id('Pensa'), spellKey='spell:shocking-grasp', targets=[dict(combatantId=t.id('Ogro'))], d20Face=15); print('M casts', err(r) or 'ok')
+say('== 13 the owl falls'); t.end(); t.until('Ogro'); t.hit('Ogro', 'Coruja', O, 18, 12); print(order(t)); print('Pensa\'s creatures', [(x['name'], x['hitPointsCurrent']) for x in pets(t, 'Pensa')]); last(t, 2); print('Rocha sees', [(c['label'], c.get('state')) for c in t.enc('Rocha')['combatants']])
+g = t('Pensa', 'HCharacterService/ListCharacterCreatures', characterId=C['Pensa']); print(json.dumps(g, ensure_ascii=False)[:300])
+t('MESTRE', 'PCombatService/EndEncounter', encounterId=t.e); print('after the fight', [(x['name'], x['hitPointsCurrent']) for x in pets(t, 'Pensa')], [(x['name'], x['hitPointsCurrent']) for x in pets(t, 'Sombra')])

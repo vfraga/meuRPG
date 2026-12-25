@@ -1,0 +1,12 @@
+from at import *
+t = open_tab('a11-2-shapes.txt'); C = t.T['ch']
+for n in ('Lia', 'Folha'):
+    r = t(n, 'HCharacterService/ListWildShapeForms', characterId=C[n]); say(f"{n} forms: {len(r.get('forms', []))} limit " + json.dumps({k: v for k, v in r.items() if k != 'forms'}) + ' ' + ', '.join(str((x.get('creature') or x).get('key', x.get('beastKey')))[8:] for x in r.get('forms', []))[:900])
+t.fight([('ogre', 1)], inits=dict(Lia=20, Folha=18, Rocha=15, Pensa=12, Sombra=8, Tina=5)); print(order(t))
+say('== 3 a brown bear is refused'); t.until('Lia'); print(err(t('Lia', 'PPlayService/AssumeWildShape', characterId=C['Lia'], beastKey='monster:brown-bear')), '|', err(t('Lia', 'PPlayService/AssumeWildShape', characterId=C['Lia'], beastKey='monster:black-bear')))
+say('== 1 and 8: wolf, two taps with one key'); k = key(); a = t('Lia', 'PPlayService/AssumeWildShape', characterId=C['Lia'], beastKey='monster:wolf', idempotencyKey=k); b = t('Lia', 'PPlayService/AssumeWildShape', characterId=C['Lia'], beastKey='monster:wolf', idempotencyKey=k); print(err(a) or 'ok', err(b) or 'ok'); shape(t, 'Lia')
+print('uses', json.dumps([x for x in t.v('Lia').get('resourcesUsed', [])]), 'Rocha reads vitals', json.dumps(t.v('Lia', 'Rocha'))[:200])
+t.undo(); shape(t, 'Lia', 'MESTRE'); print('uses after undo', json.dumps(t.v('Lia').get('resourcesUsed', [])))
+say('== 6 a cast in the form'); t.ck('Lia', 'PPlayService/AssumeWildShape', characterId=C['Lia'], beastKey='monster:wolf'); r = t('Lia', 'PCombatService/CastSpell', encounterId=t.e, casterId=t.id('Lia'), spellKey='spell:guidance', targets=[dict(combatantId=t.id('Lia'))], rollInApp=True); print(err(r))
+say('== 2 the bite with Pack Tactics'); t.end(); t.until('Lia'); t.put('Ogro', 8, 6); t.put('Lia', 7, 6); t.put('Rocha', 9, 6); o = t('Lia', 'PCombatService/GetTurnOptions', _q=True, encounterId=t.e, combatantId=t.id('Lia')); say('options ' + json.dumps([(x['attack'].get('key'), x['attack'].get('attackBonus'), x['attack'].get('damage')) for x in o['options']['attacks']]) + ' ' + json.dumps([{k: v for k, v in y.items() if k in ('rollMode', 'modeReasons', 'inReach')} for x in o['options']['attacks'] for y in x.get('targets', [])], ensure_ascii=False)[:400]); t.hit('Lia', 'Ogro', 'monster:wolf#bite', faces=[4, 16], who='Lia'); last(t, 2); last(t, 1, 'Rocha')
+print('waits for master:', [k for k, v in t.enc().items() if isinstance(v, list) and v and k not in ('combatants',)])

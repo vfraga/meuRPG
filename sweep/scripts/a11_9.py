@@ -1,0 +1,14 @@
+from at import *
+t = open_tab('a11-9-familiars-fight.txt'); C = t.T['ch']; O = 'basic:0'; t.heal_all()
+t.fight([('ogre', 1)], chars=['Pensa', 'Sombra', 'Rocha'], inits=dict(Pensa=20, Sombra=15, Rocha=10)); t.put('Ogro', 8, 6); t.put('Rocha', 7, 6); t.put('Pensa', 3, 6); print(order(t))
+say('== 9 the owl: options, an attack'); t.until('Coruja'); o = t('Pensa', 'PCombatService/GetTurnOptions', _q=True, encounterId=t.e, combatantId=t.id('Coruja')); print(err(o) or json.dumps([(a.get('key'), a.get('enabled')) for a in o['options'].get('actions', [])]), 'attacks', json.dumps(o.get('options', {}).get('attacks'))[:300]); print('attack', err(t('Pensa', 'PCombatService/RollAttack', encounterId=t.e, attackerId=t.id('Coruja'), targetId=t.id('Ogro'), attackKey='monster:owl#talons', rollInApp=True)))
+say('== 10 it flies to the ogre, helps Rocha, flies off'); r = t('Pensa', 'PCombatService/MoveCombatant', encounterId=t.e, combatantId=t.id('Coruja'), col=8, row=5); print('fly', err(r) or 'ok', (t.cb('Coruja').get('col'), t.cb('Coruja').get('row')))
+for k in ('action:help', 'help'):
+    r = t('Pensa', 'PCombatService/TakeAction', encounterId=t.e, combatantId=t.id('Coruja'), actionKey=k); print(k, err(r) or 'ok')
+r = t('Pensa', 'PCombatService/Help', encounterId=t.e, combatantId=t.id('Coruja'), allyId=t.id('Rocha'), targetId=t.id('Ogro')); print('Help', err(r) or 'ok')
+r = t('Pensa', 'PCombatService/MoveCombatant', encounterId=t.e, combatantId=t.id('Coruja'), col=4, row=5); print('off', err(r) or 'ok', (t.cb('Coruja').get('col'), t.cb('Coruja').get('row')), 'opportunity', len(t.enc().get('reactionWindows', []))); last(t, 3)
+say('== 14 the imp: alone, then as one attack given up'); t.until('Diabrete') ; o = t('Sombra', 'PCombatService/GetTurnOptions', _q=True, encounterId=t.e, combatantId=t.id('Diabrete')); print(err(o) or json.dumps(o['options'].get('attacks'), ensure_ascii=False)[:500], json.dumps([(a.get('key'), a.get('enabled')) for a in o.get('options', {}).get('actions', [])]))
+t.put('Diabrete', 8, 5); t.until('Sombra'); k = 'monster:imp#sting'
+r = t('Sombra', 'PCombatService/RollAttack', encounterId=t.e, attackerId=t.id('Diabrete'), targetId=t.id('Ogro'), attackKey=k, asReaction=True, d20Face=15); print('sting as reaction', err(r) or json.dumps(r['roll'], ensure_ascii=False)[:300]); p = r.get('pendingDamage')
+if p: q = t('Sombra', 'PCombatService/RollDamage', encounterId=t.e, pendingDamageId=p['id'], rollInApp=True); print('damage', err(q) or 'ok')
+last(t, 1); print('riders', json.dumps(t.enc().get('hitRiders'), ensure_ascii=False)[:400]); c = t.cb('Sombra'); print({k: v for k, v in c.items() if 'sed' in k}); print('Sombra after it, own dagger:', err(t('Sombra', 'PCombatService/RollAttack', encounterId=t.e, attackerId=t.id('Sombra'), targetId=t.id('Ogro'), attackKey='equipment:dagger', rollInApp=True)))

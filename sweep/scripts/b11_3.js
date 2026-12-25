@@ -1,0 +1,9 @@
+const { T, L, go, py, w, top, D, btns, click } = require('./bt.js');
+py("from at import *\nt=open_tab('a11-7-pack.txt')\nfor n,c,r in (('Lobo 3',10,5),('Lobo 5',13,6),('Lobo 2',11,8)): t.put(n,c,r)\nprint(t.cur(), [x for x in order(t) if x[0] in ('Ogro','Rocha','Lobo 3','Lobo 5','Lobo 2')])");
+go(['Folha', 'MESTRE'], async ({ Folha: f, MESTRE: m }) => {
+  const dlg = () => f.locator('.cdk-overlay-pane').last(); let taps = 0;
+  await click(f, /Atacar com Mordida: Lobo 3/); taps++;
+  console.log('sheet', await f.locator('.cdk-overlay-pane').count(), (await f.locator('.cdk-overlay-pane').last().evaluate(e => [...e.querySelectorAll('button,[role],input')].map(x => x.tagName + ':' + (x.getAttribute('role') || '') + ':' + (x.getAttribute('aria-label') || x.innerText || '').replace(/\s+/g, ' ').slice(0, 40)).join(' ; '))).slice(0, 900)); await f.locator('.cdk-overlay-pane').last().getByText('Ogro', { exact: true }).first().click(); taps++; await w(f, 900); await D(f, 'after the target', 700);
+  for (let i = 0; i < 6; i++) { const b = dlg().getByRole('button', { name: /^(casino )?(Rolar|Continuar|Avançar|Atacar|Concluir|Pronto|Fechar)/ }); const n = await b.count(); let hit = false; for (let k = 0; k < n; k++) { const x = b.nth(k); const t = (await x.innerText()).replace(/\n/g, ' '); if (await x.isEnabled() && !/^close/.test(t)) { console.log('tap', t); await x.click(); taps++; hit = true; break; } } await w(f, 1000); if (!hit) break; await D(f, 'step', 420); if (!(await f.locator('.cdk-overlay-pane').count())) break; }
+  console.log('taps for one wolf already in place', taps); await L.shot(f, 'a11-folha-wolf-done'); await top(m, 200); const s = await L.text(m, 'main'); console.log('rider for the master:', (s.match(/.{80}(Aplicar|Derrubad).{120}/g) || ['none']).slice(0, 2)); await L.shot(m, 'a11-m-rider');
+});

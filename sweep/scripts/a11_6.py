@@ -1,0 +1,5 @@
+from at import *
+t = open_tab('a11-6-heal-spill.txt'); C = t.T['ch']; O = 'basic:0'; t.conc(20); print('cur', t.cur()); print(json.dumps({k: v for k, v in t.cb('Lia').items() if k in ('col', 'row')}))
+say('== 5 healing goes to the beast'); t.until('Lia'); t.put('Lia', 7, 5); r = t('Lia', 'PCombatService/CastSpell', encounterId=t.e, casterId=t.id('Lia'), spellKey='spell:cure-wounds', slot=dict(level=1), targets=[dict(combatantId=t.id('Folha'))], rollInApp=True); print('cure', err(r) or 'ok'); rolls(t, 'Lia', r); shape(t, 'Folha', 'MESTRE')
+say('== 4 the blow beyond, then a failed save'); t.end(); t.until('Ogro'); t.hit('Ogro', 'Folha', O, 18, 40); shape(t, 'Folha', 'MESTRE', 'Folha', 'Rocha'); t.conc(1); shape(t, 'Folha', 'MESTRE'); print('zones left', len(t.enc().get('zones', []))); last(t, 3)
+say('== undo of the save, then of the blow'); t.undo(); shape(t, 'Folha', 'MESTRE'); print('zones', len(t.enc().get('zones', []))); t.undo(); shape(t, 'Folha', 'MESTRE'); print('zones', len(t.enc().get('zones', [])))
