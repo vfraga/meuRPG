@@ -407,5 +407,24 @@
   "evidence": "sweep/evidence/A04-squeeze-J2-390.jpg",
   "by_hand": "",
   "sure": true
+ },
+ {
+  "id": "p4-A14-11",
+  "area": "A14",
+  "situation": "A14 S24, undo while the player's attack sheet is open",
+  "title": "The master undoes a player's attack, but the player's sheet still says 'Acertou: role o dano', and the tap answers that the combat no longer exists.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "On a phone, Rocha attacks the ogre and types 18 and 3 for the two d20: 'Acertou: role o dano'",
+   "The master undoes the attack from the log",
+   "Wait 8 seconds, then tap 'Rolar 1d8 no app' on the phone"
+  ],
+  "got": "The sheet does not change. The tap answers 'Esse combate não existe mais, ou você não o vê. Recarregue a página.' The combat runs and it is still Rocha's turn with the action free.",
+  "should": "The sheet says that the master undid the attack and goes back to the roll.",
+  "source": "All pages say the same; the combat is running",
+  "evidence": "sweep/evidence/A14-typed-undone-J4-390.jpg, A14-typed-undone-tap-J4-390.jpg",
+  "by_hand": "The player closes the sheet and attacks again (4 taps), if they do not believe the message",
+  "sure": true
  }
 ]
