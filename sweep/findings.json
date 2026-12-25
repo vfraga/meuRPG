@@ -470,7 +470,7 @@
    "The goblin crawls away; the dwarf's phone asks, tap \"Atacar com Martelo de guerra\"",
    "Type 15, tap \"Confirmar 15\"",
    "The same for the master: the ogre strikes at the prone wizard, type 9",
-   "Control: the same attack rolled by the app works and shows both dice; a readied shot at a prone goblin asks for two d20 and says why"
+   "Control: the same attack rolled by the app works and shows both dice; a readied shot at a prone goblin and a poisoned dwarf's grapple ask for two d20 and say why; under Bless the opportunity sheet does ask for the d4"
   ],
   "got": "The sheet says \"Role 1d20\" and nothing of advantage, then \"Não deu para rolar o ataque: confira os campos e tente de novo\". The server wants two faces. There is no second field and, at a table of physical dice, no button to roll in the app: the player can only give the attack up while the time runs.",
   "should": "The sheet asks for two d20 and names the reason, as the readied shot does.",
@@ -480,7 +480,9 @@
    "sweep/evidence/A07-09-prone-physical-2-phone.png",
    "sweep/evidence/A07-09-prone-physical.txt",
    "sweep/evidence/A07-09-prone-default-app-phone.png",
-   "sweep/evidence/A07-14-ready-prone-physical-phone.png"
+   "sweep/evidence/A07-14-ready-prone-physical-phone.png",
+   "sweep/evidence/A07-21-poisoned-grapple-phone.png",
+   "sweep/evidence/A07-09-bless-physical-phone.png"
   ],
   "by_hand": "Where the campaign lets everybody choose, tap \"Rolar no app\". At a table of physical dice: the master works out the attack and takes the hit points off by hand (about 5 taps); the reaction is not taken.",
   "sure": "yes for the player (pictures); the master's refusal was read once on screen and in the server's answer, and has no picture"

@@ -1,0 +1,104 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 2, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 9, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 2>", "col": 5, "row": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 1>", "d20Face": 16}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 2>", "d20Face": 12}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 6}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 10}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Musgo espera=-
+#     Musgo 22 (4,8) PV31 CA13+0 mov30
+#     Goblin 1 18 (9,9) PV7 CA15+0 mov30
+#     Goblin 2 14 (5,8) PV7 CA15+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25
+#     Pena 9 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Mestre -> RollAttack {"attackerId": "<Goblin 1>", "attackKey": "basic:0", "targetId": "<Pena>", "d20Face": 13}
+   400 {"code": "failed_precondition", "message": "it is not this combatant's turn", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CAo", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}}]}
+#   !! Mestre RollAttack: "failed_precondition: it is not this combatant's turn [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN\"}]"
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Musgo>", "expectedRound": 1}
+   200 {}
+Mestre -> RollAttack {"attackerId": "<Goblin 2>", "attackKey": "basic:0", "targetId": "<Musgo>", "d20Face": 15}
+   400 {"code": "failed_precondition", "message": "it is not this combatant's turn", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CAo", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN"}}]}
+#   !! Mestre RollAttack: "failed_precondition: it is not this combatant's turn [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN\"}]"
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera=-
+#     Musgo 22 (4,8) PV31 CA13+0 mov30
+#     Goblin 1 18 (9,9) PV7 CA15+0 mov30
+#     Goblin 2 14 (5,8) PV7 CA15+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25
+#     Pena 9 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Mestre -> RollAttack {"attackerId": "<Goblin 1>", "attackKey": "basic:0", "targetId": "<Pena>", "d20Face": 13}
+   200 {"roll": {"attackerId": "<Goblin 1>", "targetId": "<Pena>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [13], "modifier": 4, "total": 17, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 13, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "74c0470b-088d-4948-bb11-58489a74549b", "attackerId": "<Goblin 1>", "targetId": "<Pena>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_REACTION", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+#   Goblin 1 ataca Pena: ATTACK_OUTCOME_HIT total=None pend=sim
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 12, "row": 9}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Goblin 1>", "expectedRound": 1}
+   200 {}
+Mestre -> RollAttack {"attackerId": "<Goblin 2>", "attackKey": "basic:0", "targetId": "<Musgo>", "d20Face": 15}
+   200 {"roll": {"attackerId": "<Goblin 2>", "targetId": "<Musgo>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [15], "modifier": 4, "total": 19, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 13, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "be8ca5c8-700e-4d1f-931d-5ef3e2de9b40", "attackerId": "<Goblin 2>", "targetId": "<Musgo>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}}
+#   Goblin 2 ataca Musgo: ATTACK_OUTCOME_HIT total=None pend=sim
+Mestre -> RollDamage {"pendingDamageId": "be8ca5c8-700e-4d1f-931d-5ef3e2de9b40", "typedSum": 5}
+   200 {"pendingDamage": {"id": "be8ca5c8-700e-4d1f-931d-5ef3e2de9b40", "attackerId": "<Goblin 2>", "targetId": "<Musgo>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_ROLLED", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 7, "physical": true}, "amount": 7, "instantDeath": {"fromAmount": 62, "hitPointsMax": 31}}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Goblin 2>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Cimitarra", "namePt": "Cimitarra", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "cortante", "kind": "ATTACK_KIND_WEAPON", "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:slashing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"attack": {"key": "basic:1", "name": "Arco curto", "namePt": "Arco curto", "attackBonus": 4, "damage": "1d6+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 80, "longRangeFt": 320, "damageDice": {"count": 1, "sides": 6, "bonus": 2}, "damageTypeKey": "damage-type:piercing"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "standardActions": [{"action": {"key": "standard:attack", "namePt": "Atacar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:cast-a-spell", "namePt": "Conjurar uma magia", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dash", "namePt": "Disparada", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:disengage", "namePt": "Desengajar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:dodge", "namePt": "Esquivar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:help", "namePt": "Ajudar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:hide", "namePt": "Esconder", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:ready", "namePt": "Preparar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "viaReadyAction": true}, {"action": {"key": "standard:search", "namePt": "Procurar", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"action": {"key": "standard:use-an-object", "namePt": "Usar um objeto", "economy": "ACTION_ECONOMY_ACTION"}, "reason": {"code": "DIS
+Mestre -> ApplyPendingDamage {"pendingDamageId": "be8ca5c8-700e-4d1f-931d-5ef3e2de9b40"}
+   200 {"pendingDamage": {"id": "be8ca5c8-700e-4d1f-931d-5ef3e2de9b40", "attackerId": "<Goblin 2>", "targetId": "<Musgo>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 1, "diceSides": 6, "bonus": 2, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "roll": {"diceCount": 1, "diceSides": 6, "modifier": 2, "total": 7, "physical": true}, "amount": 7}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 2 espera=-
+#     Musgo 22 (4,8) PV24 CA13+0 mov30
+#     Goblin 1 18 (12,9) PV7 CA15+0 mov15 A
+#     Goblin 2 14 (5,8) PV7 CA15+0 mov30 A
+#     Rebite 10 (6,5) PV30 CA17+0 mov25
+#     Pena 9 (8,9) PV32 CA13+5 mov30 R
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 2 espera=-
+#     Musgo 22 (4,8) PV31 CA13+0 mov30
+#     Goblin 1 18 (12,9) PV7 CA15+0 mov15 A
+#     Goblin 2 14 (5,8) PV7 CA15+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25
+#     Pena 9 (8,9) PV32 CA13+5 mov30 R
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30

@@ -1,0 +1,180 @@
+Mestre -> PaintMapCells {"mapId": "3f010386-73c5-44c5-9741-5f8295c0c33d", "layer": "MAP_LAYER_DIFFICULT_TERRAIN", "value": 1, "squares": [{"col": 6, "row": 2}, {"col": 6, "row": 3}, {"col": 6, "row": 4}, {"col": 6, "row": 5}, {"col": 6, "row": 6}, {"col": 6, "row": 7}, {"col": 7, "row": 2}, {"col": 7, "row": 3}, {"col": 7, "row": 4}, {"col": 7, "row": 5}, {"col": 7, "row": 6}, {"col": 7, "row": 7}, {"col": 8, "row": 2}, {"col": 8, "row": 3}, {"col": 8, "row": 4}, {"col": 8, "row": 5}, {"col": 8, "row": 6}, {"col": 8, "row": 7}, {"col": 9, "row": 2}, {"col": 9, "row": 3}, {"col": 9, "row": 4}, {"col": 9, "row": 5}, {"col": 9, "row": 6}, {"col": 9, "row": 7}]}
+   200 {"layersRevision": 1, "changed": 24}
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 1, "name": "Goblin", "hidden": false}, {"creatureKey": "monster:ogre", "count": 1, "name": "Ogro", "hidden": true}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 20, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 9, "row": 10}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 19}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 18}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Ogro>", "d20Face": 15}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 10}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 22 (5,5) PV38 CA16+0 mov25
+#     Pena 21 (8,9) PV32 CA13+0 mov30
+#     Ogro 14 (9,10) PV59 CA11+0 mov40 oculto
+#     Goblin 10 (20,5) PV7 CA15+0 mov30
+#     Musgo 10 (4,8) PV31 CA13+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Faisca espera=-
+#     Pena 21 (8,9)  mov30
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Faisca espera=-
+#     Faisca 22 (5,5) PV38 CA16+0 mov50 A
+#     Pena 21 (8,9) PV32 CA13+0 mov30
+#     Ogro 14 (9,10) PV59 CA11+0 mov40 oculto
+#     Goblin 10 (20,5) PV7 CA15+0 mov30
+#     Musgo 10 (4,8) PV31 CA13+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Faisca -> MoveCombatant {"combatantId": "<Faisca>", "col": 6, "row": 4}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Faisca -> MoveCombatant {"combatantId": "<Faisca>", "col": 7, "row": 4}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Faisca -> MoveCombatant {"combatantId": "<Faisca>", "col": 8, "row": 4}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Faisca -> MoveCombatant {"combatantId": "<Faisca>", "col": 9, "row": 4}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Faisca -> GetEncounter {}
+   200 {}
+Faisca -> EndTurn {"expectedCombatantId": "<Faisca>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera={"titlePt": "Esperando a sua reação"}
+#     Faisca 22 (9,4) PV38 CA16+0 mov7 A
+#     Pena 21 (8,6) PV32 CA13+0 mov5
+#     Ogro 14 (9,10) PV59 CA11+0 mov40 oculto
+#     Goblin 10 (20,5) PV7 CA15+0 mov30
+#     Musgo 10 (4,8) PV31 CA13+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     janela OPPORTUNITY OPEN para Ogro minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Pena>", "actorLabel": "Pena", "targetId": "<Ogro>", "targetLabel": "Ogro"}}
+#     oportunidade Pena -> Ogro minha ['Clava grande', 'Azagaia']
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Pena espera={"titlePt": "Esperando o mestre", "detailPt": "O turno continua quando ele responder."}
+#     Pena 21 (8,6)  mov5
+#     oportunidade Pena -> None  []
+Pena -> GetEncounter {}
+   200 {}
+Pena -> EndTurn {"expectedCombatantId": "<Pena>", "expectedRound": 1}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 9, "row": 7}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 13, "row": 9}
+   400 {"code": "failed_precondition", "message": "that is beyond your movement", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CAwQAzgY", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_TOO_FAR", "missingFt": 3, "missingDft": 24}}]}
+#   !! Mestre MoveCombatant: "failed_precondition: that is beyond your movement [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_TOO_FAR\", \"missingFt\": 3, \"missingDft\": 24}]"
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Faisca 22 (9,4) PV38 CA16+0 mov7 A
+#     Pena 21 (8,6) PV32 CA13+0 mov5
+#     Ogro 14 (9,7) PV59 CA11+0 mov20 oculto
+#     Goblin 10 (20,5) PV7 CA15+0 mov30
+#     Musgo 10 (4,8) PV31 CA13+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=- MESTRE espera=-
+#     Pena 21 (8,6)  mov5
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 12, "row": 8}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Faisca 22 (9,4) PV38 CA16+0 mov7 A
+#     Pena 21 (8,6) PV32 CA13+0 mov5
+#     Ogro 14 (12,8) PV59 CA11+0 mov4 oculto
+#     Goblin 10 (20,5) PV7 CA15+0 mov30
+#     Musgo 10 (4,8) PV31 CA13+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=- MESTRE espera=-
+#     Pena 21 (8,6)  mov5
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Faisca 22 (9,4) PV38 CA16+0 mov7 A
+#     Pena 21 (8,6) PV32 CA13+0 mov5
+#     Ogro 14 (12,8) PV59 CA11+0 mov4 oculto
+#     Goblin 10 (20,5) PV7 CA15+0 mov30
+#     Musgo 10 (4,8) PV31 CA13+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Faisca 22 (9,4) PV38 CA16+0 mov7 A
+#     Pena 21 (8,6) PV32 CA13+0 mov5
+#     Ogro 14 (12,8) PV59 CA11+0 mov4 oculto
+#     Goblin 10 (20,5) PV7 CA15+0 mov30
+#     Musgo 10 (4,8) PV31 CA13+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Faisca 22 (9,4) PV38 CA16+0 mov7 A
+#     Pena 21 (8,6) PV32 CA13+0 mov5
+#     Ogro 14 (12,8) PV59 CA11+0 mov4 oculto
+#     Goblin 10 (20,5) PV7 CA15+0 mov30
+#     Musgo 10 (4,8) PV31 CA13+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Faisca 22 (9,4) PV38 CA16+0 mov7 A
+#     Pena 21 (8,6) PV32 CA13+0 mov5
+#     Ogro 14 (9,7) PV59 CA11+0 mov20 oculto
+#     Goblin 10 (20,5) PV7 CA15+0 mov30
+#     Musgo 10 (4,8) PV31 CA13+0 mov30
+#     Rebite 10 (6,5) PV30 CA17+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
