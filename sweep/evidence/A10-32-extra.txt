@@ -1,0 +1,38 @@
+## 27 the caster stays out of the fight and is hurt or drops
+   hasted [Mestre reads] {"label": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 10 rodadas: acaba no turno de Runa, na rodada 11."]]}
+casts running None
+   Bela is at 0, outside [Mestre reads] {"label": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "speedFt": 25, "movementLeftFt": 25}
+   Bela is at 0, outside [J1 reads] {"label": "Runa", "speedFt": 25, "movementLeftFt": 25}
+[Mestre] EndEncounter {"encounterId": "7dca4775-f52c-4e23-93a9-0fc04b451db7"} -> {"keys": ["encounter"]}
+   after effects: [["Nilo", "Envenenado", "Envenenado", "Dura até o mestre encerrar", null]] spells running: []
+## 28 a new concentration spell in the fight by a late caster
+[J2] CastSpell {"encounterId": "1919f39b-ead8-4fa5-9fb4-784d8f0b8b03", "casterId": "38b6cd05-6660-4106-9c54-ad49908c8786", "spellKey": "spell:haste", "targets": [{"combatantId": "38b6cd05-6660-4106-9c54-ad49908c8786"}], "slot": {"level": 3}} -> {"keys": ["encounter", "cast"]}
+   two hastes? [Mestre reads] {"label": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 10 rodadas: acaba no turno de Runa, na rodada 11."]]}
+   two hastes? [Mestre reads] {"label": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "armorClassBonus": 2, "concentrating": true, "concentrationSpell": "spell:haste", "speedFt": 25, "movementLeftFt": 50, "actionUsed": true, "effects": [["Velocidade", null, "Restam 10 rodadas: acaba no turno de Bela, na rodada 11."]]}
+[Mestre] EndEncounter {"encounterId": "1919f39b-ead8-4fa5-9fb4-784d8f0b8b03"} -> {"keys": ["encounter"]}
+## 29 hit dice while a fight is being set up; then begun
+[J1] SpendHitDice {"characterId": "3d28e3d7-c159-472a-98dc-b721e3762b69", "faces": 8, "typedFace": 3} -> {"vitals": {"characterId": "3d28e3d7-c159-472a-98dc-b721e3762b69", "name": "Runa", "playerUserId": "9a508549-467b-400c-a60e-d648f75f80d3", "hitPointsCurrent": 16, "hitPointsMax": 35, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "hitDiceUsed": 1, "revision": 94, "updatedAt": "2026-12-25T00:18:29.285497Z", "resources": [{"key": "runas", "namePt": "Remendo Rúnico", "total": 2, "recharge": "RECHARGE_LONG_REST"}, {"key": "canhoes", "namePt": "Canhão de Bolso", "total": 1, "recharge": "RECHARGE_LONG_REST"}, {"key": "barreiras", "namePt": "Barreira de Faíscas", "total": 2, "recharge": "RECHARGE_LONG_REST"}], "hitDiceUsedByDie": {"8": 1}, "attunementOpen": true, "prepareOpen": true}, "face": 3, "constitutionModifier": 3, "healed": 6}
+[J1] SpendHitDice {"characterId": "3d28e3d7-c159-472a-98dc-b721e3762b69", "faces": 8, "typedFace": 3} -> REFUSED failed_precondition a combat is running: finish it before resting [{"reason": "RESOURCE_BLOCKED_REASON_COMBAT_OPEN"}]
+[Mestre] EndEncounter {"encounterId": "20a39bb7-99b7-466e-b92f-61c53ef06d4e"} -> {"keys": ["encounter"]}
+[J1] SpendHitDice {"characterId": "3d28e3d7-c159-472a-98dc-b721e3762b69", "faces": 8, "typedFace": 3} -> REFUSED failed_precondition hit dice are spent at the end of a short rest [{"reason": "RESOURCE_BLOCKED_REASON_NO_SHORT_REST"}]
+## 30 prepare on two devices at once
+[J3] SetPreparedSpells {"characterId": "55796047-6cd0-4576-b699-0fba0612fd6b", "preparedSpellKeys": ["spell:goodberry", "spell:cure-wounds"], "revision": 2} -> REFUSED aborted the character changed since you opened it; reload it and try again []
+[J3] SetPreparedSpells {"characterId": "55796047-6cd0-4576-b699-0fba0612fd6b", "preparedSpellKeys": ["spell:entangle", "spell:healing-word"], "revision": 2} -> {"keys": ["character"]}
+["spell:entangle", "spell:healing-word"]
+## 31 a character whose death was confirmed: cure, potion, rest
+    [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 0, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "speedFt": 30, "movementLeftFt": 30}
+    [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN"}
+    [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 0, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 1, "speedFt": 30, "movementLeftFt": 30}
+    [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 1}
+[Mestre] ConfirmDeath {"encounterId": "5a5e9f86-1533-40ef-9edf-3990e796714b", "combatantId": "8265104c-6634-4c8f-8a33-5b770d2e7475"} -> REFUSED failed_precondition the character has not failed three death saves, or is dead already [{"reason": "ENCOUNTER_BLOCKED_REASON_NOT_DYING"}]
+   dead [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 0, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 1, "speedFt": 30, "movementLeftFt": 30}
+   dead [J4 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 1, "speedFt": 30, "movementLeftFt": 30}
+   dead [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 1}
+[J3] CastSpell {"encounterId": "5a5e9f86-1533-40ef-9edf-3990e796714b", "casterId": "7cf0a9ca-44cf-4ed4-b884-24a83c4bb812", "spellKey": "spell:healing-word", "targets": [{"combatantId": "8265104c-6634-4c8f-8a33-5b770d2e7475"}], "slot": {"level": 1}} -> {"keys": ["encounter", "cast"]}
+[Mestre] EndEncounter {"encounterId": "5a5e9f86-1533-40ef-9edf-3990e796714b"} -> {"keys": ["encounter"]}
+[J3] CastSpellOutsideCombat {"casterCharacterId": "55796047-6cd0-4576-b699-0fba0612fd6b", "spellKey": "spell:healing-word", "slot": {"level": 1}, "targetIds": ["50c93f09-c846-4a51-b022-2405e8614eec"], "typedSum": 3} -> {"keys": ["cast", "vitals"]}
+    vitals read by J4: {"name": "Ivo", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+    vitals read by Mestre: {"name": "Ivo", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+[Mestre] AdjustCharacterVitals {"characterId": "50c93f09-c846-4a51-b022-2405e8614eec", "expectedRevision": 78, "hitPointsCurrent": 1} -> {"vitals": {"characterId": "50c93f09-c846-4a51-b022-2405e8614eec", "name": "Ivo", "playerUserId": "39f0086a-9de7-4e66-abd1-dd48bb74d8a2", "hitPointsCurrent": 1, "hitPointsMax": 24, "pactSlots": {"slotLevel": 2, "total": 2}, "hitDice": [{"faces": 8, "count": 3}], "hitDiceTotal": 3, "revision": 79, "updatedAt": "2026-12-25T00:18:34.861201Z", "resources": [{"key": "infernal_legacy_hellish_rebuke", "namePt": "Legado Infernal: Repreensão Infernal", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "attunementOpen": true}}
+    vitals read by Mestre: {"name": "Ivo", "hitPointsCurrent": 1, "hitPointsMax": 24, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+    vitals read by J4: {"name": "Ivo", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}

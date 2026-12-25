@@ -1,0 +1,578 @@
+# The master's rest question while a trap's damages wait, and the traps tab
+
+== screen tw
+chevron_left
+Mesa p3 A03
+Sessão 1
+Ao vivo
+desde 24/12 às 23:40
+tv
+expand_more
+Tela da mesa
+swords
+Iniciar combate
+casino
+Dados
+expand_more
+Sessão
+forum
+Cena
+map
+Mapa
+groups
+Grupo
+Mapa
+Mapa atual
+Nenhum mapa
+Sala da forja
+20 × 14 · 1,5 m
+edit
+Editar o mapa
+open_in_full
+Abrir mapa
+warning
+warning
+warning
+warning
+warning
+R
+N
+B
+S
+I
+remove
+add
+fit_screen
+fullscreen
+P
+Personagem
+G1
+NPC
+G1
+Escondido (só você vê)
+P
+Vez
+door_front
+Sem a névoa, as portas deste mapa se abrem, fecham e trancam no editor do mapa (“Editar o mapa”).
+place
+Pontos
+person
+Tokens
+5
+warning
+Armadilhas
+5
+star
+Tesouro
+swords
+Encontros
+Este mapa ainda não tem pontos. Crie-os no editor do mapa (“Abrir mapa”).
+chat_bubble_outline
+Conversa
+groups
+5 na mesa
+A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser.
+Falar como
+Narrador
+Para
+Todos
+group
+Mensagem
+image
+Imagem da galeria
+Enviar
+chevron_left
+Mesa p3 A03
+Sessão 1
+Ao vivo
+desde 24/12 às 23:40
+tv
+expand_more
+Tela da mesa
+swords
+Iniciar combate
+casino
+Dados
+expand_more
+Sessão
+forum
+Cena
+map
+Mapa
+groups
+Grupo
+groups
+Grupo
+star
+Dar XP
+R
+Runa
+Ferreiro de Runas 4
+35
+de 35 PV
+1º
+3 de 3
+edit
+Ajustar
+more_vert
+N
+Nilo
+Ferreiro de Runas 5
+·
+error_outline
+Envenenado
+38
+de 38 PV
+1º
+4 de 4
+2º
+2 de 2
+edit
+Ajustar
+more_vert
+B
+Bela
+Mago 5
+32
+de 32 PV
+1º
+4 de 4
+2º
+3 de 3
+3º
+2 de 2
+edit
+Ajustar
+more_vert
+S
+Sálvia
+Druida 3
+24
+de 24 PV
+1º
+4 de 4
+2º
+2 de 2
+edit
+Ajustar
+more_vert
+I
+Ivo
+Bruxo 3
+24
+de 24 PV
+Pacto 2º
+2 de 2
+edit
+Ajustar
+more_vert
+bolt
+Cargas e munição
+wb_twilight
+Amanhecer
+Corrija quando a mesa contou diferente. “Amanhecer” devolve as cargas de quem volta ao amanhecer, para a mesa toda, quando vocês não descansam.
+block
+Nenhum item espera o amanhecer.
+B
+Bela
+auto_fix_high
+Varinha de mísseis mágicos
+7 de 7
+wb_twilight
+volta 1d6 + 1
+edit
+Corrigir
+Varinha de mísseis mágicos
+Runa, Nilo, Sálvia e Ivo não têm itens com cargas nem munição.
+bedtime
+Descanso
+Você vê o que volta para cada um e confirma antes.
+schedule
+Descanso curto
+bedtime
+Descanso longo
+Começar o descanso longo?
+Pelo menos 8 horas. Volta, para quem estiver na campanha:
+warning
+Já houve um descanso longo nesta sessão. O SRD permite um a cada 24 horas de jogo: você decide.
+check
+Todos os PV voltam ao máximo (e a Ajuda acaba).
+check
+Metade dos dados de vida gastos (no mínimo 1) voltam.
+Desligado
+Sem comida ou bebida
+Com comida e bebida, o descanso longo baixa 1 nível de exaustão de quem o começa com pelo menos 1 PV. Ligue se a mesa não teve.
+check
+Descansar
+Cancelar
+hourglass_empty
+Efeitos em jogo
+1 · fora do combate
+add
+Adicionar efeito
+battery_alert
+Exaustão
+hourglass_empty
+Envenenado
+·
+em
+Nilo
+Dura até o mestre encerrar · Os jogadores veem: o dono · Envenenado
+close
+Encerrar
+schedule
+Passar o tempo
+1 min
+10 min
+1 hora
+8 horas
+Outro tempo
+auto_fix_high
+Magias
+Conjurar como NPC
+O que foi conjurado nesta sessão · 8
+expand_more
+chat_bubble_outline
+Conversa
+groups
+5 na mesa
+A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser.
+Falar como
+Narrador
+Para
+Todos
+group
+Mensagem
+image
+Imagem da galeria
+Enviar
+
+== screen tw1
+chevron_left
+Mesa p3 A03
+Sessão 1
+Ao vivo
+desde 24/12 às 23:40
+tv
+expand_more
+Tela da mesa
+swords
+Iniciar combate
+casino
+Dados
+expand_more
+Sessão
+forum
+Cena
+map
+Mapa
+groups
+Grupo
+Mapa
+Mapa atual
+Nenhum mapa
+Sala da forja
+20 × 14 · 1,5 m
+edit
+Editar o mapa
+open_in_full
+Abrir mapa
+warning
+warning
+warning
+warning
+warning
+R
+N
+B
+S
+I
+remove
+add
+fit_screen
+fullscreen
+P
+Personagem
+G1
+NPC
+G1
+Escondido (só você vê)
+P
+Vez
+door_front
+Sem a névoa, as portas deste mapa se abrem, fecham e trancam no editor do mapa (“Editar o mapa”).
+place
+Pontos
+person
+Tokens
+5
+warning
+Armadilhas
+5
+star
+Tesouro
+swords
+Encontros
+Este mapa ainda não tem pontos. Crie-os no editor do mapa (“Abrir mapa”).
+chat_bubble_outline
+Conversa
+groups
+5 na mesa
+A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser.
+Falar como
+Narrador
+Para
+Todos
+group
+Mensagem
+image
+Imagem da galeria
+Enviar
+chevron_left
+Mesa p3 A03
+Sessão 1
+Ao vivo
+desde 24/12 às 23:40
+tv
+expand_more
+Tela da mesa
+swords
+Iniciar combate
+casino
+Dados
+expand_more
+Sessão
+forum
+Cena
+map
+Mapa
+groups
+Grupo
+Mapa
+Mapa atual
+Nenhum mapa
+Sala da forja
+20 × 14 · 1,5 m
+edit
+Editar o mapa
+open_in_full
+Abrir mapa
+warning
+warning
+warning
+warning
+warning
+R
+N
+B
+S
+I
+remove
+add
+fit_screen
+fullscreen
+P
+Personagem
+G1
+NPC
+G1
+Escondido (só você vê)
+P
+Vez
+door_front
+Sem a névoa, as portas deste mapa se abrem, fecham e trancam no editor do mapa (“Editar o mapa”).
+place
+Pontos
+person
+Tokens
+5
+warning
+Armadilhas
+5
+star
+Tesouro
+swords
+Encontros
+Armadilhas do mapa
+nenhuma armada
+Agulha pegou Ivo: 1 de dano perfurante, esperando você aplicar. Agulha pegou Ivo: 2d10 (3, 6) = 9 de veneno, esperando você aplicar. Agulha pegou Bela: 2d10 (1, 5) = 6 de veneno, esperando você aplicar. Agulha pegou Bela: 1 de dano perfurante, esperando você aplicar. Agulha pegou Bela: 2d10 (2, 5) = 7 de veneno, esperando você aplicar. Agulha pegou Bela: 1 de dano perfurante, esperando você aplicar. Agulha pegou Bela: 1 de dano perfurante, esperando você aplicar. Agulha pegou Bela: 2d10 (10, 9) = 19 de veneno, esperando você aplicar.
+arrow_downward
+Agulha pegou Ivo
+1 de dano perfurante · esperando você aplicar
+Dano de perfurante a aplicar
+Ivo
+24
+de 24
+arrow_forward
+23
+de 24
+pontos de vida, antes e depois
+Aplicar 1 de dano
+Não aplicar
+arrow_downward
+Agulha pegou Ivo
+2d10 (3, 6) = 9 de veneno · esperando você aplicar
+Dano de veneno a aplicar
+Ivo
+24
+de 24
+arrow_forward
+15
+de 24
+pontos de vida, antes e depois
+Aplicar 9 de dano
+Não aplicar
+arrow_downward
+Agulha pegou Bela
+2d10 (1, 5) = 6 de veneno · esperando você aplicar
+Dano de veneno a aplicar
+Bela
+32
+de 32
+arrow_forward
+26
+de 32
+pontos de vida, antes e depois
+Aplicar 6 de dano
+Não aplicar
+arrow_downward
+Agulha pegou Bela
+1 de dano perfurante · esperando você aplicar
+Dano de perfurante a aplicar
+Bela
+32
+de 32
+arrow_forward
+31
+de 32
+pontos de vida, antes e depois
+Aplicar 1 de dano
+Não aplicar
+arrow_downward
+Agulha pegou Bela
+2d10 (2, 5) = 7 de veneno · esperando você aplicar
+Dano de veneno a aplicar
+Bela
+32
+de 32
+arrow_forward
+25
+de 32
+pontos de vida, antes e depois
+Aplicar 7 de dano
+Não aplicar
+arrow_downward
+Agulha pegou Bela
+1 de dano perfurante · esperando você aplicar
+Dano de perfurante a aplicar
+Bela
+32
+de 32
+arrow_forward
+31
+de 32
+pontos de vida, antes e depois
+Aplicar 1 de dano
+Não aplicar
+arrow_downward
+Agulha pegou Bela
+1 de dano perfurante · esperando você aplicar
+Dano de perfurante a aplicar
+Bela
+32
+de 32
+arrow_forward
+31
+de 32
+pontos de vida, antes e depois
+Aplicar 1 de dano
+Não aplicar
+arrow_downward
+Agulha pegou Bela
+2d10 (10, 9) = 19 de veneno · esperando você aplicar
+Dano de veneno a aplicar
+Bela
+32
+de 32
+arrow_forward
+13
+de 32
+pontos de vida, antes e depois
+Aplicar 19 de dano
+Não aplicar
+Baú com agulha
+warning
+Disparada às 00:18
+visibility
+Visível para todos
+Uma agulha na fechadura. · um quadrado só
+CD para notar
+Nenhuma
+CD para achar
+20
+Gatilho
+Manual
+Efeito
+Dano: 1 de dano perfurante e 2d10 de veneno. Resistência de Constituição CD 15: fica Envenenado; quem passa leva nada. Você escolhe quem é atingido
+block
+Marcar como desarmada
+person_add
+Disparar em mais alguém
+Esconder detalhes
+Agulha
+warning
+Disparada
+visibility
+Visível para todos
+x · um quadrado só
+sem CD para notar · achar CD 20 · gatilho manual
+Ver detalhes
+Agulha
+warning
+Disparada
+visibility
+Visível para todos
+x · um quadrado só
+sem CD para notar · achar CD 20 · gatilho manual
+Ver detalhes
+Agulha
+warning
+Disparada
+visibility
+Visível para todos
+x · um quadrado só
+sem CD para notar · achar CD 20 · gatilho manual
+Ver detalhes
+Agulha
+warning
+Disparada às 00:19
+visibility
+Visível para todos
+x · um quadrado só
+sem CD para notar · achar CD 20 · gatilho manual
+Ver detalhes
+info
+Os jogadores não veem a armadilha, nem o lugar dela, enquanto você não revelar ou alguém não achar.
+Registro
+arrow_downward
+Bela caiu na armadilha Agulha: falhou no teste (1d20 (9) + 2 = 11 contra CD 15); 1 de perfurante, esperando você aplicar; 19 de veneno, esperando você aplicar; ficou Envenenado
+warning
+A armadilha Agulha foi disparada. Agora todos a veem.
+arrow_downward
+Bela caiu na armadilha Baú com agulha: falhou no teste (1d20 (5) + 2 = 7 contra CD 15); 1 de perfurante; 2 de veneno; ficou Envenenado
+warning
+A armadilha Baú com agulha foi disparada. Agora todos a veem.
+chat_bubble_outline
+Conversa
+groups
+5 na mesa
+A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser.
+Falar como
+Narrador
+Para
+Todos
+group
+Mensagem
+image
+Imagem da galeria
+Enviar

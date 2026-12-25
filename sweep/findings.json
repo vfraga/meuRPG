@@ -293,10 +293,11 @@
    "A fight starts with Runa and without Bela",
    "Bela joins it; a goblin hits her; she types 2 on the concentration save"
   ],
-  "got": "Bela is no longer concentrating; Runa keeps CA 19 and 15 m on her next turn, and the master's Efeitos still lists \"Velocidade · Restam 9 rodadas\". No lethargy comes.",
+  "got": "Bela is no longer concentrating; Runa keeps CA 19 and 15 m on her next turn, and the master's Efeitos still lists \"Velocidade · Restam 9 rodadas\". No lethargy comes. If she then casts it again in the fight, on someone else or on herself, Runa has kept the first and there are two hastes with one concentration.",
   "should": "The haste ends at once and the lethargy comes, as when Bela is in the fight from the start.",
   "source": "SRD 5.1, Concentration: \"If you lose concentration, such a spell ends\"; rules.md RN-22.",
   "evidence": [
+   "sweep/evidence/A10-32-extra.txt",
    "sweep/evidence/A10-28-late-caster.txt",
    "sweep/evidence/A10-28-late-caster-screens.txt",
    "sweep/evidence/A10-28-runa-still-hasted-390.png",
@@ -514,5 +515,32 @@
   ],
   "by_hand": null,
   "sure": "Yes. Everyone reads it."
+ },
+ {
+  "id": "p3-A10-17",
+  "area": "A10",
+  "situation": 34,
+  "title": "A monster's poison of one hour is gone from the character as soon as the fight ends, though the card said it lasts until the master ends it",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "A pseudodragon hits Sálvia with Ferroada; the master taps Aplicar on the offer and she fails",
+   "The log reads \"ficou Envenenado por 1 hora\"; the master's Efeitos reads \"Duração e fim: Até o mestre encerrar\"",
+   "The master ends the fight: the question speaks only of the tokens",
+   "Open Grupo as the master and Ficha as Sálvia; start another fight"
+  ],
+  "got": "Envenenado is on neither page and not in the next fight, and nobody was told. The same poison put on by hand with \"Adicionar efeito\" stays after the fight. A poisoned needle fired in a fight ends the same way.",
+  "should": "It stays until the master ends it, as the card says, or the question at the end of the fight names what goes.",
+  "source": "The app's own words, \"Até o mestre encerrar\"; rules.md RN-39: \"counts no time, so the master ends the condition\"; SRD 5.1, Pseudodragon, Sting: \"poisoned for 1 hour\".",
+  "evidence": [
+   "sweep/evidence/A10-37-sting-rider.txt",
+   "sweep/evidence/A10-34-needle-in-a-fight.txt",
+   "sweep/evidence/A10-37-sting-offer-390.png",
+   "sweep/evidence/A10-40-end-question.png",
+   "sweep/evidence/A10-40-after-end-master.png",
+   "sweep/evidence/A10-40-after-end-J3-390.png"
+  ],
+  "by_hand": "The master adds the poison again after the fight, from memory: Grupo, Adicionar efeito, the effect, the character, the time, about 6 taps.",
+  "sure": "Yes: twice with the sting, once with the needle on two characters. The rules do not say what the end of a fight does to such a condition."
  }
 ]

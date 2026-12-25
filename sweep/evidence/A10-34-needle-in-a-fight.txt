@@ -1,0 +1,16 @@
+needle ["SAVE_OUTCOME_FAILED", ["condition:poisoned"], [[1, "PENDING_DAMAGE_STATUS_ROLLED"], [9, "PENDING_DAMAGE_STATUS_ROLLED"]]]
+needle ["SAVE_OUTCOME_SAVED", null, [[1, "PENDING_DAMAGE_STATUS_ROLLED"], [6, "PENDING_DAMAGE_STATUS_ROLLED"]]]
+needle ["SAVE_OUTCOME_FAILED", ["condition:poisoned"], [[1, "PENDING_DAMAGE_STATUS_ROLLED"], [7, "PENDING_DAMAGE_STATUS_ROLLED"]]]
+   after the needle [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 24, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:poisoned"], "speedFt": 30, "movementLeftFt": 30}
+   after the needle [J2 reads] {"label": "Ivo"}
+   after the needle [Mestre reads] {"label": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:poisoned"], "speedFt": 25, "movementLeftFt": 25}
+   after the needle [J2 reads] {"label": "Bela", "conditions": ["condition:poisoned"], "speedFt": 25, "movementLeftFt": 25}
+{'effects': [{'id': 'loose:c44a7b2d-6282-4c5e-a3a4-79eb2efd195c:condition:poisoned', 'encounterId': '298a0d2f-8a4c-4754-b790-2c27fd448a81', 'targetIds': ['c44a7b2d-6282-4c5e-a3a4-79eb2efd195c'], 'targetLabels': ['Bela'], 'sourceKind': 'EFFECT_SOURCE_KIND_CONDITION', 'sourceKey': 'condition:poisoned', 'sourceNamePt': 'Envenenado', 'originPt': 'Do mestre', 'conditionKeys': ['condition:poisoned'], 'conditionNamesPt': ['Envenenado'], 'durationKind': 'EFFECT_DURATION_KIND_UNTIL_DISMISSED', 'clockText
+[Mestre] EndEncounter {"encounterId": "298a0d2f-8a4c-4754-b790-2c27fd448a81"} -> {"keys": ["encounter"]}
+   after the fight effects: [["Nilo", "Envenenado", "Envenenado", "Dura até o mestre encerrar", null]] spells running: []
+   after the hour effects: [["Nilo", "Envenenado", "Envenenado", "Dura até o mestre encerrar", null]] spells running: []
+   next fight [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 24, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "speedFt": 30, "movementLeftFt": 30}
+   next fight [Mestre reads] {"label": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "speedFt": 25, "movementLeftFt": 25}
+[Mestre] EndEncounter {"encounterId": "2fee63a4-b324-4c1c-b857-19645ecba0b7"} -> {"keys": ["encounter"]}
+needle ["SAVE_OUTCOME_FAILED", ["condition:poisoned"], [[1, "PENDING_DAMAGE_STATUS_ROLLED"], [19, "PENDING_DAMAGE_STATUS_ROLLED"]]]
+waiting outside 8

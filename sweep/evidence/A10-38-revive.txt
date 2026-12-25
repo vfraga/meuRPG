@@ -1,0 +1,9 @@
+[Mestre] ReviveCharacter {"characterId": "50c93f09-c846-4a51-b022-2405e8614eec"} -> {"keys": ["character"]}
+    vitals read by J4: {"name": "Ivo", "hitPointsCurrent": 1, "hitPointsMax": 24, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+    vitals read by Mestre: {"name": "Ivo", "hitPointsCurrent": 1, "hitPointsMax": 24, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+[Mestre] ReviveCharacter {"characterId": "50c93f09-c846-4a51-b022-2405e8614eec"} -> REFUSED failed_precondition null [{"reason": "CHARACTER_BLOCKED_REASON_NOT_DEAD", "characterId": "50c93f09-c846-4a51-b022-2405e8614eec"}]
+[J3] CastSpellOutsideCombat {"casterCharacterId": "55796047-6cd0-4576-b699-0fba0612fd6b", "spellKey": "spell:healing-word", "slot": {"level": 1}, "targetIds": ["50c93f09-c846-4a51-b022-2405e8614eec"], "typedSum": 3} -> {"keys": ["cast", "vitals"]}
+    vitals read by J4: {"name": "Ivo", "hitPointsCurrent": 7, "hitPointsMax": 24, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+    vitals read by J3: null
+    vitals read by J4: {"name": "Ivo", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+   after effects: [["Nilo", "Envenenado", "Envenenado", "Dura até o mestre encerrar", null]] spells running: []
