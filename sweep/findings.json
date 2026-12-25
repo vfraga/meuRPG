@@ -744,7 +744,7 @@
   ],
   "got": "The damage goes back, its roll goes back, and there it stops: nothing more to undo. The hit still waits for its damage and the gargoyle's action stays spent. The same attack on Ivo, who has no window, goes back whole.",
   "should": "The attack goes back too, after its answer, as a move whose offer was answered does.",
-  "source": "rules.md: \"The master's 'Desfazer última ação' undoes the last action\", and of opportunity attacks: \"A move whose offer was answered can be undone only after undoing the answer\". No line says that a passed window closes the undo.",
+  "source": "rules.md: \"The master's 'Desfazer última ação' undoes the last action\", and of opportunity attacks: \"A move whose offer was answered can be undone only after undoing the answer\". docs/architecture/play/undo.md lists \"a Shield used or declined\" among what can be undone.",
   "evidence": [
    "sweep/evidence/A08-20-undo-after-window.txt",
    "sweep/evidence/A08-C1-the-smiths-round.txt",
