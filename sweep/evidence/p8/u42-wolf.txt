@@ -1,0 +1,21 @@
+Pensa
+
+
+#### wolf
+Conjurar Imobilizar Pessoa | help_outline | close | Ação · alcance 18 m · resistência de Sabedoria | Espaço de magia a gastar | 2º nível | 3 livres de 3 | check_circle | 3º nível | 2 livres de 2 | radio_button_unchecked | Escolha o alvo (só quem você vê) | K | Kael | a 3,0 m | radio_button_unchecked | D | Dara | a 3,0 m | radio_button_unchecked | B | Brasa | a 9,0 m | radio_button_unchecked | L | Lobo | Ileso · a 6,0 m | check_circle | O | Orc | Ileso · a 9,0 m | radio_button_unchecked | G | Goblin | Ileso · a 7,5 m | radio_button_unchecked | auto_awesome | Conjurar Imobilizar Pessoa | Cancelar
+RESULT Você conjurou Imobilizar Pessoa | close | 2º nível | Lobo | block | Sem efeito | CD 15 | Espaços de 2º nível: 2 livres de 3 | Você está concentrado em Imobilizar Pessoa. | Sua ação foi usada. | Voltar à sua vez
+B  | Luta · só o que seu personagem vê | close | Rodada 2 | em andamento | auto_awesome | Pensa conjura Imobilizar Pessoa (2º nível): o Lobo falhou | skip_next | A rodada 2 começou | Rodada 1 | encerrada | arrow_forward | Pensa anda 15,7 m (pelo mestre) | arrow_
+
+#### missile
+no dialog [] [
+  'Mísseis Mágicos · 0 de 3 dardos | Cada toque põe um dardo; um alvo pode levar vários. | checklist | Escolher na lista | close | Cancelar | check | Confirmar | 0 de 3 dardos | casino | Rolagens da mesa | expand_more | C'
+]
+TimeoutError: locator.click: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting 
+P Conjurar Mísseis Mágicos | help_outline | close | Ação · alcance 36 m · 3 dardos de 1d4 + 1 de energia, sempre acertam | Espaço de magia a gastar | 1º nível | 4 livres de 4 | check_circle | 2º nível | 2 livres de 3 | radio_button_unchecked | 3º nível | 2 livres de 2 | radio_button_unchecked | Divida os 3 dardos entre os alvos | K | Kael | a 3,0 m | remove | 0 | add | D | Dara | a 3,0 m | remove | 0 | add | B | Brasa | a 9,0 m | remove | 0 | add | L | Lobo | Ileso · a 6,0 m | remove | 0 | add | O | Orc | Ileso · a 9,0 m | remove | 0 | add | G | Goblin | Ileso · a 7,5 m | remove | 0 | add | block | Distribua todos os dardos: 0 de 3. | auto_awesome | Conjurar Mísseis Mágicos | Cancelar
+go TimeoutError: locator.click: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting 
+RESULT Conjurar Mísseis Mágicos | help_outline | close | Ação · alcance 36 m · 3 dardos de 1d4 + 1 de energia, sempre acertam | Espaço de magia a gastar | 1º nível | 4 livres de 4 | check_circle | 2º nível | 2 livres de 3 | radio_button_unchecked | 3º nível | 2 livres de 2 | radio_button_unchecked | Divida os 3 dardos entre os alvos | K | Kael | a 3,0 m | remove | 0 | add | D | Dara | a 3,0 m | remove | 0 | add | B | Brasa | a 9,0 m | remove | 0 | add | L | Lobo | Ileso · a 6,0 m | remove | 0 | add | O | Orc | Ileso · a 9,0 m | remove | 0 | add | G | Goblin | Ileso · a 7,5 m | remove | 0 | add | block | Distribua todos os dardos: 0 de 3. | auto_awesome | Conjurar Mísseis Mágicos | Cancelar
+B  | Luta · só o que seu personagem vê | close | Rodada 2 | encerrada | auto_awesome | Pensa conjura Imobilizar Pessoa (2º nível): o Lobo falhou | skip_next | A rodada 2 começou | Rodada 1 | encerrada | arrow_forward | Pensa anda 15,7 m (pelo mestre) | arrow_for

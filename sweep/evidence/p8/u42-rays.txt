@@ -1,0 +1,9 @@
+Pensa
+
+
+#### rays
+plus 1 
+plus 1 
+ remove | 0 | add | L | Lobo | Ileso · a 6,0 m | remove | 0 | add | O | Orc | Ileso · a 9,0 m | remove | 2 | add | G | Goblin | Ileso · a 7,5 m | remove | 1 | add | check_circle | 3 de 3 raios distribuídos. | Como rolar o d20 | radio_button_checked | Normal | sugerido | radio_button_unchecked | Vantagem | radio_button_unchecked | Desvantagem | casino | Conjurar e rolar no app | Digitar o resultado
+RESULT Você conjurou Raio Ardente | close | 2º nível | Orc | check | Acertou | Ileso | 1d20 (9) + 7 = 16 | Falta rolar o dano. | Orc | check | Acertou | Ileso | 1d20 (12) + 7 = 19 | Falta rolar o dano. | Goblin | check | Acertou | Ileso | 1d20 (18) + 7 = 25 | Falta rolar o dano. | Dano em Orc. Role um de cada vez ou todos no app. | casino | Rolar o dano no app | Digitar o resultado | Espaços de 2º nível: 2 livres de 3 | Sua ação foi usada.
+B  | Luta · só o que seu personagem vê | close | Rodada 2 | em andamento | auto_awesome | Pensa conjura Raio Ardente (2º nível): no Orc: acertou, falta rolar o dano; no Orc: acertou, falta rolar o dano; no Goblin: acertou, falta rolar o dano | skip_next | A roda

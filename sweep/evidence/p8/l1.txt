@@ -1,0 +1,27 @@
+  M log | MOVED Druida -> {"hidden": true}
+  M log | MOVED Druida -> {"hidden": true}
+  M log | REVEAL_CHANGED -> Druida {"nowHidden": true, "hidden": true}
+
+## a hidden druid entangles
+  M log | SPELL_CAST Druida -> Constrição <Pensa:   dc-   {}> <Dara:   dc-   {}> <Brasa:   dc-   {}> {"hidden": true, "slot": {"level": 1}, "concentrating": true, "zoneLaid": true}
+  M ord | Druida (16,9) hp 27 UNHURT CONC:spell:entangle A
+  W log - gone: MOVED Druida ->
+  W log - gone: MOVED Druida ->
+  B log - gone: MOVED Druida ->
+  B log - gone: MOVED Druida ->
+W order ['Pensa', 'Dara', 'Kael', 'Brasa', 'Orc'] names druid: False current  False
+W log names the druid False False
+B order ['Pensa', 'Dara', 'Kael', 'Brasa', 'Orc'] names druid: False current  False
+B log names the druid False False
+windows [('REACTION_KIND_EFFECT_SAVE', None), ('REACTION_KIND_EFFECT_SAVE', None), ('REACTION_KIND_EFFECT_SAVE', None)] conditions [('W', None), ('D', None), ('B', None)]
+
+## after the waiting saves
+  M log | EFFECT Druida -> Pensa spell:entangle {"hidden": true, "effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Pensa"], "ability": "str", "d20": 2, "total": 1, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Dara spell:entangle {"hidden": true, "effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Dara"], "ability": "str", "d20": 12, "total": 12, "dc": 12, "reason": "zone_cast"}}
+  M log | EFFECT Druida -> Brasa spell:entangle {"hidden": true, "effect": {"sourceKey": "spell:entangle", "sourceNamePt": "Constrição", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Brasa"], "ability": "str", "d20": 8, "total": 14, "dc": 12, "reason": "zone_cast"}}
+  M ord | Pensa (4,8) hp 32 ['condition:restrained'] ['Preso pelas plantas']
+  W ord | Pensa (4,8) ['condition:restrained'] ['Preso pelas plantas']
+  B ord | Pensa (4,8) ['condition:restrained'] ['Preso pelas plantas']
+[('W', ['condition:restrained']), ('D', None), ('B', None)]
+zones M 1 W 0
+W effects [('Preso pelas plantas', 'De alguém que você não vê', 'Dura enquanto quem a conjurou se concentrar.', None)]

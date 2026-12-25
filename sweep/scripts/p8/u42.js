@@ -1,0 +1,16 @@
+const u = require('./ui'); const { table, open, shot, text, cast, dlg, dbtn, tap, tab, api, square, logs, run, nt } = u;
+// spells on the phone, one after another: args table, caster, then the scenes by name
+const [T, WHO, ...SC] = process.argv.slice(2);
+const FIGHT = "t.fight([('wolf','Wo',(7,8)),('orc','O1',(9,9)),('goblin','G1',(8,11))], first=['W','K','D','B','Wo','O1','G1'], pos={'W':(3,8),'D':(4,10),'K':(4,6),'B':(3,14)})";
+const go = async (p, n) => { const c = p.getByRole('button', { name: /^(check\s*)?Confirmar$/ }); if (await c.count()) { await c.last().click().catch(() => 0); await p.waitForTimeout(600); } await tap(p, n, 1).catch(e => console.log('go', String(e).slice(0, 80))); await p.waitForTimeout(1000); };
+const plus = async (p, who, n) => { const D = p.locator('[role=dialog]').last(); const l = D.getByRole('button', { name: new RegExp('(mais|adicionar|pôr|somar|\\+|add).*' + who + '|' + who + '.*(mais|add)', 'i') }); console.log('plus', await l.count(), await l.count() ? '' : JSON.stringify(await dbtn(p))); for (let i = 0; i < n; i++) await l.first().click({ timeout: 3000 }).catch(e => console.log(String(e).slice(0, 80))); await p.waitForTimeout(300); };
+run(async () => { console.log(api(T, FIGHT + `; t.nt('${WHO}'); print(t.cur())`)); const tb = table(T); const [p, b] = await Promise.all([open(tb, WHO, 1), open(tb, 'B', 1)]);
+ for (const s of SC) { console.log('\n#### ' + s); try {
+  if (s === 'wolf') { await cast(p, 'Imobilizar Pessoa'); await u.pick(p, /Lobo/).catch(e => console.log(String(e).slice(0, 80))); console.log((await dlg(p)).slice(0, 900)); await go(p, /onjurar Imob/); }
+  if (s === 'missile') { await cast(p, 'Mísseis Mágicos'); console.log((await dlg(p)).slice(0, 1200), JSON.stringify(await dbtn(p)), (await text(p, 'main')).match(/Mísseis Mágicos · .{0,200}/g)); await p.getByRole('button', { name: /Escolher na lista/ }).click(); await p.waitForTimeout(400); await plus(p, 'Orc', 2); await plus(p, 'Lobo', 1); console.log('P', (await dlg(p)).slice(-500)); await go(p, /onjurar M/); }
+  if (s === 'sleep') { await cast(p, 'Sono'); console.log((await dlg(p)).slice(0, 700)); await square(p, 8, 10).catch(() => 0); await tap(p, /^Confirmar local/).catch(() => 0); console.log('C', (await dlg(p)).slice(-600)); await go(p, /onjurar e rolar/); }
+  if (s === 'rays') { await cast(p, 'Raio Ardente'); await p.getByRole('button', { name: /Escolher na lista/ }).click(); await p.waitForTimeout(400); await plus(p, 'Orc', 2); await plus(p, 'Goblin', 1); console.log((await dlg(p)).slice(-400)); await go(p, /onjurar e rolar/); }
+  if (s === 'sphere') { await cast(p, 'Esfera Flamejante'); await square(p, 10, 9).catch(() => 0); await tap(p, /^Confirmar local/).catch(() => 0); console.log((await dlg(p)).slice(-500)); await go(p, /onjurar Esfera/); }
+  if (s === 'misty') { await cast(p, 'Passo Nebuloso'); console.log((await dlg(p)).slice(0, 700)); await square(p, 6, 5).catch(() => 0); await tap(p, /^Confirmar/).catch(() => 0); console.log((await dlg(p)).slice(-400)); await go(p, /onjurar|Teletransportar/); }
+  console.log('RESULT', (await dlg(p)).slice(0, 900)); await shot(p, 'ui-' + WHO + '-' + s); console.log('B', (await logs(b, 260))); await u.shut(p);
+ } catch (e) { console.log('ERR', String(e).slice(0, 200)); } api(T, `t.settle(); t.dmg(); t.nt('${WHO}')`); await p.waitForTimeout(1200); } });

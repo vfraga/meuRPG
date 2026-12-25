@@ -1,0 +1,12 @@
+Pensa
+
+
+#### missile
+no dialog [] [
+  'Mísseis Mágicos · 0 de 3 dardos | Cada toque põe um dardo; um alvo pode levar vários. | checklist | Escolher na lista | close | Cancelar | check | Confirmar | 0 de 3 dardos | casino | Rolagens da mesa | expand_more | C'
+]
+plus 1 
+plus 1 
+P º nível | 3 livres de 3 | radio_button_unchecked | 3º nível | 2 livres de 2 | radio_button_unchecked | Divida os 3 dardos entre os alvos | K | Kael | a 3,0 m | remove | 0 | add | D | Dara | a 3,0 m | remove | 0 | add | B | Brasa | a 9,0 m | remove | 0 | add | L | Lobo | Ileso · a 6,0 m | remove | 1 | add | O | Orc | Ileso · a 9,0 m | remove | 2 | add | G | Goblin | Ileso · a 7,5 m | remove | 0 | add | check_circle | 3 de 3 dardos distribuídos. | auto_awesome | Conjurar Mísseis Mágicos | Cancelar
+RESULT Você conjurou Mísseis Mágicos | close | 1º nível | Orc | Ileso | 2 dardos | Falta rolar o dano. | Lobo | Ileso | 1 dardo | Falta rolar o dano. | Dano em Orc. Role um de cada vez ou todos no app. | casino | Rolar o dano no app | Digitar o resultado | Espaços de 1º nível: 3 livres de 4 | Sua ação foi usada.
+B  | Luta · só o que seu personagem vê | close | Rodada 2 | em andamento | auto_awesome | Pensa conjura Mísseis Mágicos (1º nível): 2 dardos no Orc, falta rolar o dano; 1 dardo no Lobo, falta rolar o dano | skip_next | A rodada 2 começou | Rodada 1 | encerrada |

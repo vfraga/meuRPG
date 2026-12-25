@@ -1,0 +1,12 @@
+W [{'level': 1, 'total': 4}, {'level': 2, 'total': 3, 'used': 1}, {'level': 3, 'total': 2}]
+
+FB Conjurar Bola de Fogo | help_outline | close | Ação · alcance 45 m · resistência de Destreza · 8d6 de fogo, metade se resistir | Espaço de magia a gastar | 3º nível | 2 livres de 2 | check_circle | Quem a magia atinge (pode ser ninguém) | D | Dara | radio_button_unchecked | K | Kael | radio_button_unchecked | B | Brasa | radio_button_unchecked | O1 | Orc 1 | Ileso | radio_button_unchecked | O2 | Orc 2 | Ileso | radio_button_unchecked | auto_awesome | Conjurar Bola de Fogo | Cancelar
+AFTER Você conjurou Bola de Fogo | close | 3º nível | Orc 1 | check | Resistiu: metade | Ileso | CD 15 | Falta rolar o dano. | Orc 2 | check | Falhou | Ileso | CD 15 | Falta rolar o dano. | Dano em Orc 1, Orc 2. | casino | Rolar 8d6 no app | Digitar o resultado | Espaços de 3º nível: 1 livre de 2 | Sua ação foi usada. | Objetos inflamáveis na área que ninguém veste nem carrega pegam fogo: o mestre aplica isso.
+ROLLED Você conjurou Bola de Fogo | close | 3º nível | Orc 1 | check | Resistiu: metade | Derrotado | CD 15 | 8d6 (4, 4, 6, 5, 5, 1, 1, 5) = 31 | 15 de fogo | Orc 2 | check | Falhou | Derrotado | CD 15 | 8d6 (4, 4, 6, 5, 5, 1, 1, 5) = 31 | 31 de fogo | Espaços de 3º nível: 1 livre de 2 | Sua ação foi usada. | Objetos inflamáveis na área que ninguém veste nem carrega pegam fogo: o mestre aplica isso. | Voltar à sua vez
+W
+
+WEB Conjurar Teia | help_outline | close | Ação · alcance 18 m | Espaço de magia a gastar | 2º nível | 2 livres de 3 | check_circle | 3º nível | 1 livre de 2 | radio_button_unchecked | Quem está na área (pode ser ninguém) | P | Pensa | você | radio_button_unchecked | D | Dara | radio_button_unchecked | K | Kael | radio_button_unchecked | B | Brasa | radio_button_unchecked | auto_awesome | Conjurar Teia | Cancelar
+TimeoutError: locator.click: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting 
+WEBBED Conjurar Teia | help_outline | close | Ação · alcance 18 m | Espaço de magia a gastar | 2º nível | 2 livres de 3 | check_circle | 3º nível | 1 livre de 2 | radio_button_unchecked | Quem está na área (pode ser ninguém) | P | Pensa | você | radio_button_unchecked | D | Dara | radio_button_unchecked | K | Kael | radio_button_unchecked | B | Brasa | radio_button_unchecked | warning | Ninguém está marcado. A magia gasta o espaço de 2º nível e a sua ação mesmo assim. | auto_awesome | Conjurar mesmo assim | Voltar à lista

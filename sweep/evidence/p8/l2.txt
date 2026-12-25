@@ -1,0 +1,5 @@
+cast and end of turn at once [(200, None, None), (200, None, None)] Dara [{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2, 'used': 1}] 0 True
+
+## after
+  M log | SPELL_CAST Pensa -> Bola de Fogo <Orc: FAILED [10+1=11] dc15 ?  DISCARDED  {}> <Ogro: FAILED [9-1=8] dc15 ?  DISCARDED  {}> {"slot": {"level": 3}}
+  M ord | Pensa (4,8) hp 32 A

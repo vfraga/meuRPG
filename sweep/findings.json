@@ -225,16 +225,17 @@
   "id": "p8-A09-13",
   "area": "A09",
   "situation": 23,
-  "title": "After Velocidade (Haste) the wizard reads that the master resolves the effect, though the app has already applied it.",
+  "title": "After Velocidade (Haste) or Passo Nebuloso (Misty Step) the wizard reads that the master resolves the effect, though the app has already applied it.",
   "kind": "false",
   "often": "each session",
   "steps": [
-   "The wizard casts Velocidade on themselves or on Brasa."
+   "The wizard casts Velocidade on themselves or on Brasa.",
+   "Or: the wizard casts Passo Nebuloso and picks a square."
   ],
-  "got": "\"A magia foi conjurada: o mestre resolve o efeito.\", while the target's card already shows CA +2 and twice the speed.",
+  "got": "\"A magia foi conjurada: o mestre resolve o efeito.\", while the target's card already shows CA +2 and twice the speed, and the token already stands on the square picked.",
   "should": "The result says what the spell gave.",
   "source": "docs/product/stories.md, line 354: \"Given a spell with no known effect, when it is cast, then the app says \\\"A magia foi conjurada: o mestre resolve o efeito.\\\"\" Haste is among the \"Examples the app applies\" (docs/product/rules.md, line 844).",
-  "evidence": "sweep/evidence/p8/u30.txt, sweep/evidence/p8/ui-W-haste.png, sweep/evidence/p8/ui-W-haste-2.png, sweep/evidence/p8/ui-B-haste.png",
+  "evidence": "sweep/evidence/p8/u30.txt, sweep/evidence/p8/u42-sleep.txt, sweep/evidence/p8/ui-W-misty.png, sweep/evidence/p8/ui-W-haste.png, sweep/evidence/p8/ui-W-haste-2.png, sweep/evidence/p8/ui-B-haste.png",
   "by_hand": "none needed; the master may add it a second time by mistake",
   "sure": "yes"
  },
