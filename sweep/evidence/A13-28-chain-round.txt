@@ -1,0 +1,234 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:ogre", "count": 1, "name": "Ogro", "hidden": false}, {"creatureKey": "monster:mage", "count": 1, "name": "Mago", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Ogro>", "col": 9, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Mago>", "col": 16, "row": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Ogro>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Mago>", "d20Face": 14}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# 1 ogro acerta Pena; escudo
+Mestre -> RollAttack {"attackerId": "<Ogro>", "attackKey": "basic:0", "targetId": "<Pena>", "d20Face": 10}
+   200 {"roll": {"attackerId": "<Ogro>", "targetId": "<Pena>", "attackKey": "basic:0", "d20": {"diceCount": 1, "diceSides": 20, "faces": [10], "modifier": 6, "total": 16, "physical": true}, "outcome": "ATTACK_OUTCOME_HIT", "targetArmorClass": 13, "cover": "COVER_DEGREE_NONE", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "mode": "ROLL_MODE_NORMAL", "suggestedMode": "ROLL_MODE_NORMAL"}, "pendingDamage": {"id": "570dbfe5-52f4-447c-b8b2-7cd9788452bb", "attackerId": "<Ogro>", "targetId": "<Pena>", "attackKey": "basic:0", "status": "PENDING_DAMAGE_STATUS_AWAITING_REACTION", "diceCount": 2, "diceSides": 8, "bonus": 4, "damageTypeKey": "damage-type:bludgeoning", "damageTypePt": "concussão"}}
+#   Ogro ataca Pena: ATTACK_OUTCOME_HIT total=None pend=sim
+Pena -> GetEncounter {}
+   200 {}
+Pena -> AnswerReaction {"windowId": "bc61525d-c53d-4ebb-9933-562ff77e57cb", "answer": "REACTION_CHOICE_USE", "slot": {"level": 1}}
+   200 {"result": {"kind": "REACTION_KIND_SHIELD", "used": true, "shield": {"stopped": true}}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Ogro espera=-
+#     Ogro 19 (9,9) PV59 CA11+0 mov40 A
+#     Mago 16 (16,9) PV40 CA12+0 mov30
+#     Pena 11 (8,9) PV32 CA13+5 mov30 R
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Ogro>", "expectedRound": 1}
+   200 {}
+# 2 mago: bola de fogo; Pena sem reação, Cinza deixa passar
+Mestre -> CastSpell {"casterId": "<Mago>", "spellKey": "spell:fireball", "targets": [], "slot": {"level": 3, "pact": false}, "origin": {"col": 6, "row": 8}, "rollInApp": true}
+   200 {}
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Mago espera={"titlePt": "Esperando a reação de Cinza", "detailPt": "O turno continua quando responder."}
+#     Pena 11 (8,9)  mov30 R
+Cinza -> GetEncounter {}
+   200 {}
+# [Cinza] R1 ACTIVE vez=Mago espera=-
+#     Cinza 3 (4,10)  mov30
+#     janela COUNTERSPELL OPEN para Cinza minha {"forYou": true, "counterspell": {"casterLabel": "Mago", "distanceFt": 60, "slotOptions": [{"level": 3, "pact": true, "free": 2, "total": 2}]}}
+Cinza -> GetEncounter {}
+   200 {}
+Cinza -> AnswerReaction {"windowId": "108d9859-090c-4020-9d27-3479b922d17e", "answer": "REACTION_CHOICE_PASS"}
+   200 {"result": {"kind": "REACTION_KIND_COUNTERSPELL"}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Mago>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Adaga", "namePt": "Adaga", "attackBonus": 5, "damage": "1d4+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 20, "longRangeFt": 60, "damageDice": {"count": 1, "sides": 4, "bonus": 2}, "damageTypeKey": "damage-type:piercing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "spells": [{"spell": {"key": "spell:light", "name": "Light", "namePt": "Luz", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:bard", "class:cleric", "class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:mage-hand", "name": "Mage Hand", "namePt": "Mãos Mágicas", "schoolKey": "school:conjuration", "schoolNamePt": "Conjuração", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:prestidigitation", "name": "Prestidigitation", "namePt": "Prestidigitação", "schoolKey": "school:transmutation", "schoolNamePt": "Transmutação", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:fire-bolt", "name": "Fire Bolt", "namePt": "Raio de Fogo", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:mage-armor", "name": "Mage Armor", "namePt": "Armadura Arcana", "level": 1, "schoolKey": "school:abjuration", "schoolNamePt": "Abjuração", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 3}, {"level": 4, "free": 3, "total": 3}, {"level": 5, "free
+Mestre -> RollDamage {"pendingDamageId": "2188bcb9-26ad-4f5c-8a65-b341560fe369", "rollInApp": true}
+   200 {"pendingDamage": {"id": "2188bcb9-26ad-4f5c-8a65-b341560fe369", "attackerId": "<Mago>", "targetId": "<Ogro>", "attackKey": "spell:fireball", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 8, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "roll": {"diceCount": 8, "diceSides": 6, "faces": [1, 3, 4, 5, 5, 1, 4, 3], "total": 26}, "amount": 26, "castId": "397ef7b8-ace0-465e-b5fa-0b73066b0231"}, "castPendingDamages": [{"id": "a698b280-4fcc-44e2-b4af-bc37279db0f5", "attackerId": "<Mago>", "targetId": "<Pena>", "attackKey": "spell:fireball", "status": "PENDING_DAMAGE_STATUS_ROLLED", "diceCount": 8, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "roll": {"diceCount": 8, "diceSides": 6, "faces": [1, 3, 4, 5, 5, 1, 4, 3], "total": 26}, "amount": 26, "castId": "397ef7b8-ace0-465e-b5fa-0b73066b0231", "instantDeath": {"fromAmount": 64, "hitPointsMax": 32}}, {"id": "771c31f3-6d38-4fbd-98d9-7b337fdd2722", "attackerId": "<Mago>", "targetId": "<Faisca>", "attackKey": "spell:fireball", "status": "PENDING_DAMAGE_STATUS_ROLLED", "diceCount": 8, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "roll": {"diceCount": 8, "diceSides": 6, "faces": [1, 3, 4, 5, 5, 1, 4, 3], "total": 26}, "amount": 26, "castId": "397ef7b8-ace0-465e-b5fa-0b73066b0231", "instantDeath": {"fromAmount": 76, "hitPointsMax": 38}}, {"id": "f60d4891-752c-4587-bd5d-54b9a807a3e8", "attackerId": "<Mago>", "targetId": "<Musgo>", "attackKey": "spell:fireball", "status": "PENDING_DAMAGE_STATUS_ROLLED", "diceCount": 8, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "roll": {"diceCount": 8, "diceSides": 6, "faces": [1, 3, 4, 5, 5, 1, 4, 3], "total": 26}, "amount": 13, "castId": "397ef7b8-ace0-465e-b5fa-0b73066b0231", "half": true, "instantDeath": {"fromAmount": 62, "hitPointsMax": 31}}, {"id": "7f5841fd-2fa6-4ac6-b693-23cd6282eb42", "attackerId": "<Mago>", "targetId": "<Cinza>", "attackKey": "spell:fireball", "status": "PENDING_DAMAGE_STATUS_ROLLED", "diceCount": 8, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "roll": {"diceCount": 8, "diceSides": 6, "faces": [1, 3, 4, 5, 5, 1, 4, 3], "total": 26}, "amount": 13, "castId": "397ef7b8-ace0-465e-b5fa-0b73066b0231", "half": true, "instantDeath": {"fromAmount": 76, "hitPointsMax": 38}}, {"id": "b83c8b9e-aec4-407e-869a-75a4ae560d0c", "attackerId": "<Mago>", "targetId": "<Rebite>", "attackKey": "spell:fireball", "statu
+# 3 aplica; Cinza repreende
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Mago>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Adaga", "namePt": "Adaga", "attackBonus": 5, "damage": "1d4+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 20, "longRangeFt": 60, "damageDice": {"count": 1, "sides": 4, "bonus": 2}, "damageTypeKey": "damage-type:piercing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "spells": [{"spell": {"key": "spell:light", "name": "Light", "namePt": "Luz", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:bard", "class:cleric", "class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:mage-hand", "name": "Mage Hand", "namePt": "Mãos Mágicas", "schoolKey": "school:conjuration", "schoolNamePt": "Conjuração", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:prestidigitation", "name": "Prestidigitation", "namePt": "Prestidigitação", "schoolKey": "school:transmutation", "schoolNamePt": "Transmutação", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:fire-bolt", "name": "Fire Bolt", "namePt": "Raio de Fogo", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:mage-armor", "name": "Mage Armor", "namePt": "Armadura Arcana", "level": 1, "schoolKey": "school:abjuration", "schoolNamePt": "Abjuração", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 3}, {"level": 4, "free": 3, "total": 3}, {"level": 5, "free
+Mestre -> ApplyPendingDamage {"pendingDamageId": "771c31f3-6d38-4fbd-98d9-7b337fdd2722"}
+   200 {"pendingDamage": {"id": "771c31f3-6d38-4fbd-98d9-7b337fdd2722", "attackerId": "<Mago>", "targetId": "<Faisca>", "attackKey": "spell:fireball", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 8, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "roll": {"diceCount": 8, "diceSides": 6, "faces": [1, 3, 4, 5, 5, 1, 4, 3], "total": 26}, "amount": 26, "castId": "397ef7b8-ace0-465e-b5fa-0b73066b0231"}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Mago>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Adaga", "namePt": "Adaga", "attackBonus": 5, "damage": "1d4+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 20, "longRangeFt": 60, "damageDice": {"count": 1, "sides": 4, "bonus": 2}, "damageTypeKey": "damage-type:piercing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "spells": [{"spell": {"key": "spell:light", "name": "Light", "namePt": "Luz", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:bard", "class:cleric", "class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:mage-hand", "name": "Mage Hand", "namePt": "Mãos Mágicas", "schoolKey": "school:conjuration", "schoolNamePt": "Conjuração", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:prestidigitation", "name": "Prestidigitation", "namePt": "Prestidigitação", "schoolKey": "school:transmutation", "schoolNamePt": "Transmutação", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:fire-bolt", "name": "Fire Bolt", "namePt": "Raio de Fogo", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:mage-armor", "name": "Mage Armor", "namePt": "Armadura Arcana", "level": 1, "schoolKey": "school:abjuration", "schoolNamePt": "Abjuração", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 3}, {"level": 4, "free": 3, "total": 3}, {"level": 5, "free
+Mestre -> ApplyPendingDamage {"pendingDamageId": "7f5841fd-2fa6-4ac6-b693-23cd6282eb42"}
+   200 {"pendingDamage": {"id": "7f5841fd-2fa6-4ac6-b693-23cd6282eb42", "attackerId": "<Mago>", "targetId": "<Cinza>", "attackKey": "spell:fireball", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 8, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "roll": {"diceCount": 8, "diceSides": 6, "faces": [1, 3, 4, 5, 5, 1, 4, 3], "total": 26}, "amount": 13, "castId": "397ef7b8-ace0-465e-b5fa-0b73066b0231", "half": true}}
+Mestre -> GetEncounter {}
+   200 {}
+Cinza -> GetEncounter {}
+   200 {}
+Cinza -> AnswerReaction {"windowId": "7499eef5-7f8d-4b58-b55c-280670e1cfe2", "answer": "REACTION_CHOICE_USE", "slot": {"level": 3, "pact": true}}
+   200 {"result": {"kind": "REACTION_KIND_HELLISH_REBUKE", "used": true, "nextWindowId": "7499eef5-7f8d-4b58-b55c-280670e1cfe2"}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> AnswerReaction {"windowId": "7499eef5-7f8d-4b58-b55c-280670e1cfe2", "answer": "REACTION_CHOICE_USE", "typed": 5}
+   200 {"result": {"kind": "REACTION_KIND_HELLISH_REBUKE", "used": true, "hellishRebuke": {"save": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 2, "total": 7, "physical": true}, "saveDc": 15, "damage": 11, "level": 3}}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Mago>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Adaga", "namePt": "Adaga", "attackBonus": 5, "damage": "1d4+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 20, "longRangeFt": 60, "damageDice": {"count": 1, "sides": 4, "bonus": 2}, "damageTypeKey": "damage-type:piercing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "spells": [{"spell": {"key": "spell:light", "name": "Light", "namePt": "Luz", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:bard", "class:cleric", "class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:mage-hand", "name": "Mage Hand", "namePt": "Mãos Mágicas", "schoolKey": "school:conjuration", "schoolNamePt": "Conjuração", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:prestidigitation", "name": "Prestidigitation", "namePt": "Prestidigitação", "schoolKey": "school:transmutation", "schoolNamePt": "Transmutação", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:fire-bolt", "name": "Fire Bolt", "namePt": "Raio de Fogo", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:mage-armor", "name": "Mage Armor", "namePt": "Armadura Arcana", "level": 1, "schoolKey": "school:abjuration", "schoolNamePt": "Abjuração", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 3}, {"level": 4, "free": 3, "total": 3}, {"level": 5, "free
+Mestre -> ApplyPendingDamage {"pendingDamageId": "a698b280-4fcc-44e2-b4af-bc37279db0f5"}
+   200 {"pendingDamage": {"id": "a698b280-4fcc-44e2-b4af-bc37279db0f5", "attackerId": "<Mago>", "targetId": "<Pena>", "attackKey": "spell:fireball", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 8, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "roll": {"diceCount": 8, "diceSides": 6, "faces": [1, 3, 4, 5, 5, 1, 4, 3], "total": 26}, "amount": 26, "castId": "397ef7b8-ace0-465e-b5fa-0b73066b0231"}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Mago>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Adaga", "namePt": "Adaga", "attackBonus": 5, "damage": "1d4+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 20, "longRangeFt": 60, "damageDice": {"count": 1, "sides": 4, "bonus": 2}, "damageTypeKey": "damage-type:piercing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "spells": [{"spell": {"key": "spell:light", "name": "Light", "namePt": "Luz", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:bard", "class:cleric", "class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:mage-hand", "name": "Mage Hand", "namePt": "Mãos Mágicas", "schoolKey": "school:conjuration", "schoolNamePt": "Conjuração", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:prestidigitation", "name": "Prestidigitation", "namePt": "Prestidigitação", "schoolKey": "school:transmutation", "schoolNamePt": "Transmutação", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:fire-bolt", "name": "Fire Bolt", "namePt": "Raio de Fogo", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:mage-armor", "name": "Mage Armor", "namePt": "Armadura Arcana", "level": 1, "schoolKey": "school:abjuration", "schoolNamePt": "Abjuração", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 3}, {"level": 4, "free": 3, "total": 3}, {"level": 5, "free
+Mestre -> ApplyPendingDamage {"pendingDamageId": "b83c8b9e-aec4-407e-869a-75a4ae560d0c"}
+   200 {"pendingDamage": {"id": "b83c8b9e-aec4-407e-869a-75a4ae560d0c", "attackerId": "<Mago>", "targetId": "<Rebite>", "attackKey": "spell:fireball", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 8, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "roll": {"diceCount": 8, "diceSides": 6, "faces": [1, 3, 4, 5, 5, 1, 4, 3], "total": 26}, "amount": 13, "castId": "397ef7b8-ace0-465e-b5fa-0b73066b0231", "half": true}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Mago>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Adaga", "namePt": "Adaga", "attackBonus": 5, "damage": "1d4+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 20, "longRangeFt": 60, "damageDice": {"count": 1, "sides": 4, "bonus": 2}, "damageTypeKey": "damage-type:piercing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "spells": [{"spell": {"key": "spell:light", "name": "Light", "namePt": "Luz", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:bard", "class:cleric", "class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:mage-hand", "name": "Mage Hand", "namePt": "Mãos Mágicas", "schoolKey": "school:conjuration", "schoolNamePt": "Conjuração", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:prestidigitation", "name": "Prestidigitation", "namePt": "Prestidigitação", "schoolKey": "school:transmutation", "schoolNamePt": "Transmutação", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:fire-bolt", "name": "Fire Bolt", "namePt": "Raio de Fogo", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:mage-armor", "name": "Mage Armor", "namePt": "Armadura Arcana", "level": 1, "schoolKey": "school:abjuration", "schoolNamePt": "Abjuração", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 3}, {"level": 4, "free": 3, "total": 3}, {"level": 5, "free
+Mestre -> ApplyPendingDamage {"pendingDamageId": "f60d4891-752c-4587-bd5d-54b9a807a3e8"}
+   200 {"pendingDamage": {"id": "f60d4891-752c-4587-bd5d-54b9a807a3e8", "attackerId": "<Mago>", "targetId": "<Musgo>", "attackKey": "spell:fireball", "status": "PENDING_DAMAGE_STATUS_APPLIED", "diceCount": 8, "diceSides": 6, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "roll": {"diceCount": 8, "diceSides": 6, "faces": [1, 3, 4, 5, 5, 1, 4, 3], "total": 26}, "amount": 13, "castId": "397ef7b8-ace0-465e-b5fa-0b73066b0231", "half": true}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetTurnOptions {"combatantId": "<Mago>"}
+   200 {"options": {"economy": {"action": {"used": true}, "bonusAction": {"available": true}, "reaction": {"available": true}, "movement": {"speedFt": 30, "leftFt": 30, "speedDft": 300, "leftDft": 300}, "attacksPerAction": 1}, "attacks": [{"attack": {"key": "basic:0", "name": "Adaga", "namePt": "Adaga", "attackBonus": 5, "damage": "1d4+2", "damageTypePt": "perfurante", "kind": "ATTACK_KIND_WEAPON", "rangeFt": 20, "longRangeFt": 60, "damageDice": {"count": 1, "sides": 4, "bonus": 2}, "damageTypeKey": "damage-type:piercing", "melee": true}, "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}], "spells": [{"spell": {"key": "spell:light", "name": "Light", "namePt": "Luz", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:bard", "class:cleric", "class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:mage-hand", "name": "Mage Hand", "namePt": "Mãos Mágicas", "schoolKey": "school:conjuration", "schoolNamePt": "Conjuração", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:prestidigitation", "name": "Prestidigitation", "namePt": "Prestidigitação", "schoolKey": "school:transmutation", "schoolNamePt": "Transmutação", "classKeys": ["class:bard", "class:sorcerer", "class:warlock", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:fire-bolt", "name": "Fire Bolt", "namePt": "Raio de Fogo", "schoolKey": "school:evocation", "schoolNamePt": "Evocação", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}}, {"spell": {"key": "spell:mage-armor", "name": "Mage Armor", "namePt": "Armadura Arcana", "level": 1, "schoolKey": "school:abjuration", "schoolNamePt": "Abjuração", "classKeys": ["class:sorcerer", "class:wizard", "class:artifice-da-mesa@mesa"]}, "economy": "ACTION_ECONOMY_ACTION", "reason": {"code": "DISABLED_REASON_CODE_ACTION_USED"}, "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 3}, {"level": 4, "free": 3, "total": 3}, {"level": 5, "free
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Mago espera=-
+#     Ogro 19 (9,9) PV33 CA11+0 mov40 A
+#     Mago 16 (16,9) PV29 CA12+0 mov30 A
+#     Pena 11 (8,9) PV6 CA13+5 mov30 R
+#     Faisca 7 (5,5) PV12 CA16+0 mov25
+#     Musgo 4 (4,8) PV18 CA13+0 mov30
+#     Cinza 3 (4,10) PV25 CA13+0 mov30 R
+#     Rebite 3 (6,5) PV17 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Mago espera=-
+#     Pena 11 (8,9)  mov30 R
+Cinza -> GetEncounter {}
+   200 {}
+# [Cinza] R1 ACTIVE vez=Mago espera=-
+#     Cinza 3 (4,10)  mov30 R
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R1 ACTIVE vez=Mago espera=-
+#     Musgo 4 (4,8)  mov30
+Mestre -> GetEncounter {}
+   200 {}
+#   PV: {'Ogro': (33, 0), 'Mago': (29, 0), 'Pena': (6, 0), 'Faisca': (12, 0), 'Musgo': (18, 0), 'Cinza': (25, 0), 'Rebite': (17, 0)}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Mago>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera=-
+#     Ogro 19 (9,9) PV33 CA11+0 mov40 A
+#     Mago 16 (16,9) PV29 CA12+0 mov30 A
+#     Pena 11 (8,9) PV6 CA13+0 mov30
+#     Faisca 7 (5,5) PV12 CA16+0 mov25
+#     Musgo 4 (4,8) PV18 CA13+0 mov30
+#     Cinza 3 (4,10) PV25 CA13+0 mov30 R
+#     Rebite 3 (6,5) PV17 CA17+0 mov25
+# 4 roda a rodada; reações voltam
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Pena>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Faisca>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Musgo>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Cinza>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Rebite>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Ogro>", "expectedRound": 2}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Mago espera=-
+#     Ogro 19 (9,9) PV33 CA11+0 mov40
+#     Mago 16 (16,9) PV29 CA12+0 mov30
+#     Pena 11 (8,9) PV6 CA13+0 mov30
+#     Faisca 7 (5,5) PV12 CA16+0 mov25
+#     Musgo 4 (4,8) PV18 CA13+0 mov30
+#     Cinza 3 (4,10) PV25 CA13+0 mov30
+#     Rebite 3 (6,5) PV17 CA17+0 mov25
+Mestre -> GetLiveSession {}
+   200 {"gameSession": {"id": "d3b73054-2d0b-4de9-a5c9-e4104bed91d6", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:11:36.263934Z"}, "vitals": [{"characterId": "b35c1e1d-1f26-42b8-8fc8-e8ffae04fbf7", "name": "Faisca", "playerUserId": "4596a110-69c3-42b5-99b0-db8a6b0eed40", "hitPointsCurrent": 12, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 1, "updatedAt": "2026-12-25T00:11:43.409121Z"}, {"characterId": "70ed935a-ea11-4fe8-811e-823335ebea81", "name": "Rebite", "playerUserId": "3adf2705-3e56-4144-adfb-2bf9d0ad1bea", "hitPointsCurrent": 17, "hitPointsMax": 30, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 3}], "hitDiceTotal": 3, "revision": 1, "updatedAt": "2026-12-25T00:11:46.279419Z"}, {"characterId": "49debec1-1953-419e-b086-3c8a63cd3056", "name": "Musgo", "playerUserId": "bfb1cdbb-4bcf-4f0a-a061-ecb7e62700fd", "hitPointsCurrent": 18, "hitPointsMax": 31, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "revision": 1, "updatedAt": "2026-12-25T00:11:46.946765Z", "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "naturalRecoveryAllowance": 2}, {"characterId": "8eeb2282-ff75-4fb2-89fa-317437d3e99c", "name": "Cinza", "playerUserId": "0275e9fa-3060-4e3a-9035-d422094bda35", "hitPointsCurrent": 25, "hitPointsMax": 38, "pactSlots": {"slotLevel": 3, "total": 2, "used": 1}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 2, "updatedAt": "2026-12-25T00:11:44.593696Z"}, {"characterId": "6696804f-75e7-4988-aee3-c2bd8ff67347", "name": "Pena", "playerUserId": "3640ff88-556d-44e0-8144-9db95db2fdff", "hitPointsCurrent": 6, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4, "used": 1}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "revision": 2, "updatedAt": "2026-12-25T00:11:45.619762Z", "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3}], "currentMapId": "56ee95d2-e0d7-476d-be68-7632b004249d"}
+#   recursos Pena PV 6 espaços [(1, 1, 4), (2, 0, 3), (3, 0, 2)] pacto None
+Mestre -> GetLiveSession {}
+   200 {"gameSession": {"id": "d3b73054-2d0b-4de9-a5c9-e4104bed91d6", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:11:36.263934Z"}, "vitals": [{"characterId": "b35c1e1d-1f26-42b8-8fc8-e8ffae04fbf7", "name": "Faisca", "playerUserId": "4596a110-69c3-42b5-99b0-db8a6b0eed40", "hitPointsCurrent": 12, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 1, "updatedAt": "2026-12-25T00:11:43.409121Z"}, {"characterId": "70ed935a-ea11-4fe8-811e-823335ebea81", "name": "Rebite", "playerUserId": "3adf2705-3e56-4144-adfb-2bf9d0ad1bea", "hitPointsCurrent": 17, "hitPointsMax": 30, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 3}], "hitDiceTotal": 3, "revision": 1, "updatedAt": "2026-12-25T00:11:46.279419Z"}, {"characterId": "49debec1-1953-419e-b086-3c8a63cd3056", "name": "Musgo", "playerUserId": "bfb1cdbb-4bcf-4f0a-a061-ecb7e62700fd", "hitPointsCurrent": 18, "hitPointsMax": 31, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "revision": 1, "updatedAt": "2026-12-25T00:11:46.946765Z", "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "naturalRecoveryAllowance": 2}, {"characterId": "8eeb2282-ff75-4fb2-89fa-317437d3e99c", "name": "Cinza", "playerUserId": "0275e9fa-3060-4e3a-9035-d422094bda35", "hitPointsCurrent": 25, "hitPointsMax": 38, "pactSlots": {"slotLevel": 3, "total": 2, "used": 1}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 2, "updatedAt": "2026-12-25T00:11:44.593696Z"}, {"characterId": "6696804f-75e7-4988-aee3-c2bd8ff67347", "name": "Pena", "playerUserId": "3640ff88-556d-44e0-8144-9db95db2fdff", "hitPointsCurrent": 6, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4, "used": 1}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "revision": 2, "updatedAt": "2026-12-25T00:11:45.619762Z", "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3}], "currentMapId": "56ee95d2-e0d7-476d-be68-7632b004249d"}
+#   recursos Cinza PV 25 espaços [] pacto {'slotLevel': 3, 'total': 2, 'used': 1}
+Pena -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "15b55f43-040b-4f86-bb7c-b7d9451ad607", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-25T00:11:49.531610Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "byMaster": true}, {"id": "c2992cf1-2e55-4d25-a39e-ba02f686c003", "kind": "COMBAT_LOG_KIND_EFFECT_ENDED", "at": "2026-12-25T00:11:48.012794Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "effectEnd": {"effect": "COMBAT_EFFECT_SHIELD"}}, {"id": "378d5a36-ab69-4ae3-9e91-cf8ee7477602", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:11:44.865781Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "reactionTextPt": "Cinza usou Repreensão Infernal contra Mago: Mago falhou no teste de resistência e sofreu fogo."}, {"id": "e1c725c5-a3bf-4bb4-871c-119f53e3ca50", "kind": "COMBAT_LOG_KIND_SPELL_CAST", "at": "2026-12-25T00:11:41.825419Z", "round": 1, "actorId": "<Mago>", "actorLabel": "Mago", "key": "spell:fireball", "keyNamePt": "Bola de Fogo", "spell": {"slot": {"level": 3}, "targets": [{"targetId": "<Ogro>", "targetLabel": "Ogro", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 26, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo"}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP"}, {"targetId": "<Pena>", "targetLabel": "Pena", "save": {"outcome": "SAVE_OUTCOME_FAILED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [1], "modifier": 3, "total": 4}, "mode": "ROLL_MODE_NORMAL"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 26, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo"}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "<Faisca>", "targetLabel": "Faisca", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 26, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo"}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "<Musgo>", "targetLabel": "Musgo", "save": {"outcome": "SAVE_OUTCOME_SAVED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 13, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "half": true}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "<Cinza>", "targetLabel": "Cinza", "save": {"outcome": "SAVE_OUTCOME_SAVED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 13, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "half": true}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "<Rebi
+#     log[Pena] R1 COMBAT_BEGUN {}
+#     log[Pena] R1 ATTACK {"actorLabel": "Ogro", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_MISS", "stoppedByReaction": true, "cover": "COVER_DEGREE_NONE"}
+#     log[Pena] R1 REACTION {"actorLabel": "Pena", "key": "spell:shield", "keyNamePt": "Escudo Arcano", "spell": {"slot": {"level": 1}}}
+#     log[Pena] R1 SPELL_CAST {"actorLabel": "Mago", "key": "spell:fireball", "keyNamePt": "Bola de Fogo", "spell": {"slot": {"level": 3}, "targets": [{"targetId": "<Ogro>", "targetLabel": "Ogro", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 26, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo"}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP"}, {"targetId": "<Pena>", "targetLabel": "Pena", "save": {"outcome": "SAVE_OUTCOME_FAILED", "roll": {"diceCount": 1,
+#     log[Pena] R1 REACTION_WINDOW {"actorLabel": "Cinza", "reactionTextPt": "Cinza usou Repreensão Infernal contra Mago: Mago falhou no teste de resistência e sofreu fogo."}
+#     log[Pena] R1 EFFECT_ENDED {"actorLabel": "Pena", "effectEnd": {"effect": "COMBAT_EFFECT_SHIELD"}}
+#     log[Pena] R1 TURN_PART_ENDED {"actorLabel": "Cinza", "byMaster": true}
+Musgo -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "15b55f43-040b-4f86-bb7c-b7d9451ad607", "kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "at": "2026-12-25T00:11:49.531610Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "byMaster": true}, {"id": "378d5a36-ab69-4ae3-9e91-cf8ee7477602", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:11:44.865781Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "reactionTextPt": "Cinza usou Repreensão Infernal contra Mago: Mago falhou no teste de resistência e sofreu fogo."}, {"id": "e1c725c5-a3bf-4bb4-871c-119f53e3ca50", "kind": "COMBAT_LOG_KIND_SPELL_CAST", "at": "2026-12-25T00:11:41.825419Z", "round": 1, "actorId": "<Mago>", "actorLabel": "Mago", "key": "spell:fireball", "keyNamePt": "Bola de Fogo", "spell": {"slot": {"level": 3}, "targets": [{"targetId": "<Ogro>", "targetLabel": "Ogro", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 26, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo"}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP"}, {"targetId": "<Pena>", "targetLabel": "Pena", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 26, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo"}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "<Faisca>", "targetLabel": "Faisca", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 26, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo"}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "<Musgo>", "targetLabel": "Musgo", "save": {"outcome": "SAVE_OUTCOME_SAVED", "roll": {"diceCount": 1, "diceSides": 20, "faces": [17], "modifier": 2, "total": 19}, "mode": "ROLL_MODE_NORMAL"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 13, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "half": true}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "<Cinza>", "targetLabel": "Cinza", "save": {"outcome": "SAVE_OUTCOME_SAVED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 13, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "half": true}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "<Rebite>", "targetLabel": "Rebite", "save": {"outcome": "SAVE_OUTCOME_SAVED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 13, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "half": true}, "cover": 
+#     log[Musgo] R1 COMBAT_BEGUN {}
+#     log[Musgo] R1 ATTACK {"actorLabel": "Ogro", "targetLabel": "Pena", "key": "basic:0", "keyNamePt": "Clava grande", "outcome": "ATTACK_OUTCOME_MISS", "stoppedByReaction": true, "cover": "COVER_DEGREE_NONE"}
+#     log[Musgo] R1 REACTION {"actorLabel": "Pena", "key": "spell:shield", "keyNamePt": "Escudo Arcano", "spell": {"slot": {"level": 1}}}
+#     log[Musgo] R1 SPELL_CAST {"actorLabel": "Mago", "key": "spell:fireball", "keyNamePt": "Bola de Fogo", "spell": {"slot": {"level": 3}, "targets": [{"targetId": "<Ogro>", "targetLabel": "Ogro", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 26, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo"}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP"}, {"targetId": "<Pena>", "targetLabel": "Pena", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "damage": {"status": "P
+#     log[Musgo] R1 REACTION_WINDOW {"actorLabel": "Cinza", "reactionTextPt": "Cinza usou Repreensão Infernal contra Mago: Mago falhou no teste de resistência e sofreu fogo."}
+#     log[Musgo] R1 TURN_PART_ENDED {"actorLabel": "Cinza", "byMaster": true}
+Mestre -> EndGameSession {"gameSessionId": "d3b73054-2d0b-4de9-a5c9-e4104bed91d6"}
+   200 {"gameSession": {"id": "d3b73054-2d0b-4de9-a5c9-e4104bed91d6", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:11:36.263934Z", "endedAt": "2026-12-25T00:11:50.732530Z"}}

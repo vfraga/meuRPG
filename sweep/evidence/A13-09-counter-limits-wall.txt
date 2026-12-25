@@ -1,0 +1,61 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:mage", "count": 1, "name": "Mago", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Mago>", "col": 16, "row": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Mago>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> PaintMapCells {"mapId": "e9797d50-4566-4c9a-b3b3-09e87a9bf326", "layer": "MAP_LAYER_WALL", "value": 1, "squares": [{"col": 12, "row": 0}, {"col": 12, "row": 1}, {"col": 12, "row": 2}, {"col": 12, "row": 3}, {"col": 12, "row": 4}, {"col": 12, "row": 5}, {"col": 12, "row": 6}, {"col": 12, "row": 7}, {"col": 12, "row": 8}, {"col": 12, "row": 9}, {"col": 12, "row": 10}, {"col": 12, "row": 11}, {"col": 12, "row": 12}, {"col": 12, "row": 13}, {"col": 12, "row": 14}, {"col": 12, "row": 15}, {"col": 12, "row": 16}, {"col": 12, "row": 17}, {"col": 12, "row": 18}, {"col": 12, "row": 19}]}
+   200 {"layersRevision": 1, "changed": 20}
+# wall
+Mestre -> CastSpell {"casterId": "<Mago>", "spellKey": "spell:misty-step", "targets": [], "slot": {"level": 2, "pact": false}, "destination": {"col": 16, "row": 12}, "rollInApp": true}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Mago espera={"titlePt": "Esperando a reação de Cinza e Pena"}
+#     Mago 22 (16,9) PV40 CA12+0 mov30
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela COUNTERSPELL OPEN para Pena minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Mago>", "actorLabel": "Mago", "actionKey": "spell:misty-step", "actionNamePt": "Passo Nebuloso", "distanceFt": 40, "spellKey": "spell:misty-step", "spellLevel": 2, "slotEffects": [{"slot": {"level": 3, "free": 2, "total": 2}, "noCheck": true, "checkBonus": 3}]}, "counterspell": {"casterLabel": "Mago", "distanceFt": 40, "slotOptions": [{"level": 3, "free": 2, "total": 2}]}}
+#     janela COUNTERSPELL OPEN para Cinza minha {"forYou": true, "trigger": {"actorId": "<Mago>", "actorLabel": "Mago", "actionKey": "spell:misty-step", "actionNamePt": "Passo Nebuloso", "distanceFt": 60, "spellKey": "spell:misty-step", "spellLevel": 2, "slotEffects": [{"slot": {"level": 3, "pact": true, "free": 2, "total": 2}, "noCheck": true, "checkBonus": 4}]}, "counterspell": {"casterLabel": "Mago", "distanceFt": 60, "slotOptions": [{"level": 3, "pact": true, "free": 2, "total": 2}]}}
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Mago espera={"titlePt": "Esperando a reação de Cinza", "detailPt": "O turno continua quando responder."}
+#     Pena 11 (8,9)  mov30
+#     janela COUNTERSPELL OPEN para Pena minha {"forYou": true, "counterspell": {"casterLabel": "Mago", "distanceFt": 40, "slotOptions": [{"level": 3, "free": 2, "total": 2}]}}
+Cinza -> GetEncounter {}
+   200 {}
+# [Cinza] R1 ACTIVE vez=Mago espera={"titlePt": "Esperando a reação de Pena", "detailPt": "O turno continua quando responder."}
+#     Cinza 3 (4,10)  mov30
+#     janela COUNTERSPELL OPEN para Cinza minha {"forYou": true, "counterspell": {"casterLabel": "Mago", "distanceFt": 60, "slotOptions": [{"level": 3, "pact": true, "free": 2, "total": 2}]}}
+Pena -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "90d591ec-acec-4050-b4d3-dd37eb0c887c", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:13:11.290631Z", "round": 1}]}], "lastSeq": "15", "full": true}
+#     log[Pena] R1 COMBAT_BEGUN {}
+Mestre -> EndGameSession {"gameSessionId": "af4cc53d-ad88-4e9b-a932-8258297a282d"}
+   200 {"gameSession": {"id": "af4cc53d-ad88-4e9b-a932-8258297a282d", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:13:09.318247Z", "endedAt": "2026-12-25T00:13:12.463895Z"}}

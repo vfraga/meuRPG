@@ -1,0 +1,57 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:mage", "count": 1, "name": "Mago", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Mago>", "col": 16, "row": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Mago>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> SetCombatantHidden {"combatantId": "<Mago>", "hidden": true}
+   200 {}
+# hidden
+Mestre -> CastSpell {"casterId": "<Mago>", "spellKey": "spell:misty-step", "targets": [], "slot": {"level": 2, "pact": false}, "destination": {"col": 16, "row": 12}, "rollInApp": true}
+   200 {"cast": {"castId": "fb76c7c9-a1ad-4e34-9e39-86bc6b2067e9", "spellKey": "spell:misty-step", "slot": {"level": 2}, "targets": [{"combatantId": "<Mago>", "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}]}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Mago espera=-
+#     Mago 22 (16,12) PV40 CA12+0 mov30 B oculto
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=- MESTRE espera=-
+#     Pena 11 (8,9)  mov30
+Cinza -> GetEncounter {}
+   200 {}
+# [Cinza] R1 ACTIVE vez=- MESTRE espera=-
+#     Cinza 3 (4,10)  mov30
+Pena -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "a89f7bca-caec-4a74-af6a-f83bfa07a963", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:12:54.423305Z", "round": 1}]}], "lastSeq": "15", "full": true}
+#     log[Pena] R1 COMBAT_BEGUN {}
+Mestre -> EndGameSession {"gameSessionId": "aa5c2689-d162-4dfb-9e40-6feb49a422c4"}
+   200 {"gameSession": {"id": "aa5c2689-d162-4dfb-9e40-6feb49a422c4", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:12:51.322625Z", "endedAt": "2026-12-25T00:12:55.758944Z"}}

@@ -1,0 +1,55 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:mage", "count": 1, "name": "Mago", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Mago>", "col": 16, "row": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Mago>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> PaintMapCells {"mapId": "85ba9cda-a025-4a19-b7c7-a8b126c6e730", "layer": "MAP_LAYER_WALL", "value": 1, "squares": [{"col": 12, "row": 0}, {"col": 12, "row": 1}, {"col": 12, "row": 2}, {"col": 12, "row": 3}, {"col": 12, "row": 4}, {"col": 12, "row": 5}, {"col": 12, "row": 6}, {"col": 12, "row": 7}, {"col": 12, "row": 8}, {"col": 12, "row": 9}, {"col": 12, "row": 10}, {"col": 12, "row": 11}, {"col": 12, "row": 12}, {"col": 12, "row": 13}, {"col": 12, "row": 14}, {"col": 12, "row": 15}, {"col": 12, "row": 16}, {"col": 12, "row": 17}, {"col": 12, "row": 18}, {"col": 12, "row": 19}]}
+   200 {"layersRevision": 1, "changed": 20}
+Mestre -> SetMapFog {"mapId": "85ba9cda-a025-4a19-b7c7-a8b126c6e730", "fogEnabled": true}
+   200 {"map": {"id": "85ba9cda-a025-4a19-b7c7-a8b126c6e730", "campaignId": "<camp>", "name": "Sala", "image": {"id": "5ddf54d2-8274-4ca4-a3d6-e7aa02fbec1f", "url": "/images/5ddf54d2-8274-4ca4-a3d6-e7aa02fbec1f", "thumbnailUrl": "/images/5ddf54d2-8274-4ca4-a3d6-e7aa02fbec1f/thumb", "width": 560, "height": 400, "name": "M"}, "revealed": true, "current": true, "revision": 1, "createdAt": "2026-12-25T00:13:51.547133Z", "updatedAt": "2026-12-25T00:13:54.457523Z", "gridColumns": 28, "gridRows": 20, "fogEnabled": true, "baseLight": "LIGHT_LEVEL_BRIGHT", "layersRevision": 1, "drawnColumns": 28, "drawnRows": 20, "squareFactor": 1}}
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=- MESTRE espera=-
+#     Pena 11 (8,9)  mov30
+Mestre -> CastSpell {"casterId": "<Mago>", "spellKey": "spell:misty-step", "targets": [], "slot": {"level": 2, "pact": false}, "destination": {"col": 16, "row": 12}, "rollInApp": true}
+   200 {"cast": {"castId": "fde2e8e0-116c-44a3-8d4f-99681b2fe3c9", "spellKey": "spell:misty-step", "slot": {"level": 2}, "targets": [{"combatantId": "<Mago>", "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}]}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Mago espera=-
+#     Mago 22 (16,12) PV40 CA12+0 mov30 B
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=- MESTRE espera=-
+#     Pena 11 (8,9)  mov30
+Mestre -> EndGameSession {"gameSessionId": "4af97306-6b37-4a00-b550-c954bae2f6d5"}
+   200 {"gameSession": {"id": "4af97306-6b37-4a00-b550-c954bae2f6d5", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:13:51.855032Z", "endedAt": "2026-12-25T00:13:55.395108Z"}}

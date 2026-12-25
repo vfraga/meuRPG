@@ -307,3 +307,96 @@ Cinza -> GetEncounter {}
 Musgo -> ListCombatLog {}
    200 {"rounds": [{"round": 1, "entries": [{"id": "783e9410-4041-441e-99fb-fa2257ccae3f", "kind": "COMBAT_LOG_KIND_SPELL_CAST", "at": "2026-12-25T00:08:18.223299Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "key": "spell:hold-person", "keyNamePt": "Imobilizar Pessoa", "spell": {"slot": {"level": 3, "pact": true}, "targets": [{"targetId": "<Mago>", "targetLabel": "Mago", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "cover": "COVER_DEGREE_NONE"}], "concentrating": true}}, {"id": "6eec5ed2-5f18-4605-8c7d-a5b755d0ffa8", "kind": "COMBAT_LOG_KIND_CONDITIONS_CHANGED", "at": "2026-12-25T00:08:06.155835Z", "round": 1, "targetId": "<Cinza>", "targetLabel": "Cinza"}, {"id": "ae271c21-a3d6-429b-9f02-6c7caee47df5", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:07:31.734752Z", "round": 1, "actorId": "<Faisca>", "actorLabel": "Faisca", "targetId": "<Mago>", "targetLabel": "Mago", "key": "equipment:crossbow-light", "keyNamePt": "Besta leve", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP"}, {"id": "7f58462c-d96f-49f1-94ca-db32c5575be0", "kind": "COMBAT_LOG_KIND_SPELL_CAST", "at": "2026-12-25T00:06:46.712128Z", "round": 1, "actorId": "<Mago>", "actorLabel": "Mago", "key": "spell:fireball", "keyNamePt": "Bola de Fogo", "spell": {"slot": {"level": 3}, "targets": [{"targetId": "<Faisca>", "targetLabel": "Faisca", "save": {"outcome": "SAVE_OUTCOME_SAVED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 19, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "half": true}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "<Goblin>", "targetLabel": "Goblin", "save": {"outcome": "SAVE_OUTCOME_SAVED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 19, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "targetDefeated": true, "half": true}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "<Cinza>", "targetLabel": "Cinza", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 39, "damageTypeKey": "damage-type:fire", "damageTypePt": "fogo", "targetDown": true}, "cover": "COVER_DEGREE_NONE"}, {"targetId": "<Pena>", "targetLabel": "Pena", "save": {"outcome": "SAVE_OUTCOME_SAVED"}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 19, "damageTypeKey": "damage-type:fire", "da
 #     log[Musgo] R1 SPELL_CAST {"actorLabel": "Cinza", "key": "spell:hold-person", "keyNamePt": "Imobilizar Pessoa", "spell": {"slot": {"level": 3, "pact": true}, "targets": [{"targetId": "<Mago>", "targetLabel": "Mago", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "cover": "COVER_DEGREE_NONE"}], "concentrating": true}}
+Cinza -> GetEncounter {}
+   200 {}
+Cinza -> EndTurn {"expectedCombatantId": "<Cinza>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera=-
+#     Mago 21 (16,9) PV32 CA12+0 mov0 A Paralisado ef:?
+#     Faisca 17 (5,5) PV38 CA16+0 mov25 A
+#     Goblin 14 (6,6) PV0 CA15+0 mov30 DERR
+#     Cinza 11 (4,10) PV38 CA13+0 mov30 A conc
+#     Pena 8 (8,9) PV32 CA13+0 mov30
+#     Musgo 4 (4,8) PV31 CA13+0 mov30 Derrubado
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> GetLiveSession {}
+   200 {"gameSession": {"id": "624ad1b7-f43c-4919-a9f4-cc3a02254af5", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:05:44.294918Z"}, "vitals": [{"characterId": "840a725c-5a45-4df6-82d6-ed60f475e647", "name": "Faisca", "playerUserId": "4596a110-69c3-42b5-99b0-db8a6b0eed40", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 2, "updatedAt": "2026-12-25T00:07:14.223333Z"}, {"characterId": "7618084b-3434-4035-b70e-3b20b2a41e57", "name": "Rebite", "playerUserId": "3adf2705-3e56-4144-adfb-2bf9d0ad1bea", "hitPointsCurrent": 30, "hitPointsMax": 30, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 3}], "hitDiceTotal": 3, "revision": 2, "updatedAt": "2026-12-25T00:07:14.453336Z"}, {"characterId": "e28656fd-e889-43e8-8755-50d858f95289", "name": "Musgo", "playerUserId": "bfb1cdbb-4bcf-4f0a-a061-ecb7e62700fd", "hitPointsCurrent": 31, "hitPointsMax": 31, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "revision": 2, "updatedAt": "2026-12-25T00:07:13.719100Z", "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "naturalRecoveryAllowance": 2}, {"characterId": "994a9939-16ab-4cbb-bb5c-3c95a2a9e3c2", "name": "Cinza", "playerUserId": "0275e9fa-3060-4e3a-9035-d422094bda35", "hitPointsCurrent": 38, "hitPointsMax": 38, "pactSlots": {"slotLevel": 3, "total": 2, "used": 1}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 3, "updatedAt": "2026-12-25T00:08:18.333337Z"}, {"characterId": "7d7d3e98-918b-4e86-9344-c32df692be87", "name": "Pena", "playerUserId": "3640ff88-556d-44e0-8144-9db95db2fdff", "hitPointsCurrent": 32, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4, "used": 1}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "revision": 3, "updatedAt": "2026-12-25T00:08:50.845452Z", "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3}], "currentMapId": "930579cf-3598-4bb8-8cc5-42ff8808a83b"}
+#   recursos Pena PV 32 espaços [(1, 1, 4), (2, 0, 3), (3, 0, 2)] pacto None
+Pena -> GetEncounter {}
+   200 {}
+Pena -> EndTurn {"expectedCombatantId": "<Pena>", "expectedRound": 1}
+   200 {}
+Mestre -> SetCombatantConditions {"combatantId": "<Mago>", "conditions": {"keys": []}}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Musgo espera=-
+#     Mago 21 (16,9) PV32 CA12+0 mov30 A
+#     Faisca 17 (5,5) PV38 CA16+0 mov25 A
+#     Goblin 14 (6,6) PV0 CA15+0 mov30 DERR
+#     Cinza 11 (4,10) PV38 CA13+0 mov30 A conc
+#     Pena 8 (8,9) PV32 CA13+0 mov30 A conc pronto:{"id": "e60f4d03-271c-4bb9-944f-2902ff62b17c", "triggerText": "quando o mago se mexer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "round": 1,
+#     Musgo 4 (4,8) PV31 CA13+0 mov30 Derrubado
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Musgo>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Rebite>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Mago espera=-
+#     Mago 21 (16,9) PV32 CA12+0 mov30
+#     Faisca 17 (5,5) PV38 CA16+0 mov25 A
+#     Goblin 14 (6,6) PV0 CA15+0 mov30 DERR
+#     Cinza 11 (4,10) PV38 CA13+0 mov30 A conc
+#     Pena 8 (8,9) PV32 CA13+0 mov30 A conc pronto:{"id": "e60f4d03-271c-4bb9-944f-2902ff62b17c", "triggerText": "quando o mago se mexer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "round": 1,
+#     Musgo 4 (4,8) PV31 CA13+0 mov30 Derrubado
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> MoveCombatant {"combatantId": "<Mago>", "col": 14, "row": 9}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Mago espera={"titlePt": "Esperando a sua reação"}
+#     Mago 21 (14,9) PV32 CA12+0 mov20
+#     Faisca 17 (5,5) PV38 CA16+0 mov25 A
+#     Goblin 14 (6,6) PV0 CA15+0 mov30 DERR
+#     Cinza 11 (4,10) PV38 CA13+0 mov30 A conc
+#     Pena 8 (8,9) PV32 CA13+0 mov30 A R
+#     Musgo 4 (4,8) PV31 CA13+0 mov30 Derrubado
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela SHIELD OPEN para Mago minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Pena>", "actorLabel": "Pena", "targetId": "<Mago>", "targetLabel": "Mago", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "distanceFt": 30, "armorClassWithShield": 5}, "shield": {"pendingDamageId": "a3071b37-b6be-4dc4-9f63-9b23d1f5c1bd", "attackerLabel": "Pena", "magicMissile": true, "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 3}, {"level": 4, "free": 3, "total": 3}, {"level": 5, "free": 1, "total": 1}], "spellNamePt": "Escudo Arcano"}}
+#     prompt {"pendingDamageId": "a3071b37-b6be-4dc4-9f63-9b23d1f5c1bd", "targetId": "<Mago>", "attackerId": "<Pena>", "spellKey": "spell:shield", "slots": [{"level": 1, "free": 4, "total": 4}, {"level": 2, "free": 3, "total": 3}, {"level": 3, "free": 2, "total": 3}, {"level": 4, "free": 3, "total": 3}, {"level"
+Mestre -> GetLiveSession {}
+   200 {"gameSession": {"id": "624ad1b7-f43c-4919-a9f4-cc3a02254af5", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:05:44.294918Z"}, "vitals": [{"characterId": "840a725c-5a45-4df6-82d6-ed60f475e647", "name": "Faisca", "playerUserId": "4596a110-69c3-42b5-99b0-db8a6b0eed40", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 2, "updatedAt": "2026-12-25T00:07:14.223333Z"}, {"characterId": "7618084b-3434-4035-b70e-3b20b2a41e57", "name": "Rebite", "playerUserId": "3adf2705-3e56-4144-adfb-2bf9d0ad1bea", "hitPointsCurrent": 30, "hitPointsMax": 30, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 3}], "hitDiceTotal": 3, "revision": 2, "updatedAt": "2026-12-25T00:07:14.453336Z"}, {"characterId": "e28656fd-e889-43e8-8755-50d858f95289", "name": "Musgo", "playerUserId": "bfb1cdbb-4bcf-4f0a-a061-ecb7e62700fd", "hitPointsCurrent": 31, "hitPointsMax": 31, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "revision": 2, "updatedAt": "2026-12-25T00:07:13.719100Z", "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "naturalRecoveryAllowance": 2}, {"characterId": "994a9939-16ab-4cbb-bb5c-3c95a2a9e3c2", "name": "Cinza", "playerUserId": "0275e9fa-3060-4e3a-9035-d422094bda35", "hitPointsCurrent": 38, "hitPointsMax": 38, "pactSlots": {"slotLevel": 3, "total": 2, "used": 1}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 3, "updatedAt": "2026-12-25T00:08:18.333337Z"}, {"characterId": "7d7d3e98-918b-4e86-9344-c32df692be87", "name": "Pena", "playerUserId": "3640ff88-556d-44e0-8144-9db95db2fdff", "hitPointsCurrent": 32, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4, "used": 1}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "revision": 3, "updatedAt": "2026-12-25T00:08:50.845452Z", "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3}], "currentMapId": "930579cf-3598-4bb8-8cc5-42ff8808a83b"}
+#   recursos Pena PV 32 espaços [(1, 1, 4), (2, 0, 3), (3, 0, 2)] pacto None
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R2 ACTIVE vez=Mago espera=-
+#     Mago 21 (14,9) PV32 CA12+5 mov20 R
+#     Faisca 17 (5,5) PV38 CA16+0 mov25 A
+#     Goblin 14 (6,6) PV0 CA15+0 mov30 DERR
+#     Cinza 11 (4,10) PV38 CA13+0 mov30 A conc
+#     Pena 8 (8,9) PV32 CA13+0 mov30 A R
+#     Musgo 4 (4,8) PV31 CA13+0 mov30 Derrubado
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> GetEncounter {}
+   200 {}
+#   PV: {'Mago': (32, 0), 'Faisca': (38, 0), 'Goblin': (0, 0), 'Cinza': (38, 0), 'Pena': (32, 0), 'Musgo': (31, 0), 'Rebite': (30, 0)}
+Musgo -> ListCombatLog {}
+   200 {"rounds": [{"round": 2, "entries": [{"id": "bb63cab8-c334-4f06-ac1d-581673873ff2", "kind": "COMBAT_LOG_KIND_REACTION", "at": "2026-12-25T00:09:10.822813Z", "round": 2, "actorId": "<Mago>", "actorLabel": "Mago", "key": "spell:shield", "keyNamePt": "Escudo Arcano", "spell": {"slot": {"level": 1}}}, {"id": "f439f636-3c5b-4a65-9d3d-af192d84648d", "kind": "COMBAT_LOG_KIND_SPELL_CAST", "at": "2026-12-25T00:09:08.902036Z", "round": 2, "actorId": "<Pena>", "actorLabel": "Pena", "key": "spell:magic-missile", "keyNamePt": "Mísseis Mágicos", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Mago>", "targetLabel": "Mago", "darts": 3, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_NONE"}]}}, {"id": "f5772f6d-0199-4609-adcd-778b68cd9c13", "kind": "COMBAT_LOG_KIND_READIED_FIRED", "at": "2026-12-25T00:09:08.902036Z", "round": 2, "actorId": "<Pena>", "actorLabel": "Pena"}, {"id": "44f6fdb5-81bb-46dc-8043-a68e08a35d59", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-25T00:08:58.917535Z", "round": 2, "actorId": "<Mago>", "actorLabel": "Mago", "distanceFt": 10, "distanceDft": 100, "spentDft": 100}]}, {"round": 1, "entries": [{"id": "eb3c02a0-8cda-45d7-8bea-5b8add7bef16", "kind": "COMBAT_LOG_KIND_EFFECT", "at": "2026-12-25T00:08:52.151390Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "targetId": "<Mago>", "targetLabel": "Mago", "effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Mago"], "reason": "ended_by_master"}}, {"id": "70d13ca4-4ae8-49cb-8b23-92fb93b50dc0", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-25T00:08:50.783433Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena"}, {"id": "783e9410-4041-441e-99fb-fa2257ccae3f", "kind": "COMBAT_LOG_KIND_SPELL_CAST", "at": "2026-12-25T00:08:18.223299Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "key": "spell:hold-person", "keyNamePt": "Imobilizar Pessoa", "spell": {"slot": {"level": 3, "pact": true}, "targets": [{"targetId": "<Mago>", "targetLabel": "Mago", "save": {"outcome": "SAVE_OUTCOME_FAILED"}, "cover": "COVER_DEGREE_NONE"}], "concentrating": true}}, {"id": "6eec5ed2-5f18-4605-8c7d-a5b755d0ffa8", "kind": "COMBAT_LOG_KIND_CONDITIONS_CHANGED", "at": "2026-12-25T00:08:06.155835Z", "round": 1, "targetId": "<Cinza>", "targetLabel": "Cinza"}, {"id": "ae271c21-a3d6-429b-9f02-6c7caee47df5", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:07:31.734752Z", "round": 1, "acto
+#     log[Musgo] R2 MOVED {"actorLabel": "Mago", "distanceFt": 10, "distanceDft": 100, "spentDft": 100}
+#     log[Musgo] R2 SPELL_CAST {"actorLabel": "Pena", "key": "spell:magic-missile", "keyNamePt": "Mísseis Mágicos", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Mago>", "targetLabel": "Mago", "darts": 3, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_NONE"}]}}
+#     log[Musgo] R2 READIED_FIRED {"actorLabel": "Pena"}
+#     log[Musgo] R2 REACTION {"actorLabel": "Mago", "key": "spell:shield", "keyNamePt": "Escudo Arcano", "spell": {"slot": {"level": 1}}}
+Pena -> ListCombatLog {}
+   200 {"rounds": [{"round": 2, "entries": [{"id": "bb63cab8-c334-4f06-ac1d-581673873ff2", "kind": "COMBAT_LOG_KIND_REACTION", "at": "2026-12-25T00:09:10.822813Z", "round": 2, "actorId": "<Mago>", "actorLabel": "Mago", "key": "spell:shield", "keyNamePt": "Escudo Arcano", "spell": {"slot": {"level": 1}}}, {"id": "f439f636-3c5b-4a65-9d3d-af192d84648d", "kind": "COMBAT_LOG_KIND_SPELL_CAST", "at": "2026-12-25T00:09:08.902036Z", "round": 2, "actorId": "<Pena>", "actorLabel": "Pena", "key": "spell:magic-missile", "keyNamePt": "Mísseis Mágicos", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Mago>", "targetLabel": "Mago", "darts": 3, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_NONE"}]}}, {"id": "f5772f6d-0199-4609-adcd-778b68cd9c13", "kind": "COMBAT_LOG_KIND_READIED_FIRED", "at": "2026-12-25T00:09:08.902036Z", "round": 2, "actorId": "<Pena>", "actorLabel": "Pena", "readiedFired": {"readiedId": "e60f4d03-271c-4bb9-944f-2902ff62b17c", "triggerText": "quando o mago se mexer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "status": "READIED_STATUS_FIRED"}}, {"id": "44f6fdb5-81bb-46dc-8043-a68e08a35d59", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-25T00:08:58.917535Z", "round": 2, "actorId": "<Mago>", "actorLabel": "Mago", "distanceFt": 10, "distanceDft": 100, "spentDft": 100}]}, {"round": 1, "entries": [{"id": "eb3c02a0-8cda-45d7-8bea-5b8add7bef16", "kind": "COMBAT_LOG_KIND_EFFECT", "at": "2026-12-25T00:08:52.151390Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "targetId": "<Mago>", "targetLabel": "Mago", "effect": {"sourceKey": "spell:hold-person", "sourceNamePt": "Imobilizar Pessoa", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Mago"], "reason": "ended_by_master"}}, {"id": "70d13ca4-4ae8-49cb-8b23-92fb93b50dc0", "kind": "COMBAT_LOG_KIND_ACTION_READIED", "at": "2026-12-25T00:08:50.783433Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "key": "standard:ready", "spell": {"slot": {"level": 1}, "concentrating": true}, "readied": {"readiedId": "e60f4d03-271c-4bb9-944f-2902ff62b17c", "triggerText": "quando o mago se mexer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos"}}, {"id": "783e9410-4041-441e-99fb-fa2257ccae3f", "kind": "COMBAT_LOG_KIND_SPELL_CAST", "at": "2026-12-25T00:08:18.223299Z", "round": 1, "actorId": "<Cinza>", "actorLabel": "Cinza", "key": "spell:hold-person", "keyNamePt": "Imobilizar Pes
+#     log[Pena] R2 MOVED {"actorLabel": "Mago", "distanceFt": 10, "distanceDft": 100, "spentDft": 100}
+#     log[Pena] R2 SPELL_CAST {"actorLabel": "Pena", "key": "spell:magic-missile", "keyNamePt": "Mísseis Mágicos", "spell": {"slot": {"level": 1}, "targets": [{"targetId": "<Mago>", "targetLabel": "Mago", "darts": 3, "outcome": "ATTACK_OUTCOME_MISS", "cover": "COVER_DEGREE_NONE"}]}}
+#     log[Pena] R2 READIED_FIRED {"actorLabel": "Pena", "readiedFired": {"readiedId": "e60f4d03-271c-4bb9-944f-2902ff62b17c", "triggerText": "quando o mago se mexer", "kind": "READIED_KIND_SPELL", "actionKey": "spell:magic-missile", "actionNamePt": "Mísseis Mágicos", "status": "READIED_STATUS_FIRED"}}
+#     log[Pena] R2 REACTION {"actorLabel": "Mago", "key": "spell:shield", "keyNamePt": "Escudo Arcano", "spell": {"slot": {"level": 1}}}

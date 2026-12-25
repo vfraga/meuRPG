@@ -1,0 +1,100 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 1, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 8, "row": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 6, "row": 6}
+   200 {"provoked": true}
+Mestre -> RollAttack {"attackerId": "<Goblin>", "attackKey": "basic:0", "targetId": "<Rebite>", "d20Face": 14}
+   400 {"code": "failed_precondition", "message": "a reaction waits for its answer", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CBg", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_REACTION_PENDING"}}]}
+#   !! Mestre RollAttack: "failed_precondition: a reaction waits for its answer [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_REACTION_PENDING\"}]"
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin espera={"titlePt": "Esperando a reação de Faisca, Pena e Rebite"}
+#     Goblin 22 (6,6) PV7 CA15+0 mov15
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela FEATURE OPEN para Faisca minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Goblin>", "actorLabel": "Goblin", "actionKey": "feature:class-artifice-da-mesa-def42d--faisca-de-guarda@mesa", "actionNamePt": "Faísca de Guarda", "distanceFt": 5, "featureTrigger": "FEATURE_TRIGGER_KIND_ENEMY_MOVES_WITHIN"}}
+#     janela FEATURE OPEN para Rebite minha {"forYou": true, "trigger": {"actorId": "<Goblin>", "actorLabel": "Goblin", "actionKey": "feature:class-artifice-da-mesa-def42d--faisca-de-guarda@mesa", "actionNamePt": "Faísca de Guarda", "distanceFt": 5, "featureTrigger": "FEATURE_TRIGGER_KIND_ENEMY_MOVES_WITHIN"}}
+#     janela OPPORTUNITY OPEN para Pena minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Goblin>", "actorLabel": "Goblin", "targetId": "<Pena>", "targetLabel": "Pena"}}
+#     oportunidade Goblin -> Pena minha ['Adaga', 'Golpe desarmado']
+Faisca -> GetEncounter {}
+   200 {}
+Faisca -> GetEncounter {}
+   200 {}
+Faisca -> AnswerReaction {"windowId": "62c1f1ba-09d4-45d2-8cde-0a69da888b22", "answer": "REACTION_CHOICE_PASS"}
+   200 {"result": {"kind": "REACTION_KIND_FEATURE"}}
+Rebite -> GetEncounter {}
+   200 {}
+Rebite -> GetEncounter {}
+   200 {}
+Rebite -> AnswerReaction {"windowId": "c3f06715-6999-4aaa-a4cc-c98be7a0d9b4", "answer": "REACTION_CHOICE_PASS"}
+   200 {"result": {"kind": "REACTION_KIND_FEATURE"}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin espera={"titlePt": "Esperando a reação de Pena"}
+#     Goblin 22 (6,6) PV7 CA15+0 mov15
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela OPPORTUNITY OPEN para Pena minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Goblin>", "actorLabel": "Goblin", "targetId": "<Pena>", "targetLabel": "Pena"}}
+#     oportunidade Goblin -> Pena minha ['Adaga', 'Golpe desarmado']
+# desfazer 1
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "81bf89ab-d742-4e0c-affe-0b18ae8b7c95", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-25T00:17:04.741040Z", "round": 1, "actorId": "<Goblin>", "actorLabel": "Goblin", "distanceFt": 14, "distanceDft": 141, "spentDft": 141, "seq": "17"}, {"id": "d318b1ea-46e9-4e49-9b55-8aee5d8b5782", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:17:04.186666Z", "round": 1, "seq": "15"}]}, {"entries": [{"id": "0db68d7e-0117-4157-9d48-e296aec6df20", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:17:01.119462Z", "hidden": true, "monsters": [{"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "6f3f51eb-ea2e-423b-a4f4-257f5e2d8305", "lastSeq": "19", "full": true}
+#   desfazer -> 6f3f51eb-ea2e-423b-a4f4-257f5e2d8305
+Mestre -> UndoLastAction {"expectedEventId": "6f3f51eb-ea2e-423b-a4f4-257f5e2d8305"}
+   200 {}
+# desfazer 2
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "81bf89ab-d742-4e0c-affe-0b18ae8b7c95", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-25T00:17:04.741040Z", "round": 1, "actorId": "<Goblin>", "actorLabel": "Goblin", "distanceFt": 14, "distanceDft": 141, "spentDft": 141, "seq": "17"}, {"id": "d318b1ea-46e9-4e49-9b55-8aee5d8b5782", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:17:04.186666Z", "round": 1, "seq": "15"}]}, {"entries": [{"id": "0db68d7e-0117-4157-9d48-e296aec6df20", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:17:01.119462Z", "hidden": true, "monsters": [{"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "7615666f-d0b3-42df-b590-5bcbe1c409a4", "lastSeq": "20", "full": true}
+#   desfazer -> 7615666f-d0b3-42df-b590-5bcbe1c409a4
+Mestre -> UndoLastAction {"expectedEventId": "7615666f-d0b3-42df-b590-5bcbe1c409a4"}
+   200 {}
+# desfazer 3
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "81bf89ab-d742-4e0c-affe-0b18ae8b7c95", "kind": "COMBAT_LOG_KIND_MOVED", "at": "2026-12-25T00:17:04.741040Z", "round": 1, "actorId": "<Goblin>", "actorLabel": "Goblin", "distanceFt": 14, "undoable": true, "distanceDft": 141, "spentDft": 141, "seq": "17"}, {"id": "d318b1ea-46e9-4e49-9b55-8aee5d8b5782", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:17:04.186666Z", "round": 1, "seq": "15"}]}, {"entries": [{"id": "0db68d7e-0117-4157-9d48-e296aec6df20", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:17:01.119462Z", "hidden": true, "monsters": [{"combatantId": "<Goblin>", "label": "Goblin", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "81bf89ab-d742-4e0c-affe-0b18ae8b7c95", "lastSeq": "21", "full": true}
+#   desfazer -> MOVED Goblin
+Mestre -> UndoLastAction {"expectedEventId": "81bf89ab-d742-4e0c-affe-0b18ae8b7c95"}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin espera=-
+#     Goblin 22 (8,8) PV7 CA15+0 mov30
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> EndGameSession {"gameSessionId": "73bec5c2-8caf-4e64-9bbe-ea98a9759e47"}
+   200 {"gameSession": {"id": "73bec5c2-8caf-4e64-9bbe-ea98a9759e47", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:17:01.040304Z", "endedAt": "2026-12-25T00:17:07.648705Z"}}

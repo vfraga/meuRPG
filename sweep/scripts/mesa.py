@@ -39,10 +39,10 @@ for svc,ms in {'play.v1.CombatService':'StartEncounter GetStartRoster GetEncount
  'play.v1.PlayService':'StartGameSession EndGameSession GetLiveSession AdjustCharacterVitals SetCurrentMap FireTrap ListTrapDamages ApplyTrapDamage CastSummon AssumeWildShape',
  'campaigns.v1.CampaignService':'CreateCampaign CreateInvite AcceptInvite GetTableRules SetTableRules SetCampaignDiceMode',
  'characters.v1.CharacterService':'CreateCharacter PreviewChoices GetCharacter CreateNpcFromCreature SetPreparedSpells ListCharacters ApproveCharacter',
- 'maps.v1.MapService':'CreateMap SetMapRevealed SetMapGrid PaintMapCells PlaceMapToken SetMapTokenHidden SetMapFog',
- 'rules.v1.TableContentService':'CreateTableEntry','rules.v1.ContentService':'ListCreatures ListSpells'}.items():
+ 'maps.v1.MapService':'CreateMapPoint CreateMap SetMapRevealed SetMapGrid PaintMapCells PlaceMapToken SetMapTokenHidden SetMapFog',
+ 'rules.v1.TableContentService':'CreateTableEntry','rules.v1.ContentService':'ListTrapPresets ListCreatures ListSpells'}.items():
     for m in ms.split(): SVC[m]=svc
-NOKEY=set('GetStartRoster GetEncounter GetMoveOptions GetTurnOptions ListCombatLog PreviewSpellArea GetContestState GetSurpriseSuggestion ListHeldRolls GetLiveSession ListTrapDamages GetTableRules SetTableRules SetCampaignDiceMode PreviewChoices GetCharacter ListCharacters SetMapRevealed SetMapGrid PaintMapCells PlaceMapToken SetMapTokenHidden SetMapFog CreateInvite AcceptInvite SetCurrentMap ListCreatures ListSpells MarkReactionRolling EndGameSession SetPreparedSpells ApproveCharacter'.split())
+NOKEY=set('ListTrapPresets GetStartRoster GetEncounter GetMoveOptions GetTurnOptions ListCombatLog PreviewSpellArea GetContestState GetSurpriseSuggestion ListHeldRolls GetLiveSession ListTrapDamages GetTableRules SetTableRules SetCampaignDiceMode PreviewChoices GetCharacter ListCharacters SetMapRevealed SetMapGrid PaintMapCells PlaceMapToken SetMapTokenHidden SetMapFog CreateInvite AcceptInvite SetCurrentMap ListCreatures ListSpells MarkReactionRolling EndGameSession SetPreparedSpells ApproveCharacter'.split())
 class Person:
     def __init__(s,name,sub): s.name=name; s.cookie=signin(sub); s.t=None
     def call(s,m,**b):

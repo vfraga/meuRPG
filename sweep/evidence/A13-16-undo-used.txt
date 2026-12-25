@@ -1,0 +1,89 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 2, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 5, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 2>", "col": 12, "row": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 14}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 1>", "d20Face": 10}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 2>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Musgo>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Pena>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> RollAttack {"attackerId": "<Goblin 1>", "attackKey": "basic:0", "targetId": "<Musgo>", "d20Face": 12}
+   200 {"roll": {"attackerId": "<Goblin 1>", "targetId": "<Musgo>", "attackKey": "basic:0", "heldForReaction": true}}
+#   Goblin 1 ataca Musgo: None total=None pend=nao
+Musgo -> GetEncounter {}
+   200 {}
+Musgo -> AnswerReaction {"windowId": "6645e753-0031-456e-9e1d-e335a0994049", "answer": "REACTION_CHOICE_USE", "typed": 8}
+   200 {"result": {"kind": "REACTION_KIND_CUTTING_WORDS", "used": true, "cuttingWords": {"die": {"diceCount": 1, "diceSides": 8, "faces": [8], "total": 8, "physical": true}, "effective": true, "outcome": "ATTACK_OUTCOME_MISS", "rollKind": "REACTION_ROLL_KIND_ATTACK"}}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera=-
+#     Musgo 23 (4,8) PV38 CA13+0 mov30 R
+#     Pena 17 (8,9) PV32 CA13+0 mov30
+#     Goblin 1 12 (5,8) PV7 CA15+0 mov30 A
+#     Goblin 2 10 (12,9) PV7 CA15+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+# desfazer 1
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "76a16ca8-be0a-40ce-ad6d-cfcc4bc08c6a", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:16:46.513433Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "reactionTextPt": "Musgo usou Palavras de Interrupção: d8 (8) subtraído do ataque de Goblin 1: 16 → 8 contra CA 13: errou.", "seq": "22"}, {"id": "4cfc342e-1d74-45b7-a1ef-5e47d6d8dc10", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:16:46.513433Z", "round": 1, "actorId": "<Goblin 1>", "actorLabel": "Goblin 1", "targetId": "<Musgo>", "targetLabel": "Musgo", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": -4, "total": 8, "physical": true}, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "21"}, {"id": "f39dc11d-7b39-4c83-a1c5-27c3e4277716", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:16:44.517168Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "8da16459-93b2-4414-9d49-95804e1417af", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:16:41.652482Z", "hidden": true, "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}], "seq": "1"}]}], "lastSeq": "22", "full": true}
+#   desfazer -> NADA PARA DESFAZER
+# desfazer 2
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "76a16ca8-be0a-40ce-ad6d-cfcc4bc08c6a", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:16:46.513433Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "reactionTextPt": "Musgo usou Palavras de Interrupção: d8 (8) subtraído do ataque de Goblin 1: 16 → 8 contra CA 13: errou.", "seq": "22"}, {"id": "4cfc342e-1d74-45b7-a1ef-5e47d6d8dc10", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:16:46.513433Z", "round": 1, "actorId": "<Goblin 1>", "actorLabel": "Goblin 1", "targetId": "<Musgo>", "targetLabel": "Musgo", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [12], "modifier": -4, "total": 8, "physical": true}, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 13, "seq": "21"}, {"id": "f39dc11d-7b39-4c83-a1c5-27c3e4277716", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:16:44.517168Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "8da16459-93b2-4414-9d49-95804e1417af", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:16:41.652482Z", "hidden": true, "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}], "seq": "1"}]}], "lastSeq": "22", "full": true}
+#   desfazer -> NADA PARA DESFAZER
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Goblin 1 espera=-
+#     Musgo 23 (4,8) PV38 CA13+0 mov30 R
+#     Pena 17 (8,9) PV32 CA13+0 mov30
+#     Goblin 1 12 (5,8) PV7 CA15+0 mov30 A
+#     Goblin 2 10 (12,9) PV7 CA15+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R1 ACTIVE vez=Goblin 1 espera=-
+#     Musgo 23 (4,8)  mov30 R
+Mestre -> EndGameSession {"gameSessionId": "5f854456-be4f-4e71-8d7f-adb3fd36364b"}
+   200 {"gameSession": {"id": "5f854456-be4f-4e71-8d7f-adb3fd36364b", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:16:41.569600Z", "endedAt": "2026-12-25T00:16:47.402792Z"}}

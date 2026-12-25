@@ -1,0 +1,78 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:mage", "count": 1, "name": "Mago", "hidden": false}, {"creatureKey": "monster:goblin", "count": 1, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Mago>", "col": 16, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 16, "row": 10}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Mago>", "d20Face": 14}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> PaintMapCells {"mapId": "3de0cb66-5cb3-4cf7-bb85-1ba791a13472", "layer": "MAP_LAYER_WALL", "value": 1, "squares": [{"col": 12, "row": 0}, {"col": 12, "row": 1}, {"col": 12, "row": 2}, {"col": 12, "row": 3}, {"col": 12, "row": 4}, {"col": 12, "row": 5}, {"col": 12, "row": 6}, {"col": 12, "row": 7}, {"col": 12, "row": 8}, {"col": 12, "row": 9}, {"col": 12, "row": 10}, {"col": 12, "row": 11}, {"col": 12, "row": 12}, {"col": 12, "row": 13}, {"col": 12, "row": 14}, {"col": 12, "row": 15}, {"col": 12, "row": 16}, {"col": 12, "row": 17}, {"col": 12, "row": 18}, {"col": 12, "row": 19}]}
+   200 {"layersRevision": 1, "changed": 20}
+# muro entre os dois: o arco do goblin
+Mestre -> RollAttack {"attackerId": "<Goblin>", "attackKey": "basic:1", "targetId": "<Pena>", "d20Face": 13}
+   400 {"code": "failed_precondition", "message": "the call breaks rules that the master has not confirmed", "details": [{"type": "meurpg.play.v1.MasterRuleWarning", "value": "CgEDEigIAxokMGU2MGI0NTAtMzU3ZC00MWM0LWI0MmItYTljN2RlNDMxZWFi", "debug": {"rules": ["MASTER_RULE_TOTAL_COVER"], "breaks": [{"rule": "MASTER_RULE_TOTAL_COVER", "targetId": "<Pena>"}]}}]}
+#   !! Mestre RollAttack: "failed_precondition: the call breaks rules that the master has not confirmed [{\"rules\": [\"MASTER_RULE_TOTAL_COVER\"], \"breaks\": [{\"rule\": \"MASTER_RULE_TOTAL_COVER\", \"targetId\": \"<Pena>\"}]}]"
+Mestre -> MoveCombatant {"combatantId": "<Goblin>", "col": 11, "row": 10}
+   400 {"code": "failed_precondition", "message": "a wall, a column or a squeeze is in the way", "details": [{"type": "meurpg.play.v1.EncounterBlocked", "value": "CCM", "debug": {"reason": "ENCOUNTER_BLOCKED_REASON_MOVE_BLOCKED"}}]}
+#   !! Mestre MoveCombatant: "failed_precondition: a wall, a column or a squeeze is in the way [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_MOVE_BLOCKED\"}]"
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Goblin>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Mago espera=-
+#     Goblin 22 (16,10) PV7 CA15+0 mov30
+#     Mago 16 (16,9) PV40 CA12+0 mov30
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> CastSpell {"casterId": "<Mago>", "spellKey": "spell:misty-step", "targets": [], "slot": {"level": 2, "pact": false}, "destination": {"col": 16, "row": 12}, "rollInApp": true}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Mago espera={"titlePt": "Esperando a reação de Cinza e Pena"}
+#     Goblin 22 (16,10) PV7 CA15+0 mov30
+#     Mago 16 (16,9) PV40 CA12+0 mov30
+#     Pena 11 (8,9) PV32 CA13+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+#     janela COUNTERSPELL OPEN para Pena minha {"forYou": true, "answerNow": true, "trigger": {"actorId": "<Mago>", "actorLabel": "Mago", "actionKey": "spell:misty-step", "actionNamePt": "Passo Nebuloso", "distanceFt": 40, "spellKey": "spell:misty-step", "spellLevel": 2, "slotEffects": [{"slot": {"level": 3, "free": 2, "total": 2}, "noCheck": true, "checkBonus": 3}]}, "counterspell": {"casterLabel": "Mago", "distanceFt": 40, "slotOptions": [{"level": 3, "free": 2, "total": 2}]}}
+#     janela COUNTERSPELL OPEN para Cinza minha {"forYou": true, "trigger": {"actorId": "<Mago>", "actorLabel": "Mago", "actionKey": "spell:misty-step", "actionNamePt": "Passo Nebuloso", "distanceFt": 60, "spellKey": "spell:misty-step", "spellLevel": 2, "slotEffects": [{"slot": {"level": 3, "pact": true, "free": 2, "total": 2}, "noCheck": true, "checkBonus": 4}]}, "counterspell": {"casterLabel": "Mago", "distanceFt": 60, "slotOptions": [{"level": 3, "pact": true, "free": 2, "total": 2}]}}
+Pena -> GetEncounter {}
+   200 {}
+# [Pena] R1 ACTIVE vez=Mago espera={"titlePt": "Esperando a reação de Cinza", "detailPt": "O turno continua quando responder."}
+#     Pena 11 (8,9)  mov30
+#     janela COUNTERSPELL OPEN para Pena minha {"forYou": true, "counterspell": {"casterLabel": "Mago", "distanceFt": 40, "slotOptions": [{"level": 3, "free": 2, "total": 2}]}}
+Mestre -> EndGameSession {"gameSessionId": "6d567c4a-33d3-4701-b844-64918fa007d1"}
+   200 {"gameSession": {"id": "6d567c4a-33d3-4701-b844-64918fa007d1", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:13:24.709656Z", "endedAt": "2026-12-25T00:13:28.630396Z"}}

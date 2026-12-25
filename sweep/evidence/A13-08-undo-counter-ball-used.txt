@@ -1,0 +1,76 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:mage", "count": 1, "name": "Mago", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Mago>", "col": 16, "row": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Mago>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 2}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> CastSpell {"casterId": "<Mago>", "spellKey": "spell:fireball", "targets": [], "slot": {"level": 3, "pact": false}, "origin": {"col": 7, "row": 9}, "rollInApp": true}
+   200 {}
+Pena -> GetEncounter {}
+   200 {}
+Pena -> GetEncounter {}
+   200 {}
+Pena -> AnswerReaction {"windowId": "dd44ee5b-9658-4ff6-a5da-53b62eb1925b", "answer": "REACTION_CHOICE_USE", "slot": {"level": 3}}
+   200 {"result": {"kind": "REACTION_KIND_COUNTERSPELL", "used": true, "counterspell": {"countered": true, "spellKey": "spell:fireball", "spellNamePt": "Bola de Fogo", "spellLevel": 3}}}
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Mago espera=-
+#     Mago 22 (16,9) PV40 CA12+0 mov30 A
+#     Pena 11 (8,9) PV32 CA13+0 mov30 R
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+# desfazer 1
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "bbcb1821-4c3e-42b3-8f61-4717b21b95f9", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:17:06.039704Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "reactionTextPt": "Pena usou Contramágica (espaço de 3º nível): a Bola de Fogo de Mago (3º nível) foi anulada, sem teste.", "seq": "18"}, {"id": "69f75db9-6921-425b-b966-911d406f0c77", "kind": "COMBAT_LOG_KIND_SPELL_CAST", "at": "2026-12-25T00:17:06.039704Z", "round": 1, "actorId": "<Mago>", "actorLabel": "Mago", "key": "spell:fireball", "keyNamePt": "Bola de Fogo", "spell": {"slot": {"level": 3}}, "seq": "17"}, {"id": "371a32f8-c296-43ef-a658-470416ae59cf", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:17:04.303926Z", "round": 1, "seq": "15"}]}, {"entries": [{"id": "6c693812-45cc-476b-8fb1-7c97e2043d76", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:17:01.212415Z", "hidden": true, "monsters": [{"combatantId": "<Mago>", "label": "Mago", "hitPoints": 40}], "seq": "1"}]}], "lastSeq": "18", "full": true}
+#   desfazer -> NADA PARA DESFAZER
+# desfazer 2
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "bbcb1821-4c3e-42b3-8f61-4717b21b95f9", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:17:06.039704Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "reactionTextPt": "Pena usou Contramágica (espaço de 3º nível): a Bola de Fogo de Mago (3º nível) foi anulada, sem teste.", "seq": "18"}, {"id": "69f75db9-6921-425b-b966-911d406f0c77", "kind": "COMBAT_LOG_KIND_SPELL_CAST", "at": "2026-12-25T00:17:06.039704Z", "round": 1, "actorId": "<Mago>", "actorLabel": "Mago", "key": "spell:fireball", "keyNamePt": "Bola de Fogo", "spell": {"slot": {"level": 3}}, "seq": "17"}, {"id": "371a32f8-c296-43ef-a658-470416ae59cf", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:17:04.303926Z", "round": 1, "seq": "15"}]}, {"entries": [{"id": "6c693812-45cc-476b-8fb1-7c97e2043d76", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:17:01.212415Z", "hidden": true, "monsters": [{"combatantId": "<Mago>", "label": "Mago", "hitPoints": 40}], "seq": "1"}]}], "lastSeq": "18", "full": true}
+#   desfazer -> NADA PARA DESFAZER
+# desfazer 3
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "bbcb1821-4c3e-42b3-8f61-4717b21b95f9", "kind": "COMBAT_LOG_KIND_REACTION_WINDOW", "at": "2026-12-25T00:17:06.039704Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "reactionTextPt": "Pena usou Contramágica (espaço de 3º nível): a Bola de Fogo de Mago (3º nível) foi anulada, sem teste.", "seq": "18"}, {"id": "69f75db9-6921-425b-b966-911d406f0c77", "kind": "COMBAT_LOG_KIND_SPELL_CAST", "at": "2026-12-25T00:17:06.039704Z", "round": 1, "actorId": "<Mago>", "actorLabel": "Mago", "key": "spell:fireball", "keyNamePt": "Bola de Fogo", "spell": {"slot": {"level": 3}}, "seq": "17"}, {"id": "371a32f8-c296-43ef-a658-470416ae59cf", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:17:04.303926Z", "round": 1, "seq": "15"}]}, {"entries": [{"id": "6c693812-45cc-476b-8fb1-7c97e2043d76", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:17:01.212415Z", "hidden": true, "monsters": [{"combatantId": "<Mago>", "label": "Mago", "hitPoints": 40}], "seq": "1"}]}], "lastSeq": "18", "full": true}
+#   desfazer -> NADA PARA DESFAZER
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Mago espera=-
+#     Mago 22 (16,9) PV40 CA12+0 mov30 A
+#     Pena 11 (8,9) PV32 CA13+0 mov30 R
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Musgo 4 (4,8) PV31 CA13+0 mov30
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Mestre -> GetLiveSession {}
+   200 {"gameSession": {"id": "52e304c5-bedc-4e54-98ba-f315cbeac407", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:17:01.138004Z"}, "vitals": [{"characterId": "c8e90dc9-6b2d-4cb6-bab2-ddbfaae4994f", "name": "Faisca", "playerUserId": "4596a110-69c3-42b5-99b0-db8a6b0eed40", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5}, {"characterId": "fed10488-bd48-474d-b027-85de65b24b3c", "name": "Rebite", "playerUserId": "3adf2705-3e56-4144-adfb-2bf9d0ad1bea", "hitPointsCurrent": 30, "hitPointsMax": 30, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 3}], "hitDiceTotal": 3}, {"characterId": "3f71c130-ea01-4fb2-aaa7-fc0fa465324a", "name": "Musgo", "playerUserId": "bfb1cdbb-4bcf-4f0a-a061-ecb7e62700fd", "hitPointsCurrent": 31, "hitPointsMax": 31, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "naturalRecoveryAllowance": 2}, {"characterId": "22128914-8bba-4b57-8347-d6d205febff1", "name": "Cinza", "playerUserId": "0275e9fa-3060-4e3a-9035-d422094bda35", "hitPointsCurrent": 38, "hitPointsMax": 38, "pactSlots": {"slotLevel": 3, "total": 2}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5}, {"characterId": "c77e10a3-c470-4ba1-9b7b-fec691c761d1", "name": "Pena", "playerUserId": "3640ff88-556d-44e0-8144-9db95db2fdff", "hitPointsCurrent": 32, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}, {"level": 3, "total": 2, "used": 1}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "revision": 1, "updatedAt": "2026-12-25T00:17:06.081109Z", "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3}], "currentMapId": "8e942a2a-3b07-497e-a581-8bd3866d0333"}
+#   recursos Pena PV 32 espaços [(1, 0, 4), (2, 0, 3), (3, 1, 2)] pacto None
+Mestre -> GetLiveSession {}
+   200 {"gameSession": {"id": "52e304c5-bedc-4e54-98ba-f315cbeac407", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:17:01.138004Z"}, "vitals": [{"characterId": "c8e90dc9-6b2d-4cb6-bab2-ddbfaae4994f", "name": "Faisca", "playerUserId": "4596a110-69c3-42b5-99b0-db8a6b0eed40", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5}, {"characterId": "fed10488-bd48-474d-b027-85de65b24b3c", "name": "Rebite", "playerUserId": "3adf2705-3e56-4144-adfb-2bf9d0ad1bea", "hitPointsCurrent": 30, "hitPointsMax": 30, "spellSlots": [{"level": 1, "total": 3}], "hitDice": [{"faces": 8, "count": 3}], "hitDiceTotal": 3}, {"characterId": "3f71c130-ea01-4fb2-aaa7-fc0fa465324a", "name": "Musgo", "playerUserId": "bfb1cdbb-4bcf-4f0a-a061-ecb7e62700fd", "hitPointsCurrent": 31, "hitPointsMax": 31, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}], "hitDice": [{"faces": 8, "count": 4}], "hitDiceTotal": 4, "resources": [{"key": "wild_shape", "namePt": "Forma Selvagem", "total": 2, "recharge": "RECHARGE_SHORT_REST"}, {"key": "natural_recovery", "namePt": "Recuperação Natural", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "naturalRecoveryAllowance": 2}, {"characterId": "22128914-8bba-4b57-8347-d6d205febff1", "name": "Cinza", "playerUserId": "0275e9fa-3060-4e3a-9035-d422094bda35", "hitPointsCurrent": 38, "hitPointsMax": 38, "pactSlots": {"slotLevel": 3, "total": 2}, "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5}, {"characterId": "c77e10a3-c470-4ba1-9b7b-fec691c761d1", "name": "Pena", "playerUserId": "3640ff88-556d-44e0-8144-9db95db2fdff", "hitPointsCurrent": 32, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}, {"level": 3, "total": 2, "used": 1}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "revision": 1, "updatedAt": "2026-12-25T00:17:06.081109Z", "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3}], "currentMapId": "8e942a2a-3b07-497e-a581-8bd3866d0333"}
+#   recursos Cinza PV 38 espaços [] pacto {'slotLevel': 3, 'total': 2}
+Mestre -> EndGameSession {"gameSessionId": "52e304c5-bedc-4e54-98ba-f315cbeac407"}
+   200 {"gameSession": {"id": "52e304c5-bedc-4e54-98ba-f315cbeac407", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:17:01.138004Z", "endedAt": "2026-12-25T00:17:07.133770Z"}}

@@ -1,0 +1,86 @@
+Mestre -> StartEncounter {"name": "Luta", "mode": "ENCOUNTER_MODE_GRID", "participants": [], "monsters": [{"creatureKey": "monster:goblin", "count": 2, "name": "Goblin", "hidden": false}], "monsterHitPoints": "MONSTER_HIT_POINTS_AVERAGE"}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Faisca>", "col": 5, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Rebite>", "col": 6, "row": 5}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Musgo>", "col": 4, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Cinza>", "col": 4, "row": 10}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Pena>", "col": 8, "row": 9}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 1>", "col": 5, "row": 8}
+   200 {}
+Mestre -> MoveCombatant {"combatantId": "<Goblin 2>", "col": 12, "row": 9}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Musgo>", "d20Face": 20}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Pena>", "d20Face": 14}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 1>", "d20Face": 10}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Goblin 2>", "d20Face": 8}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Faisca>", "d20Face": 4}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Rebite>", "d20Face": 3}
+   200 {}
+Mestre -> SubmitInitiative {"combatantId": "<Cinza>", "d20Face": 1}
+   200 {}
+Mestre -> BeginCombat {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Musgo -> GiveBardicInspiration {"actorId": "<Musgo>", "targetId": "<Pena>"}
+   200 {"vitals": {"characterId": "213f7de5-f716-407c-b8b9-1803e4f8e6d4", "name": "Musgo", "playerUserId": "bfb1cdbb-4bcf-4f0a-a061-ecb7e62700fd", "hitPointsCurrent": 38, "hitPointsMax": 38, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}, {"level": 3, "total": 2}], "hitDice": [{"faces": 8, "count": 5}], "hitDiceTotal": 5, "revision": 1, "updatedAt": "2026-12-25T00:16:45.022115Z", "resources": [{"key": "bardic_inspiration", "namePt": "Inspiração de Bardo", "total": 3, "used": 1, "recharge": "RECHARGE_SHORT_REST"}]}}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Mestre -> EndTurn {"expectedCombatantId": "<Musgo>", "expectedRound": 1}
+   200 {}
+Mestre -> GetEncounter {}
+   200 {}
+Pena -> RollAttack {"attackerId": "<Pena>", "attackKey": "spell:fire-bolt", "targetId": "<Goblin 2>", "d20Face": 5}
+   200 {"roll": {"attackerId": "<Pena>", "targetId": "<Goblin 2>", "attackKey": "spell:fire-bolt", "d20": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 6, "total": 11, "physical": true}}, "inspirationOffer": {"holdId": "b5e07703-625b-4d0e-9875-0e5618d462af", "die": {"sides": 8, "fromCombatantId": "<Musgo>", "fromLabel": "Musgo", "expiresAtRound": 101}, "d20": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 6, "total": 11, "physical": true}, "attackKey": "spell:fire-bolt", "targetId": "<Goblin 2>"}, "heldRollOffer": {"holdId": "b5e07703-625b-4d0e-9875-0e5618d462af", "kind": "HELD_ROLL_KIND_WEAPON_ATTACK", "combatantId": "<Pena>", "characterId": "19371efc-4baa-42d6-89c5-81889dbc44fb", "rollerLabel": "Pena", "d20": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 6, "total": 11, "physical": true}, "die": {"sides": 8, "fromName": "Musgo"}, "attackKey": "spell:fire-bolt", "targetId": "<Goblin 2>", "createdAt": "2026-12-25T00:16:45.693670Z"}}
+Pena -> ListHeldRolls {}
+   200 {"offers": [{"holdId": "b5e07703-625b-4d0e-9875-0e5618d462af", "kind": "HELD_ROLL_KIND_WEAPON_ATTACK", "combatantId": "<Pena>", "characterId": "19371efc-4baa-42d6-89c5-81889dbc44fb", "rollerLabel": "Pena", "d20": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 6, "total": 11, "physical": true}, "die": {"sides": 8, "fromName": "Musgo"}, "attackKey": "spell:fire-bolt", "targetId": "<Goblin 2>", "createdAt": "2026-12-25T00:16:45.693670Z"}]}
+Pena -> AnswerHeldRoll {"holdId": "b5e07703-625b-4d0e-9875-0e5618d462af", "die": {"use": true, "typedFace": 1}}
+   200 {"attack": {"encounter": {"id": "<enc>", "name": "Luta", "status": "ENCOUNTER_STATUS_ACTIVE", "round": 1, "mapId": "1ea2810b-473b-4916-bebf-51dd633b1a0d", "gridColumns": 28, "gridRows": 20, "currentCombatantId": "<Pena>", "combatants": [{"id": "<Musgo>", "label": "Musgo", "kind": "COMBATANT_KIND_PLAYER", "characterId": "213f7de5-f716-407c-b8b9-1803e4f8e6d4", "initiative": 23, "placed": true, "col": 4, "row": 8, "side": "COMBATANT_SIDE_PARTY", "size": "CREATURE_SIZE_MEDIUM", "coverMark": "COVER_DEGREE_NONE"}, {"id": "<Pena>", "label": "Pena", "kind": "COMBATANT_KIND_PLAYER", "mine": true, "characterId": "19371efc-4baa-42d6-89c5-81889dbc44fb", "initiative": 17, "initiativeBonus": 3, "initiativeFace": 14, "placed": true, "col": 8, "row": 9, "speedFt": 30, "movementLeftFt": 30, "actionUsed": true, "side": "COMBATANT_SIDE_PARTY", "size": "CREATURE_SIZE_MEDIUM", "speedDft": 300, "movementLeftDft": 300, "coverMark": "COVER_DEGREE_NONE", "controlledByMe": true, "speedsNow": {"walkDft": 300}}, {"id": "<Goblin 1>", "label": "Goblin 1", "kind": "COMBATANT_KIND_NPC", "placed": true, "col": 5, "row": 8, "state": "COMBATANT_STATE_UNHURT", "side": "COMBATANT_SIDE_ENEMY", "size": "CREATURE_SIZE_SMALL", "coverMark": "COVER_DEGREE_NONE"}, {"id": "<Goblin 2>", "label": "Goblin 2", "kind": "COMBATANT_KIND_NPC", "placed": true, "col": 12, "row": 9, "state": "COMBATANT_STATE_UNHURT", "side": "COMBATANT_SIDE_ENEMY", "size": "CREATURE_SIZE_SMALL", "coverMark": "COVER_DEGREE_NONE"}, {"id": "<Faisca>", "label": "Faisca", "kind": "COMBATANT_KIND_PLAYER", "characterId": "e8a2b566-4cb0-4c39-b277-5f9af340fc18", "initiative": 7, "placed": true, "col": 5, "row": 5, "side": "COMBATANT_SIDE_PARTY", "size": "CREATURE_SIZE_SMALL", "coverMark": "COVER_DEGREE_NONE"}, {"id": "<Cinza>", "label": "Cinza", "kind": "COMBATANT_KIND_PLAYER", "characterId": "dbcdd7aa-f2bf-4fd3-ab94-764f7d190253", "initiative": 3, "placed": true, "col": 4, "row": 10, "side": "COMBATANT_SIDE_PARTY", "size": "CREATURE_SIZE_MEDIUM", "coverMark": "COVER_DEGREE_NONE"}, {"id": "<Rebite>", "label": "Rebite", "kind": "COMBATANT_KIND_PLAYER", "characterId": "62b7d8cb-734c-492b-b598-69c8260f1aec", "initiative": 3, "placed": true, "col": 6, "row": 5, "side": "COMBATANT_SIDE_PARTY", "size": "CREATURE_SIZE_MEDIUM", "coverMark": "COVER_DEGREE_NONE"}], "revision": 20, "startedAt": "2026-12-25T00:16:44.595388Z", "turnGroupIds": ["<Pena>"], "mode": "ENCOUNTER_MODE_GRID"}, "roll": {"attackerId": "<Pena>", "targetId": "<Goblin 2>", "atta
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera=-
+#     Musgo 23 (4,8) PV38 CA13+0 mov30 B
+#     Pena 17 (8,9) PV32 CA13+0 mov30 A
+#     Goblin 1 12 (5,8) PV7 CA15+0 mov30
+#     Goblin 2 10 (12,9) PV7 CA15+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+# desfazer 1
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "a305c524-ea8b-4f57-a82f-1aa14d1ab113", "kind": "COMBAT_LOG_KIND_ATTACK", "at": "2026-12-25T00:16:45.907867Z", "round": 1, "actorId": "<Pena>", "actorLabel": "Pena", "targetId": "<Goblin 2>", "targetLabel": "Goblin 2", "key": "spell:fire-bolt", "keyNamePt": "Raio de Fogo", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [5], "modifier": 7, "total": 12, "physical": true}, "undoable": true, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 15, "bonusDice": [{"sourceKey": "feature:bardic-inspiration-d6", "sides": 8, "face": 1, "used": true}], "seq": "20"}, {"id": "129b6929-609f-4396-a5aa-38cf791b220c", "kind": "COMBAT_LOG_KIND_RESOURCE", "at": "2026-12-25T00:16:44.966080Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "targetId": "<Pena>", "targetLabel": "Pena", "key": "feature:bardic-inspiration-d6", "keyNamePt": "Inspiração de Bardo", "resource": {"key": "feature:bardic-inspiration-d6", "spent": 1, "dieSides": 8, "expiresAtRound": 101}, "seq": "18"}, {"id": "8dd490cc-d5d9-4312-9bda-894cbebf4013", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:16:44.595388Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "342a39d8-2816-4c4c-a1a5-8ac29cb8c7dd", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:16:41.649418Z", "hidden": true, "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}], "seq": "1"}]}], "undoableEventId": "a305c524-ea8b-4f57-a82f-1aa14d1ab113", "lastSeq": "20", "full": true}
+#   desfazer -> ATTACK Pena
+Mestre -> UndoLastAction {"expectedEventId": "a305c524-ea8b-4f57-a82f-1aa14d1ab113"}
+   200 {}
+# desfazer 2
+Mestre -> ListCombatLog {}
+   200 {"rounds": [{"round": 1, "entries": [{"id": "129b6929-609f-4396-a5aa-38cf791b220c", "kind": "COMBAT_LOG_KIND_RESOURCE", "at": "2026-12-25T00:16:44.966080Z", "round": 1, "actorId": "<Musgo>", "actorLabel": "Musgo", "targetId": "<Pena>", "targetLabel": "Pena", "key": "feature:bardic-inspiration-d6", "keyNamePt": "Inspiração de Bardo", "resource": {"key": "feature:bardic-inspiration-d6", "spent": 1, "dieSides": 8, "expiresAtRound": 101}, "seq": "18"}, {"id": "8dd490cc-d5d9-4312-9bda-894cbebf4013", "kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "at": "2026-12-25T00:16:44.595388Z", "round": 1, "seq": "17"}]}, {"entries": [{"id": "342a39d8-2816-4c4c-a1a5-8ac29cb8c7dd", "kind": "COMBAT_LOG_KIND_MONSTERS_ADDED", "at": "2026-12-25T00:16:41.649418Z", "hidden": true, "monsters": [{"combatantId": "<Goblin 1>", "label": "Goblin 1", "hitPoints": 7}, {"combatantId": "<Goblin 2>", "label": "Goblin 2", "hitPoints": 7}], "seq": "1"}]}], "lastSeq": "21", "full": true}
+#   desfazer -> NADA PARA DESFAZER
+Mestre -> GetEncounter {}
+   200 {}
+# [Mestre] R1 ACTIVE vez=Pena espera=-
+#     Musgo 23 (4,8) PV38 CA13+0 mov30 B
+#     Pena 17 (8,9) PV32 CA13+0 mov30
+#     Goblin 1 12 (5,8) PV7 CA15+0 mov30
+#     Goblin 2 10 (12,9) PV7 CA15+0 mov30
+#     Faisca 7 (5,5) PV38 CA16+0 mov25
+#     Cinza 3 (4,10) PV38 CA13+0 mov30
+#     Rebite 3 (6,5) PV30 CA17+0 mov25
+Musgo -> GetEncounter {}
+   200 {}
+# [Musgo] R1 ACTIVE vez=Pena espera=-
+#     Musgo 23 (4,8)  mov30 B
+Mestre -> EndGameSession {"gameSessionId": "1003e227-6ff5-4400-adfc-d3c298c723be"}
+   200 {"gameSession": {"id": "1003e227-6ff5-4400-adfc-d3c298c723be", "campaignId": "<camp>", "sessionNumber": 1, "startedAt": "2026-12-25T00:16:41.577775Z", "endedAt": "2026-12-25T00:16:46.899716Z"}}
