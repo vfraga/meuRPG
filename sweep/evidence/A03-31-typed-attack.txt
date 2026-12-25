@@ -1,0 +1,77 @@
+# Bela's phone: the dagger with the table's d4, typed: 5 on the d4, then 3, then a double tap
+
+== screen t5
+Digite o resultado do dado
+Adaga contra Ogro · Rodada 1
+close
+check
+Alvo
+Ogro · Ileso · a 4,5 m
+Trocar
+Como rolar o d20
+radio_button_checked
+Normal
+sugerido
+radio_button_unchecked
+Vantagem
+radio_button_unchecked
+Desvantagem
+Dados que os efeitos somam a esta jogada
+Resultado do d4 (Têmpera)
+Têmpera soma 1d4 a esta jogada. Role um d4 além do d20. De 1 a 4.
+Role 1d20 para Adaga (+6)
+Role o seu dado e digite o número que saiu (1 a 20).
++ 6 de bônus
+—
+O total aparece quando todos os dados forem digitados.
+Confirmar
+Rolar no app
+Digite o resultado do dado
+Adaga contra Ogro · Rodada 1
+close
+check
+Alvo
+Ogro · Ileso · a 4,5 m
+Trocar
+Como rolar o d20
+radio_button_checked
+Normal
+sugerido
+radio_button_unchecked
+Vantagem
+radio_button_unchecked
+Desvantagem
+Dados que os efeitos somam a esta jogada
+Resultado do d4 (Têmpera)
+Têmpera soma 1d4 a esta jogada. Role um d4 além do d20. De 1 a 4.
+Role 1d20 para Adaga (+6)
+Role o seu dado e digite o número que saiu (1 a 20).
++ 6 de bônus
+19
+10 + 6 + 3 = 19
+dado físico · Total do ataque
+Confirmar 19
+Rolar no app
+Atacar com Adaga
+Ação · +6 para acertar · 1d4 + 3 perfurante · alcance 6 m
+close
+check
+Alvo
+check
+Rolar
+3
+Dano
+check
+Alvo
+Ogro
+check
+Rolar
+19
+10 + 6 + Têmpera 1d4 (3) = 19 · dado físico
+check
+Acertou
+Têmpera +1d4: 3
+Acertou: role o dano.
+casino
+Rolar 1d4 no app
+Digitar o resultado

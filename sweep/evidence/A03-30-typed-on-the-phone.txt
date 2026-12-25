@@ -1,0 +1,4 @@
+   log for J2: {"kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "round": 1}
+   log for J2: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Bela", "targetLabel": "Ogro", "key": "equipment:dagger", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "attackRoll": {"diceCount": 1, "diceSides": 20, "faces": [10], "modifier": 6, "total": 19, "physical": true, "extraDice": [{"sourceKey": "spell:tempera@mesa", "sourceNamePt": "Têmpera", "faces": 4, "sign": 1, "face": 3}]}, "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}, "cover": "COVER_DEGREE_NONE"}
+   log for J1: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Bela", "targetLabel": "Ogro", "key": "equipment:dagger", "keyNamePt": "Adaga", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_AWAITING_ROLL"}, "cover": "COVER_DEGREE_NONE"}
+waiting damages [["PENDING_DAMAGE_STATUS_AWAITING_ROLL", 1, 4, 3]]

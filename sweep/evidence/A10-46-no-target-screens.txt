@@ -1,0 +1,120 @@
+# Casting outside a fight with nobody chosen, players' phones: Velocidade (Bela), Palavra Curativa (Sálvia), Armadura Arcana (Bela), Têmpera (Runa, only the answer)
+
+== screen n1
+Velocidade
+close
+3º nível · 1 ação · concentração, até 1 minuto
+Espaço de magia a gastar
+3º nível
+2 livres
+check_circle
+Quem recebe (uma criatura, até 9 m)
+Runa
+a 4,5 m
+radio_button_unchecked
+Nilo
+a 1,5 m
+radio_button_unchecked
+Bela (você)
+radio_button_unchecked
+Sálvia
+a 1,5 m
+radio_button_unchecked
+Ivo
+a 1,5 m
+radio_button_unchecked
+Outra magia
+Conjurar Velocidade
+Velocidade conjurada
+close
+Bela
+Conjuração registrada. O efeito é narrado pelo mestre.
+Fechar
+
+== screen n2
+Palavra Curativa
+close
+1º nível · 1 ação bônus · 18 m
+Espaço de magia a gastar
+1º nível
+4 livres
+check_circle
+2º nível
+2 livres
+radio_button_unchecked
+Quem recebe (uma criatura, até 18 m)
+Runa
+a 4,5 m
+radio_button_unchecked
+Nilo
+a 1,5 m
+radio_button_unchecked
+Bela
+a 1,5 m
+radio_button_unchecked
+Sálvia (você)
+radio_button_unchecked
+Ivo
+a 1,5 m
+radio_button_unchecked
+casino
+Conjurar e rolar no app
+Digitar o resultado
+block
+Escolha em quem a magia age.
+Outra magia
+ACTFAIL locator.click: Timeout 3500ms exceeded.
+Call log:
+[2m  - waiting for locator('.cdk-overlay-container button:has-text("Conjurar Palavra Curativa")').first()[22m
+
+== screen n3
+Armadura Arcana
+close
+1º nível · 1 ação · dura 8 horas
+Espaço de magia a gastar
+1º nível
+4 livres
+check_circle
+2º nível
+3 livres
+radio_button_unchecked
+3º nível
+1 livre
+radio_button_unchecked
+Quem você toca (uma criatura, até 1,5 m)
+Runa
+a 4,5 m
+block
+Fora do alcance do toque (1,5 m).
+Nilo
+a 1,5 m
+block
+Está de armadura: a Armadura Arcana não funciona.
+Bela (você)
+radio_button_unchecked
+Sálvia
+a 1,5 m
+block
+Está de armadura: a Armadura Arcana não funciona.
+Ivo
+a 1,5 m
+block
+Está de armadura: a Armadura Arcana não funciona.
+block
+Escolha em quem a magia age.
+Outra magia
+Conjurar Armadura Arcana
+ACTFAIL locator.click: Timeout 3500ms exceeded.
+Call log:
+[2m  - waiting for locator('.cdk-overlay-container button:has-text("Conjurar Armadura Arcana")').first()[22m
+[2m    - locator resolved to <button type="button" matbutton="filled" aria-disabled="true" disabledinteractive="" _ngcontent-ng-c1285879957="" mat-ripple-loader-disabled="" mat-ripple-loader-uninitialized="" mat-ripple-loader-class-name="
+
+== screen t2
+Têmpera conjurada
+close
+Runa
+Conjuração registrada. O efeito é narrado pelo mestre.
+Fechar
+ACTFAIL locator.click: Timeout 3500ms exceeded.
+Call log:
+[2m  - waiting for locator('.cdk-overlay-container :text("Bela")').first()[22m

@@ -1,0 +1,4 @@
+    vitals read by J2: {"name": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "slots": ["1:4/4", "2:3/3", "3:1/2"], "pact": null, "res": {"Recuperação Arcana": "1/1"}}
+    vitals read by J3: {"name": "Sálvia", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": ["1:4/4", "2:2/2"], "pact": null, "res": {"Forma Selvagem": "2/2", "Recuperação Natural": "1/1"}}
+[["Bela", "Velocidade", 3, null]]
+    effects: [["Nilo", "Envenenado", "Envenenado", "Dura até o mestre encerrar", null]] spells running: []

@@ -590,5 +590,51 @@
   ],
   "by_hand": "The master, for each creature: the owner's sheet, Criaturas, Corrigir PV, the number, save: about 5 taps.",
   "sure": "Yes: two creatures, two long rests each."
+ },
+ {
+  "id": "p3-A10-20",
+  "area": "A10",
+  "situation": 42,
+  "title": "A player who taps \"Conjurar Velocidade\" before choosing anybody loses the slot and nobody is hasted",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Outside a fight, on the phone: Ficha, Conjurar fora do combate, Velocidade",
+   "The list \"Quem recebe (uma criatura, até 9 m)\" has nobody marked",
+   "Tap \"Conjurar Velocidade\""
+  ],
+  "got": "\"Velocidade conjurada. Conjuração registrada. O efeito é narrado pelo mestre.\" The third-level slot is spent, Bela concentrates, no effect is on anyone, and a cast outside a fight cannot be undone. The table's own Têmpera does the same.",
+  "should": "The button waits, with \"Escolha em quem a magia age.\", as it does for Palavra Curativa and Armadura Arcana on the same sheet.",
+  "source": "The app's own sheet for two other spells; nothing is lost. With a target chosen the app does apply the haste, so the master has nothing to narrate.",
+  "evidence": [
+   "sweep/evidence/A10-46-no-target-screens.txt",
+   "sweep/evidence/A10-46-no-target-chosen.txt",
+   "sweep/evidence/A10-46-haste-no-target-390.png",
+   "sweep/evidence/A10-46-mage-armor-no-target-390.png"
+  ],
+  "by_hand": "The master gives the slot back in Ajustar (about 5 taps) and the player casts again.",
+  "sure": "Yes: once with Velocidade, once with a table spell, both at 390."
+ },
+ {
+  "id": "p3-A10-21",
+  "area": "A10",
+  "situation": 43,
+  "title": "Between fights the smith cannot use the feature that heals: the phone has no button for it and does not show its uses",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "After a fight Bela has 10 of 32",
+   "Runa has Remendo Rúnico, 2 of 2: an action, 1d8 to a creature",
+   "Look for it in Ficha on the phone, then on the full sheet"
+  ],
+  "got": "Ficha has hit dice, slots and \"Conjurar fora do combate\", and nothing of her features. The full sheet shows \"Remendo Rúnico 2 de 2\" and its text, with no way to use it. Only a running fight offers it.",
+  "should": "The healing is used between fights as a healing spell is, or the page says that it is for the fight only.",
+  "source": "SRD 5.1: an action can be taken outside combat, and healing after the fight is when a table uses such a feature. rules.md and stories.md do not decide it.",
+  "evidence": [
+   "sweep/evidence/A10-47-feature-outside.txt",
+   "sweep/evidence/A10-47-no-feature-390.png"
+  ],
+  "by_hand": "The player rolls a real die; the master opens Ajustar twice, once for the use and once for the hit points: about 10 taps.",
+  "sure": "Yes for this table class, on the screen and by the request, which needs a fight. The features of the SRD classes (Lay on Hands, Second Wind) go through a fight's requests too; they were not played."
  }
 ]

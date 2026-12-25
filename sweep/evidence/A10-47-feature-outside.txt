@@ -1,0 +1,6 @@
+in a fight she has [["feature:class-ferreiro-de-runa-a583d1--remendo-runico@mesa", "Remendo Rúnico"], ["feature:subclass-bombardeiro-67eae2--barreira-de-faiscas@mesa", "Barreira de Faíscas"]]
+[Mestre] EndEncounter {"encounterId": "90085909-b67d-4f66-9fdb-884e62238f5c"} -> {"keys": ["encounter"]}
+[J1] UseFeature {"combatantId": "c07eb582-dd6d-485c-ba11-96c24dbeab6b", "actionKey": "feature:class-ferreiro-de-runa-a583d1--remendo-runico@mesa", "targetIds": ["497e91aa-206a-4516-a2a3-b13635e281e4"]} -> REFUSED not_found encounter not found []
+[J1] UseFeature {"encounterId": "90085909-b67d-4f66-9fdb-884e62238f5c", "combatantId": "c07eb582-dd6d-485c-ba11-96c24dbeab6b", "actionKey": "feature:class-ferreiro-de-runa-a583d1--remendo-runico@mesa", "targetIds": ["497e91aa-206a-4516-a2a3-b13635e281e4"]} -> REFUSED invalid_argument this feature is taken with TakeAction []
+    vitals read by J2: {"name": "Bela", "hitPointsCurrent": 10, "hitPointsMax": 32, "slots": ["1:4/4", "2:3/3", "3:2/2"], "pact": null, "res": {"Recuperação Arcana": "1/1"}}
+[J1] AdjustCharacterVitals {"characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "expectedRevision": 133, "hitPointsCurrent": 16} -> REFUSED permission_denied only the campaign's master can do this []
