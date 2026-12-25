@@ -426,5 +426,24 @@
   "evidence": "sweep/evidence/A14-typed-undone-J4-390.jpg, A14-typed-undone-tap-J4-390.jpg",
   "by_hand": "The player closes the sheet and attacks again (4 taps), if they do not believe the message",
   "sure": true
+ },
+ {
+  "id": "p4-A14-12",
+  "area": "A14",
+  "situation": "A14 S4",
+  "title": "When the master undoes a concentration spell, the player reads 'Você perdeu a concentração em Teia', not that the spell was taken back.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Sálvia casts Teia with a 2nd-level slot",
+   "The master undoes 'a magia Teia da Sálvia'",
+   "Look at Sálvia's phone"
+  ],
+  "got": "A notice 'Você perdeu a concentração em Teia.' with 'Entendi'. The slot, the action and the concentration of before are in fact back; nothing on the notice says so.",
+  "should": "The notice says that the master undid the spell.",
+  "source": "undo.md: the undo of a cast puts back what was before; rules.md:842 keeps 'ended' for a caster who stops",
+  "evidence": "sweep/evidence/A14-spell-undone-J1-390.jpg",
+  "by_hand": "",
+  "sure": true
  }
 ]
