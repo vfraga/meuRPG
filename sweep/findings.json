@@ -349,7 +349,7 @@
   "got": "\"Falta rolar o dano do seu ataque.\", button \"Rolar o dano\", sheet \"Role o dano de Palavra Curativa · Bento · Falta rolar o dano. · Cura em Bento.\" The master's page says \"Falta rolar a cura\".",
   "should": "Healing is called healing, as on the master's page.",
   "source": "the master's page of the same moment: \"Falta rolar a cura\", \"Rolar cura\"",
-  "evidence": "sweep/evidence/s10-nina-heal-sheet.png, s10-marta-heal.png",
+  "evidence": "sweep/evidence/s10-nina-heal-sheet.png, s10-marta-heal.png, sweep/evidence/s17-nina-f-heal.png (again: \"Falta rolar o dano do seu ataque\" for Palavra Curativa)",
   "by_hand": "none",
   "sure": "yes"
  },
@@ -425,5 +425,208 @@
   "evidence": "sweep/evidence/s15-found.png (master), s15-rui.png, s15-rui-f.png",
   "by_hand": "read it aloud or write it in the chat",
   "sure": "yes for a chest on a square the group has not seen (the fog on). With the chest on a seen square all four pages watched had the notice after 0.4 s and a card."
+ },
+ {
+  "id": "p9-A16-24",
+  "area": "A16",
+  "situation": 15,
+  "title": "Found gold cannot be put on a sheet: nobody has a field to change a character's coins.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "The group finds 120 PO; each should have 24 more.",
+   "The master opens Tila's sheet (\"10 PO\"), then \"Editar ficha\", all six steps, last \"Equipamento\".",
+   "Look for the coins there and on the sheet."
+  ],
+  "got": "The sheet shows \"10 PO\" and nothing changes it. The editor has armour, shield, weapons, items, languages, tools, features and feats, and no coins; the found treasure says nothing of the sheets.",
+  "should": "The master or the player can write the new number of coins.",
+  "source": "stories.md:142: the sheet's Equipamento lists \"then the coins\"; a number that is shown and can never change is false after the first treasure. In a campaign with XP by enemies the treasure \"only goes into the session summary\" (rules.md:351).",
+  "evidence": "sweep/evidence/s15-edit.png",
+  "by_hand": "write \"34 PO\" as a line in \"Itens de equipamento\" (the \"10 PO\" stays), or paper",
+  "sure": "yes for the master during a session"
+ },
+ {
+  "id": "p9-A16-25",
+  "area": "A16",
+  "situation": 16,
+  "title": "Whenever the master's page is loaded again, the summary of the last fight stands there, though it was closed and the XP given.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "End a fight, give the XP, \"Voltar à sessão\".",
+   "Go to a character's sheet and back to the session (or reload)."
+  ],
+  "got": "\"Combate encerrado · Porão alagado\" again, ten minutes, a rest and a treasure later; \"Iniciar combate\", \"Mapa\" and \"Grupo\" are not on the page until \"Voltar à sessão\" is tapped again.",
+  "should": "The session as it stands now.",
+  "source": "the player's page keeps it closed; how a table plays",
+  "evidence": "sweep/evidence/s16-marta.png",
+  "by_hand": "tap \"Voltar à sessão\" each time",
+  "sure": "yes, seen twice"
+ },
+ {
+  "id": "p9-A16-26",
+  "area": "A16",
+  "situation": 16,
+  "title": "In the initiative step the same wolf reads \"escondido\" on the left and \"Não está escondido: nota\" on the right.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Start a fight with monsters (hidden from the players until revealed).",
+   "Read the order and the card \"Quem está surpreso?\"."
+  ],
+  "got": "\"Lobo 2 · NPC · CA 13 · PV 11 de 11 · escondido · o app rolou\" beside \"Lobo 2 · Percepção passiva 13 · Não está escondido: nota\".",
+  "should": "Two words for two things: not shown to the players yet, and not hiding (Stealth); and a sentence instead of \": nota\".",
+  "source": "RN-10 (hidden from the players) and the card's own line on Stealth; the reader is told both of one creature",
+  "evidence": "sweep/evidence/s16-roster.png",
+  "by_hand": "ignore the note",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-27",
+  "area": "A16",
+  "situation": 16,
+  "title": "\"A sua vez vem depois do Lobo 3\", and the two act together in one shared turn.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Lobo 3, Tila and Ogro 1 all have initiative 11: a \"Turno conjunto\".",
+   "Read Tila's phone two turns before."
+  ],
+  "got": "\"A sua vez vem depois do Lobo 3.\"",
+  "should": "That her turn comes together with Lobo 3 and Ogro 1.",
+  "source": "RN-19: equal totals act in the same turn; the master's order says \"todos agem no mesmo turno\"",
+  "evidence": "text of Rui's phone at 00:07: \"Vez de Lobo 2 e Lena | Turno conjunto | A sua vez vem depois do Lobo 3.\"; the order in s16-map.png (\"Turno conjunto · iniciativa 11 · todos agem no mesmo turno\")",
+  "by_hand": "none",
+  "sure": "yes, read once"
+ },
+ {
+  "id": "p9-A16-28",
+  "area": "A16",
+  "situation": 19,
+  "title": "A player who has the full sheet open is not told of a question that waits only 25 seconds for her (Shield).",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Olga's phone is on the full sheet (she looks up a spell; the page shows \"Ao vivo\").",
+   "An ogre's javelin hits Lena; \"Usar Escudo Arcano?\" opens on the session page, \"Se você não responder, passa sozinho em 25 s\"."
+  ],
+  "got": "The sheet's page shows nothing: no question, no line, no sound of its own to read; the 25 seconds run out.",
+  "should": "A line on every page of the open session, with a link to the question.",
+  "source": "RN-19/RN-20: the reaction is hers to answer; the page knows that the session is live",
+  "evidence": "sweep/evidence/s19-olga-shield.png",
+  "by_hand": "the master calls her",
+  "sure": "yes; her other device, on the session page, did show the question"
+ },
+ {
+  "id": "p9-A16-29",
+  "area": "A16",
+  "situation": 19,
+  "title": "The full sheet says CA 12 while Armadura Arcana gives Lena CA 15 in the fight.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Lena casts Armadura Arcana on herself in the fight.",
+   "Open her full sheet from the session."
+  ],
+  "got": "\"Classe de Armadura 12\", \"Equipado CA 12\", and not a word about the spell; the fight's order says CA 15.",
+  "should": "15, or a note that a spell raises it now.",
+  "source": "SRD 5.1, Mage Armor: base AC 13 + Dexterity for 8 hours; the fight counts it",
+  "evidence": "sweep/evidence/s19-olga-shield.png (sheet, 12), s16-ogre.png (order, CA 15)",
+  "by_hand": "remember it",
+  "sure": "the sheet had been opened before the cast; to be repeated after a reload"
+ },
+ {
+  "id": "p9-A16-30",
+  "area": "A16",
+  "situation": 16,
+  "title": "On the phone, the \"Ficha\" tab says \"Concentração: nenhuma\" and offers \"Conjurar fora do combate\" and \"Gastar dados de vida\" in the middle of a fight.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Nina's phone is on the \"Ficha\" tab since the short rest.",
+   "The master begins the second fight; Iara casts Raio Lunar and concentrates on it.",
+   "Read the phone in round 2, without touching it."
+  ],
+  "got": "\"Nada sendo conjurado agora. Concentração: nenhuma.\", \"Conjurar fora do combate\", \"Gastar dados de vida\", and no word that there is a fight. The \"Cena\" tab of the same phone says \"Concentrado em Raio Lunar\" and \"Combate · Rodada 2\".",
+  "should": "The same as the other tab: concentrating on Raio Lunar, a fight is on, and nothing of the time between fights on offer.",
+  "source": "nothing lost, nothing twice, all pages end the same; RN: hit dice only until a combat begins",
+  "evidence": "sweep/evidence/s17-nina-f.png, sweep/evidence/s16-nina-f-cena.png",
+  "by_hand": "go to the other tab",
+  "sure": "yes; the hit dice sheet opens, takes the typed die and only then says \"Há um combate em andamento.\""
+ },
+ {
+  "id": "p9-A16-31",
+  "area": "A16",
+  "situation": 17,
+  "title": "In \"Mover o Raio Lunar\", a tap on a square where somebody stands does nothing.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Iara concentrates on Raio Lunar; on her turn tap \"Mover o raio\".",
+   "Tap the wolf, the ogre (its corner or its middle) or Lena on the map: tried once each, on a freshly opened dialog.",
+   "Tap an empty square."
+  ],
+  "got": "On a creature: nothing is chosen, no word, \"Mover a zona\" stays off. On an empty square: \"Coluna 8, linha 14… Escolhido.\"",
+  "should": "The square under the creature is chosen: the beam is put on an enemy most of the time.",
+  "source": "SRD 5.1, Moonbeam: moved to any point within 60 feet; RN-37",
+  "evidence": "sweep/evidence/s22-beam-on-ogre.png",
+  "by_hand": "tap an empty square beside and go over with the arrow keys; a phone has none",
+  "sure": "yes on the laptop; the phone is not tried"
+ },
+ {
+  "id": "p9-A16-32",
+  "area": "A16",
+  "situation": 17,
+  "title": "In \"Mover o Raio Lunar\", the map jumps after the first tap, so the tap that corrects it lands on another square.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "Open \"Mover o raio\" (phone, 390 px).",
+   "Tap a square; the text about the distance appears under the map.",
+   "Tap a second square, where it was seen before the first tap."
+  ],
+  "got": "On the phone the sheet grows upwards and the map moves up 114 px: the second tap, meant for a square 3 m away, chose \"Coluna 6, linha 27, a 18,0 m\", in the dark. On the laptop the map moved too.",
+  "should": "The map stays where it is while the text appears.",
+  "source": "how a table plays: the first tap is seldom the last",
+  "evidence": "sweep/evidence/s22-beam-phone.png",
+  "by_hand": "look again before each tap",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-33",
+  "area": "A16",
+  "situation": 17,
+  "title": "On the phone a square of the \"Mover o Raio Lunar\" map is about 9 px wide and the map has no zoom of its own.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "Nina's phone (390 px): \"Mover o raio\".",
+   "Look at the size of a square; scroll or look for a zoom button."
+  ],
+  "got": "The whole range circle is fitted in 354 px, most of it unseen black; the party's squares are 9 px and there is no zoom button.",
+  "should": "Squares a finger can hit, as the large map has.",
+  "source": "brief: a phone's screen; the app's own map has zoom buttons",
+  "evidence": "sweep/evidence/s22-beam-phone.png",
+  "by_hand": "the master moves it, or use the laptop",
+  "sure": "a pinch with two fingers is not tried"
+ },
+ {
+  "id": "p9-A16-34",
+  "area": "A16",
+  "situation": 17,
+  "title": "\"Mover\" does not tell a prone player that they crawl at double cost, nor where to stand up.",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "A wolf knocks Tila prone; on her turn Rui taps \"Mover\" on the phone.",
+   "Read the page.",
+   "Look for a way to stand up."
+  ],
+  "got": "\"Restam 7,5 m de 7,5 m (5 quadrados de 1,5 m). Toque num quadrado destacado.\", while only squares two away are lit; \"Levante-se antes de saltar\" with no button. \"Levantar-se\" is under the last of five icon tabs, \"···\" (\"Outras 8\"); its cost (3,8 m) is told only there.",
+  "should": "\"Derrubado: rastejar custa o dobro\", with \"Levantar-se\" beside it.",
+  "source": "rules.md, Prone: \"every foot costs 1 extra foot\"; standing up spends half the speed",
+  "evidence": "sweep/evidence/s17-rui-move.png, sweep/evidence/s17-rui-stand.png",
+  "by_hand": "ask the master",
+  "sure": "yes"
  }
 ]
