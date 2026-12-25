@@ -500,5 +500,333 @@
     "evidence": "sweep/evidence/a01-links-ui.txt, sweep/evidence/354-tab2.png",
     "by_hand": "reload the tab",
     "sure": "yes; which tab loses changes from run to run"
+  },
+  {
+    "id": "p1-A09-1",
+    "area": "A09",
+    "situation": 2,
+    "title": "On a phone, a tap on the map of an area spell puts the area about three squares above the finger",
+    "kind": "false",
+    "often": "each fight",
+    "steps": [
+      "A druid opens Moonbeam, a wizard Burning Hands, on a phone of 390 px",
+      "They tap the goblin they want",
+      "They tap the same goblin again"
+    ],
+    "got": "The point lands 44 px higher than the tap. A cone tapped to the south-east of the wizard aims north-east. The second tap reads as the same place and confirms it. The same phone's maps for Misty Step, for moving a beam and for single targets take the tap where it falls.",
+    "should": "The area goes where the finger touched.",
+    "source": "The sheet's own words: \"Toque no mapa ou arraste para escolher o ponto\". rules.md: the caster \"place[s] it\". A lift helps a finger that drags; here a plain tap has it too.",
+    "evidence": "sweep/evidence/a09-table.log, sweep/evidence/A9-d3.png, sweep/evidence/A9-d4.png, sweep/evidence/A9-z22.png, sweep/evidence/A9-z23.png",
+    "by_hand": "\"Centrar em…\", \"Apontar para…\", the arrows. If the area is left with nobody inside, the app warns before the slot goes; with somebody else inside it does not.",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-2",
+    "area": "A09",
+    "situation": 1,
+    "title": "\"Encerrar turno\" with an Eldritch Blast beam still to roll passes the turn without asking",
+    "kind": "missing",
+    "often": "each session",
+    "steps": [
+      "A warlock of level 5 blasts with the first beam",
+      "The page says \"1 raio restante\"",
+      "One tap on \"Encerrar turno\""
+    ],
+    "got": "The turn passes and the beam is lost. Seen twice. With an unused action the same button asks first.",
+    "should": "The app asks before a beam is lost.",
+    "source": "design/combat.md: the button \"asks 'Ainda tem ação disponível. Encerrar mesmo?'\" while there is an action to spend. SRD, Eldritch Blast: two beams at 5th level. How a table plays: a second beam is half of the turn.",
+    "evidence": "sweep/evidence/a09-table.log",
+    "by_hand": "The master rolls the beam apart; the turn cannot be given back (p1-A01-12)",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-3",
+    "area": "A09",
+    "situation": 6,
+    "title": "After Web and Misty Step the caster reads \"A magia foi conjurada: o mestre resolve o efeito.\", but the app has resolved it",
+    "kind": "false",
+    "often": "each session",
+    "steps": [
+      "The wizard casts Web over the ogre and a goblin",
+      "Later, Misty Step"
+    ],
+    "got": "That line stands in the result card. The app asks the saves of the web and restrains by itself, and it has already moved the wizard's token.",
+    "should": "The card says what happened, or what the app will ask and when.",
+    "source": "rules.md, RN-37: Web is one of the areas for which \"the app keeps their area and calls for the later saves by itself\".",
+    "evidence": "sweep/evidence/a09-table.log, sweep/evidence/A9-z5.png",
+    "by_hand": "none needed, once the table knows the line is wrong",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-4",
+    "area": "A09",
+    "situation": 2,
+    "title": "The log says who failed against Moonbeam and never how much it hurt, or that it killed",
+    "kind": "missing",
+    "often": "each fight",
+    "steps": [
+      "Two goblins start their turns in the beam, fail and die",
+      "Later the ogre passes and loses 3; the beam is moved onto the fanatic, who dies"
+    ],
+    "got": "\"Goblin 1 começou o turno no Raio Lunar e falhou no teste de Constituição\", with no number and no word of the defeat, on the page of the caster, of the others and of the master.",
+    "should": "The line takes the damage, at least for the caster and the master.",
+    "source": "rules.md: \"The log line of the meeting says that the damage is not rolled yet, and takes the amount with the roll.\"",
+    "evidence": "sweep/evidence/a09-table.log",
+    "by_hand": "The master reads the hit points before and after",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-5",
+    "area": "A09",
+    "situation": 6,
+    "title": "A creature or a player held by Web or Entangle has no control to break free",
+    "kind": "by-hand",
+    "often": "each session",
+    "steps": [
+      "Entangle holds the warlock (or Web holds the ogre)",
+      "On their turn they look through Ataques, Magias and Outras (the master: Ações padrão, Mais ações, Efeitos)"
+    ],
+    "got": "The page says \"Para se soltar: use a ação e faça um teste de Força contra a CD da magia\", and there is nothing to tap.",
+    "should": "A control that takes the action, rolls Strength against the DC and frees the creature.",
+    "source": "SRD, Web: \"can use its action to make a Strength check against your spell save DC. If it succeeds, it is no longer restrained.\" rules.md says the same of Entangle, \"as with the web\".",
+    "evidence": "sweep/evidence/a09-table.log, sweep/evidence/A9-w26.png",
+    "by_hand": "Roll apart, remember the DC, the master uses \"Tirar de um alvo\"; the action stays unspent on the page",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-6",
+    "area": "A09",
+    "situation": 5,
+    "title": "A failed save has the same green tick as a passed one in the cast's result",
+    "kind": "confusing",
+    "often": "each fight",
+    "steps": [
+      "Entangle, Fireball or Hold Person on several creatures",
+      "The caster reads the result card"
+    ],
+    "got": "\"✓ Resistiu\" and \"✓ Falhou\", both green, side by side. Neither says what a failure did (Impedido, Paralisado).",
+    "should": "The two are told apart at a glance and a failure names its condition.",
+    "source": "How a table plays: the caster tells the table who is held. The page of the target's own save does use a cross for \"Falhou\".",
+    "evidence": "sweep/evidence/a09-table.log, sweep/evidence/A9-d14.png, sweep/evidence/A9-w18.png, sweep/evidence/A9-z9.png",
+    "by_hand": "Read each word",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-7",
+    "area": "A09",
+    "situation": 11,
+    "title": "When Shield ends the page says \"A sua CA voltou a 17.\" beside an armor class of 12",
+    "kind": "false",
+    "often": "each session",
+    "steps": [
+      "The wizard (AC 12) answers an arrow with Shield: AC 17",
+      "Their next turn begins"
+    ],
+    "got": "\"O Escudo Arcano acabou. A sua CA voltou a 17.\" for some seconds; the shield under it says 12, which is right.",
+    "should": "\"A sua CA voltou a 12.\"",
+    "source": "SRD, Shield: +5 \"until the start of your next turn\".",
+    "evidence": "sweep/evidence/a09-table.log, sweep/evidence/A9-z8.png",
+    "by_hand": "none needed: the number on the sheet is right",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-8",
+    "area": "A09",
+    "situation": 6,
+    "title": "The web goes on asking and holding creatures that are no longer in it",
+    "kind": "false",
+    "often": "each session",
+    "steps": [
+      "Goblin 4 is freed and walks out of the web on its own turn",
+      "Its next turn begins outside",
+      "The ogre, freed and moved eight squares away, does the same"
+    ],
+    "got": "\"Você começa o turno dentro do efeito\", Dexterity against 14. The ogre failed and was Impedido out in the open: speed 0, attacks at it with advantage. The zone's own card no longer counted either of them inside.",
+    "should": "No save outside the web; and who is out of it is not restrained by it.",
+    "source": "SRD, Web: a creature \"that starts its turn in the webs\" saves, and is restrained \"as long as it remains in the webs\". rules.md: Web asks \"one that begins its turn inside\".",
+    "evidence": "sweep/evidence/a09-table.log, sweep/evidence/A9-m4.png",
+    "by_hand": "The master takes \"Teia\" off as well as \"Preso numa teia\" each time somebody leaves",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-9",
+    "area": "A09",
+    "situation": 16,
+    "title": "Hellish Rebuke's question says 3d10 with the 3rd-level pact slot chosen; 4d10 are rolled",
+    "kind": "false",
+    "often": "now and then",
+    "steps": [
+      "The ogre hits a tiefling warlock of level 5",
+      "\"Usar Repreensão Infernal?\", \"Como pagar\": the pact slot of 3rd level"
+    ],
+    "got": "\"sofre 3d10 de fogo\" stays. That is right only for the other choice, Legado Infernal. The master's card says 4d10.",
+    "should": "The dice follow the choice.",
+    "source": "rules.md: \"2d10 fire (+1d10 per slot level above 1st)\": 4d10.",
+    "evidence": "sweep/evidence/a09-table.log, sweep/evidence/A9-w8.png",
+    "by_hand": "none needed: what is rolled is right",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-10",
+    "area": "A09",
+    "situation": 10,
+    "title": "With a screen reader, one's own cast and an ally's cure are announced as \"O mestre ajustou\"",
+    "kind": "false",
+    "often": "each fight",
+    "steps": [
+      "The druid cures the warlock with Healing Word",
+      "The wizard casts and spends a slot"
+    ],
+    "got": "The live region says \"O mestre ajustou: 5 de 38 pontos de vida\" for the druid's cure, and \"O mestre ajustou: 20 de 32\" after a cast that moved no hit points. Not visible, only spoken.",
+    "should": "Say whose cure it was; say nothing of hit points that did not change.",
+    "source": "The code's own comment: \"'O mestre ajustou' is the master's own adjustment.\"",
+    "evidence": "sweep/evidence/a09-table.log",
+    "by_hand": "none needed: the log has the right line",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-11",
+    "area": "A09",
+    "situation": 7,
+    "title": "\"Encerrar turno\" does nothing visible while a dart waits for its damage",
+    "kind": "confusing",
+    "often": "now and then",
+    "steps": [
+      "The wizard rolls the damage of one of three targets of Magic Missile and closes the sheet",
+      "They scroll down and tap \"Encerrar turno\""
+    ],
+    "got": "The turn rightly does not pass, but the reason (\"Ainda falta rolar ou aplicar o dano…\") is written at the top of the page, out of the screen. The button looks alive and dead at once.",
+    "should": "The reason stands by the button.",
+    "source": "How a table plays: the player taps again and calls the master.",
+    "evidence": "sweep/evidence/a09-table.log, sweep/evidence/A9-z17.png",
+    "by_hand": "Scroll up and tap \"Rolar o dano\"",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-12",
+    "area": "A09",
+    "situation": 3,
+    "title": "Moving Moonbeam: a tap on the enemy does nothing, and the arrows it speaks of are not there",
+    "kind": "confusing",
+    "often": "each session",
+    "steps": [
+      "\"Mover o Raio Lunar\" on a phone",
+      "Tap the fanatic"
+    ],
+    "got": "No mark, no word, and \"Mover a zona\" stays off. A tap on an empty square works. The text says \"As setas movem o quadrado\", which are the keys of a keyboard.",
+    "should": "The square under a creature can be picked, for that is where a beam is wanted.",
+    "source": "SRD, Moonbeam: moved \"up to 60 feet in any direction\". The first placement of the same spell takes a creature's square.",
+    "evidence": "sweep/evidence/a09-table.log, sweep/evidence/A9-d28.png, sweep/evidence/A9-d30.png",
+    "by_hand": "Tap the empty square beside it: the beam covers its neighbours",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-13",
+    "area": "A09",
+    "situation": 5,
+    "title": "The words over the damage dice are wrong: \"some os dois\" for 3d6 and 8d6, \"dano\" for a cure",
+    "kind": "confusing",
+    "often": "each fight",
+    "steps": [
+      "Burning Hands with dice from the table",
+      "Healing Word"
+    ],
+    "got": "\"Role 3d6 para o dano: some os dois.\" For the cure: \"Falta rolar o dano.\" and \"Role 1d4 para o dano\".",
+    "should": "\"some os três\", or \"some todos\"; \"para a cura\".",
+    "source": "How a table plays: a new player with three dice in hand adds two of them.",
+    "evidence": "sweep/evidence/a09-table.log",
+    "by_hand": "Somebody who knows says it",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-14",
+    "area": "A09",
+    "situation": 19,
+    "title": "Faerie Fire asks for a list of names instead of a place on the map, and takes creatures no cube could hold",
+    "kind": "by-hand",
+    "often": "each session",
+    "steps": [
+      "On a map with a grid the druid casts Faerie Fire",
+      "They tick Goblin 6 and the ogre, 13,5 m apart"
+    ],
+    "got": "Both save. No map, no size of the area in the sheet, no warning.",
+    "should": "The druid places a cube of 6 m and the app works out who is in it, as with Entangle.",
+    "source": "rules.md: \"On a map with a grid the caster does not list who an area spell touches: they place it, and the server works out who is inside\". SRD: \"Each object in a 20-foot cube within range\".",
+    "evidence": "sweep/evidence/a09-table.log, sweep/evidence/A9-d35.png, sweep/evidence/A9-d36.png",
+    "by_hand": "The table counts squares; the druid must also remember to tick the allies inside",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-15",
+    "area": "A09",
+    "situation": 6,
+    "title": "A creature already stuck in the web gets stuck a second time, and freeing it once does not free it",
+    "kind": "false",
+    "often": "now and then",
+    "steps": [
+      "Goblin 4, restrained, starts its turn in the web and fails again",
+      "The master uses \"Tirar de um alvo\", \"Tirar Goblin 4\""
+    ],
+    "got": "\"Preso numa teia em Goblin 4, Goblin 4, Ogro (3 alvos)\" and two buttons \"Tirar Goblin 4\". After one of them it is still Impedido.",
+    "should": "One creature, one effect; taken off once, it is free.",
+    "source": "rules.md, Web: \"a creature the web already holds […] is not asked twice.\"",
+    "evidence": "sweep/evidence/a09-table.log, sweep/evidence/A9-m7.png",
+    "by_hand": "Take it off twice",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-16",
+    "area": "A09",
+    "situation": 8,
+    "title": "Hold Person that holds nobody any more keeps the warlock concentrating, and the table stops for a save to keep it",
+    "kind": "confusing",
+    "often": "now and then",
+    "steps": [
+      "One target resists, the other gets free at the end of its turn",
+      "The ogre hits the warlock"
+    ],
+    "got": "\"Concentrado em Imobilizar Pessoa\" stays, and the phone asks \"Você mantém a concentração em Imobilizar Pessoa\".",
+    "should": "The concentration ends with the last target, or the page says that nobody is held.",
+    "source": "rules.md of Invisibility: \"The concentration ends with the last target.\" Nothing is said for Hold Person; the SRD lets a caster go on for nothing.",
+    "evidence": "sweep/evidence/a09-table.log, sweep/evidence/A9-w29.png",
+    "by_hand": "\"Encerrar concentração\"",
+    "sure": "maybe"
+  },
+  {
+    "id": "p1-A09-17",
+    "area": "A09",
+    "situation": 10,
+    "title": "The list of targets of a cure does not say who is down",
+    "kind": "missing",
+    "often": "each fight",
+    "steps": [
+      "The warlock is at 0 hit points",
+      "The druid opens Healing Word"
+    ],
+    "got": "\"Zoraide, a 4,5 m\". The enemies in the same list have their state (\"Muito ferido\"), the allies have none.",
+    "should": "The one at 0 is marked.",
+    "source": "How a table plays: it is the one thing the healer looks for.",
+    "evidence": "sweep/evidence/a09-table.log, sweep/evidence/A9-d21.png",
+    "by_hand": "Ask, or look for the word on the cards of the order",
+    "sure": "yes"
+  },
+  {
+    "id": "p1-A09-18",
+    "area": "A09",
+    "situation": 2,
+    "title": "Small wrong sentences around a cast",
+    "kind": "confusing",
+    "often": "each fight",
+    "steps": [
+      "Moonbeam placed on two goblins",
+      "Entangle, Darkness or Burning Hands cast",
+      "The wizard caught in their own Fireball"
+    ],
+    "got": "\"A conjuração não atinge ninguém.\" under \"2 criaturas na área\", without saying when they will save. \"Constrição conjurado\", \"Escuridão conjurado\", \"Mãos Flamejantes conjurado\". Spoken to Orfeu about his own fire: \"O Orfeu acertou você\".",
+    "should": "\"Cada uma testa quando começar o turno na área.\"; \"conjurada\"; \"A sua Bola de Fogo\".",
+    "source": "How a table plays: a new druid reads the first sentence as a miss and takes the beam elsewhere.",
+    "evidence": "sweep/evidence/a09-table.log",
+    "by_hand": "Somebody who knows says it",
+    "sure": "yes"
   }
 ]
