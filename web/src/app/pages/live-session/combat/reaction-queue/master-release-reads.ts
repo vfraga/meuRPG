@@ -51,6 +51,11 @@ export function usedText(reactor: string): string {
   return `A ação preparada de ${reactor} foi usada. O resultado está no registro do combate.`;
 }
 
+/** What the master reads while the roll waits for other reactions. */
+export function othersText(reactor: string): string {
+  return `A jogada de ${reactor} espera as reações de outros. Assim que responderem, ela acontece.`;
+}
+
 /** Whether the readied action was used: the reaction is spent and its row no longer waits. */
 export function wasUsed(encounter: Encounter, reactorId: string, readiedId: string): boolean {
   const reactor = encounter.combatants.find((c) => c.id === reactorId);

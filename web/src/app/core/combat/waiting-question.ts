@@ -23,7 +23,7 @@ import { featureWindowView, isFeatureWindow } from './reaction-feature';
 import { MANEUVER_ASK, THROW_ASK } from './reaction-prompts';
 import { REACTION_NAMES } from './reaction-view';
 import { isReadiedWindow, readiedOfWindow, readiedPrompt } from './reaction-readied';
-import { contestIdOf, contestWindows, promptView, sheetWindow } from './reactions';
+import { contestWindows, promptView, sheetWindow } from './reactions';
 
 /**
  * The question of the running fight that waits for this player, as the character sheet says it while they read it: the title
@@ -100,15 +100,18 @@ function ofOffer(e: Encounter): WaitingQuestion | null {
 }
 
 /**
- * The contest the caller has a window for, when neither a window's sheet nor an offer waits (the session opens a grapple's or
- * a shove's sheet after those, once it has read the contests); `''` when there is none to read.
+ * Whether a grapple or a shove may ask the caller something, so that the contests are read: only when neither a window's sheet
+ * nor an offer waits (the session opens a contest's sheet after those). The caller's character has a window for it; a
+ * creature of theirs has none, and there the fight's own wait is the only sign.
  */
-export function waitingContestId(e: Encounter | null): string {
+export function contestsMayAsk(e: Encounter | null): boolean {
   if (e?.status !== EncounterStatus.ACTIVE || sheetWindow(e) || offersToAnswer(e).length > 0) {
-    return '';
+    return false;
   }
-  const window = contestWindows(e).find((w) => w.forYou);
-  return window ? contestIdOf(window) : '';
+  return (
+    contestWindows(e).some((w) => w.forYou) ||
+    (!!e.reactionWait && e.combatants.some((c) => c.controlledByMe && !c.mine))
+  );
 }
 
 /**

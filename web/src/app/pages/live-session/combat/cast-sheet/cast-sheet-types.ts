@@ -38,7 +38,8 @@ export interface CastRelease {
   readonly trigger: string;
   /** The level the spell was held at; 0 for a cantrip. */
   readonly slotLevel: number;
-  /** Told when the server holds the player's release, with the combat it answered: the window stays closed until that wait ends. */
+  /** Told when the server holds the player's release, with the combat the page had before the first request of it: the window
+   * stays closed until that wait ends. */
   readonly onHeld?: (before: Encounter) => void;
 }
 

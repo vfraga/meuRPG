@@ -32,9 +32,9 @@ export class XpWatcher {
    * all, a player's only their own character) and each `vitals_changed` after it. `onCharacter` runs when the master asked for changes, its
    * player sent it again or it was revived (`character_changes_requested`, `character_resubmitted`,
    * `character_revived`), with that character. `onCombat` is for what waits in the running fight: on every
-   * `encounter_changed` and every `ready`, the first included, and with `over` when the session ends or cannot be read
-   * any more, and on a reaction window that opens or closes; it may answer whether its read worked. A heartbeat with a newer number asks it alone (a hint may have been
-   * lost), and again at the next one if it answered `false`. */
+   * `encounter_changed`, every reaction window that opens or closes and every `ready`, the first included, and with `over`
+   * when the session ends or cannot be read any more; it may answer whether its read worked. A heartbeat with a newer
+   * number asks it alone (a hint may have been lost), and again at the next one if it answered `false`. */
   follow(
     campaignId: string | null,
     onChange: () => void,

@@ -673,4 +673,38 @@ describe('MasterAreaCast: a retry answered late', () => {
     expect(send).toHaveBeenCalledTimes(2);
     expect(h.close).toHaveBeenCalled();
   });
+
+  const spent = () =>
+    encounter({
+      id: 'enc',
+      revision: 2,
+      reactionWait: create(ReactionWaitSchema, { titlePt: 'Esperando o mestre' }),
+      combatants: [{ ...zuk, actionUsed: true }, toren, g3],
+    } as never);
+
+  async function sentTwice(first: unknown) {
+    const state = new CombatState();
+    state.apply(encounter({ id: 'enc', combatants: [zuk, toren, g3] } as never));
+    const send = vi.fn().mockRejectedValueOnce(first).mockRejectedValueOnce(new CastHeld(spent()));
+    const h = await open(HiddenAreaHitRule.REVEAL, false, '', false, send, { state });
+    h.button('Conjurar Bola de Fogo').click();
+    await h.settle();
+    state.apply(spent());
+    await h.settle();
+    h.button('Conjurar Bola de Fogo').click();
+    await h.settle();
+    expect(send).toHaveBeenCalledTimes(2);
+    return h;
+  }
+
+  it('reads what was used from before the first request, past a read that showed it spent', async () => {
+    const h = await sentTwice(lost);
+    expect(h.close).toHaveBeenCalled();
+  });
+
+  it('compares with the fresh copy after a refusal, which stored nothing', async () => {
+    const h = await sentTwice(new ConnectError('no', Code.FailedPrecondition));
+    expect(h.close).not.toHaveBeenCalled();
+    expect(plain(h.el.textContent)).toContain('Esperando o mestre');
+  });
 });

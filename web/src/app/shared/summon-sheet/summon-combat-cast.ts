@@ -1,6 +1,6 @@
 import type { CombatClient } from '../../core/combat/combat-client';
 import type { SlotRef } from '../../core/combat/combat-client-types';
-import { combatSubject, RULE_CANCELLED } from '../../core/combat/rule-warning';
+import { combatSubject, RULE_CANCELLED, type RuleCancelled } from '../../core/combat/rule-warning';
 import { summonResult } from '../../core/combat/summon-result';
 import { resultTitleOf } from './summon-views';
 import type { SummonSpellOptions } from '../../../gen/meurpg/characters/v1/characters_pb';
@@ -25,6 +25,11 @@ export interface SummonCombatCast {
     readonly names: readonly string[];
   };
   readonly key: string;
+  /** Wraps the request: the sheet keeps the combat from before it (`SummonWaiting.send`). */
+  readonly send: <T>(
+    key: string,
+    send: () => Promise<T | RuleCancelled>,
+  ) => Promise<T | RuleCancelled>;
 }
 
 /**
@@ -37,28 +42,30 @@ export async function castSummonInCombat(
   cast: SummonCombatCast,
 ): Promise<(ReturnType<typeof summonResult> & { readonly title: string }) | null> {
   const { spell, combat, face, slot } = cast;
-  const res = await warning.send(
-    () => combatSubject(combat.state.encounter(), combat.casterId, spell.namePt),
-    cast.key,
-    (confirmedRules, key) =>
-      casts.castSpell(
-        cast.campaignId,
-        combat.encounterId,
-        combat.casterId,
-        spell.spellKey,
-        slot ? { level: slot.level, pact: slot.pact } : null,
-        [],
-        face === null ? { inApp: true } : { face },
-        key,
-        cast.summon,
-        '',
-        undefined,
-        [],
-        {
-          ...(spell.grantedBy ? { grantedBy: spell.grantedBy } : {}),
-          ...(confirmedRules ? { confirmedRules } : {}),
-        },
-      ),
+  const res = await cast.send(cast.key, () =>
+    warning.send(
+      () => combatSubject(combat.state.encounter(), combat.casterId, spell.namePt),
+      cast.key,
+      (confirmedRules, key) =>
+        casts.castSpell(
+          cast.campaignId,
+          combat.encounterId,
+          combat.casterId,
+          spell.spellKey,
+          slot ? { level: slot.level, pact: slot.pact } : null,
+          [],
+          face === null ? { inApp: true } : { face },
+          key,
+          cast.summon,
+          '',
+          undefined,
+          [],
+          {
+            ...(spell.grantedBy ? { grantedBy: spell.grantedBy } : {}),
+            ...(confirmedRules ? { confirmedRules } : {}),
+          },
+        ),
+    ),
   );
   if (res === RULE_CANCELLED) {
     return null;

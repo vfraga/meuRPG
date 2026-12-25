@@ -371,6 +371,32 @@ describe('SummonSheet in a combat: a summoning that waits for an answer', () => 
     expect(h.close).toHaveBeenCalled();
   });
 
+  const spent = () =>
+    after({
+      combatants: [combatant({ id: 'sal', label: 'Sálvia', mine: true, actionUsed: true })],
+    });
+
+  async function sentTwice(first: unknown) {
+    const send = vi.fn().mockRejectedValueOnce(first).mockRejectedValueOnce(new CastHeld(spent()));
+    const h = await held(false, send);
+    h.state.apply(spent());
+    await h.settle();
+    await again(h);
+    expect(send).toHaveBeenCalledTimes(2);
+    return h;
+  }
+
+  it('reads what was used from before the first request, past a read that showed it spent', async () => {
+    const h = await sentTwice(new ConnectError('gone', Code.Unavailable));
+    expect(flat(h.el)).toContain('A resposta veio');
+  });
+
+  it('compares with the fresh copy after a refusal, which stored nothing', async () => {
+    const h = await sentTwice(new ConnectError('no', Code.FailedPrecondition));
+    expect(flat(h.el.querySelector('app-cast-wait'))).toContain('Esperando o mestre');
+    expect(flat(h.el)).not.toContain('A resposta veio');
+  });
+
   it('closes the master’s sheet when the wait ends', async () => {
     const h = await held(true);
     expect(h.close).not.toHaveBeenCalled();

@@ -12,7 +12,6 @@ import {
 } from '@angular/core';
 
 import {
-  type Encounter,
   type HeldRollOffer,
   type PendingDamage,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
@@ -104,8 +103,6 @@ export class ReadiedAfter {
   /** The creature a question of this release names; the only one a sheet that sent nothing knows. */
   private askedTarget = '';
   private owed = false;
-  /** The combat as the last answer left it: only a later one says that a roll that waits was dropped. */
-  private heldSince: Encounter | null = null;
   private recovering = false;
   /** The sheet is gone: a read that comes back late shows nothing. */
   private destroyed = false;
@@ -162,7 +159,6 @@ export class ReadiedAfter {
     sent: ReadiedSent,
   ): void {
     this.sent = sent;
-    this.heldSince = this.h.data.state.encounter();
     if (sent.use && res.held) {
       // No outcome yet: this sheet asks the question, and shows the result once it is answered.
       this.release.answeredWith(res.held.holdId);
@@ -222,7 +218,7 @@ export class ReadiedAfter {
   private dropped(): boolean {
     const { data } = this.h;
     const encounter = data.state.encounter();
-    if (!encounter || !data.readied || encounter === this.heldSince) {
+    if (!encounter || !data.readied) {
       return false;
     }
     const takes = () => !encounter.reactionWait;

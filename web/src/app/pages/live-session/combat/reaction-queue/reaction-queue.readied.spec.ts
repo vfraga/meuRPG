@@ -969,6 +969,34 @@ describe("ReactionQueue, a readied action's window (#582, board 582-05)", () => 
       expect(plain(step(s.el).textContent)).toContain(RESOLVED);
     });
 
+    it('does not announce a wait that the reply’s own combat already ended', async () => {
+      const s = await open();
+      api.answerReaction.mockImplementation(async () => ({
+        encounter: encounter(gone(5) as never),
+        result: { used: false },
+      }));
+      await typeD20(s, '14');
+      stepButton(s.el, 'Confirmar 14').click();
+      await settle(s.fixture);
+      await settle(s.fixture);
+      expect(said(s.el)).not.toContain('espera');
+    });
+
+    it('does not announce a wait the server dropped, and leaves the focus on the step given back', async () => {
+      const s = await open();
+      api.answerReaction.mockImplementation(async () => ({
+        encounter: encounter(stillOpen(5, true) as never),
+        result: { used: false },
+      }));
+      await typeD20(s, '14');
+      stepButton(s.el, 'Confirmar 14').click();
+      await settle(s.fixture);
+      await settle(s.fixture);
+      expect(plain(step(s.el).textContent)).toContain('A jogada de Tor não aconteceu.');
+      expect(said(s.el)).not.toContain('espera');
+      expect(document.activeElement).toBe(step(s.el).querySelector('button'));
+    });
+
     it('keeps the focus on the answer: the heading, then "Fechar", then the queue’s heading', async () => {
       const s = await open();
       api.answerReaction.mockImplementation(async () => {

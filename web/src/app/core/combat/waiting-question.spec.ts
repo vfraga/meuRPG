@@ -18,7 +18,7 @@ import { combatant, encounter, reactionWindow, spellZone } from './combat-testin
 import { ContestPurpose, ContestStatus } from '../../../gen/meurpg/play/v1/contest_types_pb';
 import { contestView } from './contest-testing';
 import { sheetWindow } from './reactions';
-import { contestQuestion, waitingContestId, waitingQuestion } from './waiting-question';
+import { contestQuestion, contestsMayAsk, waitingQuestion } from './waiting-question';
 
 const plain = (s: string) => s.replace(/\u00a0/g, ' ');
 
@@ -295,14 +295,14 @@ describe('the answer to a grapple or a shove', () => {
     contestView({ initiatorId: 'g1', defenderId: 'me', youAnswer: true, ...over } as never);
 
   it('asks for the contests only for a window of the player when nothing else waits', () => {
-    expect(waitingContestId(fight())).toBe('ct1');
-    expect(waitingContestId(fight({ reactionWindows: [window({ forYou: false })] }))).toBe('');
-    expect(waitingContestId(fight({ opportunityOffers: [offer] }))).toBe('');
+    expect(contestsMayAsk(fight())).toBe(true);
+    expect(contestsMayAsk(fight({ reactionWindows: [window({ forYou: false })] }))).toBe(false);
+    expect(contestsMayAsk(fight({ opportunityOffers: [offer] }))).toBe(false);
     expect(
-      waitingContestId(fight({ reactionWindows: [window(), win('shield', { slots: [] })] })),
-    ).toBe('');
-    expect(waitingContestId(fight({ status: EncounterStatus.ENDED }))).toBe('');
-    expect(waitingContestId(null)).toBe('');
+      contestsMayAsk(fight({ reactionWindows: [window(), win('shield', { slots: [] })] })),
+    ).toBe(false);
+    expect(contestsMayAsk(fight({ status: EncounterStatus.ENDED }))).toBe(false);
+    expect(contestsMayAsk(null)).toBe(false);
   });
 
   it("says a grapple with the sheet's title and question, without the rule it cites", () => {

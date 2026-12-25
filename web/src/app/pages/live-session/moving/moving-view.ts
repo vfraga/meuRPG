@@ -15,7 +15,7 @@ import { MatIconModule } from '@angular/material/icon';
 
 import type { FogView } from '../../../core/maps/fog-view';
 import type { MapState } from '../../../core/maps/map-state';
-import type { Direction } from '../../../core/maps/token-move';
+import { type Direction, squareAt } from '../../../core/maps/token-move';
 import type { TokenMover } from '../../../core/maps/token-mover';
 import type { TrapActivity } from '../../../../gen/meurpg/play/v1/traps_pb';
 import { isPinKind } from '../../../core/traps/trap-text';
@@ -80,8 +80,10 @@ export class MovingView {
   private readonly plainMap = viewChild(MapView);
 
   protected readonly map = computed(() => this.mapState().map());
-  protected readonly status = computed(() => this.mapState().status());
-  protected readonly ready = computed(() => this.status() === 'ready');
+  /** There is a map to look at: with the fog on, only once the player's view of it arrived. */
+  protected readonly inSight = computed(
+    () => !this.map()?.fogEnabled || (this.fog()?.vision() ?? null) !== null,
+  );
   protected readonly image = computed(() => {
     const image = this.map()?.image;
     return image ? { url: image.url, width: image.width, height: image.height } : null;
@@ -100,10 +102,30 @@ export class MovingView {
   protected readonly viewer = computed(() => ({ name: this.name(), own: true }));
   protected readonly noRings = [];
   protected readonly canGo = computed(
-    () => this.ready() && this.mover().target() !== null && !this.mover().busy(),
+    () => this.inSight() && this.mover().target() !== null && !this.mover().busy(),
   );
   protected readonly goLabel = computed(() =>
     this.mover().busy() ? `Movendo ${this.name()}…` : `Mover ${this.name()}`,
+  );
+
+  /**
+   * The chosen square, or the token's: the same one read again is no change, so it does not take the player's pan away. With no
+   * grid there are no squares, and the point itself tells them apart.
+   */
+  private readonly aim = computed(
+    () => {
+      const token = this.ownToken();
+      const at = this.mover().target() ?? (token ? { xBp: token.xBp, yBp: token.yBp } : null);
+      if (!at) {
+        return null;
+      }
+      const grid = this.mover().grid();
+      const { col, row } = this.mover().hasGrid()
+        ? squareAt(at, grid)
+        : { col: at.xBp, row: at.yBp };
+      return { at, grid, key: `${col}:${row}:${grid.columns}x${grid.rows}` };
+    },
+    { equal: (a, b) => a?.key === b?.key },
   );
 
   focusTitle(): void {
@@ -114,11 +136,9 @@ export class MovingView {
     afterNextRender(() => this.focusTitle());
     // The map slides only when the chosen square, or the token, is outside the window.
     effect(() => {
-      const token = this.ownToken();
-      const at = this.mover().target() ?? (token ? { xBp: token.xBp, yBp: token.yBp } : null);
-      const grid = this.mover().grid();
-      if (at) {
-        untracked(() => (this.fogMap() ?? this.plainMap())?.keepInView(at, grid));
+      const aim = this.aim();
+      if (aim) {
+        untracked(() => (this.fogMap() ?? this.plainMap())?.keepInView(aim.at, aim.grid));
       }
     });
   }
@@ -137,9 +157,5 @@ export class MovingView {
     if (this.canGo()) {
       void this.mover().move();
     }
-  }
-
-  protected retry(): void {
-    void this.mapState().refresh();
   }
 }

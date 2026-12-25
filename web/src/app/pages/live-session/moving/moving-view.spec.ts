@@ -11,6 +11,7 @@ import { centerOf } from '../../../core/maps/token-move';
 import { FakeTokenMoveClient } from '../../../core/maps/token-move-testing';
 import { TokenMover } from '../../../core/maps/token-mover';
 import { visionResponse } from '../../../core/maps/vision-testing';
+import { FogMap } from '../../../shared/fog-map/fog-map';
 import { MovingView } from './moving-view';
 
 const flat = (e: Element | null | undefined) => {
@@ -26,7 +27,13 @@ const flat = (e: Element | null | undefined) => {
 };
 
 describe('MovingView ("Mover Brisa" with the map, on a phone)', () => {
-  async function setup(grid = { columns: 24, rows: 16 }, fogEnabled = false) {
+  async function setup(
+    grid = { columns: 24, rows: 16 },
+    fogEnabled = false,
+    sight: 'seen' | 'loading' | 'failed' = 'seen',
+  ) {
+    // The squares the tokens stand on, read again on every `refresh()`.
+    const places = { brisa: [5, 5], tor: [2, 2] };
     const state = new MapState(
       async () =>
         ({
@@ -40,7 +47,15 @@ describe('MovingView ("Mover Brisa" with the map, on a phone)', () => {
             mapPoint('p1', 'Taverna do Javali', { revealed: true, ...centerOf(9, 5, grid) }),
           ],
           tokens: [
-            mapToken('brisa', 'Brisa', { mapId: 'm1', mine: true, ...centerOf(5, 5, grid) }),
+            mapToken('brisa', 'Brisa', {
+              mapId: 'm1',
+              mine: true,
+              ...centerOf(places.brisa[0], places.brisa[1], grid),
+            }),
+            mapToken('tor', 'Tor', {
+              mapId: 'm1',
+              ...centerOf(places.tor[0], places.tor[1], grid),
+            }),
           ],
         }) as unknown as GetMapResponse,
     );
@@ -61,7 +76,15 @@ describe('MovingView ("Mover Brisa" with the map, on a phone)', () => {
     if (fogEnabled) {
       const row = 'B'.repeat(grid.columns);
       const fog = new FogView(
-        async () => visionResponse(Array<string>(grid.rows).fill(row)),
+        async () => {
+          if (sight === 'loading') {
+            return new Promise<never>(() => undefined);
+          }
+          if (sight === 'failed') {
+            throw new Error('offline');
+          }
+          return visionResponse(Array<string>(grid.rows).fill(row));
+        },
         async () => ({
           gridColumns: grid.columns,
           gridRows: grid.rows,
@@ -70,7 +93,10 @@ describe('MovingView ("Mover Brisa" with the map, on a phone)', () => {
           cover: new Uint8Array(),
         }),
       );
-      await fog.open('m1');
+      const opened = fog.open('m1');
+      if (sight !== 'loading') {
+        await opened;
+      }
       fixture.componentRef.setInput('fog', fog);
     }
     const el = fixture.nativeElement as HTMLElement;
@@ -103,7 +129,7 @@ describe('MovingView ("Mover Brisa" with the map, on a phone)', () => {
       }
       await settle();
     };
-    return { fixture, el, api, mover, arrow, go, said, settle, tapOn };
+    return { fixture, el, state, places, api, mover, arrow, go, said, settle, tapOn };
   }
 
   it('starts with the bar, the title focused, the map, and the button off', async () => {
@@ -143,6 +169,33 @@ describe('MovingView ("Mover Brisa" with the map, on a phone)', () => {
     expect(mover.target()).toEqual(centerOf(8, 5, { columns: 24, rows: 16 }));
     expect(said()).toContain('Brisa vai 3 quadrados para a direita');
   });
+
+  it('reading the same square again leaves the map where the player put it', async () => {
+    const slid = vi.spyOn(FogMap.prototype, 'keepInView');
+    const { state, places, settle } = await setup(undefined, true);
+    slid.mockClear();
+    places.tor = [3, 2];
+    await state.refresh();
+    await settle();
+    expect(slid).not.toHaveBeenCalled();
+    places.brisa = [6, 5];
+    await state.refresh();
+    await settle();
+    expect(slid).toHaveBeenCalledTimes(1);
+    expect(slid.mock.calls[0][0]).toEqual(centerOf(6, 5, { columns: 24, rows: 16 }));
+    slid.mockRestore();
+  });
+
+  for (const sight of ['loading', 'failed'] as const) {
+    it(`on a fog map with the view ${sight} the arrows and the button are off`, async () => {
+      const { el, mover, go, settle } = await setup(undefined, true, sight);
+      mover.tap(centerOf(7, 5, { columns: 24, rows: 16 }));
+      await settle();
+      const arrows = Array.from(el.querySelectorAll('.adj__btn'));
+      expect(arrows.map((a) => a.getAttribute('aria-disabled'))).toEqual(Array(4).fill('true'));
+      expect(go().getAttribute('aria-disabled')).toBe('true');
+    });
+  }
 
   it('"Registro" is the level under the title, with an id of its own', async () => {
     const activity = [create(TrapActivitySchema, { id: 'a', firing: {} })];

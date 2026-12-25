@@ -264,7 +264,12 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
       combatant({ id: 'z1', label: 'Zumbi 1' }),
     ];
     answerReaction.mockResolvedValue({
-      encounter: encounter({ revision: 5, combatants: mine, reactionWindows: [window] } as never),
+      encounter: encounter({
+        revision: 5,
+        combatants: mine,
+        reactionWindows: [window],
+        reactionWait: { titlePt: 'Esperando o mestre' },
+      } as never),
       result: { used: false },
     });
     const { el, settle, button, state } = setup();

@@ -78,7 +78,6 @@ import { masterSpellRead } from './master-spell-read';
 import { ReadiedRollStep } from '../readied-window-sheet/readied-roll-step';
 import { ReleaseBandView } from '../release-band/release-band';
 import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
-import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 
 /**
  * "Zuk conjura Bola de Fogo" (PM-02d state 11): the master casts an NPC's area spell with the same picker as the player,
@@ -114,7 +113,6 @@ import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 })
 export class MasterAreaCast {
   private readonly api = inject(CombatClient);
-  private readonly masterWarning = inject(MasterWarning);
   private readonly rules = inject(TableRulesClient);
   private readonly catalog = inject(SpellCatalog);
   private readonly injector = inject(Injector);
@@ -388,9 +386,9 @@ export class MasterAreaCast {
         (spellKind(this.data.spellKey, this.details()) === 'pool'
           ? { inApp: true as const }
           : null);
-      const res = await this.masterWarning.send(
+      const res = await this.waiting.send(
         () => combatSubject(this.data.state.encounter(), this.data.caster.id, this.data.name),
-        this.waiting.sending(this.key.keyFor([slot, area, this.flow.wall(), revealHidden, roll])),
+        this.key.keyFor([slot, area, this.flow.wall(), revealHidden, roll]),
         (confirmedRules, key) =>
           this.api.casts.castSpell(
             this.data.campaignId,

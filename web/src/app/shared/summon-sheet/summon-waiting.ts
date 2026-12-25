@@ -6,6 +6,7 @@ import { pluralName } from '../../core/combat/creature-names';
 import type { DonePart } from '../cast-wait/cast-done-parts';
 import { followCastWait, waitExit } from '../cast-wait/follow-cast-wait';
 import type { ChoiceRow } from '../creatures/creature-choice-list';
+import type { SummonCombatCast } from './summon-combat-cast';
 import type { SummonCombat } from './summon-sheet-data';
 
 /** A summoning in a combat that waits for somebody's answer (RN-31). Plain class the sheet builds, where there is an
@@ -39,9 +40,10 @@ export class SummonWaiting {
     });
   }
 
-  /** The key as the request is sent: the combat on the page now is the one from before the cast (`CastBefore`). */
-  sending(key: string): string {
-    return this.before.sending(key, this.combat?.state.encounter() ?? null);
+  /** Sends the cast of `key`: the combat on the page now is the one from before it (`CastBefore`). */
+  keyed(key: string): Pick<SummonCombatCast, 'key' | 'send'> {
+    const page = () => this.combat?.state.encounter() ?? null;
+    return { key, send: (k, send) => this.before.send(k, page(), send) };
   }
 
   /** The cast was held: the choices stay as a done step. The sheet keeps its key, with nothing left to tap. */

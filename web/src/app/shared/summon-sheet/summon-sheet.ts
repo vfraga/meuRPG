@@ -460,7 +460,7 @@ export class SummonSheet {
       slot,
       face: this.needsFace() ? this.face() : null,
       summon: { option: this.option(), creatureKeys: keys, names },
-      key: this.waiting.sending(this.key),
+      ...this.waiting.keyed(this.key),
     });
     if (made) {
       this.result.set(made);

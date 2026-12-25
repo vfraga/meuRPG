@@ -7,7 +7,7 @@ import { ContestClient } from '../../../core/combat/contest-client';
 import {
   type WaitingQuestion,
   contestQuestion,
-  waitingContestId,
+  contestsMayAsk,
   waitingQuestion,
 } from '../../../core/combat/waiting-question';
 
@@ -60,8 +60,7 @@ export class WaitingRead {
   /** The fight, and the contests too only when a grapple or a shove is all that may wait for the caller. */
   private async ask(campaignId: string): Promise<WaitingQuestion | null> {
     const e = await this.read(campaignId);
-    const contest = waitingContestId(e);
-    if (!e || !contest) {
+    if (!e || !contestsMayAsk(e)) {
       return waitingQuestion(e);
     }
     return contestQuestion(e, await this.contests(campaignId, e.id));

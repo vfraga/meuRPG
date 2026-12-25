@@ -229,4 +229,51 @@ describe('WaitingRead: a grapple or a shove', () => {
     expect(other.question()).toBeNull();
     expect(nothing.question()).toBeNull();
   });
+
+  describe("a contest of the player's creature, which no window names", () => {
+    const waits = { titlePt: 'Esperando o mestre', detailPt: '' };
+    const beast = combatant({ id: 'b1', label: 'Lobo', controlledByMe: true } as never);
+    const goblin = combatant({ id: 'g1', label: 'Goblin 1' });
+    const fight = (over: object = {}) =>
+      wrestle({
+        combatants: [beast, goblin],
+        reactionWindows: [],
+        reactionWait: waits,
+        ...over,
+      });
+
+    it('says the choice when the creature won, and the answer when it is the target', async () => {
+      const chosen = await read(
+        fight(),
+        vi.fn(() => Promise.resolve([won({ initiatorId: 'b1' })])),
+      );
+      expect(chosen.question()?.title).toBe('Empurrar o Goblin 1');
+      const answered = await read(
+        fight(),
+        vi.fn(() => Promise.resolve([contest(ContestPurpose.GRAPPLE)])),
+      );
+      expect(answered.question()?.title).toBe('Goblin 1 tenta agarrar você');
+    });
+
+    it('reads no contest while nothing waits, nor for a player with no creature', async () => {
+      const contests = vi.fn(() => Promise.resolve([]));
+      await read(fight({ reactionWait: undefined }), contests);
+      await read(fight({ combatants: [goblin] }), contests);
+      await read(
+        fight({
+          combatants: [combatant({ id: 'me', mine: true, controlledByMe: true } as never), goblin],
+        }),
+        contests,
+      );
+      expect(contests).not.toHaveBeenCalled();
+    });
+
+    it('says nothing when the wait is for somebody else, as when nothing waits', async () => {
+      const theirs = await read(
+        fight(),
+        vi.fn(() => Promise.resolve([won({ youChoose: false })])),
+      );
+      expect(theirs.question()).toBeNull();
+    });
+  });
 });

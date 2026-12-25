@@ -1,4 +1,5 @@
 import { computed, signal } from '@angular/core';
+import { Code, ConnectError } from '@connectrpc/connect';
 
 import {
   type Combatant,
@@ -9,9 +10,11 @@ import {
   type ReactionWindow,
   ReadiedKind,
 } from '../../../gen/meurpg/play/v1/combat_pb';
-import { heldOfferOf } from '../held-rolls/held-roll-offer';
+import { answerLost } from '../connect/idempotency';
+import { HeldRollAsked, heldOfferOf } from '../held-rolls/held-roll-offer';
 import { isReadiedWindow, readiedOfWindow } from './reaction-readied';
 import { SPELL_REACTIONS_TITLE } from './reaction-groups';
+import { RULE_CANCELLED, type RuleCancelled } from './rule-warning';
 import { reactionCards } from './reaction-master';
 import { MASTER_WAIT_TITLE, reactionWait } from './reactions';
 
@@ -49,21 +52,50 @@ export type CastWaitState =
   /** The combat ended. */
   | { readonly kind: 'ended' };
 
+/** Whether the server stored nothing: not a lost answer, a roll that waits for a question, or a failure of its own. */
+function refusedForGood(err: unknown): boolean {
+  return (
+    !answerLost(err) &&
+    !(err instanceof HeldRollAsked) &&
+    ConnectError.from(err).code !== Code.Internal
+  );
+}
+
 /**
- * The page's copy of the combat from before the first request of an idempotency key, kept through its retries: a read
- * between a lost reply and the retry may already show the cost spent. Another key is another cast.
+ * The page's copy of the combat from before the first request of an idempotency key, kept through the retries of a lost
+ * answer: a read between it and the retry may already show the cost spent. Another key is another cast, and so is the next
+ * send after a refusal that stored nothing or a rule warning the master cancelled.
  */
 export class CastBefore {
   private key = '';
   private copy: Encounter | null = null;
 
-  /** Call as the request is sent, with the page's copy at that moment. */
-  sending(key: string, now: Encounter | null): string {
+  /** Sends the request of `key` from the page's copy `now`, and keeps that copy for as long as the server may have it. */
+  send<T>(
+    key: string,
+    now: Encounter | null,
+    send: () => Promise<T | RuleCancelled>,
+  ): Promise<T | RuleCancelled> {
     if (key !== this.key) {
       this.key = key;
       this.copy = now;
     }
-    return key;
+    const sent = send();
+    // Watched on the side, not chained: the sheet hears the answer as fast as it did without this, and after the copy
+    // was forgotten.
+    void sent.then(
+      (res) => {
+        if (res === RULE_CANCELLED) {
+          this.key = '';
+        }
+      },
+      (err: unknown) => {
+        if (refusedForGood(err)) {
+          this.key = '';
+        }
+      },
+    );
+    return sent;
   }
 
   /** The copy of the key last sent; `reply` only with a page that had no combat. */

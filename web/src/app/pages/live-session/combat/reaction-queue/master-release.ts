@@ -23,6 +23,7 @@ import { heldWaitText } from './reaction-queue-text';
 import {
   damageIdsNow,
   damagesLeft,
+  othersText,
   readAgain,
   type ReleaseOf,
   waitingNow,
@@ -96,7 +97,7 @@ export class MasterRelease {
   private readonly first: Encounter;
   /** The damages owed before this release; `null` when they could not be read, and then none found is taken for its own. */
   private owed: readonly string[] | null = [];
-  /** The combat as the answer left it: only a later one says what became of a roll that waits. */
+  /** The combat as the answer left it: only a later one says what became of the roller's own question. */
   private heldSince: Encounter | null = null;
   private reading = false;
 
@@ -233,22 +234,20 @@ export class MasterRelease {
     } else if (next === 'others') {
       // The question was answered and the roll still waits for others.
       if (waiting.kind === 'held') {
-        this.waiting.set({ kind: 'reactions', text: this.othersText() });
+        this.waiting.set({ kind: 'reactions', text: othersText(this.window.reactorLabel) });
       }
     } else if (next.held !== waiting.text) {
       this.waiting.set({ kind: 'held', text: next.held });
     }
   }
 
-  /** A retry answered late: the reply's own combat may already say that nothing waits. */
-  private judgeReply(waiting: ReleaseWaiting): void {
+  /** A retry answered late: the reply's own combat may already say that nothing waits for others. */
+  private overInReply(waiting: ReleaseWaiting): boolean {
     if (waiting.kind === 'reactions') {
       this.reconcile(this.heldSince!, waiting);
     }
-  }
-
-  private othersText(): string {
-    return `A jogada de ${this.window.reactorLabel} espera as reações de outros. Assim que responderem, ela acontece.`;
+    // 'back' dropped the wait; 'gone' is reading what it left.
+    return this.reading || !this.waiting();
   }
 
   /** The server took the roll and then dropped it (the target fell meanwhile): the window takes an answer again, and so does the step. */
@@ -415,12 +414,15 @@ export class MasterRelease {
       if (res.held || res.result?.used === false) {
         const waiting: ReleaseWaiting = res.held
           ? { kind: 'held', text: heldWaitText(res.held) }
-          : { kind: 'reactions', text: this.othersText() };
+          : { kind: 'reactions', text: othersText(this.window.reactorLabel) };
         // With the options never loaded and no read before the use: what is owed now is older than the roll that waits.
         this.owed ??= await damageIdsNow(this.readsOf(), actionKey);
         this.waiting.set(waiting);
+        // Over already: nothing to announce, and the focus goes where `reconcile` sends it.
+        if (this.overInReply(waiting)) {
+          return;
+        }
         host.waits(waiting.text);
-        this.judgeReply(waiting);
       } else {
         host.answered(answer, res.result?.result);
         if (!res.attackRoll && !res.cast) {

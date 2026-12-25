@@ -305,21 +305,22 @@ export class RevivifySheet {
       const key = this.keys.keyFor({ target: target.id, slot: [slot.level, slot.pact] });
       const c = this.data.combat;
       if (c) {
-        this.before.sending(key, c.state.encounter());
-        const res = await this.warning.send(
-          () => combatSubject(c.state.encounter(), c.casterId, 'Revivificar'),
-          key,
-          (rules, sentKey) =>
-            this.combatApi.casts.castRevivify(
-              this.data.campaignId,
-              c.encounterId,
-              c.casterId,
-              { level: slot.level, pact: slot.pact },
-              target.id,
-              sentKey,
-              rules,
-            ),
-        );
+        const send = () =>
+          this.warning.send(
+            () => combatSubject(c.state.encounter(), c.casterId, 'Revivificar'),
+            key,
+            (rules, sentKey) =>
+              this.combatApi.casts.castRevivify(
+                this.data.campaignId,
+                c.encounterId,
+                c.casterId,
+                { level: slot.level, pact: slot.pact },
+                target.id,
+                sentKey,
+                rules,
+              ),
+          );
+        const res = await this.before.send(key, c.state.encounter(), send);
         if (res === RULE_CANCELLED) {
           return;
         }

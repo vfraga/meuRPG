@@ -64,7 +64,7 @@ describe('Moving (the view of "Mover <nome>" on a phone)', () => {
       await state.refresh();
       tick();
     };
-    return { moving, mover, inputs, api, tick, start, change };
+    return { moving, mover, inputs, state, api, tick, start, change };
   }
 
   it('opens on the token it moves', async () => {
@@ -90,6 +90,13 @@ describe('Moving (the view of "Mover <nome>" on a phone)', () => {
     ['the session ends', (p) => p.inputs.live.set(false)],
     ['the token leaves the map', (p) => p.change({ tokens: [] })],
     ["the master's switch is taken back", (p) => p.change({ playersMove: false })],
+    [
+      'the map on screen is being read from nothing',
+      (p) => {
+        void p.state.open('m2');
+        p.tick();
+      },
+    ],
   ];
   for (const [what, happens] of reasons) {
     it(`closes for good, the choice dropped, when ${what}`, async () => {

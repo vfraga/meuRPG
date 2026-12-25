@@ -53,16 +53,6 @@
   gap: var(--mr-space-3);
 }
 
-.map__retry {
-  min-height: 44px;
-  border: 0;
-  background: none;
-  color: var(--mr-accent-text);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .zoom {
   display: flex;
   gap: var(--mr-space-2);

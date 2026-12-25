@@ -488,6 +488,27 @@ describe('CastSheet: a retry answered late', () => {
     expect(flat(h.el)).not.toContain('Esperando');
   });
 
+  it('compares with the fresh copy after a refusal, which stored nothing', async () => {
+    const spent = () => combat({ revision: 2 }, mine({ actionUsed: true }));
+    const castSpell = vi
+      .fn()
+      .mockRejectedValueOnce(new ConnectError('no', Code.FailedPrecondition))
+      .mockRejectedValueOnce(new CastHeld(spent()));
+    const h = await open({
+      data: { preset: { chosen: ['g1'], dealt: new Map() } },
+      client: { castSpell },
+    });
+    h.button('Conjurar Feitiço')!.click();
+    await h.settle();
+    h.state.apply(spent() as never);
+    await h.settle();
+    h.button('Conjurar Feitiço')!.click();
+    await h.settle();
+    expect(castSpell.mock.calls[1][7]).toBe(castSpell.mock.calls[0][7]);
+    expect(flat(h.el)).toContain('Esperando o mestre');
+    expect(flat(h.el)).not.toContain('A resposta veio');
+  });
+
   it('asks the d20 question the reply’s own copy carries', async () => {
     const offer = heldLucky([1], 5, {
       holdId: 'hold-late',

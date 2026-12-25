@@ -254,6 +254,7 @@ describe('ReadiedWindowSheet: the damage of a release with no dice of its own (#
         revision: 5,
         combatants: combatants(),
         reactionWindows: [window],
+        reactionWait: { titlePt: 'Esperando o mestre' },
       } as never),
       result: { used: false },
     });

@@ -962,7 +962,11 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       };
       let pendings: object[] = [];
       answerReaction.mockResolvedValue({
-        encounter: encounter({ revision: 5, reactionWindows: [window] } as never),
+        encounter: encounter({
+          revision: 5,
+          reactionWindows: [window],
+          reactionWait: { titlePt: 'Esperando o mestre' },
+        } as never),
         result: { used: false },
       });
       rollDamage.mockResolvedValue({
@@ -1006,7 +1010,11 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       };
       let pendings: object[] = [];
       answerReaction.mockResolvedValue({
-        encounter: encounter({ revision: 5, reactionWindows: [window] } as never),
+        encounter: encounter({
+          revision: 5,
+          reactionWindows: [window],
+          reactionWait: { titlePt: 'Esperando o mestre' },
+        } as never),
         result: { used: false },
       });
       const s = await toRays({ pendings: () => pendings });
@@ -1231,7 +1239,12 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
   describe('a roll held for other reactions', () => {
     // A held roll leaves the window open.
     const heldOut = () => ({
-      encounter: encounter({ revision: 5, combatants: both(), reactionWindows: [window] } as never),
+      encounter: encounter({
+        revision: 5,
+        combatants: both(),
+        reactionWindows: [window],
+        reactionWait: { titlePt: 'Esperando o mestre' },
+      } as never),
       result: { used: false },
     });
     const emptied = () =>
@@ -1304,6 +1317,24 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       await s.settle();
       await s.settle();
     }
+
+    it('gives the fields back at once when a retry answered late brings the use dropped', async () => {
+      answerReaction
+        .mockRejectedValueOnce(new ConnectError('gone', Code.Unavailable))
+        .mockResolvedValue({ encounter: listed(7, false), result: { used: false } });
+      const s = await toStepTwo();
+      await s.type('14');
+      s.button('Confirmar 14').click();
+      await s.settle();
+      s.button('Confirmar 14').click();
+      await s.settle();
+      await s.settle();
+      await s.settle();
+      expect(answerReaction).toHaveBeenCalledTimes(2);
+      expect(flat(s.el.querySelector('[role=alert]'))).toContain(DROPPED);
+      expect(flat(s.el.querySelector('.body'))).not.toContain('A sua jogada espera');
+      expect(value(s.el)).toBe('14');
+    });
 
     it('gives the fields back with the typed number after a wait for reactions, and sends again', async () => {
       const s = await sendAndHold();

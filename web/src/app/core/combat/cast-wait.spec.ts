@@ -1,4 +1,5 @@
 import { create } from '@bufbuild/protobuf';
+import { Code, ConnectError } from '@connectrpc/connect';
 
 import {
   EncounterStatus,
@@ -7,8 +8,9 @@ import {
   ReactionKind,
   ReactionWaitSchema,
 } from '../../../gen/meurpg/play/v1/combat_pb';
-import { CastBefore, type CastWait, CastWaitWatch, castWaitState } from './cast-wait';
+import { CastBefore, CastHeld, type CastWait, CastWaitWatch, castWaitState } from './cast-wait';
 import { combatant, encounter, reactionWindow } from './combat-testing';
+import { RULE_CANCELLED } from './rule-warning';
 
 const wait = create(ReactionWaitSchema, { titlePt: 'Esperando o mestre' });
 const caster = (over: Record<string, unknown> = {}) =>
@@ -38,13 +40,41 @@ describe('castWaitState', () => {
     expect(kind(held(), at())).toBe('waiting');
   });
 
-  it('keeps the first copy of a key through its retries, and another key takes its own', () => {
+  const sent = (before: CastBefore, key: string, now: ReturnType<typeof at>, end: unknown) =>
+    before
+      .send(key, now, () =>
+        end instanceof Error ? Promise.reject(end) : Promise.resolve(end as symbol),
+      )
+      .catch(() => undefined);
+  const lost = new ConnectError('gone', Code.Unavailable);
+  const refused = new ConnectError('no', Code.InvalidArgument);
+
+  it('keeps the first copy of a key through its retries, and another key takes its own', async () => {
     const before = new CastBefore();
     const [first, later] = [at(), at({}, caster({ actionUsed: true }))];
-    before.sending('k', first);
-    before.sending('k', later);
+    await sent(before, 'k', first, lost);
+    await sent(before, 'k', later, new CastHeld(later));
     expect(before.of(later)).toBe(first);
-    before.sending('k2', later);
+    await sent(before, 'k2', later, lost);
+    expect(before.of(first)).toBe(later);
+  });
+
+  it("keeps the copy after the server's own failure: the cast may be stored", async () => {
+    const before = new CastBefore();
+    const [first, later] = [at(), at({}, caster({ actionUsed: true }))];
+    await sent(before, 'k', first, new ConnectError('internal', Code.Internal));
+    await sent(before, 'k', later, new CastHeld(later));
+    expect(before.of(later)).toBe(first);
+  });
+
+  it.each([
+    ['a refusal', refused],
+    ['a cancelled rule warning', RULE_CANCELLED],
+  ])('forgets the copy after %s: the next send of the key takes its own', async (_, end) => {
+    const before = new CastBefore();
+    const [first, later] = [at(), at({}, caster({ actionUsed: true }))];
+    await sent(before, 'k', first, end);
+    await sent(before, 'k', later, lost);
     expect(before.of(first)).toBe(later);
   });
 

@@ -11,6 +11,7 @@ import { ActionKey, newKey } from '../../../../core/connect/idempotency';
 import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
 import { releaseRefusal } from '../../../../core/combat/release-text';
 import { windowClosedRefusal } from '../../../../core/combat/release-watch';
+import type { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 import { metamagicChoices } from '../../../../core/resources/metamagic';
 import type { MasterWarning } from '../../../../shared/rule-warning/master-warning';
 import type { RollAnimator } from '../../../../shared/roll-overlay/roll-animator';
@@ -145,8 +146,7 @@ export class CastCaller {
             picked: targets.reduce((n, t) => n + (t.darts || 1), 0),
             beyondFt: (id) => rows.get(id)?.beyondFt,
           });
-        this.before.sending(key, data.state.encounter());
-        const res = await this.host.warning.send(subject, key, (confirmedRules, sendKey) =>
+        const send = (confirmedRules: MasterRule[] | undefined, sendKey: string) =>
           this.host.api.casts.castSpell(
             data.campaignId,
             data.encounterId,
@@ -166,7 +166,9 @@ export class CastCaller {
               ...(dup ? { duplicateD20Face: dup } : {}),
               confirmedRules,
             },
-          ),
+          );
+        const res = await this.before.send(key, data.state.encounter(), () =>
+          this.host.warning.send(subject, key, send),
         );
         if (res === RULE_CANCELLED) {
           return;

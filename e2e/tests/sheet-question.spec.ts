@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import { test } from './diagnostics';
 import { closeSheet } from './contests-support';
@@ -6,6 +6,14 @@ import { ELOWEN, sheetQuestionTable, shoveSheetTable } from './sheet-question-su
 
 // A question that waits for a player shows over their open character sheet (RN-31): a player who reads a spell in the middle of a
 // fight learns that everybody waits for them, and "Responder" takes them to it.
+
+/** Opens the sheet, and waits until it has read the fight and drawn it: only then does "no strip" say something. */
+async function openSheetWithTheFight(p: Page, sheet: string): Promise<void> {
+  const fight = p.waitForResponse((r) => r.url().endsWith('/meurpg.play.v1.CombatService/GetEncounter') && r.ok());
+  await p.goto(sheet);
+  await (await fight).finished();
+  await p.evaluate(() => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))));
+}
 
 test(
   'quem lê a própria ficha no celular é atingido, lê a pergunta sobre a ficha e responde na sessão',
@@ -38,7 +46,7 @@ test(
       await expect(shield).toHaveCount(0);
 
       // Nothing waits any more: the sheet says nothing.
-      await p.goto(t.sheet);
+      await openSheetWithTheFight(p, t.sheet);
       await expect(p.getByRole('heading', { level: 1, name: ELOWEN })).toBeVisible();
       await expect(p.getByRole('link', { name: 'Responder' })).toHaveCount(0);
     } finally {
@@ -93,7 +101,7 @@ test('o empurrão vencido enquanto o jogador lê a ficha aparece sobre ela, e "R
     await closeSheet(choice);
 
     // Nothing waits any more: the sheet says nothing.
-    await p.goto(t.sheet);
+    await openSheetWithTheFight(p, t.sheet);
     await expect(p.getByRole('heading', { level: 1, name: 'Grog' })).toBeVisible();
     await expect(p.getByRole('link', { name: 'Responder' })).toHaveCount(0);
   } finally {

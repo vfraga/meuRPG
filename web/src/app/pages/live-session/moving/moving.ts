@@ -103,11 +103,10 @@ export class Moving {
     if (!live() || combatOnScreen() || currentMapId() !== this.mapId) {
       return true;
     }
-    const status = mapState.status();
-    if (status !== 'ready') {
-      return status === 'gone' || status === 'idle';
-    }
-    return mapState.map()?.playersMoveTokens !== true || !mover.anchor();
+    // The view has a map only when it is ready: any other state has nothing to draw.
+    return (
+      mapState.status() !== 'ready' || mapState.map()?.playersMoveTokens !== true || !mover.anchor()
+    );
   }
 
   /** `keep`: the choice stays for the card's panel (the screen grew past a phone). */
@@ -118,9 +117,7 @@ export class Moving {
       mover.late.set(true);
     }
     if (!keep) {
-      mover.selected.set([]);
-      mover.target.set(null);
-      mover.direction.set(null);
+      mover.clear();
       if (!mover.busy()) {
         mover.drop();
       }

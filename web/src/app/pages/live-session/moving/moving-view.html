@@ -9,70 +9,54 @@
 <h1 #title class="mr-page-title title" tabindex="-1">Mover {{ name() }}</h1>
 
 <div class="map">
-  @switch (status()) {
-    @case ('ready') {
-      @if (map()?.fogEnabled) {
-        <app-fog-map
-          [mapName]="map()?.name ?? ''"
-          [imageWidth]="map()?.image?.width ?? 1"
-          [imageHeight]="map()?.image?.height ?? 1"
-          [status]="fog()?.status() ?? 'loading'"
-          [error]="fog()?.error() ?? null"
-          [vision]="fog()?.vision() ?? null"
-          [layers]="fog()?.layers() ?? null"
-          [tokens]="mapState().tokens()"
-          [points]="mapState().points()"
-          [viewer]="viewer()"
-          [pins]="true"
-          [chipsAndCaption]="false"
-          [openAt]="openAt()"
-          (emptyClick)="tap($event)"
-        >
-          <app-move-overlay mapOverlay [rings]="noRings" [plan]="mover().plan()" [trail]="mover().trail()" [columns]="map()?.gridColumns ?? 0" />
-        </app-fog-map>
-      } @else if (image(); as img) {
-        <app-map-view
-          #view
-          [image]="img"
-          [mapName]="map()?.name ?? ''"
-          [points]="markerPoints()"
-          [tokens]="mapState().tokens()"
-          mode="view"
-          [selectablePoints]="false"
-          controls="none"
-          [openAt]="openAt()"
-          (emptyClick)="tap($event)"
-        >
-          <app-move-overlay mapOverlay [rings]="noRings" [plan]="mover().plan()" [trail]="mover().trail()" [columns]="map()?.gridColumns ?? 0" />
-          <app-map-pins mapOverlay [points]="mapState().points()" [columns]="map()?.gridColumns ?? 0" [rows]="map()?.gridRows ?? 0" />
-        </app-map-view>
-        <div class="zoom" role="group" aria-label="Zoom do mapa">
-          <button type="button" aria-label="Reduzir" [disabled]="view.scale() <= 1" (click)="view.zoomOut()">
-            <mat-icon aria-hidden="true">remove</mat-icon>
-          </button>
-          <button type="button" aria-label="Ampliar" [disabled]="view.scale() >= 4" (click)="view.zoomIn()">
-            <mat-icon aria-hidden="true">add</mat-icon>
-          </button>
-          <button type="button" aria-label="Ajustar à tela" [disabled]="view.scale() === 1" (click)="view.fit()">
-            <mat-icon aria-hidden="true">fit_screen</mat-icon>
-          </button>
-        </div>
-        <app-map-legend [shapes]="false" [states]="false" [tokens]="mapState().tokens()" />
-        <app-map-pins-legend [points]="mapState().points()" [isMaster]="false" />
-      }
-    }
-    @case ('error') {
-      <div class="mr-notice mr-notice--danger" role="alert">
-        <mat-icon aria-hidden="true">error</mat-icon>
-        <p>
-          <strong>Não deu para carregar o mapa.</strong>
-          <button type="button" class="map__retry" (click)="retry()">Tentar de novo</button>
-        </p>
-      </div>
-    }
-    @default {
-      <p class="mr-muted" role="status">Carregando o mapa...</p>
-    }
+  @if (map()?.fogEnabled) {
+    <app-fog-map
+      [mapName]="map()?.name ?? ''"
+      [imageWidth]="map()?.image?.width ?? 1"
+      [imageHeight]="map()?.image?.height ?? 1"
+      [status]="fog()?.status() ?? 'loading'"
+      [error]="fog()?.error() ?? null"
+      [vision]="fog()?.vision() ?? null"
+      [layers]="fog()?.layers() ?? null"
+      [tokens]="mapState().tokens()"
+      [points]="mapState().points()"
+      [viewer]="viewer()"
+      [pins]="true"
+      [chipsAndCaption]="false"
+      [openAt]="openAt()"
+      (emptyClick)="tap($event)"
+    >
+      <app-move-overlay mapOverlay [rings]="noRings" [plan]="mover().plan()" [trail]="mover().trail()" [columns]="map()?.gridColumns ?? 0" />
+    </app-fog-map>
+  } @else if (image(); as img) {
+    <app-map-view
+      #view
+      [image]="img"
+      [mapName]="map()?.name ?? ''"
+      [points]="markerPoints()"
+      [tokens]="mapState().tokens()"
+      mode="view"
+      [selectablePoints]="false"
+      controls="none"
+      [openAt]="openAt()"
+      (emptyClick)="tap($event)"
+    >
+      <app-move-overlay mapOverlay [rings]="noRings" [plan]="mover().plan()" [trail]="mover().trail()" [columns]="map()?.gridColumns ?? 0" />
+      <app-map-pins mapOverlay [points]="mapState().points()" [columns]="map()?.gridColumns ?? 0" [rows]="map()?.gridRows ?? 0" />
+    </app-map-view>
+    <div class="zoom" role="group" aria-label="Zoom do mapa">
+      <button type="button" aria-label="Reduzir" [disabled]="view.scale() <= 1" (click)="view.zoomOut()">
+        <mat-icon aria-hidden="true">remove</mat-icon>
+      </button>
+      <button type="button" aria-label="Ampliar" [disabled]="view.scale() >= 4" (click)="view.zoomIn()">
+        <mat-icon aria-hidden="true">add</mat-icon>
+      </button>
+      <button type="button" aria-label="Ajustar à tela" [disabled]="view.scale() === 1" (click)="view.fit()">
+        <mat-icon aria-hidden="true">fit_screen</mat-icon>
+      </button>
+    </div>
+    <app-map-legend [shapes]="false" [states]="false" [tokens]="mapState().tokens()" />
+    <app-map-pins-legend [points]="mapState().points()" [isMaster]="false" />
   }
 </div>
 
@@ -81,7 +65,7 @@
 <div class="dock">
   <!-- One status region, on the page from the start: the choice, and how the move ended. -->
   <div class="dock__said" role="status">
-    @if (ready() && !mover().hasGrid()) {
+    @if (!mover().hasGrid()) {
       <div class="box">
         <p class="box__text"><b>Este mapa não tem grade: peça ao mestre para mover {{ name() }}.</b></p>
       </div>
@@ -116,9 +100,9 @@
       <p>{{ message }}</p>
     </div>
   }
-  @if (!ready() || mover().hasGrid()) {
+  @if (mover().hasGrid()) {
     <div class="dock__row">
-      <app-move-adjust [disabled]="!ready() || mover().busy()" (nudge)="nudge($event)" />
+      <app-move-adjust [disabled]="!inSight() || mover().busy()" (nudge)="nudge($event)" />
       <button matButton="filled" type="button" class="go" [class.go--off]="!canGo()" [disabled]="!canGo()" disabledInteractive (click)="go()">
         <mat-icon aria-hidden="true">{{ mover().busy() ? 'schedule' : 'open_with' }}</mat-icon>{{ goLabel() }}
       </button>
