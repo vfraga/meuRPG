@@ -1,0 +1,3 @@
+sheet Bela saved
+   Bela reads for equipment:greatsword on Goblin: {"label": "Goblin", "state": "COMBATANT_STATE_UNHURT", "distanceFt": 5, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_NORMAL"}
+   her race race:gnome

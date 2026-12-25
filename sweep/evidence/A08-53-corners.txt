@@ -1,0 +1,6 @@
+   Nilo -> Gárgula equipment:mace d20=18: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": null, "status": "PENDING_DAMAGE_STATUS_APPLIED"} [["Maça", null]]
+   mace, 1 on the die (total 0 with -1): gargoyle 52 -> 52
+   gargoyle hits ATTACK_OUTCOME_HIT
+[Mestre] AnswerReaction {"encounterId": "c469227a-91ea-455a-8fb8-f1ea0b80e7af", "windowId": "1f4a7eaa-f31d-4d1e-9f31-88fc0ef8990b", "answer": "REACTION_CHOICE_PASS"} -> {"keys": ["encounter", "result"]}
+[{'id': '2b6727a9-749b-4e63-915e-27c0ddba4e95', 'attackerId': 'a271b6d8-1e66-45be-8164-290c6e0912ec', 'targetId': '3e54feb3-32e6-430d-9fbe-0ab094eb541d', 'attackKey': 'basic:0', 'status': 'PENDING_DAMAGE_STATUS_AWAITING_ROLL', 'diceCount': 1, 'diceSides': 6, 'bonus': 2, 'damageTypeKey': 'damage-type

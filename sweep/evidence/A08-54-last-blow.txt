@@ -1,0 +1,6 @@
+[Mestre] AnswerReaction {"encounterId": "f67d6799-50e9-4be5-95bf-1da3a2b433f1", "windowId": "9cc648f0-4b14-45e4-8580-3138164c7743", "answer": "REACTION_CHOICE_PASS"} -> {"keys": ["encounter", "result"]}
+   after 8 on 10 {"hitPointsCurrent": 2, "hitPointsTemporary": 0} []
+[Mestre] AnswerReaction {"encounterId": "f67d6799-50e9-4be5-95bf-1da3a2b433f1", "windowId": "c1d99f30-258c-457a-9f90-c952a06f8e27", "answer": "REACTION_CHOICE_PASS"} -> {"keys": ["encounter", "result"]}
+   after 8 more on 2 {"hitPointsCurrent": 0, "hitPointsTemporary": 0, "state": "COMBATANT_STATE_DOWN"} ["condition:prone"]
+   log for J5: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Gárgula", "targetLabel": "Nilo", "key": "basic:0", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "cover": "COVER_DEGREE_NONE"}
+   log for J5: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Gárgula", "targetLabel": "Nilo", "key": "basic:0", "keyNamePt": "Mordida", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "targetDown": true}, "cover": "COVER_DEGREE_NONE", "fell": ["Nilo"]}

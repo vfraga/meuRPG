@@ -870,5 +870,53 @@
   ],
   "by_hand": "Somebody says it aloud; the player scrolls and taps \"Responder\".",
   "sure": "Yes: five openings in two fights; with the page open or after a reload it was right each time."
+ },
+ {
+  "id": "p3-A08-11",
+  "area": "A08",
+  "situation": 34,
+  "title": "A net that hits asks the player for a damage of 0 and the goblin is not restrained",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Nilo throws a net at the goblin beside him and hits",
+   "The page says \"Falta rolar o dano do seu ataque. Role para poder encerrar o turno.\"",
+   "He opens it: \"Rede 0\", \"Calcular o dano\""
+  ],
+  "got": "A damage of 0 to calculate before the turn can end; the goblin keeps moving and attacking, and no page says what a net does.",
+  "should": "The goblin is restrained and there is no damage to roll.",
+  "source": "SRD 5.1, Special Weapons, Net: \"A Large or smaller creature hit by a net is restrained until it is freed\"; the net has no damage in the weapon table.",
+  "evidence": [
+   "sweep/evidence/A08-51-net-390.png",
+   "sweep/evidence/A08-51-net-roll-390.png",
+   "sweep/evidence/A08-51-net-waits.txt",
+   "sweep/evidence/A08-50-net.txt"
+  ],
+  "by_hand": "The master marks \"Impedido\" on the goblin, about 4 taps, and takes it off when it is freed; the player calculates the 0, 2 taps.",
+  "sure": "Yes: two hits in two fights."
+ },
+ {
+  "id": "p3-A08-12",
+  "area": "A08",
+  "situation": 35,
+  "title": "The gnome swings a greatsword and Runa a lance at the creature beside her, both with no disadvantage",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Bela, a gnome, has a greatsword and an enemy beside her",
+   "Runa has a lance and the gargoyle beside her",
+   "Each picks the enemy beside her as the target"
+  ],
+  "got": "One d20 for both, and no source named; Bela typed one 17 and hit. Whoever knows the rule must ask for a disadvantage.",
+  "should": "Disadvantage, named: the heavy weapon for a small creature, the lance within 1.5 m.",
+  "source": "SRD 5.1, Weapon properties, Heavy: \"Small creatures have disadvantage on attack rolls with heavy weapons\"; Special Weapons, Lance: \"You have disadvantage when you use a lance to attack a target within 5 feet of you\".",
+  "evidence": [
+   "sweep/evidence/A08-49-odd-weapons.txt",
+   "sweep/evidence/A08-52-heavy-roll.txt",
+   "sweep/evidence/A08-52-heavy.txt",
+   "sweep/evidence/A08-52-heavy-390.png"
+  ],
+  "by_hand": "The player sets the disadvantage on the attack if the table remembers the rule.",
+  "sure": "Yes for what the page offers, two fights for the greatsword and one for the lance. The roll itself was made with the greatsword alone. Perhaps one cause with p3-A08-1: a property of the weapon that is not read."
  }
 ]
