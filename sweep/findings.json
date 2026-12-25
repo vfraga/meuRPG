@@ -959,5 +959,98 @@
   "evidence": "sweep/evidence/s34-dead.png",
   "by_hand": "do nothing, or guess the button",
   "sure": "yes"
+ },
+ {
+  "id": "p9-A16-53",
+  "area": "A16",
+  "situation": 35,
+  "title": "When the master ends a fight, the players' pages go on showing it for 8 to 25 seconds, with the turn and its buttons.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Five players, each on a laptop and a phone; a fight in round 1, Tila's turn.",
+   "The master ends the fight.",
+   "Read all pages after 3 s; time when \"O combate acabou\" shows."
+  ],
+  "got": "The master's two pages change in 0,6 s. After 3 s the six player pages read (two laptops, four phones) still showed the fight; Tila reads \"Sua vez, Tila\", \"Atacar\", \"Encerrar turno\", and the button still asks \"Encerrar mesmo?\". On the laptops the summary came after 11,4-12,1 s; 20,3-24,6 s when the server had restarted during the fight; 7,6-8,9 s in the third fight. In one end of seven the laptops seemed to change at 1 s. The phones' time was not measured well (their log says \"Combate encerrado\" at once, below a live turn).",
+  "should": "The end reaches the players as fast as a turn does (under 1 s).",
+  "source": "nothing lost, nothing twice, all pages end the same",
+  "evidence": "sweep/evidence/s35-3s.png, sweep/evidence/s35-3s-f.png",
+  "by_hand": "the master says it aloud, or the player reloads",
+  "sure": "yes for the delay; the cause of its length is not known"
+ },
+ {
+  "id": "p9-A16-54",
+  "area": "A16",
+  "situation": 35,
+  "title": "A fight ended by mistake cannot be taken up again.",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "Round 1, order rolled, goblins charmed, turns taken.",
+   "The master taps \"Encerrar combate\" and confirms.",
+   "Look for a way back."
+  ],
+  "got": "Only the summary and \"Voltar à sessão\". A new fight asks who takes part, places the monsters again and asks everyone for initiative again; round, order and the monsters' state are gone.",
+  "should": "The fight can be opened again where it stood.",
+  "source": "how a table plays; no sentence about it was found in rules.md or stories.md",
+  "evidence": "sweep/evidence/s35-stale.png",
+  "by_hand": "start a new fight and type every initiative and lost hit point",
+  "sure": "yes; a question comes before it"
+ },
+ {
+  "id": "p9-A16-55",
+  "area": "A16",
+  "situation": 36,
+  "title": "A charm laid on one goblin is on \"Goblin 1\" of every later fight.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Fight 1 against three goblins: Caio casts Charm Person on Goblin 1.",
+   "The fight ends.",
+   "Start other fights with goblins newly picked from the bestiary, for 1 goblin and for 3."
+  ],
+  "got": "In each the first goblin starts \"Enfeitiçado\", with \"De Caio\" and the same effect; seen in a fight with one goblin and in one with three (Goblin 1 has it, 2 and 3 do not). Its lost hit points do not carry over.",
+  "should": "A new goblin starts with nothing on it.",
+  "source": "rules.md:877, the creature that failed the save is the one charmed, for one hour; how a table plays",
+  "evidence": "sweep/evidence/s36-charmed-goblin.png",
+  "by_hand": "take the condition off at the start of each fight with goblins",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-56",
+  "area": "A16",
+  "situation": 37,
+  "title": "A long rest given instead of a short one cannot be taken back, and nothing shows what each sheet had before it.",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "Session 3, tab Grupo: \"Descanso longo\", \"Descansar\".",
+   "Look for a way back on the tab; open \"Ajustar\" of Caio."
+  ],
+  "got": "\"Descanso longo feito.\" and no undo. The question before it warns (\"Já houve um descanso longo nesta sessão\"). The hit points, slots and hit dice from before are nowhere on the page.",
+  "should": "The rest can be taken back, or the numbers from before can be read.",
+  "source": "how a table plays; no sentence about it was found in rules.md or stories.md",
+  "evidence": "sweep/evidence/s37-after.png, sweep/evidence/s37-adjust.png",
+  "by_hand": "ask each player for their numbers and type them into five \"Ajustar\" sheets, + and - one at a time",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-57",
+  "area": "A16",
+  "situation": 37,
+  "title": "\"Nada foi conjurado nesta sessão ainda\" in a session in which spells were cast in a fight.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Session 3: Caio casts Charm Person in a fight; the fight ends; a long rest.",
+   "Master, tab Grupo, card \"Magias\"."
+  ],
+  "got": "\"Nada foi conjurado nesta sessão ainda.\"",
+  "should": "The card says it lists casts outside a fight, or lists them all.",
+  "source": "the page itself",
+  "evidence": "sweep/evidence/s37-after.png",
+  "by_hand": "read the fight's log",
+  "sure": "yes for the words; it may be meant for casts outside a fight"
  }
 ]
