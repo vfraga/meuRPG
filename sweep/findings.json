@@ -156,7 +156,7 @@
    "Make a Land druid with produce flame and shillelagh",
    "Choose shillelagh again as \"Truque adicional\""
   ],
-  "got": "The option is offered without a reason against it, the character is created with 2 cantrips instead of 3, and the sheet says \"Até 3 truques\" at level 5 where the druid has 3 and the circle's one.",
+  "got": "The option is offered without a reason against it, the character is created with 2 cantrips instead of 3, and the sheet says \"Até 3 truques\" at level 5 where the druid has 3 and the circle's one. The same with the high elf's cantrip: a wizard who knows Raio de Fogo may take it again as \"Truque de Alto Elfo\", and nothing is said.",
   "should": "A cantrip already known is dotted, with the reason.",
   "source": "SRD: \"you learn one additional druid cantrip of your choice\"; stories.md MR-040 dots languages and tools \"the character already has\"",
   "evidence": "sweep/evidence/a02-druida.txt",
@@ -324,6 +324,25 @@
   "evidence": "sweep/evidence/a02-nivel1-criado-390.png",
   "by_hand": "The player picks the armor and the weapons and types the rest, one line each",
   "sure": "yes"
+ },
+ {
+  "id": "p2-A02-19",
+  "area": "A02",
+  "situation": 5,
+  "title": "A background skill the race already gives is lost, and the sheet does not say so.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "On the phone make a wizard with the race Alto Elfo and the background \"Outro (personalizado)\"",
+   "Under \"Perícias do antecedente\" tick Percepção and Arcanismo",
+   "In \"Perícias\" tick two wizard skills and save"
+  ],
+  "got": "The page takes Percepção without a word; \"Perícias\" then shows it as \"da raça\". The saved sheet has four skills and no notice about skills.",
+  "should": "Five skills: another one asked for in the place of Percepção, or the repeated one not offered.",
+  "source": "stories.md MR-004: \"The player picks another skill instead of repeating a proficiency, as the SRD allows.\"; SRD Backgrounds: \"he or she can choose a different proficiency of the same kind (skill or tool) instead\"",
+  "evidence": "sweep/evidence/a02-pericia-repetida-390.png, a02-pericias-depois-390.png, a02-pericias.txt",
+  "by_hand": "The player notices it, goes back to \"Básico\" and ticks another skill there",
+  "sure": "seen on one character, after two saves; a class skill the background repeats is asked for again, as it should be"
  },
  {
   "id": "p2-A15-1",
@@ -559,5 +578,24 @@
   "evidence": "sweep/evidence/a02-ficha-mestre-equipamento.png",
   "by_hand": "Add it up on paper",
   "sure": "yes; many tables leave it out"
+ },
+ {
+  "id": "p2-A15-14",
+  "area": "A15",
+  "situation": 4,
+  "title": "\"Pode subir de nível\" on a sheet that has no way to level up in sight.",
+  "kind": "confusing",
+  "often": "rare",
+  "steps": [
+   "In a running session a player makes a level 1 character",
+   "The master marks a milestone for everybody",
+   "The player opens the sheet on the phone"
+  ],
+  "got": "The label \"Pode subir de nível\" and \"Rascunho\", no button and no text; the level goes up by typing 2 in the editor and choosing the subclass there.",
+  "should": "A line that says where a draft goes up.",
+  "source": "rules.md RN-12 puts the button on the locked sheet only, and says nothing for a draft",
+  "evidence": "sweep/evidence/a15-nivel1-sem-subir-390.png, a15-nivel2-salvo-390.png",
+  "by_hand": "Somebody tells the player to open \"Editar ficha\" and type the level",
+  "sure": "yes"
  }
 ]
