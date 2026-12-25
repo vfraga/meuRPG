@@ -37,7 +37,7 @@ O={
 33:F(51)+". The page asks first when the player has not acted, and when a damage waits.",
 34:F(52)+". The page warns of the instant death; one undo gave back 27 HP, standing. The concentration was not tested: the druid's spell had not been cast.",
 35:F(53,54)+".",
-36:"`right`; and "+F(55)+". The wrong monster: shown with 2 taps, hidden with 2; no page, answer or log line of a player names it after. The wrong floor: 41.",
+36:F(55)+". The rest is right. The wrong monster: shown with 2 taps, hidden with 2; no page, answer or log line of a player names it after. The wrong floor: 41.",
 37:F(56,57)+". The question warns of a second long rest in the session.",
 38:"`right` for the XP: 4 taps, 9 s, from the campaign page; the history keeps it as \"Desfeito\" (rules.md:348). The level given twice: not played, there is no such call.",
 39:F(58,59)+". What was written cannot happen: nobody can be removed. In a running fight a player's character cannot be taken out either; a death by hand is asked first (\"A morte não se desfaz\").",
