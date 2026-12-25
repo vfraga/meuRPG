@@ -168,5 +168,262 @@
   "evidence": "sweep/evidence/s10-davi-temp.png (the text is off the screen: element <p role=status class=mr-visually-hidden>)",
   "by_hand": "none",
   "sure": "yes, on three pages; only a person with a screen reader meets it"
+ },
+ {
+  "id": "p9-A16-10",
+  "area": "A16",
+  "situation": 9,
+  "title": "The red notice \"Sua iniciativa já foi rolada.\" stays on the phone for the rest of the round, after a roll that worked.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "Nina taps her initiative on both devices at nearly the same moment (two devices each).",
+   "The laptop's roll counts, the phone gets the red notice.",
+   "The combat begins, Bento's and Goblin 4's turns pass; look at the phone again."
+  ],
+  "got": "More than two minutes and two turns later the red box still stands above the map, without a way to close it.",
+  "should": "It goes away once the page has caught up (the initiative is there), or with a tap.",
+  "source": "MR-011/MR-012: a device that comes second only reads what already happened; nothing says that the notice stays.",
+  "evidence": "sweep/evidence/s10-nina-stale.png",
+  "by_hand": "reload the page",
+  "sure": "yes, one run"
+ },
+ {
+  "id": "p9-A16-11",
+  "area": "A16",
+  "situation": 10,
+  "title": "The damage of an attack with a second damage type reads \"16 + 2 = 18 de concussão\": 7 of the 18 were thunder.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Tila hits with the warhammer (concussão) and ticks her class's rider, 2d6 trovejante on a critical.",
+   "She types 9 and 7."
+  ],
+  "got": "The result's large line says \"16 + 2 = 18 de concussão · dado físico\"; the two lines under it say hammer 11 and rider 7, without a type.",
+  "should": "18 of damage: 11 concussão and 7 trovejante.",
+  "source": "RN-05 / the form one step before names both types (\"Martelo de guerra, concussão: 2d8\", \"Golpe de mola, trovejante: 2d6\"); damage has a type (SRD, Damage Types), and a creature may resist one of the two.",
+  "evidence": "sweep/evidence/s10-rui-done.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-12",
+  "area": "A16",
+  "situation": 10,
+  "title": "Temporary hit points are nowhere on a combat page: neither Caio's player nor the master can read that he has them.",
+  "kind": "missing",
+  "often": "each fight",
+  "steps": [
+   "Bento gives Caio 6 temporary hit points; a goblin takes 5 of them.",
+   "Read Caio's own page on the laptop and the phone, and the master's order with Caio's row open."
+  ],
+  "got": "\"24 de 24\" everywhere, before and after the hit. The master's damage card said \"Caio: 24 de 24 PV, depois 24\" for 5 damage, without a reason. Only a hidden text for screen readers names them.",
+  "should": "The remaining temporary hit points stand beside the hit points for the player and the master.",
+  "source": "rules.md, RN-02: \"Temporary hit points go first\", and the master may correct them; a table must know how many are left. rules.md:121.",
+  "evidence": "sweep/evidence/s10-davi-temp2.png, s10-davi-f-temp.png, s10-marta-caio.png",
+  "by_hand": "count on paper",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-13",
+  "area": "A16",
+  "situation": 10,
+  "title": "A player whose phone stands on \"Conversa\" does not see that the turn is theirs.",
+  "kind": "missing",
+  "often": "each fight",
+  "steps": [
+   "Davi's phone (390 px) stands on Conversa since the talk before the fight.",
+   "The combat begins and comes to Caio's turn."
+  ],
+  "got": "The page shows only \"Conversa\", the messages and the three tabs; nothing on it or on the tab \"Cena\" says that a combat runs or that it is Caio's turn.",
+  "should": "A word or a mark on the page or the tab, as \"Conversa: 1 mensagem nova\" has in the other direction.",
+  "source": "how a table plays; the app has a sound and a vibration for the turn, which a muted phone does not give",
+  "evidence": "sweep/evidence/s10-davi-f-chat.png",
+  "by_hand": "the master calls the name",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-14",
+  "area": "A16",
+  "situation": 10,
+  "title": "On the phone the area picker opens with squares of 9 px, and \"zoom in\" shows only black: it zooms to the middle of the map, not to the caster.",
+  "kind": "by-hand",
+  "often": "each fight",
+  "steps": [
+   "Iara (390x844) taps Conjurar on Constrição. The map is 39x31, the party stands at its left edge, the rest is unexplored.",
+   "Tap the \"+\" three times.",
+   "Drag to look for the party."
+  ],
+  "got": "The first view is the whole map: tokens of 5 px. Each \"+\" enlarges the middle of the map; after three the view is all black. A drag with one finger does not move the view: it puts the spell's point in the dark, 16.5 m away.",
+  "should": "The picker opens near the caster, or the zoom keeps the caster (or the chosen point) in view.",
+  "source": "how a table plays: a spell with an area is aimed at creatures the player sees; the move screen of the same phone opens around the character",
+  "evidence": "sweep/evidence/s10-nina-area.png, s10-nina-area-zoom.png",
+  "by_hand": "tap roughly, then use the arrows \"um quadrado por toque\" or \"Centrar em…\"",
+  "sure": "yes with a mouse on a phone-sized page; a pinch with two fingers was not tried (needs a device)"
+ },
+ {
+  "id": "p9-A16-15",
+  "area": "A16",
+  "situation": 10,
+  "title": "A surprised character's map says \"Restam 9,0 m · 6 quadrados\", and she may not move at all.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Lena is marked surprised by the master; her turn in round 1 comes.",
+   "Read the bar under the map on her phone, and the card below."
+  ],
+  "got": "The map's bar is full: \"Restam 9,0 m · 6 quadrados\". The card says \"Você não se move, não age e não reage até o fim dele\" and Movimento \"Indisponível\".",
+  "should": "No movement left while surprised, in both places.",
+  "source": "SRD 5.1, Surprise: \"you can't move or take an action on your first turn of the combat\"",
+  "evidence": "sweep/evidence/s10-olga-surprised.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-16",
+  "area": "A16",
+  "situation": 10,
+  "title": "The push of a hit is easily lost: its card stands out of sight above the map, and the question at the end of the turn leaves it out.",
+  "kind": "confusing",
+  "often": "each fight",
+  "steps": [
+   "Tila's hit has a push from her class (once per turn). On the phone the result reads \"Falta decidir: Golpe de mola.\" with one button, \"Voltar à sua vez\".",
+   "Tap it: the page stays in the middle, on the actions; the card \"Empurrar 1,5 m / Dispensar\" is at the very top, above the map, out of the screen.",
+   "Tap \"Encerrar a minha parte\"."
+  ],
+  "got": "The question says \"Ainda sobram Ação bônus, Reação e 3 m · 2 quadrados\" and not the undecided push. After it the push is gone and the turn is Caio's. Only then a line at the top of the page says \"A vez passou: Golpe de mola em Goblin 3 ficou sem resposta. Entendi\".",
+  "should": "The question names what is still to be decided, or the card is where the player is brought back to.",
+  "source": "The same page does so for damage: \"Falta rolar o dano do seu ataque. Role para poder encerrar o turno.\"; \"nothing lost\"",
+  "evidence": "sweep/evidence/s10-rui-push.png, s10-rui-rider.png, s10-rui-end-rider.png",
+  "by_hand": "scroll to the top before ending; the master moves the goblin",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-17",
+  "area": "A16",
+  "situation": 10,
+  "title": "A reload forgets that there is an unread message: \"Conversa: 1 mensagem nova\" and the mark on the tab are gone, and nobody opened it.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Rui's phone shows \"Conversa: 1 mensagem nova\" since the narration; he does not open it.",
+   "Reload the page."
+  ],
+  "got": "No notice and no \"1\" on the tab Conversa.",
+  "should": "The message still counts as new until it is read.",
+  "source": "nothing lost; the notice exists for it",
+  "evidence": "sweep/evidence/s10-rui-target.png (before), s10-rui-reload.png (after)",
+  "by_hand": "open Conversa to look",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-18",
+  "area": "A16",
+  "situation": 11,
+  "title": "The second device of the same player says \"O mestre respondeu por você\" when she answered the concentration save herself on her phone.",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Iara is hit; \"Concentração em risco\" opens on Nina's phone and laptop.",
+   "She types a 3 on the phone: \"Concentração perdida\".",
+   "Read the laptop."
+  ],
+  "got": "\"O mestre respondeu por você: esta reação já não espera a sua resposta.\" The laptop does not say that the concentration ended.",
+  "should": "It says that she answered on another device, with the result, or it closes.",
+  "source": "RN-20/MR-012: each reader learns who did what; the master did nothing",
+  "evidence": "sweep/evidence/s11-nina-lost.png (phone); s11-nina-laptop.png (laptop)",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-19",
+  "area": "A16",
+  "situation": 10,
+  "title": "A healing whose die is still to roll is called damage: \"Falta rolar o dano do seu ataque\", \"Role o dano de Palavra Curativa\".",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Iara casts Palavra Curativa on Bento; the page is left (or it was cast on the other device) before the d4 is rolled.",
+   "Read her phone, tap \"Rolar o dano\"."
+  ],
+  "got": "\"Falta rolar o dano do seu ataque.\", button \"Rolar o dano\", sheet \"Role o dano de Palavra Curativa · Bento · Falta rolar o dano. · Cura em Bento.\" The master's page says \"Falta rolar a cura\".",
+  "should": "Healing is called healing, as on the master's page.",
+  "source": "the master's page of the same moment: \"Falta rolar a cura\", \"Rolar cura\"",
+  "evidence": "sweep/evidence/s10-nina-heal-sheet.png, s10-marta-heal.png",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-20",
+  "area": "A16",
+  "situation": 13,
+  "title": "\"Ninguém rolou dados nesta sessão ainda\" stands on the pages after a whole fight, a trap and a Persuasion check.",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Play a trap, a check and a fight with some thirty rolls.",
+   "Open \"Rolagens da mesa\" (master, or a player)."
+  ],
+  "got": "\"Ninguém rolou dados nesta sessão ainda. As rolagens da mesa aparecem aqui.\" The master's card \"Magias\" says \"Nada foi conjurado nesta sessão ainda.\" after Constrição, Palavra Curativa and Mísseis Mágicos.",
+  "should": "That nobody made a free roll yet; the list only holds those.",
+  "source": "stories.md:1672: \"Rolagens da mesa\" under the stage \"lists the session's free rolls\"",
+  "evidence": "sweep/evidence/s14-group.png (Magias); the text of Rolagens da mesa was read from the page after the fight",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-21",
+  "area": "A16",
+  "situation": 14,
+  "title": "Nothing tells a player that the master called a short rest and that hit dice can be spent now.",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "The master taps \"Descanso curto\", \"Descansar\".",
+   "Read the players' phones (tab Cena) and laptops for the next half minute."
+  ],
+  "got": "No line, no notice, no mark on the tab \"Ficha\". Whoever opens Ficha finds a button \"Gastar dados de vida\"; nothing says that a rest was taken or that it works only until the next fight.",
+  "should": "A line for all: a short rest was taken, hit dice (and Arcane or Natural Recovery) can be spent now.",
+  "source": "stories.md:420: \"a player spends hit dice by die size at the end of a short rest\"; the master's page has \"Descanso curto feito.\"",
+  "evidence": "sweep/evidence/s14-nina-f.png",
+  "by_hand": "the master says so aloud",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-22",
+  "area": "A16",
+  "situation": 14,
+  "title": "\"Restam 1 de 3d8\" on the player's Ficha; the sheet one tap further says \"Resta 1 de 3d8\".",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Spend two of three hit dice.",
+   "Read the tab Ficha and the sheet \"Gastar dados de vida\"."
+  ],
+  "got": "\"Restam 1 de 3d8\"",
+  "should": "\"Resta 1 de 3d8\"",
+  "source": "the app's own sheet says it right",
+  "evidence": "text of Nina's laptop after the rest: \"Dados de vida | Restam 1 de 3d8 | 1 de 3 livres\"",
+  "by_hand": "none",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-23",
+  "area": "A16",
+  "situation": 15,
+  "title": "The treasure the five found reaches no player, while the master's page says \"Todos os jogadores veem o tesouro, o valor e o que tem dentro\".",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Fog on, the chest stands in a room nobody has walked into.",
+   "The master marks \"Arca do moleiro\" as found by all five (8 taps, 39 s).",
+   "Watch the pages of five players for 14 s, on laptops and phones; ask the player's map."
+  ],
+  "got": "No page says anything; the player's map does not hold the chest, no list names it, and the notice \"... encontrou ...\" never comes. The master reads that all players see it.",
+  "should": "The players read that they found it, with the value and what is inside.",
+  "source": "stories.md:1437: \"when a treasure is marked or unmarked, then it counts in that session's summary and the players read \\\"Brisa encontrou o Baú de moedas.\\\"\"; 1435: \"everyone who sees the map sees it, with the description, the value and who found it\"",
+  "evidence": "sweep/evidence/s15-found.png (master), s15-rui.png, s15-rui-f.png",
+  "by_hand": "read it aloud or write it in the chat",
+  "sure": "yes for a chest on a square the group has not seen (the fog on). With the chest on a seen square all four pages watched had the notice after 0.4 s and a card."
  }
 ]
