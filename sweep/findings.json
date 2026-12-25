@@ -636,5 +636,168 @@
   ],
   "by_hand": "The player rolls a real die; the master opens Ajustar twice, once for the use and once for the hit points: about 10 taps.",
   "sure": "Yes for this table class, on the screen and by the request, which needs a fight. The features of the SRD classes (Lay on Hands, Second Wind) go through a fight's requests too; they were not played."
+ },
+ {
+  "id": "p3-A08-1",
+  "area": "A08",
+  "situation": 3,
+  "title": "A smith with two attacks shoots the light crossbow twice in one action, though it must be loaded between shots",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Nilo (level 5, Ataque Duplo) has the light crossbow equipped and 5 bolts",
+   "On his turn he shoots the gargoyle and rolls the damage",
+   "On the phone, Besta leve still has \"Atacar\"; he taps it, picks the gargoyle, types 18"
+  ],
+  "got": "The second shot is taken: \"23, Acertou: role o dano\", with a second bolt spent. Nothing on the card or on the roll says that the weapon is loaded once an action.",
+  "should": "One shot with this weapon in an action, however many attacks the character has; the second attack is offered with another weapon.",
+  "source": "SRD 5.1, Weapon Properties, Loading: \"you can fire only one piece of ammunition from it when you use an action, bonus action, or reaction to fire it, regardless of the number of attacks you can normally make\". rules.md knows the property (table weapons, \"Loading needs Ammunition\") and sets no other rule.",
+  "evidence": [
+   "sweep/evidence/A08-03-crossbow-thrown-shield.txt",
+   "sweep/evidence/A08-04-second-shot.txt",
+   "sweep/evidence/A08-04-second-shot-390.png"
+  ],
+  "by_hand": "The table has to know the rule; after the fact the master undoes the damage and the shot: 2 taps, and the player attacks again.",
+  "sure": "Yes: three fights, once on the phone from tap to hit."
+ },
+ {
+  "id": "p3-A08-2",
+  "area": "A08",
+  "situation": 2,
+  "title": "The warlock's pact weapon misses for want of proficiency and is halved as a plain blade",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "Ivo, warlock 3, has Pacto da Lâmina on his sheet and a longsword as the form of the pact weapon",
+   "He attacks a gargoyle (resists nonmagical weapons) with a 19 on the die, damage 6 on the die"
+  ],
+  "got": "The sword is at −1 to hit (his Strength alone, no proficiency). 5 damage becomes 2: \"Resistência a cortante de ataque não mágico\". Nothing on the sheet marks a weapon as the pact weapon.",
+  "should": "+1 to hit at level 3, and the full 5 damage.",
+  "source": "SRD 5.1, Warlock, Pact of the Blade: \"You are proficient with it while you wield it. This weapon counts as magical for the purpose of overcoming resistance and immunity to nonmagical attacks and damage.\" His own sheet shows this text. rules.md RN-33 has the Pact Boon as a choice and says nothing of its effect being left to the table.",
+  "evidence": [
+   "sweep/evidence/A08-00-setup.txt",
+   "sweep/evidence/A08-01-resist-crit-ac.txt",
+   "sweep/evidence/A08-15-pact-sheet-390.png",
+   "sweep/evidence/A08-25-cannon-versatile.txt"
+  ],
+  "by_hand": "The player adds 2 to every attack in the head; for every hit on such a creature the master corrects its hit points, about 4 taps.",
+  "sure": "Yes: three fights, one hand and two hands."
+ },
+ {
+  "id": "p3-A08-3",
+  "area": "A08",
+  "situation": 4,
+  "title": "The one handaxe the smith threw across the room is still in his hand for the next blow of the same turn",
+  "kind": "missing",
+  "often": "each session",
+  "steps": [
+   "Nilo has one handaxe, the magic one, equipped",
+   "He throws it at the gargoyle 7.5 m away and hits",
+   "With his second attack he uses the same axe on the goblin beside him"
+  ],
+  "got": "Both hits stand. The axe reads \"Equipado, Mágica\" all the time; the log says \"ataca ... com a Machadinha\" for the throw and the blow alike, so nobody at the table is reminded.",
+  "should": "The thrown weapon is not in the hand until it is picked up, or at least the throw is told apart and the page reminds.",
+  "source": "SRD 5.1, Weapon Properties, Thrown: \"you can throw the weapon to make a ranged attack\". That the axe then lies beside the target is how a table plays. The app does count ammunition and does ask for drawing and stowing in the turn; rules.md is silent on thrown weapons.",
+  "evidence": [
+   "sweep/evidence/A08-16-thrown-axe.txt",
+   "sweep/evidence/A08-16-thrown-axe-390.png",
+   "sweep/evidence/A08-03-crossbow-thrown-shield.txt"
+  ],
+  "by_hand": "Player and master remember it; \"Guardar\" on the axe (1 tap) keeps it out of the attacks, and drawing it again costs what a draw costs.",
+  "sure": "Yes: with the handaxe and with the javelin."
+ },
+ {
+  "id": "p3-A08-4",
+  "area": "A08",
+  "situation": 17,
+  "title": "After a reload the opportunity attack ends with \"Você ainda tem 1 ataque desta ação\", on the enemy's turn",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "The gargoyle walks away from Nilo; on the phone he answers with the handaxe and types 18: \"Acertou\"",
+   "The page is reloaded before the damage",
+   "\"Rolar o dano\", type 6, \"Aplicar\""
+  ],
+  "got": "The sheet is now \"Atacar com Machadinha, Ação\" and ends with \"Você ainda tem 1 ataque desta ação.\" and \"Voltar à sua vez\". It is the gargoyle's turn and he has no attack left.",
+  "should": "\"Sua reação foi usada.\", as the same attack says without the reload.",
+  "source": "The app's own text for the same attack in one go. Perhaps one cause with p3-A03-3 (after a reload the first of two attacks ends with \"Sua ação foi usada.\"); the wrong text is the opposite one.",
+  "evidence": [
+   "sweep/evidence/A08-18-opportunity-reload-390.png",
+   "sweep/evidence/A08-18-opportunity-one-go-390.png",
+   "sweep/evidence/A08-C2-opportunity-damage-390.png",
+   "sweep/evidence/A08-18-opportunity.txt"
+  ],
+  "by_hand": "The player asks; the master says whose turn it is.",
+  "sure": "Yes: twice with a reload; without one it is right."
+ },
+ {
+  "id": "p3-A08-5",
+  "area": "A08",
+  "situation": 13,
+  "title": "The master cannot take back a monster's attack once the smith has let his Shield window pass",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "The gargoyle attacks Nilo, who has Escudo Arcano prepared, and hits",
+   "Nilo's phone asks; he lets it pass; the master types the damage and applies it",
+   "It was the wrong target: the master taps \"Desfazer última ação\" again and again"
+  ],
+  "got": "The damage goes back, its roll goes back, and there it stops: nothing more to undo. The hit still waits for its damage and the gargoyle's action stays spent. The same attack on Ivo, who has no window, goes back whole.",
+  "should": "The attack goes back too, after its answer, as a move whose offer was answered does.",
+  "source": "rules.md: \"The master's 'Desfazer última ação' undoes the last action\", and of opportunity attacks: \"A move whose offer was answered can be undone only after undoing the answer\". No line says that a passed window closes the undo.",
+  "evidence": [
+   "sweep/evidence/A08-20-undo-after-window.txt",
+   "sweep/evidence/A08-C1-the-smiths-round.txt",
+   "sweep/evidence/A08-20-undo-master-1280.png"
+  ],
+  "by_hand": "Discard the waiting damage and attack again past the warning that the action is used: about 5 taps.",
+  "sure": "Yes: three fights, with the warlock as the control."
+ },
+ {
+  "id": "p3-A08-6",
+  "area": "A08",
+  "situation": 7,
+  "title": "With a reach weapon in hand, the smith may punch an enemy that leaves from 3 m away",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Runa has the Martelo-Corrente (reach 3 m), a handaxe and a short sword",
+   "The gargoyle stands two squares from her, 3 m, and walks off",
+   "Her phone offers the opportunity attack"
+  ],
+  "got": "The card offers Martelo-Corrente, Machadinha, Espada curta and Golpe desarmado, all alike. The short sword and the fist, 1.5 m of reach, are taken from two squares away and hit.",
+  "should": "Only the attacks that reach the square the enemy left from. On her own turn the same sword is refused there.",
+  "source": "rules.md, Opportunity attacks: \"The attack is read from where the mover left the reach\". SRD 5.1, Melee Attacks: \"Most creatures have a 5-foot reach and can thus attack targets within 5 feet of them\".",
+  "evidence": [
+   "sweep/evidence/A08-22-reach-offer.txt",
+   "sweep/evidence/A08-22-reach-offer-390.png",
+   "sweep/evidence/A08-21-ammo-reach-offhand.txt"
+  ],
+  "by_hand": "The table has to notice; the master undoes the hit.",
+  "sure": "Yes: with the sword and with the fist, two fights."
+ },
+ {
+  "id": "p3-A08-7",
+  "area": "A08",
+  "situation": 5,
+  "title": "The smith's cannon shoots its ray twice for one bonus action",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "The table creature Canhão Rúnico is made from the animated armor, with an attack of its own, Raio Rúnico, 2d8 force",
+   "On her turn Runa has it shoot the gargoyle; the damage lands",
+   "On the phone she taps \"Age agora\", Raio Rúnico, \"Atacar\" again"
+  ],
+  "got": "The sheet opens with \"Sem novo custo\" and the second ray hits too: 4d8 a turn instead of 2d8. Above it the same page says of another action \"O Canhão Rúnico já atacou neste turno.\" Only the third is refused. As the master's enemy the creature shoots twice without a warning as well.",
+  "should": "One ray a turn. The two attacks belong to the slam of the creature it was made from.",
+  "source": "docs/architecture/rules-table-content.md: an added attack is \"Not part of the base's Multiattack\". rules.md: the commanded creature \"takes one action until the owner's turn ends\". SRD 5.1, Animated Armor: \"The armor makes two melee attacks\"; the ray is a ranged one. Nothing on the creature's page speaks of two attacks.",
+  "evidence": [
+   "sweep/evidence/A08-27-cannon-many.txt",
+   "sweep/evidence/A08-28-cannon-second-390.png",
+   "sweep/evidence/A08-26-cannon-shots.txt",
+   "sweep/evidence/A08-29-npc-cannon.txt"
+  ],
+  "by_hand": "The table has to know; the master undoes the damage and the shot: 2 taps.",
+  "sure": "Yes: four fights, for the player and for the master."
  }
 ]

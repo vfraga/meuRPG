@@ -1,0 +1,9 @@
+[["basic:0", 4]]
+ATTACK_OUTCOME_HIT
+[Mestre] AnswerReaction {"encounterId": "11ea360f-0980-402d-9483-31175029b903", "windowId": "69a1c8d1-2390-4924-9de5-5b257acb9843", "answer": "REACTION_CHOICE_PASS"} -> {"keys": ["encounter", "result"]}
+   riders [{'id': '67c5ebb5-f7cc-4d49-b981-fe2118d51724', 'kind': 'HIT_RIDER_KIND_CREATURE', 'attackerId': '28d0eb21-e5f8-4f41-911b-a95a94d5e94b', 'targetId': '153235bc-04d3-414a-98b2-27a33cc6caea', 'actionKey': 'monster:crocodile#bite', 'actionNamePt': 'Mordida', 'conditionKey': 'condition:grappled', 'conditionNamePt': 'Agarrado', 'escapeDc': 12}]
+applied
+   Nilo ["condition:grappled", "condition:restrained"] | reads ["condition:grappled", "condition:restrained"] | Ivo reads ["condition:grappled", "condition:restrained"]
+[Mestre] EndTurn {"encounterId": "11ea360f-0980-402d-9483-31175029b903", "expectedCombatantId": "28d0eb21-e5f8-4f41-911b-a95a94d5e94b"} -> {"keys": ["encounter"]}
+   Nilo reads for equipment:handaxe on Crocodilo: {"label": "Crocodilo", "state": "COMBATANT_STATE_UNHURT", "distanceFt": 5, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_RESTRAINED_ATTACKER", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Você está Impedido: desvantagem"}]}
+   walks away failed_precondition: that is beyond your movement [{"reason": "ENCOUNTER_BLOCKED_REASON_TOO_FAR", "missingFt": 10, "missingDft": 100}]

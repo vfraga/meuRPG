@@ -1,0 +1,14 @@
+   shot 1
+   Canhão Rúnico -> Gárgula creature:canhao-runico@mesa#raio-r-nico d20=18: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": 3, "status": "PENDING_DAMAGE_STATUS_APPLIED"} []
+   {"movementLeftFt": 15, "actionUsed": true, "movementLeftDft": 150, "creatureAttack": "CREATURE_ATTACK_FULL"} {"bonusActionUsed": true} 49 [["Pancada", true, null], ["Raio Rúnico", true, null]]
+   shot 2
+   Canhão Rúnico -> Gárgula creature:canhao-runico@mesa#raio-r-nico d20=18: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": 3, "status": "PENDING_DAMAGE_STATUS_APPLIED"} []
+   {"movementLeftFt": 15, "actionUsed": true, "movementLeftDft": 150, "creatureAttack": "CREATURE_ATTACK_FULL"} {"bonusActionUsed": true} 46 [["Pancada", null, "DISABLED_REASON_CODE_COMMAND_DONE"], ["Raio Rúnico", null, "DISABLED_REASON_CODE_COMMAND_DONE"]]
+   shot 3
+   Canhão Rúnico -> Gárgula creature:canhao-runico@mesa#raio-r-nico d20=18: REFUSED failed_precondition: the Attack action made all its attacks [{"reason": "ENCOUNTER_BLOCKED_REASON_ATTACKS_USED"}]
+   {"movementLeftFt": 15, "actionUsed": true, "movementLeftDft": 150, "creatureAttack": "CREATURE_ATTACK_FULL"} {"bonusActionUsed": true} 46 [["Pancada", null, "DISABLED_REASON_CODE_COMMAND_DONE"], ["Raio Rúnico", null, "DISABLED_REASON_CODE_COMMAND_DONE"]]
+   shot 4
+   Canhão Rúnico -> Gárgula creature:canhao-runico@mesa#raio-r-nico d20=18: REFUSED failed_precondition: the Attack action made all its attacks [{"reason": "ENCOUNTER_BLOCKED_REASON_ATTACKS_USED"}]
+   {"movementLeftFt": 15, "actionUsed": true, "movementLeftDft": 150, "creatureAttack": "CREATURE_ATTACK_FULL"} {"bonusActionUsed": true} 46 [["Pancada", null, "DISABLED_REASON_CODE_COMMAND_DONE"], ["Raio Rúnico", null, "DISABLED_REASON_CODE_COMMAND_DONE"]]

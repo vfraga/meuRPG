@@ -1,0 +1,19 @@
+   equip equipment:crossbow-light true ok
+   Runa -> Gárgula equipment:crossbow-light d20=5: {"outcome": "ATTACK_OUTCOME_MISS"} 
+[J1] EndTurn {"encounterId": "9b03afdc-6a97-45c4-941e-2e8a095fd49b", "expectedCombatantId": "d76128a0-4446-4c96-a690-0a8a837aa514"} -> {"keys": ["encounter"]}
+   Runa -> Gárgula equipment:crossbow-light d20=5: {"outcome": "ATTACK_OUTCOME_MISS"} 
+[J1] EndTurn {"encounterId": "9b03afdc-6a97-45c4-941e-2e8a095fd49b", "expectedCombatantId": "d76128a0-4446-4c96-a690-0a8a837aa514"} -> {"keys": ["encounter"]}
+   Runa -> Gárgula equipment:crossbow-light d20=5: REFUSED failed_precondition: no ammunition left for this weapon [{"reason": "ENCOUNTER_BLOCKED_REASON_AMMUNITION_EMPTY"}]
+[J1] EndTurn {"encounterId": "9b03afdc-6a97-45c4-941e-2e8a095fd49b", "expectedCombatantId": "d76128a0-4446-4c96-a690-0a8a837aa514"} -> {"keys": ["encounter"]}
+## the reach
+   equip equipment:crossbow-light false ok
+   inside the reach of 3 m: []
+   out of it: [["Runa", ["Martelo-Corrente", "Machadinha", "Espada curta", "Golpe desarmado"]]]
+## one shortsword
+   on the sheet ["weapon:martelo-corrente@mesa", "equipment:crossbow-light", "equipment:handaxe", "equipment:shortsword"]
+   Runa -> Gárgula equipment:shortsword d20=18: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": 6, "status": "PENDING_DAMAGE_STATUS_APPLIED"} []
+   Runa -> Gárgula equipment:shortsword d20=18: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": 4, "status": "PENDING_DAMAGE_STATUS_APPLIED"} []
+[J1] RecoverAmmunition {"characterId": "3d28e3d7-c159-472a-98dc-b721e3762b69", "encounterId": "9b03afdc-6a97-45c4-941e-2e8a095fd49b"} -> {"ammunition": [{"key": "equipment:crossbow-bolt", "namePt": "Virote de besta", "quantity": 1, "spentLastCombat": 2, "recovered": true}]}
+{'ammunition': [{'key': 'equipment:crossbow-bolt', 'namePt': 'Virote de besta', 'quantity': 1, 'spentLastCombat': 2, 'recovered': True}]}

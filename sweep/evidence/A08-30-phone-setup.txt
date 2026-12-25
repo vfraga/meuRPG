@@ -1,0 +1,3 @@
+   equip equipment:crossbow-light true ok
+   Canhão Rúnico -> Gárgula creature:canhao-runico@mesa#raio-r-nico d20=18: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": 3, "status": "PENDING_DAMAGE_STATUS_APPLIED"} []

@@ -1,0 +1,7 @@
+   equip equipment:crossbow-light false ok
+   offered to Runa ["Martelo-Corrente", "Machadinha", "Espada curta", "Golpe desarmado"] the gargoyle left the square 7 7 Runa at 5 7
+   equipment:shortsword ATTACK_OUTCOME_HIT
+   equip equipment:crossbow-light false ok
+   offered to Runa ["Martelo-Corrente", "Machadinha", "Espada curta", "Golpe desarmado"] the gargoyle left the square 7 7 Runa at 5 7
+   attack:unarmed-strike ATTACK_OUTCOME_HIT
+   equip equipment:crossbow-light false ok

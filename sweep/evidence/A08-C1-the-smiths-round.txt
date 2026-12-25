@@ -1,0 +1,32 @@
+   equip equipment:handaxe false ok
+   equip equipment:shield false ok
+   start [["Nilo", 5, 7, 38, 17], ["Ivo", 8, 9, 24, 13], ["Gárgula", 9, 7, 52, 15]] []
+   equip equipment:handaxe true ok
+   attacks [["equipment:mace", 2], ["equipment:handaxe", 3], ["equipment:javelin", 2], ["spell:fire-bolt", 7], ["attack:unarmed-strike", 2]]
+   Nilo -> Gárgula equipment:handaxe d20=15: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": 11, "status": "PENDING_DAMAGE_STATUS_APPLIED"} [["Machadinha", null], ["Golpe Carregado", null]]
+   hit, 11 [["Nilo", 8, 7, 38, 17], ["Ivo", 8, 9, 24, 13], ["Gárgula", 9, 7, 41, 15]] []
+   SHOVE Nilo -> Gárgula {"status": "CONTEST_STATUS_AWAITING_DEFENDER", "initiatorTotal": null, "outcome": null}
+   answered {"status": "CONTEST_STATUS_AWAITING_OUTCOME"}
+   prone [["Nilo", 8, 7, 38, 17], ["Ivo", 8, 9, 24, 13], ["Gárgula", 9, 7, 41, 15]] ["condition:prone"]
+[J5] EndTurn {"encounterId": "019f09ff-9c35-4515-ab08-93b3dda978f4", "expectedCombatantId": "280dc73a-7e2e-47be-be04-d97b2b4a9d10"} -> {"keys": ["encounter"]}
+   Ivo reads for equipment:dagger on Gárgula: {"label": "Gárgula", "state": "COMBATANT_STATE_HURT", "distanceFt": 5, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_ADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_PRONE_TARGET", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Alvo Derrubado a 1,5 m: vantagem"}]}
+   Ivo -> Gárgula equipment:dagger d20=[20, 4]: {"outcome": "ATTACK_OUTCOME_CRITICAL_HIT"} 
+   damage read by the attacker {"amount": 7, "status": "PENDING_DAMAGE_STATUS_APPLIED"} []
+   critical 2d4 typed 5 +2, resisted [["Nilo", 8, 7, 38, 17], ["Ivo", 9, 8, 24, 13], ["Gárgula", 9, 7, 38, 15]] ["condition:prone"]
+[J4] EndTurn {"encounterId": "019f09ff-9c35-4515-ab08-93b3dda978f4", "expectedCombatantId": "ad944622-e78a-433c-87af-6276e85eb16b"} -> {"keys": ["encounter"]}
+   stands [["Nilo", 8, 7, 38, 17], ["Ivo", 9, 8, 24, 13], ["Gárgula", 9, 7, 38, 15]] []
+   total 18 on Nilo without shield ATTACK_OUTCOME_HIT
+[Mestre] AnswerReaction {"encounterId": "019f09ff-9c35-4515-ab08-93b3dda978f4", "windowId": "b8b03c6e-bb31-4282-bcca-1a0bd4eaff74", "answer": "REACTION_CHOICE_PASS"} -> {"keys": ["encounter", "result"]}
+   smith hit [["Nilo", 8, 7, 38, 17], ["Ivo", 9, 8, 24, 13], ["Gárgula", 9, 7, 38, 15]] []
+[Mestre] UndoLastAction {"encounterId": "019f09ff-9c35-4515-ab08-93b3dda978f4", "expectedEventId": "bb19e01d-53b1-41af-9829-931fc2d7c5a7"} -> {"keys": ["encounter"]}
+   undo 1 ok [["Nilo", 8, 7, 38, 17], ["Ivo", 9, 8, 24, 13], ["Gárgula", 9, 7, 38, 15]] []
+[Mestre] UndoLastAction {"encounterId": "019f09ff-9c35-4515-ab08-93b3dda978f4", "expectedEventId": null} -> REFUSED invalid_argument expected_event_id must be a UUID []
+   undo 2 invalid_argument: expected_event_id must be a UUID [] [["Nilo", 8, 7, 38, 17], ["Ivo", 9, 8, 24, 13], ["Gárgula", 9, 7, 38, 15]] []
+   gargoyle {"actionUsed": true} pending ["PENDING_DAMAGE_STATUS_AWAITING_ROLL"]
+   again, 16 on armor class 17: ATTACK_OUTCOME_MISS
+   after [["Nilo", 8, 7, 38, 17], ["Ivo", 9, 8, 24, 13], ["Gárgula", 9, 7, 38, 15]] []
+[Mestre] EndTurn {"encounterId": "019f09ff-9c35-4515-ab08-93b3dda978f4", "expectedCombatantId": "407b40e2-50ba-4896-9da9-be779b45b27e"} -> REFUSED failed_precondition a damage is still to roll or to apply [{"reason": "ENCOUNTER_BLOCKED_REASON_PENDING_DAMAGE"}]
+   Nilo turn 2 [["equipment:mace", true], ["equipment:handaxe", true], ["equipment:javelin", true], ["spell:fire-bolt", true], ["attack:unarmed-strike", true]]
+   equip equipment:shield true ok
+   shield [["Nilo", 8, 7, 38, 19], ["Ivo", 9, 8, 24, 13], ["Gárgula", 9, 7, 38, 15]] []

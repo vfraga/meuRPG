@@ -1,0 +1,5 @@
+   the smith hit by something unseen, 5 points [J5 reads] {"label": "Nilo", "speedFt": 25, "movementLeftFt": 25}
+[Mestre] EndTurn {"encounterId": "a3146fe9-d939-4bb0-b175-16c2dadfa000", "expectedCombatantId": "d72f27e4-3455-463f-9708-ec7591c5acfe"} -> {"keys": ["encounter"]}
+   after the turn ended
+   log for J5: {"kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "round": 1}
+   log for J5: {"kind": "COMBAT_LOG_KIND_MOVED", "round": 1, "actorLabel": "Nilo", "distanceFt": 5, "distanceDft": 50, "byMaster": true}

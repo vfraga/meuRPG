@@ -1,0 +1,16 @@
+## Nilo basic:0 4 1d6+2
+   windows [["REACTION_KIND_SHIELD", "REACTION_WINDOW_STATUS_OPEN", "Nilo"]]
+[Mestre] AnswerReaction {"encounterId": "460e481f-16cb-4e58-be16-6111a268b7eb", "windowId": "ae630340-31a5-4527-8e65-260cd4ff40f1", "answer": "REACTION_CHOICE_PASS"} -> {"keys": ["encounter", "result"]}
+   damage PENDING_DAMAGE_STATUS_ROLLED
+   windows []
+[["Nilo", 38], ["Ivo", 24], ["Gárgula", 52]]
+   undo 1 ok [["Nilo", 38], ["Ivo", 24], ["Gárgula", 52]] gargoyle acted true pending ["STATUS_AWAITING_ROLL"]
+   undo 2 nothing to undo [["Nilo", 38], ["Ivo", 24], ["Gárgula", 52]] gargoyle acted true pending ["STATUS_AWAITING_ROLL"]
+## Ivo basic:0 4 1d6+2
+   windows []
+   damage PENDING_DAMAGE_STATUS_ROLLED
+   windows []
+[["Nilo", 38], ["Ivo", 24], ["Gárgula", 52]]
+   undo 1 ok [["Nilo", 38], ["Ivo", 24], ["Gárgula", 52]] gargoyle acted true pending ["STATUS_AWAITING_ROLL"]
+   undo 2 ok [["Nilo", 38], ["Ivo", 24], ["Gárgula", 52]] gargoyle acted false pending []
+   undo 3 nothing to undo [["Nilo", 38], ["Ivo", 24], ["Gárgula", 52]] gargoyle acted false pending []
