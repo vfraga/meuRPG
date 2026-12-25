@@ -775,5 +775,114 @@
   "evidence": "sweep/evidence/s23-marta.png, sweep/evidence/s23-marta-f-campaign.png",
   "by_hand": "the player says it",
   "sure": "read after the fact: a notice gone within seconds would have been missed"
+ },
+ {
+  "id": "p9-A16-43",
+  "area": "A16",
+  "situation": 26,
+  "title": "Starting the second session, the master reads \"0 fichas travadas.\"",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "End session 1 and start session 2 on the campaign page.",
+   "Read the line under \"Entrar na sessão\"."
+  ],
+  "got": "A lock and \"0 fichas travadas.\" The same page says below that every sheet is locked since the first session, and each has its lock.",
+  "should": "\"5 fichas travadas\", or no line when nothing new was locked.",
+  "source": "RN-01; the page's own list",
+  "evidence": "sweep/evidence/s26-campaign.png",
+  "by_hand": "none",
+  "sure": "yes; it seems to count only sheets locked at this start"
+ },
+ {
+  "id": "p9-A16-44",
+  "area": "A16",
+  "situation": 26,
+  "title": "A page left on the ended session is not told that the next session began.",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Session 1 ends; Bia's laptop, Nina's and Olga's phones and Davi's laptop stay on the page \"Sessão encerrada\".",
+   "The master starts session 2 with the players' other devices on the campaign page."
+  ],
+  "got": "The other devices read \"Ao vivo\" after 22 s; the four on the ended session's page still say only \"Sessão encerrada\" after 33 s, at the very address (/session) that now holds session 2. A reload enters it.",
+  "should": "A line with a link to the new session.",
+  "source": "nothing lost, nothing twice, all pages end the same",
+  "evidence": "sweep/evidence/s25-bia-f.png",
+  "by_hand": "reload",
+  "sure": "watched for 33 s, not longer"
+ },
+ {
+  "id": "p9-A16-45",
+  "area": "A16",
+  "situation": 26,
+  "title": "The next session opens with no map: the master has to remember and choose the floor where the party stood.",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "Session 1 ends with \"Porão alagado\" as the current map, the party on it.",
+   "Start session 2; everybody enters."
+  ],
+  "got": "Master: \"Nenhum mapa escolhido.\" Players: \"O mestre ainda não escolheu um mapa.\" Once chosen, places, torch, fog and treasure are all as they were left.",
+  "should": "The session opens on the map where the last one ended, or offers it.",
+  "source": "how a table plays; nothing in rules.md or stories.md about it was found",
+  "evidence": "sweep/evidence/s26-marta.png, sweep/evidence/s26-map.png",
+  "by_hand": "choose the map, 2 taps",
+  "sure": "yes"
+ },
+ {
+  "id": "p9-A16-46",
+  "area": "A16",
+  "situation": 27,
+  "title": "When all five roll initiative in the same instant, some rolls are refused and have to be made again.",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Fight in set-up, five phones on \"Role a iniciativa\".",
+   "All five tap \"Rolar no app\" in the same instant (set by a shared clock).",
+   "Earlier the same with four players' calls: one refused."
+  ],
+  "got": "Two of five phones: \"O combate mudou enquanto você agia. A tela foi atualizada; tente de novo.\", twice on the same page, and the number not rolled. A second tap works.",
+  "should": "Each player's own roll goes in; none depends on the others'.",
+  "source": "brief: two at once; nothing lost",
+  "evidence": "sweep/evidence/s27-davi-f-refused.png",
+  "by_hand": "tap again",
+  "sure": "yes for the same instant; how far apart taps must be to pass is not measured"
+ },
+ {
+  "id": "p9-A16-47",
+  "area": "A16",
+  "situation": 28,
+  "title": "A creature called into the fight is put inside a wall.",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Tila stands beside the west wall of the room (column 2, line 16), with free floor on her other sides.",
+   "On her turn she uses her class's \"Ajudante\" and chooses Ajudante de Barro."
+  ],
+  "got": "The helper stands on column 1, line 15: solid wall on the map, on the player's and the master's pages alike. It can walk out from there.",
+  "should": "A free floor square beside her.",
+  "source": "how a table plays; the app itself refuses a walk through a wall (\"a wall, a column or a squeeze is in the way\")",
+  "evidence": "sweep/evidence/s28-helper3.png",
+  "by_hand": "move it out, which costs the bonus action, or the master moves it",
+  "sure": "yes, once"
+ },
+ {
+  "id": "p9-A16-48",
+  "area": "A16",
+  "situation": 27,
+  "title": "Aiming the breath, the page says to use \"Confirmar direção\"; there is no such button.",
+  "kind": "confusing",
+  "often": "now and then",
+  "steps": [
+   "Master, dragon's turn: Outras ações, Sopro de frio, Usar.",
+   "Tap a direction on the map and read the line above it (laptop, 1366x768)."
+  ],
+  "got": "\"Direção: oeste. Toque de novo na mesma direção ou use “Confirmar direção”.\" The only buttons are Cancelar and \"Usar Sopro de frio\", which is already on and works.",
+  "should": "The line names the button that is there.",
+  "source": "the page itself",
+  "evidence": "sweep/evidence/s27-breath2.png",
+  "by_hand": "tap \"Usar Sopro de frio\"",
+  "sure": "yes; no element with that name for a button was found on the page"
  }
 ]
