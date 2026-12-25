@@ -13,10 +13,10 @@
       "Wait 12 s, then start the session and wait 32 s more",
       "The player leaves the tab and comes back to it: the same"
     ],
-    "got": "The player still reads \"Esperando a aprovação do mestre\" 44 s later, although the header already shows \"Ao vivo\". Only a reload shows \"Entrar na sessão\".",
+    "got": "The player still reads \"Esperando a aprovação do mestre\" 44 s later, although the header already shows \"Ao vivo\". Only a reload shows \"Entrar na sessão\". The same page also keeps a character that a player has just claimed: 25 seconds later it still reads \"Personagens reservados: Orfeu, Link enviado\" and \"0 personagens\"; after a reload, \"1 personagem\".",
     "should": "Both pages move on by themselves, or say how to look again.",
     "source": "How a table plays: on the first night everybody waits on this page. Nothing in rules.md or MR-024 decides it. RN-06 promises that only for the session strip (\"without a reload\"), and the approved player's strip did not appear either.",
-    "evidence": "sweep/evidence/10-m-pending.png, sweep/evidence/11-a-approved-stale.png, sweep/scripts/ui3.mjs, sweep/scripts/ui5.mjs",
+    "evidence": "sweep/evidence/10-m-pending.png, sweep/evidence/11-a-approved-stale.png, sweep/scripts/ui3.mjs, sweep/scripts/ui5.mjs and sweep/evidence/a01-links-ui.txt",
     "by_hand": "Everybody reloads the page.",
     "sure": "yes"
   },
@@ -461,5 +461,44 @@
     "evidence": "sweep/evidence/a05-dice.txt, sweep/evidence/190-M-rest.png",
     "by_hand": "none needed",
     "sure": "yes"
+  },
+  {
+    "id": "p1-A01-12",
+    "area": "A01",
+    "situation": 15,
+    "title": "When the master ends the turn of somebody who is just coming back, the turn cannot be given back",
+    "kind": "missing",
+    "often": "now and then",
+    "steps": [
+      "A fight without a map; it is the turn of Orfeu, whose player is not answering",
+      "The master taps \"Agir por Orfeu\" and plays \"Esquivar\": the log offers \"Desfazer última ação\"",
+      "The master taps \"Encerrar o turno de Orfeu\"",
+      "The player is back; the master looks for a way to give the turn back"
+    ],
+    "got": "The Goblin has the turn. \"Desfazer última ação\" is gone from the page and from the log, for the Esquivar too. Orfeu waits a whole round.",
+    "should": "The end of the turn can be undone while the next one has done nothing.",
+    "source": "rules.md, RN-02: \"Desfazer última ação\" undoes \"the last action\". RN-21 names moves, jumps and the Disengage flag. Nothing says that the end of a turn is left out on purpose.",
+    "evidence": "sweep/evidence/a01-turn-ui.txt, sweep/evidence/a01-claimed.txt, sweep/evidence/343-M-log.png",
+    "by_hand": "none in the order; the table lets the player act by word and the master corrects hit points with \"Ajustar\".",
+    "sure": "yes that it cannot be undone, on the screen and by the API; no on whether it is meant: no text says so"
+  },
+  {
+    "id": "p1-A01-13",
+    "area": "A01",
+    "situation": 19,
+    "title": "With the session started from two tabs, one of them says \"Nenhuma sessão em andamento\" and \"Já existe uma sessão em andamento\" at once, and stays so",
+    "kind": "confusing",
+    "often": "rare",
+    "steps": [
+      "The master has the campaign open in two tabs",
+      "\"Iniciar sessão\" and \"Iniciar mesmo assim\" in both, at the same moment",
+      "Read both tabs; wait 25 seconds"
+    ],
+    "got": "One session, as it should be. One tab goes \"Ao vivo\". The other keeps \"Nenhuma sessão em andamento\", the button \"Iniciar sessão\" and the error \"Já existe uma sessão em andamento nesta campanha\", with no \"Entrar na sessão\" in that card, also after 25 seconds.",
+    "should": "Both tabs end the same: the session is running, with the way in.",
+    "source": "No text of the product found for two tabs of the master; everybody's page ends the same.",
+    "evidence": "sweep/evidence/a01-links-ui.txt, sweep/evidence/354-tab2.png",
+    "by_hand": "reload the tab",
+    "sure": "yes; which tab loses changes from run to run"
   }
 ]

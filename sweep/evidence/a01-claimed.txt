@@ -1,0 +1,14 @@
+reserved true
+A claims ok
+M dodges for A ok
+undone before the turn ends ok
+A may act again ok
+M ended the turn for A r1 vez:Goblin | Orfeu@0,0 26 ; Goblin@0,0 7
+undo {"ERR":"invalid_argument","msg":"expected_event_id must be a UUID","det":[]}
+M / A ["r1 vez:Goblin | Orfeu@0,0 26 ; Goblin@0,0 7","r1 vez:Goblin | Orfeu@0,0 undefined ; Goblin@0,0 UNHURT"]
+handed back in the fight {"ERR":"failed_precondition","det":[{"reason":"CHARACTER_BLOCKED_REASON_CHARACTER_IN_COMBAT","characterId":"6ca39d9c-ff80-4754-8bb9-fb16d599f68f"}]}
+A reads r1 vez:Goblin | Orfeu@0,0 undefined ; Goblin@0,0 UNHURT
+after the fight, session open ok
+D claims ok
+D has it with [["Orfeu",13]]
+A still a member, reads undefined

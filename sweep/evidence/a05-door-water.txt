@@ -1,0 +1,9 @@
+  !! mestre Map/DeleteMapPoint -> {"ERR":"failed_precondition","msg":"the treasure was found: unmark it before deleting it or changing its kind","det":[{"reason":"MAP_BLOCKED_REASON_TREASURE_FOUND"}]}
+A door closed Você vê ¦ Luz que você carrega: tocha. ¦ Nenhum inimigo à vista. ¦ O que você já viu fica escurecido e sem inimigos: pode ter mud
+Folha opens the door by walking Folha andou 1 (1,5 m). 
+goblin on the pages while hidden [false,false]
+revealed: A on the computer Você vê ¦ Luz que você carrega: tocha. ¦ Inimigos à vista: Goblin. ¦ O que você já viu fica escurecido e sem inimigos: pode ter m
+   (no control /^\s*Cancelar/i)
+Orfeu walks through water to the chasm O movimento parou antes. O próximo quadrado está marcado como “Não dá para passar”. Orfeu andou 3 (4,5 m). 
+Folha back, on the square of Orfeu ["Folha andou 4 (6 m). ","Folha andou 3 (4,5 m). "]
+tokens Orfeu@3,8 Folha@3,8 Zoraide@1,1 Pilar@1,2 Bento@1,3 Goblin@10,5 Pena@6,6 | pts: Baú de ferro
