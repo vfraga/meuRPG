@@ -1,0 +1,761 @@
+# Bela with Mage Armor: the session's sheet, her full sheet, the master's view of it
+
+== screen ac1
+chevron_left
+Sessão 1
+Ao vivo
+casino
+Dados
+Bela
+Mago 5, Gnomo das Rochas
+Pontos de vida: 32 de 32
+32
+de 32
+pontos de vida
+shield
+CA
+Classe de Armadura
+16
+favorite_border
+PV temporários
+0
+casino
+Dados de vida
+Restam 5 de 5d6
+5 de 5 livres
+Seus efeitos
+Armadura Arcana
+por 8 horas · 8 h restantes
+CA base 13 + Destreza, sem armadura
+bedtime
+Descanso longo feito. Você pode trocar as magias preparadas.
+Preparar magias
+casino
+Gastar dados de vida
+auto_awesome
+Espaços de magia
+1º
+3 livres de 4
+2º
+3 livres de 3
+3º
+2 livres de 2
+auto_fix_high
+Magias
+Nada sendo conjurado agora. Concentração: nenhuma.
+auto_fix_high
+Conjurar fora do combate
+Magias ativas
+Armadura Arcana
+Bela
+dura 8 horas
+Encerrar
+As magias de até 8 horas terminam no descanso longo do mestre (8 horas de jogo); a concentração termina quando um dano a quebra, o tempo de jogo dela acaba ou o mestre a encerra. Nada aqui usa o relógio da parede.
+O que foi conjurado
+Bela conjurou Armadura Arcana em Bela.
+Bela conjurou Velocidade em Runa (terminou: a concentração acabou.).
+Bela conjurou Velocidade em Runa (terminou: a concentração acabou.).
+Bela conjurou Velocidade em Runa (terminou: a concentração acabou.).
+Bela conjurou Velocidade em Runa (terminou: a concentração acabou.).
+Nilo conjurou Ajuda em Runa, Bela e Ivo (terminou no descanso.).
+Bela conjurou Armadura Arcana em Bela (terminou no descanso.).
+Bela conjurou Velocidade em Runa (terminou: a concentração acabou.).
+lock
+Durante a sessão, só o mestre muda esses números, fora os dados de vida que você gasta.
+Abrir a ficha completa
+Cena
+Ficha
+Conversa
+
+== screen ac2
+arrow_back
+Voltar para a campanha
+Bela
+lock
+Travada
+lock
+Ficha travada desde 24/12/2026, quando a sessão começou
+Classe e nível
+Mago 5
+Raça
+Gnomo das Rochas
+Antecedente
+Aventureiro
+Jogador
+Você
+Experiência
+0 XP
+0 de 14.000 XP para o nível 6. Faltam 14.000 XP.
+Habilidades
+Força
+−1
+valor
+8
+Destreza
++3
+valor
+16
+Constituição
++2
+valor
+15
+Inteligência
++4
+valor
+18
+Sabedoria
++1
+valor
+12
+Carisma
++0
+valor
+10
+Combate
+Classe de Armadura
+13
+Iniciativa
++3
+Deslocamento
+7,5 m · 5 quadrados (25 pés)
+Pontos de vida máximos
+32
+Os atuais aparecem na sessão
+Dados de vida
+5d6
+Recursos
+Recuperação Arcana
+1 de 1
+Volta num descanso longo
+Espaços de magia
+1º nível
+3 de 4
+2º nível
+3 de 3
+3º nível
+2 de 2
+Voltam num descanso longo.
+Ataques
+Nome	Bônus	Dano
+Adaga
+	+6	1d4 + 3 perfurante
+Arremesso: 6 m, até 18 m
+Raio de Fogo
+	+7	2d10 fogo
+Raio de Gelo
+	+7	2d8 frio
+Golpe desarmado
+	+2	0 concussão
+Magias de mago
+Habilidade
+Inteligência
+CD de magia
+15
+Ataque de magia
++7
+Até 4 truques e 9 magias preparadas.
+auto_fix_high
+6 de 9 preparadas
+Mudar
+8 só no grimório.
+Truques
+Consertar
+help_outline
+Luz
+help_outline
+Raio de Fogo
+help_outline
+Raio de Gelo
+help_outline
+1º nível
+Armadura Arcana
+Preparada
+help_outline
+Convocar Familiar
+Ritual
+No grimório
+help_outline
+Detectar Magia
+Ritual
+Concentração
+No grimório
+help_outline
+Escudo Arcano
+Reação
+Preparada
+help_outline
+Mãos Flamejantes
+No grimório
+help_outline
+Mísseis Mágicos
+Preparada
+help_outline
+Onda Trovejante
+No grimório
+help_outline
+Sono
+No grimório
+help_outline
+2º nível
+Imobilizar Pessoa
+Concentração
+No grimório
+help_outline
+Passo Nebuloso
+No grimório
+help_outline
+Raio Ardente
+Preparada
+help_outline
+Teia
+Concentração
+No grimório
+help_outline
+3º nível
+Bola de Fogo
+Preparada
+help_outline
+Velocidade
+Concentração
+Preparada
+help_outline
+Criaturas
+Nenhuma criatura ainda. Use Convocar Familiar ou peça ao mestre para dar uma.
+auto_awesome
+Convocar Familiar
+Ritual de 1 hora: não gasta espaço de magia. Só durante uma sessão, fora de combate.
++3
+Bônus de proficiência
+Testes de resistência
+−1
+Força
+, sem proficiência
++3
+Destreza
+, sem proficiência
++2
+Constituição
+, sem proficiência
++7
+Inteligência
+, proficiente
++4
+Sabedoria
+, proficiente
++0
+Carisma
+, sem proficiência
+Perícias
++3
+Acrobacia
+Des
+, sem proficiência
++4
+Adestrar Animais
+Sab
+, proficiente
++7
+Arcanismo
+Int
+, proficiente
+−1
+Atletismo
+For
+, sem proficiência
++0
+Atuação
+Car
+, sem proficiência
++0
+Enganação
+Car
+, sem proficiência
++3
+Furtividade
+Des
+, sem proficiência
++7
+História
+Int
+, proficiente
++0
+Intimidação
+Car
+, sem proficiência
++4
+Intuição
+Sab
+, proficiente
++4
+Investigação
+Int
+, sem proficiência
++1
+Medicina
+Sab
+, sem proficiência
++4
+Natureza
+Int
+, sem proficiência
++1
+Percepção
+Sab
+, sem proficiência
++0
+Persuasão
+Car
+, sem proficiência
++3
+Prestidigitação
+Des
+, sem proficiência
++4
+Religião
+Int
+, sem proficiência
++1
+Sobrevivência
+Sab
+, sem proficiência
+Percepção passiva
+11
+Investigação passiva
+14
+Intuição passiva
+14
+Capacidade de carga
+60 kg (120 lb)
+Sentidos
+Visão no escuro: 18 m (60 pés)
+Equipamento
+Equipado
+CA 13
+Classe de armadura 13
+swords
+Adaga
+, Arma
+Guardar
+Carregado
+Nada guardado.
+diamond
+Itens mágicos
+4
+description
+Pergaminho de magia (1º nível)
+menu_book
+Só mostra o texto
+Usar
+auto_fix_high
+Varinha de mísseis mágicos
+7 de 7 cargas
+wb_twilight
+Volta 1d6 + 1 ao amanhecer
+Usar
+science
+Poção de cura
+×2
+, 2 unidades
+favorite
+Cura 2d4 + 2
+Usar
+lock
+Travada: usar poções, pergaminhos e cargas continua valendo; o resto, só o mestre muda.
+Sem moedas
+Características e traços
+Texto do SRD 5.1
+Ver em inglês
+Visão no Escuro
+Gnomo
+expand_more
+Esperteza Gnômica
+Gnomo
+expand_more
+Conhecimento de Artífice
+Gnomo das Rochas
+expand_more
+Engenhoqueiro
+Gnomo das Rochas
+expand_more
+Conjuração: Mago
+Mago 1
+expand_more
+Recuperação Arcana
+Mago 1
+expand_more
+Tradição Arcana
+Mago 2
+expand_more
+Evocação Instruída
+Escola de Evocação (Mago 2)
+expand_more
+Esculpir Magias
+Escola de Evocação (Mago 2)
+expand_more
+Incremento no Valor de Habilidade
+Mago 4
+expand_more
+Lembretes
+Vantagem em testes de resistência de INT, SAB e CAR contra magia.
+História +10 sobre itens mágicos, objetos alquímicos ou engenhocas.
+Recuperação arcana: uma vez por dia, depois de um descanso curto, recupera espaços de magia que somem até 3 níveis (nenhum de 6º nível ou mais).
+Idiomas
+Comum, Gnômico
+Proficiências
+Adagas, Bestas leves, Bordões, Dardos, Fundas, Ferramentas de funileiro
+Anotações (0)
+expand_more
+História
+Nada escrito ainda.
+A história está travada. O mestre pode liberar a edição até a próxima sessão.
+
+== screen ac3
+arrow_back
+Voltar para a campanha
+Bela
+lock
+Travada
+lock
+Ficha travada desde 24/12/2026, quando a sessão começou
+Classe e nível
+Mago 5
+Raça
+Gnomo das Rochas
+Antecedente
+Aventureiro
+Experiência
+0 XP
+0 de 14.000 XP para o nível 6. Faltam 14.000 XP.
+Editar ficha
+Permitir editar a história
+Marcar como morto
+Habilidades
+Força
+−1
+valor
+8
+Destreza
++3
+valor
+16
+Constituição
++2
+valor
+15
+Inteligência
++4
+valor
+18
+Sabedoria
++1
+valor
+12
+Carisma
++0
+valor
+10
+Combate
+Classe de Armadura
+13
+Iniciativa
++3
+Deslocamento
+7,5 m · 5 quadrados (25 pés)
+Pontos de vida máximos
+32
+Os atuais aparecem na sessão
+Dados de vida
+5d6
+Recursos
+Recuperação Arcana
+1 de 1
+Volta num descanso longo
+Espaços de magia
+1º nível
+3 de 4
+2º nível
+3 de 3
+3º nível
+2 de 2
+Voltam num descanso longo.
+Ataques
+Nome	Bônus	Dano
+Adaga
+	+6	1d4 + 3 perfurante
+Arremesso: 6 m, até 18 m
+Raio de Fogo
+	+7	2d10 fogo
+Raio de Gelo
+	+7	2d8 frio
+Golpe desarmado
+	+2	0 concussão
+Magias de mago
+Habilidade
+Inteligência
+CD de magia
+15
+Ataque de magia
++7
+Até 4 truques e 9 magias preparadas.
+auto_fix_high
+6 de 9 preparadas
+Mudar
+8 só no grimório.
+Truques
+Consertar
+help_outline
+Luz
+help_outline
+Raio de Fogo
+help_outline
+Raio de Gelo
+help_outline
+1º nível
+Armadura Arcana
+Preparada
+help_outline
+Convocar Familiar
+Ritual
+No grimório
+help_outline
+Detectar Magia
+Ritual
+Concentração
+No grimório
+help_outline
+Escudo Arcano
+Reação
+Preparada
+help_outline
+Mãos Flamejantes
+No grimório
+help_outline
+Mísseis Mágicos
+Preparada
+help_outline
+Onda Trovejante
+No grimório
+help_outline
+Sono
+No grimório
+help_outline
+2º nível
+Imobilizar Pessoa
+Concentração
+No grimório
+help_outline
+Passo Nebuloso
+No grimório
+help_outline
+Raio Ardente
+Preparada
+help_outline
+Teia
+Concentração
+No grimório
+help_outline
+3º nível
+Bola de Fogo
+Preparada
+help_outline
+Velocidade
+Concentração
+Preparada
+help_outline
++3
+Bônus de proficiência
+Testes de resistência
+−1
+Força
+, sem proficiência
++3
+Destreza
+, sem proficiência
++2
+Constituição
+, sem proficiência
++7
+Inteligência
+, proficiente
++4
+Sabedoria
+, proficiente
++0
+Carisma
+, sem proficiência
+Perícias
++3
+Acrobacia
+Des
+, sem proficiência
++4
+Adestrar Animais
+Sab
+, proficiente
++7
+Arcanismo
+Int
+, proficiente
+−1
+Atletismo
+For
+, sem proficiência
++0
+Atuação
+Car
+, sem proficiência
++0
+Enganação
+Car
+, sem proficiência
++3
+Furtividade
+Des
+, sem proficiência
++7
+História
+Int
+, proficiente
++0
+Intimidação
+Car
+, sem proficiência
++4
+Intuição
+Sab
+, proficiente
++4
+Investigação
+Int
+, sem proficiência
++1
+Medicina
+Sab
+, sem proficiência
++4
+Natureza
+Int
+, sem proficiência
++1
+Percepção
+Sab
+, sem proficiência
++0
+Persuasão
+Car
+, sem proficiência
++3
+Prestidigitação
+Des
+, sem proficiência
++4
+Religião
+Int
+, sem proficiência
++1
+Sobrevivência
+Sab
+, sem proficiência
+Percepção passiva
+11
+Investigação passiva
+14
+Intuição passiva
+14
+Capacidade de carga
+60 kg (120 lb)
+Sentidos
+Visão no escuro: 18 m (60 pés)
+Equipamento
+Equipado
+CA 13
+Classe de armadura 13
+swords
+Adaga
+, Arma
+more_vert
+Guardar
+Carregado
+Nada guardado.
+north_east
+Munição
+Nenhuma munição contada.
+add
+Adicionar munição
+diamond
+Itens mágicos
+4
+description
+Pergaminho de magia (1º nível)
+menu_book
+Só mostra o texto
+more_vert
+Usar
+auto_fix_high
+Varinha de mísseis mágicos
+7 de 7 cargas
+wb_twilight
+Volta 1d6 + 1 ao amanhecer
+more_vert
+Usar
+science
+Poção de cura
+×2
+, 2 unidades
+favorite
+Cura 2d4 + 2
+more_vert
+Usar
+add
+Adicionar item mágico
+Sem moedas
+Características e traços
+Texto do SRD 5.1
+Ver em inglês
+Visão no Escuro
+Gnomo
+expand_more
+Esperteza Gnômica
+Gnomo
+expand_more
+Conhecimento de Artífice
+Gnomo das Rochas
+expand_more
+Engenhoqueiro
+Gnomo das Rochas
+expand_more
+Conjuração: Mago
+Mago 1
+expand_more
+Recuperação Arcana
+Mago 1
+expand_more
+Tradição Arcana
+Mago 2
+expand_more
+Evocação Instruída
+Escola de Evocação (Mago 2)
+expand_more
+Esculpir Magias
+Escola de Evocação (Mago 2)
+expand_more
+Incremento no Valor de Habilidade
+Mago 4
+expand_more
+Lembretes
+Vantagem em testes de resistência de INT, SAB e CAR contra magia.
+História +10 sobre itens mágicos, objetos alquímicos ou engenhocas.
+Recuperação arcana: uma vez por dia, depois de um descanso curto, recupera espaços de magia que somem até 3 níveis (nenhum de 6º nível ou mais).
+Idiomas
+Comum, Gnômico
+Proficiências
+Adagas, Bestas leves, Bordões, Dardos, Fundas, Ferramentas de funileiro
+História
+Nada escrito ainda. Conte quem é Bela: aparência, personalidade e passado.
+Editar história
+Notas do mestre
+Só o mestre vê estas notas.
+info
+É ficção: não escreva dados reais de pessoas.
+Notas
+Salvar notas

@@ -1,0 +1,6 @@
+Bela without slots, the wand has charges
+    vitals read by J2: {"name": "Bela", "hitPointsCurrent": 24, "hitPointsMax": 32, "slots": ["1:0/4", "2:0/3", "3:0/2"], "pact": null, "res": {"Recuperação Arcana": "1/1"}}
+[J2] CastSpell {"encounterId": "152372aa-b373-454a-b2c9-240234386623", "casterId": "e69487fe-d42f-4f55-b571-c73ce49b619a", "spellKey": "spell:magic-missile", "targets": [{"combatantId": "122005da-f0ae-4dba-97e6-582ad7330ce7", "darts": 3}], "slot": {"level": 1}} -> REFUSED failed_precondition there is no free spell slot for this spell [{"reason": "ENCOUNTER_BLOCKED_REASON_NO_SLOT", "minLevel": 1}]
+   log for J1: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Goblin", "targetLabel": "Bela", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "cover": "COVER_DEGREE_NONE"}
+   log for J1: {"kind": "COMBAT_LOG_KIND_CONDITIONS_CHANGED", "round": 1, "targetLabel": "Bela", "concentrationEnded": true}
+economy {"available": true}

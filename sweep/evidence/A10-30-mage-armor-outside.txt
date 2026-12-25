@@ -1,0 +1,2 @@
+    vitals read by J2: {"name": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "armorClassBase": 16, "slots": ["1:3/4", "2:3/3", "3:2/2"], "pact": null, "res": {"Recuperação Arcana": "1/1"}}
+    vitals read by Mestre: {"name": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "armorClassBase": 16, "slots": ["1:3/4", "2:3/3", "3:2/2"], "pact": null, "res": {"Recuperação Arcana": "1/1"}}

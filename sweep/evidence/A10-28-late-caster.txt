@@ -1,0 +1,42 @@
+## the caster is there from the start
+    [Mestre reads] {"label": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "concentrating": true, "concentrationSpell": "spell:haste", "speedFt": 25, "movementLeftFt": 25}
+   hasted [Mestre reads] {"label": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 10 rodadas: acaba no turno de Bela, na rodada 11."]]}
+[J2] ResolveConcentrationSave {"encounterId": "b3fb3138-8ff3-4954-a34e-ee1876f7fb06", "windowId": "d1a2a287-eb3e-4a82-b50e-68ea68cb206a", "d20Face": 2} -> {"keys": ["encounter", "result"]}
+   after the failed save [Mestre reads] {"label": "Bela", "hitPointsCurrent": 24, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "speedFt": 25, "movementLeftFt": 25}
+   after the failed save [J2 reads] {"label": "Bela", "speedFt": 25, "movementLeftFt": 25}
+   after the failed save [Mestre reads] {"label": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "speedFt": 25, "effects": [["Letargia", null, "Até o fim do turno de Runa, na rodada 2."]]}
+   after the failed save [J1 reads] {"label": "Runa", "speedFt": 25, "effects": [["Letargia", null, "Até o fim do turno de Runa, na rodada 2."]]}
+   log for J1: {"kind": "COMBAT_LOG_KIND_EFFECT", "round": 1, "actorLabel": "Bela", "targetLabel": "Runa", "effect": {"sourceKey": "spell:haste", "sourceNamePt": "Velocidade", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Runa"], "reason": "concentration"}}
+   log for J1: {"kind": "COMBAT_LOG_KIND_EFFECT", "round": 1, "actorLabel": "Bela", "targetLabel": "Runa", "effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Runa"]}}
+   on her next turn [Mestre reads] {"label": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "speedFt": 25, "effects": [["Letargia", null, "Até o fim do turno de Runa, na rodada 2."]]}
+   on her next turn [J1 reads] {"label": "Runa", "speedFt": 25, "effects": [["Letargia", null, "Até o fim do turno de Runa, na rodada 2."]]}
+[Mestre] EndEncounter {"encounterId": "b3fb3138-8ff3-4954-a34e-ee1876f7fb06"} -> {"keys": ["encounter"]}
+   after the fight effects: [["Nilo", "Envenenado", "Envenenado", "Dura até o mestre encerrar", null]] spells running: []
+## the caster joins late
+[Mestre] AddCombatants {"encounterId": "a94a5371-efa4-41ea-8d75-437bc91e9190", "participants": [{"characterId": "e9896883-baf8-457b-94eb-a8ec68110544"}]} -> {"keys": ["encounter"]}
+    [Mestre reads] {"label": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "concentrating": true, "concentrationSpell": "spell:haste", "speedFt": 25, "movementLeftFt": 25}
+   hasted [Mestre reads] {"label": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 10 rodadas: acaba no turno de Runa, na rodada 11."]]}
+[J2] ResolveConcentrationSave {"encounterId": "a94a5371-efa4-41ea-8d75-437bc91e9190", "windowId": "4ab0e6fe-a40f-41dc-a636-dbff8cb5cbeb", "d20Face": 2} -> {"keys": ["encounter", "result"]}
+   after the failed save [Mestre reads] {"label": "Bela", "hitPointsCurrent": 24, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "speedFt": 25, "movementLeftFt": 25}
+   after the failed save [J2 reads] {"label": "Bela", "speedFt": 25, "movementLeftFt": 25}
+   after the failed save [Mestre reads] {"label": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 10 rodadas: acaba no turno de Runa, na rodada 11."]]}
+   after the failed save [J1 reads] {"label": "Runa", "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 10 rodadas: acaba no turno de Runa, na rodada 11."]]}
+   log for J1: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Goblin", "targetLabel": "Bela", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "cover": "COVER_DEGREE_NONE"}
+   log for J1: {"kind": "COMBAT_LOG_KIND_CONDITIONS_CHANGED", "round": 1, "targetLabel": "Bela", "concentrationEnded": true}
+   on her next turn [Mestre reads] {"label": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 9 rodadas: acaba no turno de Runa, na rodada 11."]]}
+   on her next turn [J1 reads] {"label": "Runa", "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 9 rodadas: acaba no turno de Runa, na rodada 11."]]}
+[Mestre] EndEncounter {"encounterId": "a94a5371-efa4-41ea-8d75-437bc91e9190"} -> {"keys": ["encounter"]}
+   after the fight effects: [["Nilo", "Envenenado", "Envenenado", "Dura até o mestre encerrar", null]] spells running: []
+## the caster joins late
+[Mestre] AddCombatants {"encounterId": "152372aa-b373-454a-b2c9-240234386623", "participants": [{"characterId": "e9896883-baf8-457b-94eb-a8ec68110544"}]} -> {"keys": ["encounter"]}
+    [Mestre reads] {"label": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "concentrating": true, "concentrationSpell": "spell:haste", "speedFt": 25, "movementLeftFt": 25}
+   hasted [Mestre reads] {"label": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 10 rodadas: acaba no turno de Runa, na rodada 11."]]}
+[J2] ResolveConcentrationSave {"encounterId": "152372aa-b373-454a-b2c9-240234386623", "windowId": "f4491c74-39e7-45c1-885c-48a22e28ce3e", "d20Face": 2} -> {"keys": ["encounter", "result"]}
+   after the failed save [Mestre reads] {"label": "Bela", "hitPointsCurrent": 24, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 13, "speedFt": 25, "movementLeftFt": 25}
+   after the failed save [J2 reads] {"label": "Bela", "speedFt": 25, "movementLeftFt": 25}
+   after the failed save [Mestre reads] {"label": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 10 rodadas: acaba no turno de Runa, na rodada 11."]]}
+   after the failed save [J1 reads] {"label": "Runa", "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 10 rodadas: acaba no turno de Runa, na rodada 11."]]}
+   log for J1: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Goblin", "targetLabel": "Bela", "key": "basic:0", "keyNamePt": "Cimitarra", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante"}, "cover": "COVER_DEGREE_NONE"}
+   log for J1: {"kind": "COMBAT_LOG_KIND_CONDITIONS_CHANGED", "round": 1, "targetLabel": "Bela", "concentrationEnded": true}
+   on her next turn [Mestre reads] {"label": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 9 rodadas: acaba no turno de Runa, na rodada 11."]]}
+   on her next turn [J1 reads] {"label": "Runa", "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 9 rodadas: acaba no turno de Runa, na rodada 11."]]}

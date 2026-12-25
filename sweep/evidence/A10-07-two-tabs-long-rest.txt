@@ -1,0 +1,4 @@
+Bela had exhaustion 3, Nilo had spent 5 of 5 hit dice; long rest confirmed in two tabs at once
+    vitals read by J5: {"name": "Nilo", "hitPointsCurrent": 38, "hitPointsMax": 38, "hitDiceUsed": 1, "slots": ["1:4/4", "2:2/2"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}
+    vitals read by J2: {"name": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "exhaustionLevel": 1, "slots": ["1:4/4", "2:3/3", "3:2/2"], "pact": null, "res": {"Recuperação Arcana": "1/1"}}
+    vitals read by J1: {"name": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "slots": ["1:3/3"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}

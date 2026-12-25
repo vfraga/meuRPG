@@ -1,0 +1,3 @@
+[J2] CastSpellOutsideCombat {"casterCharacterId": "e9896883-baf8-457b-94eb-a8ec68110544", "spellKey": "spell:mage-armor", "targetIds": ["e9896883-baf8-457b-94eb-a8ec68110544"], "slot": {"level": 1}} -> REFUSED failed_precondition the character is already casting a spell: finish it or interrupt it first [{"reason": "CASTING_BLOCKED_REASON_CAST_IN_PROGRESS"}]
+failed_precondition: the character is already casting a spell: finish it or interrupt it first [{"reason": "CASTING_BLOCKED_REASON_CAST_IN_PROGRESS"}]
+rest preview?

@@ -1,0 +1,42 @@
+J2 prepares ["spell:mage-armor", "spell:detect-magic", "spell:shield", "spell:magic-missile", "spell:fireball", "spell:haste", "spell:mirror-image", "spell:misty-step"] invalid_argument: prepared_spell_keys[6] Reflexos está preparada mas não está no grimório. [{"field": "prepared_spell_keys[6]"}]
+J3 prepares ["spell:goodberry", "spell:cure-wounds", "spell:healing-word", "spell:lesser-restoration", "spell:entangle", "spell:detect-poison-and-disease"] ok
+J5 prepares ["spell:aid", "spell:cure-wounds", "spell:vapor-toxico@mesa"] ok
+## 9
+[J3] CastSpellOutsideCombat {"casterCharacterId": "55796047-6cd0-4576-b699-0fba0612fd6b", "spellKey": "spell:goodberry", "targetIds": ["55796047-6cd0-4576-b699-0fba0612fd6b"], "slot": {"level": 1}} -> {"keys": ["cast", "vitals"]}
+   answer {"cast": {"id": "984d1cea-692a-4448-a325-21f2a3e4691b", "spellKey": "spell:goodberry", "spellNamePt": "Bom Fruto", "casterId": "55796047-6cd0-4576-b699-0fba0612fd6b", "casterName": "Sálvia", "status": "OUTSIDE_CAST_STATUS_ENDED", "slotLevel": 1, "startedAt": "2026-12-24T23:58:04.164481Z", "castAt": "2026-12-24T23:58:04.164481Z", "endedAt": "2026-12-24T23:58:04.164481Z", "endReason": "OUTSIDE_CAST_END_INSTANT", "targets": [{"characterId": "55796047-6cd0-4576-b699-0fba0612fd6b", "name": "Sálvia", 
+druid bag []
+    vitals read by J3: {"name": "Sálvia", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": ["1:3/4", "2:2/2"], "pact": null, "res": {"Forma Selvagem": "2/2", "Recuperação Natural": "1/1"}}
+## 10 Aid on Ivo at 0, Bela, Nilo
+[J5] CastSpellOutsideCombat {"casterCharacterId": "56437467-7b1f-4e8d-942a-4b25df643000", "spellKey": "spell:aid", "targetIds": ["50c93f09-c846-4a51-b022-2405e8614eec", "e9896883-baf8-457b-94eb-a8ec68110544", "56437467-7b1f-4e8d-942a-4b25df643000"], "slot": {"level": 2}} -> {"keys": ["cast", "vitals"]}
+   answer {"cast": {"id": "91853daf-7e67-4190-badb-0c3d6f5b2c55", "spellKey": "spell:aid", "spellNamePt": "Ajuda", "casterId": "56437467-7b1f-4e8d-942a-4b25df643000", "casterName": "Nilo", "status": "OUTSIDE_CAST_STATUS_ACTIVE", "slotLevel": 2, "lasts": true, "durationSeconds": 28800, "restEnds": "REST_THAT_ENDS_LONG", "startedAt": "2026-12-24T23:58:04.449261Z", "castAt": "2026-12-24T23:58:04.449261Z", "targets": [{"characterId": "50c93f09-c846-4a51-b022-2405e8614eec", "name": "Ivo"}, {"characterId": "e98
+    vitals read by Mestre: {"name": "Ivo", "hitPointsCurrent": 5, "hitPointsMax": 29, "hitPointsMaxBonus": 5, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+    vitals read by Mestre: {"name": "Bela", "hitPointsCurrent": 15, "hitPointsMax": 37, "hitPointsMaxBonus": 5, "slots": ["1:4/4", "2:3/3", "3:2/2"], "pact": null, "res": {"Recuperação Arcana": "1/1"}}
+    vitals read by Mestre: {"name": "Nilo", "hitPointsCurrent": 43, "hitPointsMax": 43, "hitPointsMaxBonus": 5, "slots": ["1:4/4", "2:1/2"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}
+## 11
+[J2] CastSpellOutsideCombat {"casterCharacterId": "e9896883-baf8-457b-94eb-a8ec68110544", "spellKey": "spell:mage-armor", "targetIds": ["e9896883-baf8-457b-94eb-a8ec68110544"], "slot": {"level": 1}} -> {"keys": ["cast", "vitals"]}
+   answer {"cast": {"id": "0c0287c8-964e-4649-b76d-009345648b86", "spellKey": "spell:mage-armor", "spellNamePt": "Armadura Arcana", "casterId": "e9896883-baf8-457b-94eb-a8ec68110544", "casterName": "Bela", "status": "OUTSIDE_CAST_STATUS_ACTIVE", "slotLevel": 1, "lasts": true, "durationSeconds": 28800, "restEnds": "REST_THAT_ENDS_LONG", "startedAt": "2026-12-24T23:58:04.666544Z", "castAt": "2026-12-24T23:58:04.666544Z", "targets": [{"characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "name": "Bela", "ef
+J2 AC of Bela 13
+Mestre AC of Bela 13
+## 12
+[J4] CastSpellOutsideCombat {"casterCharacterId": "50c93f09-c846-4a51-b022-2405e8614eec", "spellKey": "spell:hex", "targetIds": ["50c93f09-c846-4a51-b022-2405e8614eec"], "slot": {"level": 2, "pact": true}} -> REFUSED invalid_argument spell_key is not one of the caster's spells []
+## 15
+    vitals read by J2: {"name": "Bela", "hitPointsCurrent": 15, "hitPointsMax": 37, "hitPointsMaxBonus": 5, "armorClassBase": 16, "slots": ["1:3/4", "2:3/3", "3:2/2"], "pact": null, "res": {"Recuperação Arcana": "1/1"}}
+[J2] CastSpellOutsideCombat {"casterCharacterId": "e9896883-baf8-457b-94eb-a8ec68110544", "spellKey": "spell:detect-magic", "targetIds": ["e9896883-baf8-457b-94eb-a8ec68110544"], "asRitual": true} -> {"cast": {"id": "cb8f55bf-d1f6-4e1a-bed7-af552aed87eb", "spellKey": "spell:detect-magic", "spellNamePt": "Detectar Magia", "casterId": "e9896883-baf8-457b-94eb-a8ec68110544", "casterName": "Bela", "status": "OUTSIDE_CAST_STATUS_CASTING", "ritual": true, "castingMinutes": 10, "concentrating": true, "lasts": true, "durationSeconds": 600, "restEnds": "REST_THAT_ENDS_SHORT", "startedAt": "2026-12-24T23:58:04.901398Z", "targets": [{"characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "name": "Bela"}]}}
+   answer {"cast": {"id": "cb8f55bf-d1f6-4e1a-bed7-af552aed87eb", "spellKey": "spell:detect-magic", "spellNamePt": "Detectar Magia", "casterId": "e9896883-baf8-457b-94eb-a8ec68110544", "casterName": "Bela", "status": "OUTSIDE_CAST_STATUS_CASTING", "ritual": true, "castingMinutes": 10, "concentrating": true, "lasts": true, "durationSeconds": 600, "restEnds": "REST_THAT_ENDS_SHORT", "startedAt": "2026-12-24T23:58:04.901398Z", "targets": [{"characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "name": "Bela"
+    vitals read by J2: {"name": "Bela", "hitPointsCurrent": 15, "hitPointsMax": 37, "hitPointsMaxBonus": 5, "armorClassBase": 16, "slots": ["1:3/4", "2:3/3", "3:2/2"], "pact": null, "res": {"Recuperação Arcana": "1/1"}}
+## 17
+[Mestre] AddCharacterEffect {"characterIds": ["50c93f09-c846-4a51-b022-2405e8614eec"], "catalogKey": "condition:poisoned", "durationKind": "EFFECT_DURATION_KIND_SECONDS", "seconds": 3600} -> {"effectIds": ["30e063b7-a833-4a48-ba9c-10fd5d611b37"]}
+## 18
+[Mestre] SetExhaustion {"characterId": "3d28e3d7-c159-472a-98dc-b721e3762b69", "level": 2} -> {"level": 2, "hitPointsMax": 35}
+   before effects: [["Bela", "Armadura Arcana", "Armadura Arcana", "Dura 8 horas", 28800], ["Ivo", "Envenenado", "Envenenado", "Dura 1 hora", 3600]] spells running: []
+SHORT REST
+   after 1 h effects: [["Bela", "Armadura Arcana", "Armadura Arcana", "Dura 7 horas", 25200]] spells running: []
+    vitals read by J1: {"name": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "exhaustionLevel": 2, "slots": ["1:3/3"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}
+LONG REST
+   after 8 h effects: [] spells running: []
+    vitals read by Mestre: {"name": "Runa", "hitPointsCurrent": 35, "hitPointsMax": 35, "exhaustionLevel": 1, "slots": ["1:3/3"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}
+    vitals read by Mestre: {"name": "Ivo", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+    vitals read by Mestre: {"name": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "slots": ["1:4/4", "2:3/3", "3:2/2"], "pact": null, "res": {"Recuperação Arcana": "1/1"}}
+    vitals read by Mestre: {"name": "Nilo", "hitPointsCurrent": 38, "hitPointsMax": 38, "slots": ["1:4/4", "2:2/2"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}
+J2 AC of Bela 13
+druid bag []

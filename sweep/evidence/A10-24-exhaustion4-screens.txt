@@ -1,0 +1,338 @@
+# The master's phone before and after the long rest; Runa's phone after it
+
+== screen ex1
+chevron_left
+Sessão 1
+Ao vivo
+casino
+Dados
+more_vert
+groups
+Grupo
+star
+Dar XP
+R
+Runa
+Ferreiro de Runas 4
+17
+de 17 PV
+1º
+3 de 3
+edit
+Ajustar
+more_vert
+N
+Nilo
+Ferreiro de Runas 5
+·
+error_outline
+Envenenado
+38
+de 38 PV
+1º
+4 de 4
+2º
+2 de 2
+edit
+Ajustar
+more_vert
+B
+Bela
+Mago 5
+32
+de 32 PV
+1º
+4 de 4
+2º
+3 de 3
+3º
+2 de 2
+edit
+Ajustar
+more_vert
+S
+Sálvia
+Druida 3
+24
+de 24 PV
+1º
+4 de 4
+2º
+2 de 2
+edit
+Ajustar
+more_vert
+I
+Ivo
+Bruxo 3
+24
+de 24 PV
+Pacto 2º
+2 de 2
+edit
+Ajustar
+more_vert
+bolt
+Cargas e munição
+wb_twilight
+Amanhecer
+Corrija quando a mesa contou diferente. “Amanhecer” devolve as cargas de quem volta ao amanhecer, para a mesa toda, quando vocês não descansam.
+block
+Nenhum item espera o amanhecer.
+B
+Bela
+auto_fix_high
+Varinha de mísseis mágicos
+7 de 7
+edit
+Corrigir
+Varinha de mísseis mágicos
+Runa, Nilo, Sálvia e Ivo não têm itens com cargas nem munição.
+bedtime
+Descanso
+Você vê o que volta para cada um e confirma antes.
+schedule
+Descanso curto
+bedtime
+Descanso longo
+Começar o descanso longo?
+Pelo menos 8 horas. Volta, para quem estiver na campanha:
+warning
+Já houve um descanso longo nesta sessão. O SRD permite um a cada 24 horas de jogo: você decide.
+check
+Todos os PV voltam ao máximo (e a Ajuda acaba).
+check
+Metade dos dados de vida gastos (no mínimo 1) voltam.
+Desligado
+Sem comida ou bebida
+Com comida e bebida, o descanso longo baixa 1 nível de exaustão de quem o começa com pelo menos 1 PV. Ligue se a mesa não teve.
+check
+Descansar
+Cancelar
+hourglass_empty
+Efeitos em jogo
+2 · fora do combate
+add
+Adicionar efeito
+battery_alert
+Exaustão
+hourglass_empty
+Envenenado
+·
+em
+Nilo
+Dura até o mestre encerrar · Os jogadores veem: o dono · Envenenado
+close
+Encerrar
+hourglass_empty
+Poção de resistência a dano de fogo
+·
+em
+Runa
+Dura 1 hora · Os jogadores veem: o dono · Resistência: fogo
+close
+Encerrar
+schedule
+Passar o tempo
+1 min
+10 min
+1 hora
+8 horas
+Outro tempo
+auto_fix_high
+Magias
+Conjurar como NPC
+O que foi conjurado nesta sessão · 8
+expand_more
+Cena
+Grupo
+Conversa
+chevron_left
+Sessão 1
+Ao vivo
+casino
+Dados
+more_vert
+groups
+Grupo
+star
+Dar XP
+R
+Runa
+Ferreiro de Runas 4
+17
+de 35 PV
+Abaixo da metade
+1º
+3 de 3
+edit
+Ajustar
+more_vert
+N
+Nilo
+Ferreiro de Runas 5
+·
+error_outline
+Envenenado
+38
+de 38 PV
+1º
+4 de 4
+2º
+2 de 2
+edit
+Ajustar
+more_vert
+B
+Bela
+Mago 5
+32
+de 32 PV
+1º
+4 de 4
+2º
+3 de 3
+3º
+2 de 2
+edit
+Ajustar
+more_vert
+S
+Sálvia
+Druida 3
+24
+de 24 PV
+1º
+4 de 4
+2º
+2 de 2
+edit
+Ajustar
+more_vert
+I
+Ivo
+Bruxo 3
+24
+de 24 PV
+Pacto 2º
+2 de 2
+edit
+Ajustar
+more_vert
+bolt
+Cargas e munição
+wb_twilight
+Amanhecer
+Corrija quando a mesa contou diferente. “Amanhecer” devolve as cargas de quem volta ao amanhecer, para a mesa toda, quando vocês não descansam.
+block
+Nenhum item espera o amanhecer.
+B
+Bela
+auto_fix_high
+Varinha de mísseis mágicos
+7 de 7
+edit
+Corrigir
+Varinha de mísseis mágicos
+Runa, Nilo, Sálvia e Ivo não têm itens com cargas nem munição.
+bedtime
+Descanso
+Você vê o que volta para cada um e confirma antes.
+schedule
+Descanso curto
+bedtime
+Descanso longo
+Descanso longo feito.
+check_circle
+Descanso longo feito.
+hourglass_empty
+Efeitos em jogo
+1 · fora do combate
+add
+Adicionar efeito
+battery_alert
+Exaustão
+hourglass_empty
+Envenenado
+·
+em
+Nilo
+Dura até o mestre encerrar · Os jogadores veem: o dono · Envenenado
+close
+Encerrar
+schedule
+Passar o tempo
+1 min
+10 min
+1 hora
+8 horas
+Outro tempo
+auto_fix_high
+Magias
+Conjurar como NPC
+O que foi conjurado nesta sessão · 8
+expand_more
+Cena
+Grupo
+Conversa
+
+== screen ex2
+chevron_left
+Sessão 1
+Ao vivo
+casino
+Dados
+Runa
+Ferreiro de Runas 4, Povo do Bronze
+Pontos de vida: 17 de 35
+17
+de 35
+pontos de vida
+shield
+CA
+Classe de Armadura
+17
+favorite_border
+PV temporários
+0
+casino
+Dados de vida
+Restam 4 de 4d8
+4 de 4 livres
+battery_alert
+Exaustão 3
+Exaustão
+Nível 3
+Definida pelo mestre. Cada nível soma aos de baixo.
+Desvantagem em testes de habilidade
+Deslocamento pela metade
+Desvantagem em ataques e testes de resistência
+bedtime
+Descanso longo feito. Você pode trocar as magias preparadas.
+Preparar magias
+casino
+Gastar dados de vida
+auto_awesome
+Espaços de magia
+1º
+3 livres de 3
+auto_fix_high
+Magias
+Nada sendo conjurado agora. Concentração: nenhuma.
+auto_fix_high
+Conjurar fora do combate
+O que foi conjurado
+Nilo conjurou Ajuda em Runa (terminou no descanso.).
+Nilo conjurou Ajuda em Runa (terminou no descanso.).
+Nilo conjurou Ajuda em Runa (terminou no descanso.).
+Nilo conjurou Ajuda em Runa (terminou no descanso.).
+Bela conjurou Velocidade em Runa (terminou: a concentração acabou.).
+Nilo conjurou Ajuda em Runa, Ivo e Nilo (terminou no descanso.).
+Nilo conjurou Ajuda em Runa, Ivo e Nilo (terminou no descanso.).
+Bela conjurou Velocidade em Runa (terminou no descanso.).
+lock
+Durante a sessão, só o mestre muda esses números, fora os dados de vida que você gasta.
+Abrir a ficha completa
+Cena
+Ficha
+Conversa

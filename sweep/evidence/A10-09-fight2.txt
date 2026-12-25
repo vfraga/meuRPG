@@ -1,0 +1,24 @@
+## 6 cure, then undo two later
+[J3] CastSpell {"encounterId": "6a5f5582-e697-4aa3-9ad3-097d993e395b", "casterId": "00030026-e728-4a6f-8731-c86e950c7a07", "spellKey": "spell:cure-wounds", "targets": [{"combatantId": "7ec3b039-0f2a-465a-a2e0-77b8b6e401b4"}], "slot": {"level": 1}} -> {"keys": ["encounter", "cast"]}
+[J3] RollDamage {"encounterId": "6a5f5582-e697-4aa3-9ad3-097d993e395b", "pendingDamageId": "c1966cf4-4560-4730-9a13-3b13640f2ef0", "typedSum": 8} -> {"keys": ["encounter", "pendingDamage"]}
+   healed [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 13, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "speedFt": 30, "movementLeftFt": 30}
+   healed [J4 reads] {"label": "Ivo", "speedFt": 30, "movementLeftFt": 30}
+   healed [J2 reads] {"label": "Ivo"}
+[J3] MoveCombatant {"encounterId": "6a5f5582-e697-4aa3-9ad3-097d993e395b", "combatantId": "00030026-e728-4a6f-8731-c86e950c7a07", "col": 4, "row": 6} -> {"keys": ["encounter"]}
+[Mestre] UndoLastAction {"encounterId": "6a5f5582-e697-4aa3-9ad3-097d993e395b", "expectedEventId": "22b4f331-2799-4057-975a-34278e97d530"} -> {"keys": ["encounter"]}
+[Mestre] UndoLastAction {"encounterId": "6a5f5582-e697-4aa3-9ad3-097d993e395b", "expectedEventId": "9cf9c685-896c-4032-9575-83ad2f3f8922"} -> {"keys": ["encounter"]}
+[Mestre] UndoLastAction {"encounterId": "6a5f5582-e697-4aa3-9ad3-097d993e395b", "expectedEventId": "cb0489d1-4616-4d05-9604-3c390b70e9cf"} -> {"keys": ["encounter"]}
+   after undos [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 2, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "speedFt": 30, "movementLeftFt": 30}
+   after undos [J4 reads] {"label": "Ivo", "speedFt": 30, "movementLeftFt": 30}
+    vitals read by J3: {"name": "Sálvia", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": ["1:4/4", "2:2/2"], "pact": null, "res": {"Forma Selvagem": "2/2", "Recuperação Natural": "1/1"}}
+## 7 damage at 0
+   at 0 [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 0, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "speedFt": 30, "movementLeftFt": 30}
+   at 0 [J4 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "speedFt": 30, "movementLeftFt": 30}
+   at 0 [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN"}
+[Mestre] AdjustCombatantHitPoints {"encounterId": "6a5f5582-e697-4aa3-9ad3-097d993e395b", "combatantId": "7ec3b039-0f2a-465a-a2e0-77b8b6e401b4", "damage": 4} -> REFUSED invalid_argument a player's character keeps its hit points in its vitals: use AdjustCharacterVitals []
+   hurt by hand at 0 [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 0, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "speedFt": 30, "movementLeftFt": 30}
+   hurt by hand at 0 [J4 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "speedFt": 30, "movementLeftFt": 30}
+   hurt by hand at 0 [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN"}
+   EndTurn blocked: failed_precondition: roll your death save before ending the turn [{"reason": "ENCOUNTER_BLOCKED_REASON_DEATH_SAVE_DUE"}]
+[Mestre] RollDeathSave {"encounterId": "6a5f5582-e697-4aa3-9ad3-097d993e395b", "combatantId": "7ec3b039-0f2a-465a-a2e0-77b8b6e401b4", "rollInApp": true} -> {"keys": ["encounter", "deathSave"]}
+ogre attacks []

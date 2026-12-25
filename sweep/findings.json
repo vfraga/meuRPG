@@ -171,5 +171,348 @@
   ],
   "by_hand": "",
   "sure": "Yes. The player reads it."
+ },
+ {
+  "id": "p3-A10-1",
+  "area": "A10",
+  "situation": 23,
+  "title": "Two master's tabs that confirm the long rest at the same moment give two long rests",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "A character has exhaustion 3, another has spent 5 of 5 hit dice",
+   "The master has the session open in two tabs (or two devices); in both: Grupo, Descanso longo",
+   "\"Descansar\" in both at once"
+  ],
+  "got": "Both tabs say \"Descanso longo feito.\"; exhaustion goes 3 to 1 and 4 hit dice come back instead of 2.",
+  "should": "One rest: exhaustion 2 and 2 hit dice back; the second tab reads that the rest was already taken, or is asked again.",
+  "source": "rules.md, Rests: \"a rest sent twice recharges once\"; exhaustion goes down by 1 for a long rest. The warning \"Já houve um descanso longo nesta sessão\" is read before, not between the two.",
+  "evidence": [
+   "sweep/evidence/A10-07-two-tabs-screen.txt",
+   "sweep/evidence/A10-07-two-tabs-long-rest.txt",
+   "sweep/evidence/A10-01-rests.txt"
+  ],
+  "by_hand": "The master puts the exhaustion and the hit dice back, if he notices.",
+  "sure": "Yes: once by two tabs, once by two calls (exhaustion 2 to 0). A double tap in one tab counts once."
+ },
+ {
+  "id": "p3-A10-2",
+  "area": "A10",
+  "situation": 4,
+  "title": "After a potion is drunk by mistake the master's \"Desfazer última ação\" is gone, for the potion and for the walk before it",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "In a fight Bela walks and then drinks a potion of healing on her phone",
+   "The master opens Registro"
+  ],
+  "got": "The log has the potion and the walk and no \"Desfazer última ação\". After a plain walk the button is there.",
+  "should": "The potion, the hit points and the action come back, as with a cure.",
+  "source": "rules.md: \"The master's \"Desfazer última ação\" undoes the last action\"; no exception for a potion is written in rules.md or stories.md.",
+  "evidence": [
+   "sweep/evidence/A10-14-no-undo-after-potion-1280.png",
+   "sweep/evidence/A10-04-undo.txt",
+   "sweep/evidence/A10-14-potion-390.png"
+  ],
+  "by_hand": "Hit points: Dano/Cura on the character, about 5 taps. The potion: edit the sheet. The action: nothing on the master's card of the character gives it back.",
+  "sure": "Yes, twice: by the server and on the screen. An architecture page says a used consumable closes the chain, so it may be meant; the master is not told."
+ },
+ {
+  "id": "p3-A10-3",
+  "area": "A10",
+  "situation": 8,
+  "title": "Nobody can make a dying ally stable with a healer's kit or a Medicine check, and the master has no way to mark it",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Ivo is at 0 in a fight; Sálvia is next to him, \"Usar um objeto\"",
+   "The master opens Ivo: Dano/Cura, Condições, Mais"
+  ],
+  "got": "\"Sálvia usa um objeto\" is logged and nothing changes. The three master menus have hit points, conditions, inspiration and cover; none has \"Estável\" or the death saves.",
+  "should": "Ivo becomes \"Estável\" at 0 hit points.",
+  "source": "SRD 5.1, Stabilizing a Creature and Healer's Kit. The app knows the state (three successes, and Spare the Dying gives it).",
+  "evidence": [
+   "sweep/evidence/A10-16-dying-ally-screens.txt",
+   "sweep/evidence/A10-16-dying-menu-1280.png"
+  ],
+  "by_hand": "The master types a 10 or more in each of the next three death saves (three rounds), or gives 1 hit point, which wakes the character.",
+  "sure": "Yes for the screens named."
+ },
+ {
+  "id": "p3-A10-4",
+  "area": "A10",
+  "situation": 17,
+  "title": "Lesser Restoration spends the slot and the target stays \"Envenenado\"",
+  "kind": "by-hand",
+  "often": "now and then",
+  "steps": [
+   "Nilo is poisoned for 1 hour, by the master",
+   "On her turn Sálvia casts Restauração Menor on him, on the phone"
+  ],
+  "got": "Her phone says \"A magia foi conjurada: o mestre resolve o efeito.\"; the master reads the log line and nothing asks him for the condition. Nilo still reads \"Envenenado\".",
+  "should": "The spell ends one of the conditions it lists, asking which when there are two.",
+  "source": "SRD 5.1, Lesser Restoration: \"You touch a creature and can end either one disease or one condition afflicting it. The condition can be blinded, deafened, paralyzed, or poisoned.\"",
+  "evidence": [
+   "sweep/evidence/A10-12-restoration-wand.txt",
+   "sweep/evidence/A10-13-restoration-390.png"
+  ],
+  "by_hand": "The master: Efeitos, Encerrar: 2 taps, if he remembers.",
+  "sure": "Yes, twice."
+ },
+ {
+  "id": "p3-A10-5",
+  "area": "A10",
+  "situation": 18,
+  "title": "Who starts a long rest with exhaustion 4 wakes with half the hit points, and with Aid on wakes with fewer than before",
+  "kind": "false",
+  "often": "rare",
+  "steps": [
+   "Runa (35) has exhaustion 4: 17 of 17",
+   "The master gives a long rest with food"
+  ],
+  "got": "She wakes at exhaustion 3 with 17 of 35. With Aid on she goes to bed at 20 of 20 and wakes at 15 of 35. The master's question said \"Todos os PV voltam ao máximo\".",
+  "should": "35 of 35.",
+  "source": "rules.md, Rests, Long: \"all hit points\"; SRD 5.1, Long Rest: \"a character regains all lost hit points\". At level 3 the maximum is whole again.",
+  "evidence": [
+   "sweep/evidence/A10-24-exhaustion4-rest.txt",
+   "sweep/evidence/A10-24-exhaustion4-screens.txt",
+   "sweep/evidence/A10-24-runa-after-long-rest-390.png"
+  ],
+  "by_hand": "The master corrects the hit points in Ajustar.",
+  "sure": "Yes: four times. A second long rest gives 35."
+ },
+ {
+  "id": "p3-A10-6",
+  "area": "A10",
+  "situation": 12,
+  "title": "A caster who joins the running fight and loses the concentration leaves the ally hasted until the fight ends",
+  "kind": "false",
+  "often": "now and then",
+  "steps": [
+   "Outside a fight Bela casts Velocidade on Runa",
+   "A fight starts with Runa and without Bela",
+   "Bela joins it; a goblin hits her; she types 2 on the concentration save"
+  ],
+  "got": "Bela is no longer concentrating; Runa keeps CA 19 and 15 m on her next turn, and the master's Efeitos still lists \"Velocidade · Restam 9 rodadas\". No lethargy comes.",
+  "should": "The haste ends at once and the lethargy comes, as when Bela is in the fight from the start.",
+  "source": "SRD 5.1, Concentration: \"If you lose concentration, such a spell ends\"; rules.md RN-22.",
+  "evidence": [
+   "sweep/evidence/A10-28-late-caster.txt",
+   "sweep/evidence/A10-28-late-caster-screens.txt",
+   "sweep/evidence/A10-28-runa-still-hasted-390.png",
+   "sweep/evidence/A10-27b-joins.txt"
+  ],
+  "by_hand": "The master: Efeitos, Encerrar: 2 taps, if somebody notices.",
+  "sure": "Yes: three times late, once the control from the start, which is right."
+ },
+ {
+  "id": "p3-A10-7",
+  "area": "A10",
+  "situation": 11,
+  "title": "With Mage Armor on, the sheet and the \"Sacar ou guardar\" card still say CA 13 while the turn card says 16",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Bela casts Armadura Arcana on herself, in a fight or before it",
+   "Look at her turn, then at her full sheet"
+  ],
+  "got": "On the same phone page: \"CA 16\" at the top and \"CA 13\" on the card of the drawn weapons. The full sheet reads \"Classe de Armadura 13\", for her and for the master; the session's Ficha reads 16.",
+  "should": "The same number, or a word that the sheet's leaves the spell out.",
+  "source": "What is on one page ends as on the others; SRD 5.1, Mage Armor: \"The target's base AC becomes 13 + its Dexterity modifier.\"",
+  "evidence": [
+   "sweep/evidence/A10-15-two-armor-classes-390.png",
+   "sweep/evidence/A10-15-two-armor-classes.txt",
+   "sweep/evidence/A10-30-mage-armor-screens.txt",
+   "sweep/evidence/A10-30-mage-armor-outside.txt"
+  ],
+  "by_hand": null,
+  "sure": "Yes, in a fight and outside. Attacks were not tried against her here."
+ },
+ {
+  "id": "p3-A10-8",
+  "area": "A10",
+  "situation": 6,
+  "title": "After casting a spell, a player who uses a screen reader is told that the master changed their hit points",
+  "kind": "false",
+  "often": "each fight",
+  "steps": [
+   "A player has the phone open on their turn and casts a spell that spends a slot"
+  ],
+  "got": "The page's spoken status says \"O mestre ajustou: 24 de 24 pontos de vida, 0 temporários.\" The master did nothing and the hit points are the same. It is not drawn on the screen.",
+  "should": "Nothing, or the slot that was spent.",
+  "source": "The app says who changed a number; it was not the master.",
+  "evidence": [
+   "sweep/evidence/A10-15-two-armor-classes.txt",
+   "sweep/evidence/A10-13-restoration-390.png"
+  ],
+  "by_hand": null,
+  "sure": "Yes: with two players and two spells. Read from the page's text, not with a real screen reader."
+ },
+ {
+  "id": "p3-A10-9",
+  "area": "A10",
+  "situation": 15,
+  "title": "A player's phone says \"Nada foi conjurado nesta sessão ainda.\" after the others cast five spells",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Outside a fight Sálvia, Nilo and Bela cast Goodberry, Aid, Mage Armor and Detect Magic, none on Runa",
+   "Runa opens Ficha"
+  ],
+  "got": "\"Nada foi conjurado nesta sessão ainda.\" With a spell on her, only that one is listed.",
+  "should": "The list everyone may read: the spell, who cast it and on whom.",
+  "source": "rules.md, casting outside a combat, What each person sees: \"everyone else reads the spell, who cast it, on whom, and the dice.\" The server sends her the whole list.",
+  "evidence": [
+   "sweep/evidence/A10-20-what-was-cast.txt",
+   "sweep/evidence/A10-05-clocks.txt"
+  ],
+  "by_hand": null,
+  "sure": "Yes: at two moments."
+ },
+ {
+  "id": "p3-A10-10",
+  "area": "A10",
+  "situation": 15,
+  "title": "The master's \"O que foi conjurado nesta sessão · 8\" stops at eight and drops the first casts",
+  "kind": "false",
+  "often": "each session",
+  "steps": [
+   "Cast ten spells outside a fight in one session",
+   "Grupo, \"O que foi conjurado nesta sessão\""
+  ],
+  "got": "The count stays at 8 and the two oldest are missing, with nothing that says so.",
+  "should": "10, or \"as últimas 8\".",
+  "source": "The title says \"nesta sessão\".",
+  "evidence": [
+   "sweep/evidence/A10-21-cast-list-of-8.txt"
+  ],
+  "by_hand": null,
+  "sure": "Yes: 8 was shown at three moments while the server had 8, 10 and more."
+ },
+ {
+  "id": "p3-A10-11",
+  "area": "A10",
+  "situation": 20,
+  "title": "A wand of magic missiles only counts its charges: the missiles, the action and the damage are done by hand",
+  "kind": "by-hand",
+  "often": "each session",
+  "steps": [
+   "On her turn Bela, with no slot left, wants to use the wand"
+  ],
+  "got": "The turn's Itens tab lists potions and scrolls and not the wand. It is on the full sheet: \"Gastar 1 carga\" takes the charge, spends no action and casts nothing; the spell itself is refused (no slot).",
+  "should": "The wand casts Magic Missile with the charges, as an action.",
+  "source": "SRD 5.1, Wand of Magic Missiles: \"you can use an action to expend 1 or more of its charges to cast the magic missile spell from it\". rules.md speaks of the charges only.",
+  "evidence": [
+   "sweep/evidence/A10-29-wand-screen.txt",
+   "sweep/evidence/A10-29-wand-390.png",
+   "sweep/evidence/A10-29-wand.txt",
+   "sweep/evidence/A10-12-restoration-wand.txt"
+  ],
+  "by_hand": "Player: Ficha, Abrir a ficha completa, scroll, Usar, Gastar (4 taps), rolls the dice at the table; the master: the target, Dano/Cura, the number, save (4 or more).",
+  "sure": "Yes."
+ },
+ {
+  "id": "p3-A10-12",
+  "area": "A10",
+  "situation": 19,
+  "title": "A character cannot carry a healer's kit, antitoxin or alchemist's fire: the sheet has no place for common gear",
+  "kind": "missing",
+  "often": "now and then",
+  "steps": [
+   "Open the full sheet, Equipamento"
+  ],
+  "got": "Weapons, armor, magic items and coins. Nothing else can be listed, counted or used.",
+  "should": "The gear of the SRD can at least be written down and counted.",
+  "source": "SRD 5.1, Adventuring Gear (Healer's Kit: ten uses; Alchemist's Fire; Antitoxin). No decision found that leaves it out.",
+  "evidence": [
+   "sweep/evidence/A10-26-goodberry-kit-inventory.txt",
+   "sweep/evidence/A10-29-wand-screen.txt"
+  ],
+  "by_hand": "\"Anotações\" as free text; burning and saves by hand.",
+  "sure": "The sheet and its fields were read; the master's editor was not opened for it."
+ },
+ {
+  "id": "p3-A10-13",
+  "area": "A10",
+  "situation": 11,
+  "title": "In a fight an eight-hour spell reads \"Restam 4800 rodadas: acaba no turno de Bela, na rodada 4803.\"",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Cast Armadura Arcana, before the fight or in it",
+   "Read it on the turn page"
+  ],
+  "got": "Rounds in the thousands, for the player; the same for a potion of 1 hour (600).",
+  "should": "\"8 horas\", as outside the fight (\"por 8 horas · 8 h restantes\").",
+  "source": "How a table speaks; the druid's form on the same page says \"59 min restantes\".",
+  "evidence": [
+   "sweep/evidence/A10-15-two-armor-classes.txt",
+   "sweep/evidence/A10-15-two-armor-classes-390.png",
+   "sweep/evidence/A10-25-resistance-in-a-fight.txt"
+  ],
+  "by_hand": null,
+  "sure": "Yes. The player reads it."
+ },
+ {
+  "id": "p3-A10-14",
+  "area": "A10",
+  "situation": 23,
+  "title": "A rest given by mistake cannot be taken back",
+  "kind": "by-hand",
+  "often": "rare",
+  "steps": [
+   "The master taps Descanso longo for Descanso curto and confirms"
+  ],
+  "got": "\"Descanso longo feito.\" and no way back. Hit points, slots, hit dice and running spells of everyone are as after a night.",
+  "should": "The rest can be undone until something else happens.",
+  "source": "How a table plays; rules.md has no word on it.",
+  "evidence": [
+   "sweep/evidence/A10-31-after-the-rest.txt",
+   "sweep/evidence/A10-C2-night.txt",
+   "sweep/evidence/A10-C2-night-after.txt"
+  ],
+  "by_hand": "Ajustar on each character, from memory: five characters, each with hit points, slots and hit dice to step back. Spells that the rest ended are cast again.",
+  "sure": "Yes. There is a question before it that lists what comes back."
+ },
+ {
+  "id": "p3-A10-15",
+  "area": "A10",
+  "situation": 16,
+  "title": "After a fight the time left reads \"Dura 7 horas e 59 minutos e 42 segundos\"",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "Bela has Armadura Arcana, the fight ends",
+   "The master reads Efeitos em jogo"
+  ],
+  "got": "Two \"e\", and seconds that no table counts.",
+  "should": "\"7 horas e 59 minutos\".",
+  "source": "Portuguese.",
+  "evidence": [
+   "sweep/evidence/A10-17-minute-and-beast.txt"
+  ],
+  "by_hand": null,
+  "sure": "Yes, from the server's own text. The master and the owner read it."
+ },
+ {
+  "id": "p3-A10-16",
+  "area": "A10",
+  "situation": 15,
+  "title": "The list of casts ends its lines with two full stops: \"(terminou no descanso.).\"",
+  "kind": "confusing",
+  "often": "each session",
+  "steps": [
+   "A spell ends with a rest or with the concentration",
+   "Read \"O que foi conjurado\""
+  ],
+  "got": "\"Bela conjurou Armadura Arcana em Bela (terminou no descanso.).\"",
+  "should": "\"(terminou no descanso).\"",
+  "source": "Portuguese.",
+  "evidence": [
+   "sweep/evidence/A10-20-what-was-cast.txt",
+   "sweep/evidence/A10-21-cast-list-of-8.txt"
+  ],
+  "by_hand": null,
+  "sure": "Yes. Everyone reads it."
  }
 ]

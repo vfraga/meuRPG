@@ -1,0 +1,40 @@
+   start effects: [["Nilo", "Envenenado", "Envenenado", "Dura até o mestre encerrar", null]] spells running: []
+J5 prepares ["spell:aid", "spell:cure-wounds", "spell:vapor-toxico@mesa"] ok
+## exhaustion 4 halves the maximum; Aid on top; a long rest
+[Mestre] SetExhaustion {"characterId": "3d28e3d7-c159-472a-98dc-b721e3762b69", "level": 4} -> {"level": 4, "hitPointsMax": 17}
+    vitals read by J1: {"name": "Runa", "hitPointsCurrent": 17, "hitPointsMax": 17, "exhaustionLevel": 4, "slots": ["1:3/3"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}
+[J5] CastSpellOutsideCombat {"casterCharacterId": "56437467-7b1f-4e8d-942a-4b25df643000", "spellKey": "spell:aid", "targetIds": ["3d28e3d7-c159-472a-98dc-b721e3762b69", "50c93f09-c846-4a51-b022-2405e8614eec", "56437467-7b1f-4e8d-942a-4b25df643000"], "slot": {"level": 2}} -> {"keys": ["cast", "vitals"]}
+   answer {"cast": {"id": "c17a7711-1210-454d-bbbd-951b71a700d4", "spellKey": "spell:aid", "spellNamePt": "Ajuda", "casterId": "56437467-7b1f-4e8d-942a-4b25df643000", "casterName": "Nilo", "status": "OUTSIDE_CAST_STATUS_ACTIVE", "slotLevel": 2, "lasts": true, "durationSeconds": 28800, "restEnds": "REST_THAT_ENDS_LONG", "startedAt": "2026-12-25T00:12:47.085338Z", "castAt": "2026-12-25T00:12:47.085338Z", "targets": [{"characterId": "3d28e3d7-c159-472a-98dc-b721e3762b69", "name": "Runa"}, {"characterId": "50
+    vitals read by J1: {"name": "Runa", "hitPointsCurrent": 20, "hitPointsMax": 20, "hitPointsMaxBonus": 5, "exhaustionLevel": 4, "slots": ["1:3/3"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}
+Aid a second time, on the same three
+[J5] CastSpellOutsideCombat {"casterCharacterId": "56437467-7b1f-4e8d-942a-4b25df643000", "spellKey": "spell:aid", "slot": {"level": 2}, "targetIds": ["3d28e3d7-c159-472a-98dc-b721e3762b69", "50c93f09-c846-4a51-b022-2405e8614eec", "56437467-7b1f-4e8d-942a-4b25df643000"]} -> {"keys": ["cast", "vitals"]}
+
+    vitals read by J1: {"name": "Runa", "hitPointsCurrent": 20, "hitPointsMax": 20, "hitPointsMaxBonus": 5, "exhaustionLevel": 4, "slots": ["1:3/3"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}
+    vitals read by J4: {"name": "Ivo", "hitPointsCurrent": 29, "hitPointsMax": 29, "hitPointsMaxBonus": 5, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+    vitals read by J1: {"name": "Runa", "hitPointsCurrent": 20, "hitPointsMax": 20, "hitPointsMaxBonus": 5, "exhaustionLevel": 4, "slots": ["1:3/3"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}
+    vitals read by J4: {"name": "Ivo", "hitPointsCurrent": 29, "hitPointsMax": 29, "hitPointsMaxBonus": 5, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+    vitals read by J1: {"name": "Runa", "hitPointsCurrent": 15, "hitPointsMax": 35, "exhaustionLevel": 3, "slots": ["1:3/3"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}
+    vitals read by J4: {"name": "Ivo", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+    vitals read by J5: {"name": "Nilo", "hitPointsCurrent": 38, "hitPointsMax": 38, "slots": ["1:4/4", "2:2/2"], "pact": null, "res": {"Remendo Rúnico": "2/2", "Canhão de Bolso": "1/1", "Barreira de Faíscas": "2/2"}}
+## 24 potion of fire resistance, then a fight with a fire source; Bela joins late
+[J1] UseConsumable {"characterId": "3d28e3d7-c159-472a-98dc-b721e3762b69", "entryId": "m2"} -> {"keys": ["entryId", "itemKey", "itemNamePt", "outcome", "damageTypeKey", "targetCharacterId", "vitals"]}
+   drunk effects: [["Nilo", "Envenenado", "Envenenado", "Dura até o mestre encerrar", null], ["Runa", "Poção de resistência a dano de fogo", "Resistência a fogo", "Dura 1 hora", 3600]] spells running: []
+fire creature ["Elemental do fogo"]
+   with the potion [Mestre reads] {"label": "Runa", "hitPointsCurrent": 15, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "conditions": ["condition:exhaustion"], "speedFt": 25, "movementLeftFt": 12, "effects": [["Poção de resistência a dano de fogo", null, "Restam 600 rodadas: acaba no turno de Runa, na rodada 601."]]}
+   with the potion [J1 reads] {"label": "Runa", "conditions": ["condition:exhaustion"], "speedFt": 25, "movementLeftFt": 12, "effects": [["Poção de resistência a dano de fogo", null, "Restam 600 rodadas: acaba no turno de Runa, na rodada 601."]]}
+   with the potion [J2 reads] {"label": "Runa"}
+basic:0 2d6+3 fogo
+[Mestre] RollAttack {"encounterId": "3f11fc04-16d6-4e4a-8254-c14ebb0b3514", "attackerId": "a4e383fb-28d4-4067-ab55-e7eae9d7dd5f", "targetId": "211b12b2-309d-49c5-b34d-7f71799eb477", "attackKey": "basic:0", "d20Face": 18} -> REFUSED failed_precondition the call breaks rules that the master has not confirmed [{"rules": ["MASTER_RULE_REACH"], "breaks": [{"rule": "MASTER_RULE_REACH", "missingFt": 25, "targetId": "211b12b2-309d-49c5-b34d-7f71799eb477"}]}]
+pending []
+   hit by fire [Mestre reads] {"label": "Runa", "hitPointsCurrent": 15, "hitPointsMax": 35, "hitPointsTemporary": 0, "armorClass": 17, "conditions": ["condition:exhaustion"], "speedFt": 25, "movementLeftFt": 12, "effects": [["Poção de resistência a dano de fogo", null, "Restam 600 rodadas: acaba no turno de Runa, na rodada 601."]]}
+   hit by fire [J1 reads] {"label": "Runa", "conditions": ["condition:exhaustion"], "speedFt": 25, "movementLeftFt": 12, "effects": [["Poção de resistência a dano de fogo", null, "Restam 600 rodadas: acaba no turno de Runa, na rodada 601."]]}
+   hit by fire [J2 reads] {"label": "Runa"}
+   log for J1: {"kind": "COMBAT_LOG_KIND_COMBAT_BEGUN", "round": 1}
+[Mestre] EndEncounter {"encounterId": "3f11fc04-16d6-4e4a-8254-c14ebb0b3514"} -> {"keys": ["encounter"]}
+## 21 hurt outside a fight while concentrating
+[J2] CastSpellOutsideCombat {"casterCharacterId": "e9896883-baf8-457b-94eb-a8ec68110544", "spellKey": "spell:haste", "targetIds": ["3d28e3d7-c159-472a-98dc-b721e3762b69"], "slot": {"level": 3}} -> {"keys": ["cast", "vitals"]}
+   answer {"cast": {"id": "45a1f2f9-1352-452a-91ee-fa0c663f8825", "spellKey": "spell:haste", "spellNamePt": "Velocidade", "casterId": "e9896883-baf8-457b-94eb-a8ec68110544", "casterName": "Bela", "status": "OUTSIDE_CAST_STATUS_ACTIVE", "slotLevel": 3, "concentrating": true, "lasts": true, "durationSeconds": 60, "restEnds": "REST_THAT_ENDS_SHORT", "startedAt": "2026-12-25T00:12:51.454817Z", "castAt": "2026-12-25T00:12:51.454817Z", "targets": [{"characterId": "3d28e3d7-c159-472a-98dc-b721e3762b69", "name": 
+[Mestre] AdjustCharacterVitals {"characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "expectedRevision": 56, "hitPointsCurrent": 20} -> {"vitals": {"characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "name": "Bela", "playerUserId": "37856324-6b0e-43de-afe5-29ec9f7c06a6", "hitPointsCurrent": 20, "hitPointsMax": 32, "spellSlots": [{"level": 1, "total": 4}, {"level": 2, "total": 3}, {"level": 3, "total": 2, "used": 1}], "hitDice": [{"faces": 6, "count": 5}], "hitDiceTotal": 5, "revision": 57, "updatedAt": "2026-12-25T00:12:51.582151Z", "resources": [{"key": "arcane_recovery", "namePt": "Recuperação Arcana", "total": 1, "recharge": "RECHARGE_LONG_REST"}], "arcaneRecoveryAllowance": 3, "attunementOpen": true, "prepareOpen": true}, "concentrationDc": 10, "concentrationCastId": "45a1f2f9-1352-452a-91ee-fa0c663f8825"}
+{"concentrationDc": 10, "concentrationCastId": "45a1f2f9-1352-452a-91ee-fa0c663f8825"}
+at 0, running: None
+   after effects: [["Nilo", "Envenenado", "Envenenado", "Dura até o mestre encerrar", null]] spells running: []

@@ -1,0 +1,2 @@
+   next turn, Mage Armor running [Mestre reads] {"label": "Bela", "hitPointsCurrent": 10, "hitPointsMax": 32, "hitPointsTemporary": 0, "armorClass": 16, "speedFt": 25, "movementLeftFt": 25, "effects": [["Armadura Arcana", null, "Restam 4799 rodadas: acaba no turno de Bela, na rodada 4803."]]}
+   next turn, Mage Armor running [J2 reads] {"label": "Bela", "speedFt": 25, "movementLeftFt": 25, "effects": [["Armadura Arcana", null, "Restam 4799 rodadas: acaba no turno de Bela, na rodada 4803."]]}

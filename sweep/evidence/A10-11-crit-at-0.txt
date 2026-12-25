@@ -1,0 +1,22 @@
+[J4] RollDeathSave {"encounterId": "11231136-eb16-414e-94f2-193f91c4d307", "combatantId": "4e4cf9c0-7829-479c-929b-7dbe1a768132", "d20Face": 5} -> {"keys": ["encounter", "deathSave"]}
+   typed 5 [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 0, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 1, "speedFt": 30, "movementLeftFt": 30}
+   typed 5 [J4 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 1, "speedFt": 30, "movementLeftFt": 30}
+   typed 5 [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 1}
+the fight ends with Ivo at 0; a short rest, a long rest; a new fight
+[Mestre] EndEncounter {"encounterId": "11231136-eb16-414e-94f2-193f91c4d307"} -> {"keys": ["encounter"]}
+    vitals read by J4: {"name": "Ivo", "hitPointsMax": 24, "slots": [], "pact": {"slotLevel": 2, "total": 2}, "res": {"Legado Infernal: Repreensão Infernal": "1/1"}}
+   new fight [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 0, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 1, "speedFt": 30, "movementLeftFt": 30}
+   new fight [J4 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 1, "speedFt": 30, "movementLeftFt": 30}
+   new fight [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 1}
+[J4] RollDeathSave {"encounterId": "89209d61-8a62-4abd-8ad2-35d22251e7fa", "combatantId": "bf9fabae-d1ab-455d-aa5f-57c2ee925dd8", "d20Face": 6} -> {"keys": ["encounter", "deathSave"]}
+   typed 6 [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 0, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 2, "speedFt": 30, "movementLeftFt": 30}
+   typed 6 [J4 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 2, "speedFt": 30, "movementLeftFt": 30}
+   typed 6 [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 2}
+[Mestre] RollAttack {"encounterId": "89209d61-8a62-4abd-8ad2-35d22251e7fa", "attackerId": "f57ea43b-065c-4f6d-8938-dd06ad377a9c", "targetId": "bf9fabae-d1ab-455d-aa5f-57c2ee925dd8", "attackKey": "basic:1", "d20Face": 20} -> {"keys": ["encounter", "roll", "pendingDamage"]}
+[Mestre] RollDamage {"encounterId": "89209d61-8a62-4abd-8ad2-35d22251e7fa", "pendingDamageId": "bae286ef-aa13-478c-9694-acfa4878b439", "typedSum": 8} -> {"keys": ["encounter", "pendingDamage"]}
+[Mestre] ApplyPendingDamage {"encounterId": "89209d61-8a62-4abd-8ad2-35d22251e7fa", "pendingDamageId": "bae286ef-aa13-478c-9694-acfa4878b439"} -> {"keys": ["encounter", "pendingDamage"]}
+   critical at 0 applied [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 0, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 2, "speedFt": 30, "movementLeftFt": 30}
+   critical at 0 applied [J4 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 2, "speedFt": 30, "movementLeftFt": 30}
+   critical at 0 applied [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 2}
+   log for J2: {"kind": "COMBAT_LOG_KIND_TURN_PART_ENDED", "round": 1, "actorLabel": "Nilo", "byMaster": true}
+   log for J2: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Ogro", "targetLabel": "Ivo", "key": "basic:1", "keyNamePt": "Azagaia", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 12, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "targetDown": true, "deathFailuresAdded": 2, "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP"}

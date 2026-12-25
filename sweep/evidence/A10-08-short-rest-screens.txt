@@ -1,0 +1,344 @@
+# Short rest and hit dice on two phones, a double tap, a reload, typed 9 refused then 6
+
+== screen sr2
+chevron_left
+Mesa p3 A03
+Sessão 1
+Ao vivo
+desde 23:40
+tv
+expand_more
+Tela da mesa
+swords
+Iniciar combate
+casino
+Dados
+expand_more
+Sessão
+forum
+Cena
+map
+Mapa
+groups
+Grupo
+groups
+Grupo
+star
+Dar XP
+R
+Runa
+Ferreiro de Runas 4
+0
+de 35 PV
+Inconsciente
+1º
+3 de 3
+edit
+Ajustar
+more_vert
+N
+Nilo
+Ferreiro de Runas 5
+38
+de 38 PV
+1º
+4 de 4
+2º
+2 de 2
+edit
+Ajustar
+more_vert
+B
+Bela
+Mago 5
+9
+de 32 PV
+Abaixo da metade
+1º
+1 de 4
+2º
+1 de 3
+3º
+2 de 2
+edit
+Ajustar
+more_vert
+S
+Sálvia
+Druida 3
+6
+de 24 PV
+Abaixo da metade
+1º
+4 de 4
+2º
+0 de 2
+edit
+Ajustar
+more_vert
+I
+Ivo
+Bruxo 3
+5
+de 24 PV
+Abaixo da metade
+Pacto 2º
+2 de 2
+edit
+Ajustar
+more_vert
+bolt
+Cargas e munição
+wb_twilight
+Amanhecer
+Corrija quando a mesa contou diferente. “Amanhecer” devolve as cargas de quem volta ao amanhecer, para a mesa toda, quando vocês não descansam.
+block
+Nenhum item espera o amanhecer.
+B
+Bela
+auto_fix_high
+Varinha de mísseis mágicos
+7 de 7
+wb_twilight
+volta 1d6 + 1
+edit
+Corrigir
+Varinha de mísseis mágicos
+Runa, Nilo, Sálvia e Ivo não têm itens com cargas nem munição.
+bedtime
+Descanso
+Você vê o que volta para cada um e confirma antes.
+schedule
+Descanso curto
+bedtime
+Descanso longo
+Descanso curto feito.
+check_circle
+Descanso curto feito.
+hourglass_empty
+Efeitos em jogo
+0 · fora do combate
+add
+Adicionar efeito
+battery_alert
+Exaustão
+Nenhum efeito nos personagens agora.
+schedule
+Passar o tempo
+1 min
+10 min
+1 hora
+8 horas
+Outro tempo
+auto_fix_high
+Magias
+Conjurar como NPC
+O que foi conjurado nesta sessão · 8
+expand_more
+chat_bubble_outline
+Conversa
+groups
+5 na mesa
+A conversa começa quando o mestre narrar a cena. Você pode escrever antes, se quiser.
+Falar como
+Narrador
+Para
+Todos
+group
+Mensagem
+image
+Imagem da galeria
+Enviar
+
+== screen hd2
+Gastar dados de vida
+close
+Bela · 13 de 32 PV
+casino
+Rolou 2 + 2 = 4 · recuperou 4 PV
+Rolou 2 + 2 = 4 · recuperou 4 PV
+Qual dado
+d6
+Restam 4 de 5d6
+info
+Cada dado cura o número rolado mais o seu modificador de Constituição. Você decide, depois de cada dado, se gasta outro.
+casino
+Rolar d6 no app
+Digitar o resultado
+Recuperação Arcana
+info
+Recupere espaços de magia que somem até 3 níveis; nenhum de 6º nível ou mais.
+1º nível
+3 gastos
+remove
+0
+add
+2º nível
+2 gastos
+remove
+0
+add
+Total: 0 de 3 níveis
+Recuperar
+link
+Sintonização
+Sintonizados: 0 de 3
+Neste descanso você pode sintonizar ou encerrar um item.
+Nada nesta ficha pede sintonização.
+Fechar
+Gastar dados de vida
+close
+Bela · 13 de 32 PV
+Qual dado
+d6
+Restam 4 de 5d6
+info
+Cada dado cura o número rolado mais o seu modificador de Constituição. Você decide, depois de cada dado, se gasta outro.
+Role 1d6 para o dado de vida
+Role o seu d6 e digite o número que saiu (1 a 6).
+error
+Digite um número de 1 a 6
+—
+O total aparece quando o número for de 1 a 6.
+Confirmar
+Rolar d6 no app
+Recuperação Arcana
+info
+Recupere espaços de magia que somem até 3 níveis; nenhum de 6º nível ou mais.
+1º nível
+3 gastos
+remove
+0
+add
+2º nível
+2 gastos
+remove
+0
+add
+Total: 0 de 3 níveis
+Recuperar
+link
+Sintonização
+Sintonizados: 0 de 3
+Neste descanso você pode sintonizar ou encerrar um item.
+Nada nesta ficha pede sintonização.
+Fechar
+close | Confirmar 6 | Rolar d6 no app | remove | add | remove | add | Recuperar | Fechar
+Gastar dados de vida
+close
+Bela · 21 de 32 PV
+casino
+Rolou 6 + 2 = 8 · recuperou 8 PV
+Rolou 6 + 2 = 8 · recuperou 8 PV
+Qual dado
+d6
+Restam 3 de 5d6
+info
+Cada dado cura o número rolado mais o seu modificador de Constituição. Você decide, depois de cada dado, se gasta outro.
+casino
+Rolar d6 no app
+Digitar o resultado
+Recuperação Arcana
+info
+Recupere espaços de magia que somem até 3 níveis; nenhum de 6º nível ou mais.
+1º nível
+3 gastos
+remove
+0
+add
+2º nível
+2 gastos
+remove
+0
+add
+Total: 0 de 3 níveis
+Recuperar
+link
+Sintonização
+Sintonizados: 0 de 3
+Neste descanso você pode sintonizar ou encerrar um item.
+Nada nesta ficha pede sintonização.
+Fechar
+
+== screen hr
+Pular para o conteúdo
+MeuRPG
+description
+Anotações
+menu
+chevron_left
+Sessão 1
+Ao vivo
+casino
+Dados
+Runa
+Ferreiro de Runas 4, Povo do Bronze
+Pontos de vida: 7 de 35
+7
+de 35
+pontos de vida
+shield
+CA
+Classe de Armadura
+17
+favorite_border
+PV temporários
+0
+casino
+Dados de vida
+Restam 3 de 4d8
+3 de 4 livres
+battery_alert
+Exaustão 1
+Exaustão
+Nível 1
+Definida pelo mestre. Cada nível soma aos de baixo.
+Desvantagem em testes de habilidade
+bedtime
+Descanso longo feito. Você pode trocar as magias preparadas.
+Preparar magias
+casino
+Gastar dados de vida
+auto_awesome
+Espaços de magia
+1º
+3 livres de 3
+O mestre ajustou: 7 de 35 pontos de vida, 0 temporários.
+auto_fix_high
+Magias
+Nada sendo conjurado agora. Concentração: nenhuma.
+auto_fix_high
+Conjurar fora do combate
+Nada foi conjurado nesta sessão ainda.
+lock
+Durante a sessão, só o mestre muda esses números, fora os dados de vida que você gasta.
+Abrir a ficha completa
+Cena
+Ficha
+Conversa
+Dado de vida: 4. Rolou 4 + 3 = 7 · recuperou 7 PV.
+Dado de vida
+Rolou 4 + 3 = 7 · recuperou 7 PV
+volume_off
+Som dos dados
+Fechar
+Gastar dados de vida
+close
+Runa · 7 de 35 PV
+casino
+Rolou 4 + 3 = 7 · recuperou 7 PV
+Rolou 4 + 3 = 7 · recuperou 7 PV
+Qual dado
+d8
+Restam 3 de 4d8
+info
+Cada dado cura o número rolado mais o seu modificador de Constituição. Você decide, depois de cada dado, se gasta outro.
+casino
+Rolar d8 no app
+Digitar o resultado
+link
+Sintonização
+Sintonizados: 0 de 3
+Neste descanso você pode sintonizar ou encerrar um item.
+Nada nesta ficha pede sintonização.
+Fechar

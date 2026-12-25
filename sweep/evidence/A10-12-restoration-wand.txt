@@ -1,0 +1,27 @@
+Nilo is poisoned for one hour before the fight
+[Mestre] AddCharacterEffect {"characterIds": ["56437467-7b1f-4e8d-942a-4b25df643000"], "catalogKey": "condition:poisoned", "durationKind": "EFFECT_DURATION_KIND_SECONDS", "seconds": 3600, "playerVisible": true} -> {"effectIds": ["d8c794ee-d61a-4720-8ef1-fe0910219007"]}
+    effects: [["Nilo", "Envenenado", "Envenenado", "Dura 1 hora", 3600]] spells running: []
+   joins [Mestre reads] {"label": "Nilo", "hitPointsCurrent": 38, "hitPointsMax": 38, "hitPointsTemporary": 0, "armorClass": 19, "conditions": ["condition:poisoned"], "speedFt": 25, "movementLeftFt": 25, "labels": [{"effectId": "d8c794ee-d61a-4720-8ef1-fe0910219007", "textPt": "Envenenado"}]}
+   joins [J5 reads] {"label": "Nilo", "conditions": ["condition:poisoned"], "speedFt": 25, "movementLeftFt": 25, "labels": [{"effectId": "d8c794ee-d61a-4720-8ef1-fe0910219007", "textPt": "Envenenado"}]}
+   joins [J2 reads] {"label": "Nilo"}
+druid 5 6 nilo 8 6
+[Mestre] MoveCombatant {"encounterId": "9e699410-04de-4d36-80ce-514c876bee17", "combatantId": "63e99748-c250-45cd-8024-497f1a6db0a9", "col": 7, "row": 7} -> {"keys": ["encounter"]}
+[J3] CastSpell {"encounterId": "9e699410-04de-4d36-80ce-514c876bee17", "casterId": "63e99748-c250-45cd-8024-497f1a6db0a9", "spellKey": "spell:lesser-restoration", "targets": [{"combatantId": "0183cf9d-5571-4045-b2a1-7c674a0fbbe8"}], "slot": {"level": 2}} -> {"keys": ["encounter", "cast"]}
+{"castId": "c62a8f63-c186-4703-a1bd-3703a7fecdbb", "spellKey": "spell:lesser-restoration", "slot": {"level": 2}, "targets": [{"combatantId": "0183cf9d-5571-4045-b2a1-7c674a0fbbe8", "cover": "COVER_DEGREE_NONE", "attackMode": "ROLL_MODE_NORMAL"}]}
+    [Mestre reads] {"label": "Nilo", "hitPointsCurrent": 38, "hitPointsMax": 38, "hitPointsTemporary": 0, "armorClass": 19, "conditions": ["condition:poisoned"], "speedFt": 25, "movementLeftFt": 25, "labels": [{"effectId": "d8c794ee-d61a-4720-8ef1-fe0910219007", "textPt": "Envenenado"}]}
+    [J5 reads] {"label": "Nilo", "conditions": ["condition:poisoned"], "speedFt": 25, "movementLeftFt": 25, "labels": [{"effectId": "d8c794ee-d61a-4720-8ef1-fe0910219007", "textPt": "Envenenado"}]}
+    [J2 reads] {"label": "Nilo"}
+   after effects: [] spells running: []
+   log for J2: {"kind": "COMBAT_LOG_KIND_MOVED", "round": 1, "actorLabel": "Sálvia", "distanceFt": 11, "distanceDft": 112, "byMaster": true}
+   log for J2: {"kind": "COMBAT_LOG_KIND_SPELL_CAST", "round": 1, "actorLabel": "Sálvia", "key": "spell:lesser-restoration", "keyNamePt": "Restauração Menor", "spell": {"slot": {"level": 2}, "targets": [{"targetId": "0183cf9d-5571-4045-b2a1-7c674a0fbbe8", "targetLabel": "Nilo", "cover": "COVER_DEGREE_NONE"}]}}
+    vitals read by J3: {"name": "Sálvia", "hitPointsCurrent": 24, "hitPointsMax": 24, "slots": ["1:4/4", "2:1/2"], "pact": null, "res": {"Forma Selvagem": "2/2", "Recuperação Natural": "1/1"}}
+## 20 wand
+[["spell:magic-missile", "{'spell': {'key': 'spell:magic-missile', 'name': 'Magic Missile', 'namePt': 'Mísseis Mágicos', 'level': 1, 'schoolKey': 'school:evocation', 'schoolNamePt': 'Evocação', 'classKeys': ['class:sorcerer', "]]
+[J2] SpendCharges {"characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "entryId": "m9", "amount": 2} -> {"item": {"key": "item:wand-of-magic-missiles", "id": "m9", "chargesMax": 7, "chargesLeft": 5, "recharge": {"kind": "ITEM_RECHARGE_KIND_DAWN", "regainDice": "1d6+1", "empty": "ITEM_EMPTY_RULE_D20", "onLoss": "ITEM_LOSS_GONE"}}}
+{'item': {'key': 'item:wand-of-magic-missiles', 'id': 'm9', 'chargesMax': 7, 'chargesLeft': 5, 'recharge': {'kind': 'ITEM_RECHARGE_KIND_DAWN', 'regainDice': '1d6+1', 'empty': 'ITEM_EMPTY_RULE_D20', 'o
+   log for J4: {"kind": "COMBAT_LOG_KIND_MOVED", "round": 1, "actorLabel": "Sálvia", "distanceFt": 11, "distanceDft": 112, "byMaster": true}
+   log for J4: {"kind": "COMBAT_LOG_KIND_SPELL_CAST", "round": 1, "actorLabel": "Sálvia", "key": "spell:lesser-restoration", "keyNamePt": "Restauração Menor", "spell": {"slot": {"level": 2}, "targets": [{"targetId": "0183cf9d-5571-4045-b2a1-7c674a0fbbe8", "targetLabel": "Nilo", "cover": "COVER_DEGREE_NONE"}]}}
+economy {"available": true}
+[J2] CastSpell {"encounterId": "9e699410-04de-4d36-80ce-514c876bee17", "casterId": "2672a8a4-a84c-4141-87ef-7230b9da61f5", "spellKey": "spell:magic-missile", "targets": [{"combatantId": "bb2080cf-adc0-4183-8a6a-c8a57d10257a"}], "slot": {"level": 2}} -> REFUSED invalid_argument every target of Magic Missile needs at least one dart []
+invalid_argument: every target of Magic Missile needs at least one dart []
+    vitals read by J2: {"name": "Bela", "hitPointsCurrent": 32, "hitPointsMax": 32, "slots": ["1:4/4", "2:3/3", "3:2/2"], "pact": null, "res": {"Recuperação Arcana": "1/1"}}

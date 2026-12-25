@@ -1,0 +1,5 @@
+   before the fight effects: [["Nilo", "Envenenado", "Envenenado", "Dura até o mestre encerrar", null], ["Bela", "Armadura Arcana", "Armadura Arcana", "Dura 8 horas", 28800], ["Runa", "Velocidade", "Velocidade", "Dura 1 minuto", 60]] spells running: []
+   starts the fight hasted [Mestre reads] {"label": "Runa", "hitPointsCurrent": 40, "hitPointsMax": 40, "hitPointsTemporary": 0, "armorClass": 17, "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 10 rodadas: acaba no turno de Runa, na rodada 11."]]}
+   starts the fight hasted [J1 reads] {"label": "Runa", "armorClassBonus": 2, "speedFt": 25, "movementLeftFt": 50, "effects": [["Velocidade", null, "Restam 10 rodadas: acaba no turno de Runa, na rodada 11."]]}
+   starts the fight hasted [J2 reads] {"label": "Runa"}
+rpcs ["SetScenePlayersMayJoin", "JoinScene", "AddCombatants"]

@@ -1,0 +1,176 @@
+# What the master can do for a dying character: the menu, the conditions, damage and healing; and the druid's 'Usar um objeto'
+
+== screen iv2
+star_border
+Dar Inspiração
+edit
+Mudar condições
+shield
+Marcar cobertura
+
+== screen iv3
+Condições de Ivo
+close
+O app aplica a velocidade 0 e a vantagem ou desvantagem nas jogadas; os outros efeitos ficam com você. Os jogadores veem as condições de quem eles veem.
+Condições
+Agarrado
+Amedrontado
+Atordoado
+Cego
+check
+Derrubado
+Enfeitiçado
+Envenenado
+Exaustão
+Impedido
+Incapacitado
+Inconsciente
+Invisível
+Paralisado
+Petrificado
+Surdo
+Concentração
+Não está concentrado em nenhuma magia.
+Cancelar
+Salvar condições
+
+== screen iv4
+Ajustar Ivo
+Bruxo 3
+Pontos de vida
+máximo 24
+−5
+−1
++1
++5
+PV temporários
+Somem antes dos PV
+remove
+add
+Espaços de pacto
+2º nível, 0 de 2 usados
+remove
+add
+Dados de vida
+3d8, 0 de 3 usados
+remove
+add
+Legado Infernal: Repreensão Infernal
+0 de 1 usados
+remove
+add
+visibility
+Quem joga com Ivo vê a mudança na hora.
+Salvar ajuste
+Cancelar
+
+== screen ob
+Pular para o conteúdo
+MeuRPG
+description
+Anotações
+menu
+chevron_left
+Sessão 1
+Ao vivo
+casino
+Dados
+S
+Sua vez, Sálvia
+Rodada 4 · Ogro · em seguida: Runa
+favorite_border
+PV 24 de 24
+shield
+CA 15
+auto_fix_high
+1º
+4/4
+2º
+0/2
+O que você pode fazer
+Ação
+Bônus
+Reação
+7,5 m
+open_with
+Mover
+swords
+5
+auto_fix_high
+9
+shield
+1
+Outras
+8
+Ação · Usada
+expand_more
+B
+Bela
+Jogador
+S
+Vez
+Sálvia
+Jogador
+R
+Runa
+Jogador
+C
+Com Runa
+Canhão Rúnico
+Ileso
+I
+Ivo
+Caído
+Derrubado
+O
+Ogro
+Ileso
+N
+Nilo
+Jogador
+Sala da forja
+open_in_full
+B
+Vez
+S
+R
+C
+I
+O
+N
+Bela, coluna 11, linha 4
+Sálvia, coluna 8, linha 7
+Runa, coluna 5, linha 5
+Canhão Rúnico, coluna 4, linha 4
+Ivo, coluna 7, linha 6, Derrubado
+Ogro, coluna 12, linha 9
+Nilo, coluna 9, linha 7
+directions_walk
+Restam 7,5 m · 5 quadrados
+Registro do combate
+expand_less
+Sálvia usa um objeto
+Sálvia
+Druida 3, Humano
+Pontos de vida: 24 de 24
+24
+de 24
+Pontos de vida
+Classe de Armadura
+15
+auto_awesomeEspaços de magia
+1º
+4 livres de 4
+2º
+0 livres de 2
+check
+Avisar na minha vez (som e vibração)
+flag
+Encerrar turno
+casino
+Rolagens da mesa
+expand_more
+Cena
+Ficha
+Conversa
+description Anotações | menu | casino Dados | open_with Mover | Ação · Usada expand_more | open_in_full | expand_less | flag Encerrar turno | casino Rolagens da mesa expand_more | Cena | Ficha | Conversa

@@ -1,0 +1,275 @@
+# The master's phone: what was cast in this session, header 8 (the server has 10)
+
+== screen mg
+chevron_left
+Sessão 1
+Ao vivo
+casino
+Dados
+more_vert
+groups
+Grupo
+star
+Dar XP
+R
+Runa
+Ferreiro de Runas 4
+8
+de 35 PV
+Abaixo da metade
+1º
+3 de 3
+edit
+Ajustar
+more_vert
+N
+Nilo
+Ferreiro de Runas 5
+20
+de 38 PV
+1º
+4 de 4
+2º
+2 de 2
+edit
+Ajustar
+more_vert
+B
+Bela
+Mago 5
+12
+de 32 PV
+Abaixo da metade
+1º
+3 de 4
+2º
+3 de 3
+3º
+2 de 2
+edit
+Ajustar
+more_vert
+S
+Sálvia
+Druida 3
+15
+de 24 PV
+1º
+4 de 4
+2º
+2 de 2
+edit
+Ajustar
+more_vert
+I
+Ivo
+Bruxo 3
+3
+de 24 PV
+Abaixo da metade
+Pacto 2º
+0 de 2
+edit
+Ajustar
+more_vert
+bolt
+Cargas e munição
+wb_twilight
+Amanhecer
+Corrija quando a mesa contou diferente. “Amanhecer” devolve as cargas de quem volta ao amanhecer, para a mesa toda, quando vocês não descansam.
+B
+Bela
+auto_fix_high
+Varinha de mísseis mágicos
+5 de 7
+edit
+Corrigir
+Varinha de mísseis mágicos
+Runa, Nilo, Sálvia e Ivo não têm itens com cargas nem munição.
+bedtime
+Descanso
+Você vê o que volta para cada um e confirma antes.
+schedule
+Descanso curto
+bedtime
+Descanso longo
+hourglass_empty
+Efeitos em jogo
+0 · fora do combate
+add
+Adicionar efeito
+battery_alert
+Exaustão
+Nenhum efeito nos personagens agora.
+schedule
+Passar o tempo
+1 min
+10 min
+1 hora
+8 horas
+Outro tempo
+auto_fix_high
+Magias
+Conjurar como NPC
+O que foi conjurado nesta sessão · 8
+expand_less
+Bela conjurou Velocidade em Runa (terminou: a concentração acabou.).
+Sálvia conjurou Palavra Curativa em Ivo.
+Bela conjurou Detectar Magia como ritual em Bela (terminou no descanso.).
+Bela conjurou Armadura Arcana em Bela (terminou no descanso.).
+Nilo conjurou Ajuda em Ivo, Bela e Nilo (terminou no descanso.).
+Sálvia conjurou Bom Fruto em Sálvia.
+Sálvia conjurou Curar Ferimentos em Ivo.
+Sálvia conjurou Palavra Curativa em Ivo.
+Cena
+Grupo
+Conversa
+chevron_left
+Sessão 1
+Ao vivo
+casino
+Dados
+more_vert
+groups
+Grupo
+star
+Dar XP
+R
+Runa
+Ferreiro de Runas 4
+8
+de 35 PV
+Abaixo da metade
+1º
+3 de 3
+edit
+Ajustar
+more_vert
+N
+Nilo
+Ferreiro de Runas 5
+20
+de 38 PV
+1º
+4 de 4
+2º
+2 de 2
+edit
+Ajustar
+more_vert
+B
+Bela
+Mago 5
+12
+de 32 PV
+Abaixo da metade
+1º
+3 de 4
+2º
+3 de 3
+3º
+2 de 2
+edit
+Ajustar
+more_vert
+S
+Sálvia
+Druida 3
+15
+de 24 PV
+1º
+4 de 4
+2º
+2 de 2
+edit
+Ajustar
+more_vert
+I
+Ivo
+Bruxo 3
+3
+de 24 PV
+Abaixo da metade
+Pacto 2º
+0 de 2
+edit
+Ajustar
+more_vert
+bolt
+Cargas e munição
+wb_twilight
+Amanhecer
+Corrija quando a mesa contou diferente. “Amanhecer” devolve as cargas de quem volta ao amanhecer, para a mesa toda, quando vocês não descansam.
+B
+Bela
+auto_fix_high
+Varinha de mísseis mágicos
+5 de 7
+edit
+Corrigir
+Varinha de mísseis mágicos
+Runa, Nilo, Sálvia e Ivo não têm itens com cargas nem munição.
+bedtime
+Descanso
+Você vê o que volta para cada um e confirma antes.
+schedule
+Descanso curto
+bedtime
+Descanso longo
+Começar o descanso longo?
+Pelo menos 8 horas. Volta, para quem estiver na campanha:
+warning
+Já houve um descanso longo nesta sessão. O SRD permite um a cada 24 horas de jogo: você decide.
+check
+Todos os PV voltam ao máximo (e a Ajuda acaba).
+check
+Metade dos dados de vida gastos (no mínimo 1) voltam.
+check
+Forma Selvagem (Sálvia 2 de 2): voltam (também voltariam num descanso curto).
+check
+espaços de magia: todos.
+Desligado
+Sem comida ou bebida
+Com comida e bebida, o descanso longo baixa 1 nível de exaustão de quem o começa com pelo menos 1 PV. Ligue se a mesa não teve.
+check
+Amanhecer
+Amanhecer
+Os itens do amanhecer recebem as cargas.
+info
+wb_twilight
+Bela · Varinha de mísseis mágicos: 1d6 + 1, até 7 (tem 5)
+O app rola cada dado do amanhecer por você, também numa mesa de dados físicos.
+check
+Descansar
+Cancelar
+hourglass_empty
+Efeitos em jogo
+0 · fora do combate
+add
+Adicionar efeito
+battery_alert
+Exaustão
+Nenhum efeito nos personagens agora.
+schedule
+Passar o tempo
+1 min
+10 min
+1 hora
+8 horas
+Outro tempo
+auto_fix_high
+Magias
+Conjurar como NPC
+O que foi conjurado nesta sessão · 8
+expand_less
+Bela conjurou Velocidade em Runa (terminou: a concentração acabou.).
+Sálvia conjurou Palavra Curativa em Ivo.
+Bela conjurou Detectar Magia como ritual em Bela (terminou no descanso.).
+Bela conjurou Armadura Arcana em Bela (terminou no descanso.).
+Nilo conjurou Ajuda em Ivo, Bela e Nilo (terminou no descanso.).
+Sálvia conjurou Bom Fruto em Sálvia.
+Sálvia conjurou Curar Ferimentos em Ivo.
+Sálvia conjurou Palavra Curativa em Ivo.
+Cena
+Grupo
+Conversa

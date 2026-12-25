@@ -1,0 +1,319 @@
+# Runa's phone and the master's effects after Bela, who joined late, lost the concentration
+
+== screen hs
+chevron_left
+Sessão 1
+Ao vivo
+casino
+Dados
+R
+Sua vez, Runa
+Rodada 2 · Chegada · em seguida: Goblin
+favorite_border
+PV 35 de 35
+shield
+CA 19
+auto_fix_high
+1º
+3/3
+O que você pode fazer
+Ação
+Bônus
+Reação
+15,0 m
+open_with
+Mover
+Ataques
+7
+auto_fix_high
+9
+shield
+3
+science
+1
+more_horiz
+8
+Martelo-Corrente
+Ação
++2 para acertar · 1d10 de concussão · alcance 3 m
+swords
+Atacar
+Besta leve
+Ação
++4 para acertar · 1d8 + 2 perfurante · alcance 24 m
+swords
+Atacar
+Besta leve, corpo a corpo
+Ação
++0 para acertar · 1d4 de concussão · corpo a corpo
+Improvisado: não gasta virote.
+swords
+Atacar
+Raio de Fogo
+Ação
+Truque · +5 para acertar · 1d10 de fogo · alcance 36 m
+help_outline
+swords
+Atacar
+Golpe desarmado
+Ação
++2 para acertar · 1 de concussão · corpo a corpo
+swords
+Atacar
+Agarrar
+Ação
+Substitui um ataque · Atletismo
+Agarrar
+Empurrar
+Ação
+Substitui um ataque · Atletismo
+Empurrar
+Agarrar e Empurrar usam o seu ataque. Com mais de um ataque, você escolhe qual troca.
+back_hand
+Sacar ou guardar
+CA 19 → 17
+expand_less
+bolt
+1ª arma do turno: grátis; depois, a ação. Escudo: ação. Armadura: só fora do combate.
+Equipado
+shield
+Escudo
+, Escudo
+Não conta na CA
+Guardar 
+ação
+swords
+Martelo-Corrente
+, Arma
+Guardar 
+grátis
+swords
+Besta leve
+, Arma de duas mãos
+Guardar 
+grátis
+Carregados
+Nenhum.
+R
+Vez
+Runa
+Jogador
+C
+Com Runa
+Canhão Rúnico
+Ileso
+G
+Goblin
+Ileso
+S
+Sálvia
+Jogador
+B
+Bela
+Jogador
+Sala da forja
+open_in_full
+Vez
+R
+C
+G
+S
+B
+Runa, coluna 5, linha 5
+Canhão Rúnico, coluna 4, linha 4
+Goblin, coluna 11, linha 8
+Sálvia, coluna 8, linha 7
+Bela, coluna 8, linha 6
+directions_walk
+Restam 15,0 m · 10 quadrados
+Registro do combate
+expand_less
+Bela deixou de se concentrar
+Runa
+Ferreiro de Runas 4, Povo do Bronze
+Pontos de vida: 35 de 35
+35
+de 35
+Pontos de vida
+Classe de Armadura
+19
+17 + 2
+shield
+CA +2
+Seus efeitos
+Velocidade
+Do mestre
+CA +2
+Deslocamento dobrado
+Vantagem em resistências de Destreza
+schedule
+Restam 9 rodadas: acaba no turno de Runa, na rodada 11.
+auto_awesomeEspaços de magia
+1º
+3 livres de 3
+check
+Avisar na minha vez (som e vibração)
+Runa
+Sua vez · 27
+Canhão Rúnico
+Com o seu bônus
+flag
+Encerrar turno
+casino
+Rolagens da mesa
+expand_more
+Cena
+Ficha
+Conversa
+
+== screen hm
+chevron_left
+Mesa p3 A03
+Sessão 1
+Ao vivo
+desde 24/12 às 23:40
+tv
+expand_more
+Tela da mesa
+casino
+Dados
+expand_more
+Sessão
+Combate · Chegada
+Rodada 2
+R
+Vez da Runa
+Em seguida: Goblin
+skip_next
+Próximo turno
+flag
+Encerrar combate
+wb_twilight
+swords
+Ordem
+add
+left_panel_close
+R
+Runa
+Vez
+Inic. 27 · Ferreiro de Runas 4 · CA 17 + 2
+35/35
+expand_more
+Runa, é a vez, 35 de 35 PV
+C
+Canhão Rúnico
+Age com a ação bônus de Runa
+15/15
+expand_more
+Canhão Rúnico, 15 de 15 PV
+G
+Goblin
+Inic. 20 · CA 15
+7/7
+expand_more
+Goblin, 7 de 7 PV
+S
+Sálvia
+Inic. 19 · Druida 3 · CA 15
+24/24
+expand_more
+Sálvia, 24 de 24 PV
+B
+Bela
+Inic. 13 · Mago 5 · CA 13
+24/32
+expand_more
+Bela, 24 de 32 PV
+P
+Jogador
+C
+NPC
+N
+Criatura de um jogador
+map Mapa
+Sala da forja · 20 × 14 · 1,5 m
+fullscreen
+Ver mapa
+Alcance da Runa
+O alcance é o círculo do movimento que resta, em linha reta, como o servidor o calcula. Terreno difícil e criaturas somam ao custo. Uma parede deixa sombra: ninguém passa por ela.
+Movimento forçado
+Para teletransporte (Passo Nebuloso), empurrão ou puxão: o token chega ao quadrado sem provocar ataque de oportunidade. Vale só para o próximo arrasto.
+Vez
+R
+C
+G
+S
+B
+Runa, coluna 5, linha 5
+Canhão Rúnico, coluna 4, linha 4
+Goblin, coluna 11, linha 8
+Sálvia, coluna 8, linha 7
+Bela, coluna 8, linha 6
+P
+Personagem
+C
+NPC
+N
+Criatura de um jogador
+P
+Vez
+swords
+Turno
+chat_bubble_outline
+Conversa
+R
+Vez da Runa
+Ferreiro de Runas 4 · o jogador joga na tela dele
+Pontos de vida
+35 de 35
+CA
+19
+Deslocamento
+15,0 m
+Ação
+Bônus
+Reação
+15,0 m
+Esperando Runa. Se o jogador não estiver, jogue este turno por ele.
+person
+Agir por Runa
+more_horiz
+Mais do combate
+history
+Registro
+expand_more
+hourglass_empty
+Efeitos
+1
+expand_less
+Efeitos em jogo
+1 efeito · rodada 2 · vez de Runa
+add
+Adicionar efeito
+battery_alert
+Exaustão
+Velocidade
+Em quem:
+Runa
+schedule
+Duração e fim:
+Restam 9 rodadas: acaba no turno de Runa, rodada 11.
+CA +2, Deslocamento dobrado, Vantagem em resistências de Destreza
+Jogadores veem:
+Sim: só o dono do alvo
+. Mudar o que os jogadores veem de Velocidade em Runa
+close
+Encerrar
+Mudar a duração
+O relógio dos turnos, a partir da vez de Runa
+schedule
+Turno de Runa (rodada 11)
+Velocidade acaba.
+warning
+Armadilhas
+expand_more
+star_outline
+Tesouro
+expand_more
+Rolagens da mesa
+Ninguém rolou dados nesta sessão ainda. As rolagens da mesa aparecem aqui.

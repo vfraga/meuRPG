@@ -1,0 +1,22 @@
+[{'action': {'key': 'feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed', 'namePt': 'Forma Selvagem', 'economy': 'ACTION_ECONOMY_ACTION', 'resourceKey': 'wild_shape', 'sourceKey': 'feature:wild-shape-cr-1-4-or-below-no-flying-or-swim-speed'}, 'enabled': True, 'usesLeft': 2}]
+{'vitals': {'characterId': '55796047-6cd0-4576-b699-0fba0612fd6b', 'name': 'Sálvia', 'playerUserId': '57f027d9-8854-4493
+   wolf [Mestre reads] {"label": "Sálvia", "hitPointsCurrent": 24, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "speedFt": 40, "movementLeftFt": 40, "actionUsed": true, "effects": [["Forma Selvagem", null, "1 h restantes"]]}
+   wolf [J3 reads] {"label": "Sálvia", "speedFt": 40, "movementLeftFt": 40, "actionUsed": true, "effects": [["Forma Selvagem", null, "1 h restantes"]]}
+   wolf [J2 reads] {"label": "Sálvia"}
+   hit for 8 [Mestre reads] {"label": "Sálvia", "hitPointsCurrent": 24, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "speedFt": 40, "movementLeftFt": 40, "actionUsed": true, "effects": [["Forma Selvagem", null, "1 h restantes"]]}
+   hit for 8 [J3 reads] {"label": "Sálvia", "speedFt": 40, "movementLeftFt": 40, "actionUsed": true, "effects": [["Forma Selvagem", null, "1 h restantes"]]}
+   hit for 8 [J2 reads] {"label": "Sálvia"}
+   log for J2: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Ogro", "targetLabel": "Sálvia", "key": "basic:1", "keyNamePt": "Azagaia", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 8, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "cover": "COVER_DEGREE_NONE"}
+[Mestre] MoveCombatant {"encounterId": "35a75d66-a017-4a62-94ec-5e54e19a6f32", "combatantId": "3e5e1cba-6e64-4bd3-a2df-902b3e15b65c", "col": 7, "row": 5} -> {"keys": ["encounter"]}
+[J2] UseConsumable {"characterId": "e9896883-baf8-457b-94eb-a8ec68110544", "entryId": "m15", "targetCharacterId": "55796047-6cd0-4576-b699-0fba0612fd6b", "typedFaces": [1, 1]} -> {"entryId": "m15", "itemKey": "item:potion-of-healing-common", "itemNamePt": "Poção de cura", "outcome": "CONSUMABLE_USE_OUTCOME_HEALED", "diceText": "2d4+2", "faces": [1, 1], "rollTotal": 4, "healed": 4, "targetCharacterId": "55796047-6cd0-4576-b699-0fba0612fd6b"}
+   after a potion of 4 [Mestre reads] {"label": "Sálvia", "hitPointsCurrent": 24, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "speedFt": 40, "movementLeftFt": 40, "effects": [["Forma Selvagem", null, "59 min restantes"]]}
+   after a potion of 4 [J3 reads] {"label": "Sálvia", "speedFt": 40, "movementLeftFt": 40, "effects": [["Forma Selvagem", null, "59 min restantes"]]}
+   after a potion of 4 [J2 reads] {"label": "Sálvia"}
+   hit for 16 [Mestre reads] {"label": "Sálvia", "hitPointsCurrent": 15, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 15, "speedFt": 30, "movementLeftFt": 30}
+   hit for 16 [J3 reads] {"label": "Sálvia", "speedFt": 30, "movementLeftFt": 30}
+   hit for 16 [J2 reads] {"label": "Sálvia"}
+   log for J2: {"kind": "COMBAT_LOG_KIND_WILD_SHAPE", "round": 2, "actorLabel": "Sálvia", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "endReason": "WILD_SHAPE_END_REASON_DAMAGE"}, "byMaster": true}
+   log for J3: {"kind": "COMBAT_LOG_KIND_CONSUMABLE_USED", "round": 2, "actorLabel": "Bela", "targetLabel": "Sálvia", "consumableUse": {"itemNamePt": "Poção de cura", "outcome": "CONSUMABLE_USE_OUTCOME_HEALED", "diceText": "2d4+2", "faces": [1, 1], "rollTotal": 4, "healed": 4, "targetLabel": "Sálvia", "kind": "CONSUMABLE_KIND_POTION"}}
+   log for J3: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 2, "actorLabel": "Ogro", "targetLabel": "Sálvia", "key": "basic:1", "keyNamePt": "Azagaia", "outcome": "ATTACK_OUTCOME_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "amount": 16, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante"}, "cover": "COVER_DEGREE_NONE"}
+   log for J3: {"kind": "COMBAT_LOG_KIND_WILD_SHAPE", "round": 2, "actorLabel": "Sálvia", "wildShape": {"beastKey": "monster:wolf", "beastNamePt": "Lobo", "endReason": "WILD_SHAPE_END_REASON_DAMAGE", "carriedDamage": 9}, "byMaster": true}
+    vitals read by J3: {"name": "Sálvia", "hitPointsCurrent": 15, "hitPointsMax": 24, "slots": ["1:4/4", "2:2/2"], "pact": null, "res": {"Forma Selvagem": "1/2", "Recuperação Natural": "1/1"}}

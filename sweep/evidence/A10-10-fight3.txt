@@ -1,0 +1,31 @@
+Ivo at 6 5
+## 7 crit at 0
+   EndTurn blocked: failed_precondition: roll your death save before ending the turn [{"reason": "ENCOUNTER_BLOCKED_REASON_DEATH_SAVE_DUE"}]
+[Mestre] RollDeathSave {"encounterId": "8c3d20f9-cada-4239-9537-2d17d548586f", "combatantId": "f7cbae5f-711d-4d17-8f08-b488b766ba2c", "rollInApp": true} -> {"keys": ["encounter", "deathSave"]}
+[Mestre] AddCharacterEffect {"characterIds": ["56437467-7b1f-4e8d-942a-4b25df643000"], "catalogKey": "condition:poisoned", "durationKind": "EFFECT_DURATION_KIND_SECONDS", "seconds": 3600} -> REFUSED failed_precondition the character is in a combat: add the effect there []
+[Mestre] RollAttack {"encounterId": "8c3d20f9-cada-4239-9537-2d17d548586f", "attackerId": "88e8c3d9-f18f-4ea7-8a19-b88d38aef68f", "targetId": "f7cbae5f-711d-4d17-8f08-b488b766ba2c", "attackKey": "basic:1", "d20Face": 20} -> {"keys": ["encounter", "roll", "pendingDamage"]}
+{'encounter': {'id': '8c3d20f9-cada-4239-9537-2d17d548586f', 'name': 'Ogro', 'status': 'ENCOUNTER_STATUS_ACTIVE', 'round': 1, 'mapId': '35aba9fb-3650-450a-bd6d-a9d374ce35e2', 'gridColumns': 20, 'gridRows': 14, 'currentCombatantId': '88e8c3d9-f18f-4ea7-8a19-b88d38aef68f', 'combatants': [{'id': '3e865640-5916-4c2d-9ef3-6eba4da2ed6f', 'label': 'Bela', 'kind': 'COMBATANT_KIND_PLAYER', 'characterId': '
+pending [{'id': 'a49d03b0-dc3a-435c-86be-0428adde2638', 'attackerId': '88e8c3d9-f18f-4ea7-8a19-b88d38aef68f', 'targetId': 'f7cbae5f-711d-4d17-8f08-b488b766ba2c', 'attackKey': 'basic:1', 'status': 'PENDING_DAMAGE_STATUS_AWAITING_ROLL', 'critical': True, 'diceCount': 4, 'diceSides': 6, 'bonus': 4, 'damageTypeKey': 'damage-type:piercing', 'damageTypePt': 'perfurante', 'criticalRule': 'CRITICAL_DAMAGE_RULE_DOUBLED_DICE'}]
+[Mestre] RollDamage {"encounterId": "8c3d20f9-cada-4239-9537-2d17d548586f", "pendingDamageId": "a49d03b0-dc3a-435c-86be-0428adde2638", "rollInApp": true} -> {"keys": ["encounter", "pendingDamage"]}
+   after an ogre critical [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 0, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DYING", "deathFailures": 3, "speedFt": 30, "movementLeftFt": 30}
+   after an ogre critical [J4 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 3, "speedFt": 30, "movementLeftFt": 30}
+   after an ogre critical [J2 reads] {"label": "Ivo", "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "deathFailures": 3}
+   log for J2: {"kind": "COMBAT_LOG_KIND_DEATH_SAVE", "round": 1, "actorLabel": "Ivo", "deathSave": {"outcome": "DEATH_SAVE_OUTCOME_FAILURE", "failures": 3}, "byMaster": true}
+   log for J2: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Ogro", "targetLabel": "Ivo", "key": "basic:1", "keyNamePt": "Azagaia", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_ROLLED", "amount": 17, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP"}
+## 8 stabilise
+   down anew [Mestre reads] {"label": "Ivo", "hitPointsCurrent": 0, "hitPointsMax": 24, "hitPointsTemporary": 0, "armorClass": 13, "conditions": ["condition:prone"], "state": "COMBATANT_STATE_DOWN", "speedFt": 30, "movementLeftFt": 30}
+player actions ["Atacar", "Conjurar uma magia", "Disparada", "Desengajar", "Esquivar", "Ajudar", "Esconder", "Preparar", "Procurar", "Usar um objeto", "Forma Selvagem"]
+## 17 Lesser Restoration on a poisoned Nilo
+    [Mestre reads] {"label": "Nilo", "hitPointsCurrent": 38, "hitPointsMax": 38, "hitPointsTemporary": 0, "armorClass": 19, "speedFt": 25, "movementLeftFt": 25}
+    [J5 reads] {"label": "Nilo", "speedFt": 25, "movementLeftFt": 25}
+[J3] CastSpell {"encounterId": "8c3d20f9-cada-4239-9537-2d17d548586f", "casterId": "205b0d88-3749-4d0e-9250-f14e14040ddb", "spellKey": "spell:lesser-restoration", "targets": [{"combatantId": "044c6a69-c2b7-4fe6-acf8-b4cd8fec9cf8"}], "slot": {"level": 2}} -> REFUSED failed_precondition the target is beyond the spell's range [{"reason": "ENCOUNTER_BLOCKED_REASON_TARGET_OUT_OF_REACH", "missingFt": 10}]
+    [Mestre reads] {"label": "Nilo", "hitPointsCurrent": 38, "hitPointsMax": 38, "hitPointsTemporary": 0, "armorClass": 19, "speedFt": 25, "movementLeftFt": 25}
+    [J5 reads] {"label": "Nilo", "speedFt": 25, "movementLeftFt": 25}
+   now effects: [] spells running: []
+   log for J2: {"kind": "COMBAT_LOG_KIND_DEATH_SAVE", "round": 1, "actorLabel": "Ivo", "deathSave": {"outcome": "DEATH_SAVE_OUTCOME_FAILURE", "failures": 3}, "byMaster": true}
+   log for J2: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Ogro", "targetLabel": "Ivo", "key": "basic:1", "keyNamePt": "Azagaia", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "damage": {"status": "PENDING_DAMAGE_STATUS_DISCARDED", "amount": 17, "damageTypeKey": "damage-type:piercing", "damageTypePt": "perfurante", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE"}, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP"}
+## 20 wand
+   EndTurn blocked: failed_precondition: roll your death save before ending the turn [{"reason": "ENCOUNTER_BLOCKED_REASON_DEATH_SAVE_DUE"}]
+[Mestre] RollDeathSave {"encounterId": "8c3d20f9-cada-4239-9537-2d17d548586f", "combatantId": "f7cbae5f-711d-4d17-8f08-b488b766ba2c", "rollInApp": true} -> {"keys": ["encounter", "deathSave"]}
+{'key': 'item:wand-of-magic-missiles', 'id': 'm9', 'namePt': 'Varinha de mísseis mágicos', 'chargesMax': 7, 'chargesLeft': 7, 'recharge': {'kind': 'ITEM_RECHARGE_KIND_DAWN', 'regainDice': '1d6+1', 'empty': 'ITEM_EMPTY_RULE_D20', 'onLoss': 'ITEM_LOSS_GONE'}}
+[]

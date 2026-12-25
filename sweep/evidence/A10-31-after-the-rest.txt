@@ -1,0 +1,121 @@
+# The master's phone after the long rest was confirmed: nothing takes it back
+
+== screen mg2
+chevron_left
+Sessão 1
+Ao vivo
+casino
+Dados
+more_vert
+groups
+Grupo
+star
+Dar XP
+R
+Runa
+Ferreiro de Runas 4
+35
+de 35 PV
+1º
+3 de 3
+edit
+Ajustar
+more_vert
+N
+Nilo
+Ferreiro de Runas 5
+38
+de 38 PV
+1º
+4 de 4
+2º
+2 de 2
+edit
+Ajustar
+more_vert
+B
+Bela
+Mago 5
+32
+de 32 PV
+1º
+4 de 4
+2º
+3 de 3
+3º
+2 de 2
+edit
+Ajustar
+more_vert
+S
+Sálvia
+Druida 3
+24
+de 24 PV
+1º
+4 de 4
+2º
+2 de 2
+edit
+Ajustar
+more_vert
+I
+Ivo
+Bruxo 3
+0
+de 24 PV
+Inconsciente
+Pacto 2º
+0 de 2
+edit
+Ajustar
+more_vert
+bolt
+Cargas e munição
+wb_twilight
+Amanhecer
+Corrija quando a mesa contou diferente. “Amanhecer” devolve as cargas de quem volta ao amanhecer, para a mesa toda, quando vocês não descansam.
+block
+Nenhum item espera o amanhecer.
+B
+Bela
+auto_fix_high
+Varinha de mísseis mágicos
+7 de 7
+edit
+Corrigir
+Varinha de mísseis mágicos
+Runa, Nilo, Sálvia e Ivo não têm itens com cargas nem munição.
+bedtime
+Descanso
+Você vê o que volta para cada um e confirma antes.
+schedule
+Descanso curto
+bedtime
+Descanso longo
+Descanso longo feito.
+check_circle
+Descanso longo feito.
+hourglass_empty
+Efeitos em jogo
+0 · fora do combate
+add
+Adicionar efeito
+battery_alert
+Exaustão
+Nenhum efeito nos personagens agora.
+schedule
+Passar o tempo
+1 min
+10 min
+1 hora
+8 horas
+Outro tempo
+auto_fix_high
+Magias
+Conjurar como NPC
+O que foi conjurado nesta sessão · 8
+expand_more
+Cena
+Grupo
+Conversa

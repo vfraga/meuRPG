@@ -1,0 +1,141 @@
+# Runa's phone (ma and rn: two moments) and the druid's list of what was cast
+
+== screen hr
+Pular para o conteúdo
+MeuRPG
+description
+Anotações
+menu
+chevron_left
+Sessão 1
+Ao vivo
+casino
+Dados
+Runa
+Ferreiro de Runas 4, Povo do Bronze
+Pontos de vida: 7 de 35
+7
+de 35
+pontos de vida
+shield
+CA
+Classe de Armadura
+17
+favorite_border
+PV temporários
+0
+casino
+Dados de vida
+Restam 3 de 4d8
+3 de 4 livres
+battery_alert
+Exaustão 1
+Exaustão
+Nível 1
+Definida pelo mestre. Cada nível soma aos de baixo.
+Desvantagem em testes de habilidade
+bedtime
+Descanso longo feito. Você pode trocar as magias preparadas.
+Preparar magias
+casino
+Gastar dados de vida
+auto_awesome
+Espaços de magia
+1º
+3 livres de 3
+O mestre ajustou: 7 de 35 pontos de vida, 0 temporários.
+auto_fix_high
+Magias
+Nada sendo conjurado agora. Concentração: nenhuma.
+auto_fix_high
+Conjurar fora do combate
+Nada foi conjurado nesta sessão ainda.
+lock
+Durante a sessão, só o mestre muda esses números, fora os dados de vida que você gasta.
+Abrir a ficha completa
+Cena
+Ficha
+Conversa
+Dado de vida: 4. Rolou 4 + 3 = 7 · recuperou 7 PV.
+Dado de vida
+Rolou 4 + 3 = 7 · recuperou 7 PV
+volume_off
+Som dos dados
+Fechar
+Gastar dados de vida
+close
+Runa · 7 de 35 PV
+casino
+Rolou 4 + 3 = 7 · recuperou 7 PV
+Rolou 4 + 3 = 7 · recuperou 7 PV
+Qual dado
+d8
+Restam 3 de 4d8
+info
+Cada dado cura o número rolado mais o seu modificador de Constituição. Você decide, depois de cada dado, se gasta outro.
+casino
+Rolar d8 no app
+Digitar o resultado
+link
+Sintonização
+Sintonizados: 0 de 3
+Neste descanso você pode sintonizar ou encerrar um item.
+Nada nesta ficha pede sintonização.
+Fechar
+
+== screen rn
+chevron_left
+Sessão 1
+Ao vivo
+casino
+Dados
+Runa
+Ferreiro de Runas 4, Povo do Bronze
+Pontos de vida: 8 de 35
+8
+de 35
+pontos de vida
+shield
+CA
+Classe de Armadura
+17
+favorite_border
+PV temporários
+0
+casino
+Dados de vida
+Restam 4 de 4d8
+4 de 4 livres
+bedtime
+Descanso longo feito. Você pode trocar as magias preparadas.
+Preparar magias
+casino
+Gastar dados de vida
+auto_awesome
+Espaços de magia
+1º
+3 livres de 3
+auto_fix_high
+Magias
+Nada sendo conjurado agora. Concentração: nenhuma.
+auto_fix_high
+Conjurar fora do combate
+O que foi conjurado
+Bela conjurou Velocidade em Runa (terminou: a concentração acabou.).
+lock
+Durante a sessão, só o mestre muda esses números, fora os dados de vida que você gasta.
+Abrir a ficha completa
+Cena
+Ficha
+Conversa
+
+== screen gb
+ACTFAIL locator.click: Timeout 3500ms exceeded.
+Call log:
+[2m  - waiting for getByText('Bom Fruto').first()[22m
+[2m    - locator resolved to <li _ngcontent-ng-c99935574="">…</li>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      
