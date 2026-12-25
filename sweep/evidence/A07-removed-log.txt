@@ -1,0 +1,6 @@
+Master's page, "Registro", after Lobo 2 and Esqueleto 1 were removed (no line names Esqueleto 1 any more):
+  ataca o Breu: crítico, 8 de dano
+  ataca o Breu: acertou, 7 de dano
+  Você pôs 2 monstros no combate. Lobo 1: 11 PV (média); : 11 PV (média)
+UndoLastAction right after the removal of Esqueleto 1:
+  400 failed_precondition "there is no action to undo", ENCOUNTER_BLOCKED_REASON_NOTHING_TO_UNDO
