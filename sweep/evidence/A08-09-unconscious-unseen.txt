@@ -1,0 +1,28 @@
+["Gárgula 1", "Gárgula 2"]
+## 11 unconscious: Nilo beside, Ivo far
+   conditions of Gárgula 1: ["condition:unconscious", "condition:prone"]
+   Nilo reads for equipment:handaxe on Gárgula 1: {"label": "Gárgula 1", "state": "COMBATANT_STATE_UNHURT", "distanceFt": 5, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_ADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_UNCONSCIOUS_TARGET", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Alvo Inconsciente: vantagem"}, {"kind": "ADVANTAGE_SOURCE_KIND_PRONE_TARGET", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Alvo Derrubado a 1,5 m: vantagem"}], "criticalOnHit": true}
+   Nilo -> Gárgula 1 equipment:handaxe d20=[14, 9]: {"outcome": "ATTACK_OUTCOME_CRITICAL_HIT"} 
+   damage read by the attacker {"amount": 8, "status": "PENDING_DAMAGE_STATUS_APPLIED"} [["Machadinha", null]]
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Nilo", "targetLabel": "Gárgula 1", "key": "equipment:handaxe", "keyNamePt": "Machadinha", "outcome": "ATTACK_OUTCOME_CRITICAL_HIT", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [14, 9], "modifier": 3, "total": 17, "physical": true}, "damage": {"status": "PENDING_DAMAGE_STATUS_APPLIED", "roll": {"diceCount": 2, "diceSides": 6, "total": 8, "physical": true}, "amount": 8, "damageTypeKey": "damage-type:slashing", "damageTypePt": "cortante", "criticalRule": "CRITICAL_DAMAGE_RULE_DOUBLED_DICE", "parts": [{"partKey": "weapon", "labelPt": "Machadinha", "diceCount": 2, "diceSides": 6, "sum": 8, "counted": true, "physical": true, "damageTypeKey": "damage-type:slashing"}]}, "hitPointsAfter": 44, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 15}
+   Nilo -> Gárgula 1 equipment:handaxe d20=[3, 2]: {"outcome": "ATTACK_OUTCOME_MISS"} 
+   log for Mestre: {"kind": "COMBAT_LOG_KIND_ATTACK", "round": 1, "actorLabel": "Nilo", "targetLabel": "Gárgula 1", "key": "equipment:handaxe", "keyNamePt": "Machadinha", "outcome": "ATTACK_OUTCOME_MISS", "attackRoll": {"diceCount": 2, "diceSides": 20, "faces": [3, 2], "modifier": 3, "total": 6, "physical": true}, "cover": "COVER_DEGREE_NONE", "targetArmorClass": 15}
+[J5] EndTurn {"encounterId": "fab3b383-9b55-40ad-96a7-1fd420ebca3b", "expectedCombatantId": "bce35111-54e8-4593-9452-3ab2db3a217b"} -> {"keys": ["encounter"]}
+   Ivo reads for spell:eldritch-blast on Gárgula 1: {"label": "Gárgula 1", "state": "COMBATANT_STATE_HURT", "distanceFt": 25, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "rollMode": "ROLL_MODE_NORMAL", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_UNCONSCIOUS_TARGET", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Alvo Inconsciente: vantagem"}, {"kind": "ADVANTAGE_SOURCE_KIND_PRONE_TARGET", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Alvo Derrubado a mais de 1,5 m: desvantagem"}]}
+   Ivo reads for equipment:dagger on Gárgula 1: {"label": "Gárgula 1", "state": "COMBATANT_STATE_HURT", "distanceFt": 25, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "rollMode": "ROLL_MODE_NORMAL", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_UNCONSCIOUS_TARGET", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Alvo Inconsciente: vantagem"}, {"kind": "ADVANTAGE_SOURCE_KIND_PRONE_TARGET", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Alvo Derrubado a mais de 1,5 m: desvantagem"}, {"kind": "ADVANTAGE_SOURCE_KIND_LONG_RANGE", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Além do alcance normal: desvantagem"}]}
+   Ivo -> Gárgula 1 equipment:dagger d20=[14, 13]: REFUSED invalid_argument: the roll takes 1 d20: type 1 face(s) in d20_faces []
+   conditions of Gárgula 1: []
+[J4] EndTurn {"encounterId": "fab3b383-9b55-40ad-96a7-1fd420ebca3b", "expectedCombatantId": "1613069c-c70c-4472-b505-849a92a7313f"} -> {"keys": ["encounter"]}
+## 18 blinded target, invisible target, invisible attacker
+   conditions of Gárgula 2: ["condition:invisible"]
+   Runa reads for weapon:martelo-corrente@mesa on Gárgula 2: {"label": "Gárgula 2", "state": "COMBATANT_STATE_UNHURT", "distanceFt": 5, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_DISADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_INVISIBLE_TARGET", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Alvo Invisível: desvantagem"}]}
+   conditions of Gárgula 2: ["condition:blinded"]
+   Runa reads for weapon:martelo-corrente@mesa on Gárgula 2: {"label": "Gárgula 2", "state": "COMBATANT_STATE_UNHURT", "distanceFt": 5, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_ADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_BLINDED_TARGET", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Alvo Cego: vantagem"}]}
+   conditions of Runa: ["condition:invisible"]
+   Runa reads for weapon:martelo-corrente@mesa on Gárgula 2: {"label": "Gárgula 2", "state": "COMBATANT_STATE_UNHURT", "distanceFt": 5, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_ADVANTAGE", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_INVISIBLE_ATTACKER", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Você está Invisível: vantagem"}, {"kind": "ADVANTAGE_SOURCE_KIND_BLINDED_TARGET", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Alvo Cego: vantagem"}]}
+   conditions of Runa: ["condition:blinded"]
+   Runa reads for weapon:martelo-corrente@mesa on Gárgula 2: {"label": "Gárgula 2", "state": "COMBATANT_STATE_UNHURT", "distanceFt": 5, "cover": "COVER_DEGREE_NONE", "rollMode": "ROLL_MODE_NORMAL", "sources": [{"kind": "ADVANTAGE_SOURCE_KIND_BLINDED_ATTACKER", "effect": "ROLL_MODE_DISADVANTAGE", "textPt": "Você está Cego: desvantagem"}, {"kind": "ADVANTAGE_SOURCE_KIND_BLINDED_TARGET", "effect": "ROLL_MODE_ADVANTAGE", "textPt": "Alvo Cego: vantagem"}]}
+   conditions of Runa: []
+## 12 poison on the immune gargoyle
+   conditions of Gárgula 2: ["condition:poisoned"]
+   conditions of Gárgula 2: ["condition:grappled"]

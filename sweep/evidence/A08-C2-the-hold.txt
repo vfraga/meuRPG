@@ -1,0 +1,22 @@
+   equip equipment:crossbow-light true ok
+   equip equipment:crossbow-light false ok
+   GRAPPLE Nilo -> Couraça Vazia {"status": "CONTEST_STATUS_AWAITING_DEFENDER", "initiatorTotal": null, "outcome": null}
+   answered {"status": "CONTEST_STATUS_RESOLVED"}
+   held [["Runa", 3, 7, 35], ["Canhão Rúnico", 6, 6, 4], ["Nilo", 7, 7, 38], ["Couraça Vazia", 8, 7, 60], ["Gárgula", 14, 2, 52]] ["condition:grappled"]
+   Nilo -> Couraça Vazia equipment:handaxe d20=18: {"outcome": "ATTACK_OUTCOME_HIT"} 
+   damage read by the attacker {"amount": 11, "status": "PENDING_DAMAGE_STATUS_APPLIED"} [["Machadinha", null], ["Golpe Carregado", null]]
+   own turn: dice spent [["Runa", 3, 7, 35], ["Canhão Rúnico", 6, 6, 4], ["Nilo", 7, 7, 38], ["Couraça Vazia", 8, 7, 55], ["Gárgula", 14, 2, 52]] ["condition:grappled"]
+dragged
+   dragged [["Runa", 3, 7, 35], ["Canhão Rúnico", 6, 6, 4], ["Nilo", 5, 7, 38], ["Couraça Vazia", 6, 7, 55], ["Gárgula", 14, 2, 52]] ["condition:grappled"]
+[J5] EndTurn {"encounterId": "8de5f28f-9b48-4353-aed7-e9878c29b1c9", "expectedCombatantId": "1d4702ee-fc7c-48e8-af54-361d32d1ed7a"} -> {"keys": ["encounter"]}
+   Runa reads for equipment:crossbow-light on Couraça Vazia: {"label": "Couraça Vazia", "state": "COMBATANT_STATE_HURT", "distanceFt": 15, "cover": "COVER_DEGREE_HALF", "coverSource": "COVER_SOURCE_MAP", "rollMode": "ROLL_MODE_NORMAL"}
+   Runa -> Couraça Vazia equipment:crossbow-light d20=17: {"outcome": "ATTACK_OUTCOME_MISS"} 
+   Runa -> Couraça Vazia equipment:crossbow-light d20=18: REFUSED failed_precondition: the action of this turn is used [{"reason": "ENCOUNTER_BLOCKED_REASON_ACTION_USED"}]
+   Runa shot [["Runa", 3, 7, 35], ["Canhão Rúnico", 6, 6, 4], ["Nilo", 5, 7, 38], ["Couraça Vazia", 6, 7, 55], ["Gárgula", 14, 2, 52]] ["condition:grappled"]
+[J1] EndTurn {"encounterId": "8de5f28f-9b48-4353-aed7-e9878c29b1c9", "expectedCombatantId": "a763aef0-bd0e-4a37-9fd2-4cfc18e1a484"} -> {"keys": ["encounter"]}
+   ESCAPE Couraça Vazia -> Nilo {"status": "CONTEST_STATUS_AWAITING_DEFENDER", "initiatorTotal": null, "outcome": null}
+   answered {"status": "CONTEST_STATUS_RESOLVED"}
+   escaped [["Runa", 3, 7, 35], ["Canhão Rúnico", 6, 6, 4], ["Nilo", 5, 7, 38], ["Couraça Vazia", 6, 7, 55], ["Gárgula", 14, 2, 52]] []
+   walks ok
+   walked [["Runa", 3, 7, 35], ["Canhão Rúnico", 6, 6, 4], ["Nilo", 5, 7, 38], ["Couraça Vazia", 11, 7, 55], ["Gárgula", 14, 2, 52]] []
+   offers [{'id': '07c49dfa-17c9-40bc-938b-671c2deb1313', 'moverLabel': 'Couraça Vazia', 'reactorLabel': 'Nilo', 'attacks': [{'key': 'equipment:mace', 'namePt': 'Maça'}, {'key': 'equipment:handaxe', 'namePt': 'Machadinha'}, {'key': 'equipment:javelin', 'namePt': 'Azagaia'}, {'key': 'attack:unarmed-strike', 'namePt': 'Golpe desarmado'}]}]

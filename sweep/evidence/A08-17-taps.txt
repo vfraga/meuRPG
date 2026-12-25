@@ -1,0 +1,10 @@
+## two rolls at once ["ok", "failed_precondition: the action of this turn is used [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_ACTION_USED\"}]"]
+1
+## two damages at once ["ok", "failed_precondition: the damage was applied or discarded already [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_DAMAGE_RESOLVED\"}]"]
+    [Mestre reads] {"label": "Gárgula", "hitPointsCurrent": 42, "hitPointsMax": 52, "hitPointsTemporary": 0, "armorClass": 15, "state": "COMBATANT_STATE_HURT", "speedFt": 30, "movementLeftFt": 60}
+## damage by the player and by the master together
+["failed_precondition: the damage was applied or discarded already [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_DAMAGE_RESOLVED\"}]", "ok"]
+    [Mestre reads] {"label": "Gárgula", "hitPointsCurrent": 36, "hitPointsMax": 52, "hitPointsTemporary": 0, "armorClass": 15, "state": "COMBATANT_STATE_HURT", "speedFt": 30, "movementLeftFt": 60}
+## the attack while the master moves the turn on
+[Mestre] EndTurn {"encounterId": "97d8d420-9d8c-4e19-8d91-f7c8a29b7b86", "expectedCombatantId": "1e837a52-7d41-4be2-8713-5f753a27667c"} -> {"keys": ["encounter"]}
+["failed_precondition: it is not this combatant's turn [{\"reason\": \"ENCOUNTER_BLOCKED_REASON_NOT_YOUR_TURN\"}]", "ok"] Gárgula []

@@ -1,0 +1,13 @@
+{'encounter': {'id': '95705e9c-3c3a-4eeb-8180-1e4d99cea57c', 'name': 'Sopro', 's
+   the third: applied
+   all three round 1 Filhote de dragão branco [["Runa", 12], ["Canhão Rúnico", 4], ["Nilo", 27], ["Ivo", 13], ["Filhote de dragão branco", 32]]
+[Mestre] EndTurn {"encounterId": "95705e9c-3c3a-4eeb-8180-1e4d99cea57c", "expectedCombatantId": "56d4f4e0-89c5-4569-8ce2-817f636994ff"} -> {"keys": ["encounter"]}
+   turn round 2 Filhote de dragão branco [["Runa", 12], ["Canhão Rúnico", 4], ["Nilo", 27], ["Ivo", 13], ["Filhote de dragão branco", 32]]
+   round 2 breath failed_precondition: the action has not recharged [{"reason": "ENCOUNTER_BLOCKED_REASON_CREATURE_ACTION_RECHARGING"}] null
+[Mestre] EndTurn {"encounterId": "95705e9c-3c3a-4eeb-8180-1e4d99cea57c", "expectedCombatantId": "56d4f4e0-89c5-4569-8ce2-817f636994ff"} -> {"keys": ["encounter"]}
+   turn round 3 Filhote de dragão branco [["Runa", 12], ["Canhão Rúnico", 4], ["Nilo", 27], ["Ivo", 13], ["Filhote de dragão branco", 32]]
+   round 3 breath failed_precondition: the action has not recharged [{"reason": "ENCOUNTER_BLOCKED_REASON_CREATURE_ACTION_RECHARGING"}] null
+[Mestre] EndTurn {"encounterId": "95705e9c-3c3a-4eeb-8180-1e4d99cea57c", "expectedCombatantId": "56d4f4e0-89c5-4569-8ce2-817f636994ff"} -> {"keys": ["encounter"]}
+   turn round 4 Filhote de dragão branco [["Runa", 12], ["Canhão Rúnico", 4], ["Nilo", 27], ["Ivo", 13], ["Filhote de dragão branco", 32]]
+   round 4 breath used null
+[[4, "RECHARGE_ROLLED", {"actionName": "Sopro de frio", "face": 5, "recharged": true}], [3, "RECHARGE_ROLLED", {"actionName": "Sopro de frio", "face": 4}], [2, "RECHARGE_ROLLED", {"actionName": "Sopro de frio", "face": 4}]]

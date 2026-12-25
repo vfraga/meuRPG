@@ -1,0 +1,7 @@
+"""A08 batch 17: taps at the same time: two attack rolls sent together, two damages for one hit, the attack while the master ends the turn."""
+from a08_9 import *
+if __name__=='__main__':
+    open_log('A08-17-taps'); end_any(); rest('LONG',_quiet=True); f=Fight([R,N],[('monster:goblin',1),('monster:gargoyle',1)],order=['Runa','Nilo'],name='Toques'); at(f,G,8,7); at(f,'Goblin',13,3); at(f,'Runa',7,7); at(f,'Nilo',8,8); f.to('Runa'); s=lambda x: str(x)[:170] if isinstance(x,Err) else 'ok'
+    a=lambda: f.attack(r,'Runa',G,HM,18,_quiet=True); log('## two rolls at once',[s(x) for x in both(a,a)]); f.settle(); P=f.pend('Runa'); log(len(P)); d=lambda: r.t('RollDamage',encounterId=f.id,pendingDamageId=P[0]['id'],typedSum=9,_quiet=True); log('## two damages at once',[s(x) for x in both(d,d)]); f.show(G,'',(M,))
+    log('## damage by the player and by the master together'); f.to('Nilo'); hx=f.attack(n,'Nilo',G,HX,18,_quiet=True); f.settle(); P=f.pend('Nilo'); q=P[0]['id']; log([s(x) for x in both(lambda: n.t('RollDamage',encounterId=f.id,pendingDamageId=q,typedSum=4,extrasChosen=True,_quiet=True),lambda: M.t('RollDamage',encounterId=f.id,pendingDamageId=q,typedSum=6,extrasChosen=True,_quiet=True))]); f.show(G,'',(M,))
+    log('## the attack while the master moves the turn on'); y=both(lambda: n.t('RollAttack',encounterId=f.id,attackerId=f.c('Nilo')['id'],targetId=f.c(G)['id'],attackKey=HX,d20Face=18,_quiet=True),lambda: f.end(M)); log([s(x) for x in y],f.cur()['label'],[p['status'] for p in f.pend('Nilo')]); 

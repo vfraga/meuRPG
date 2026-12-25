@@ -9,7 +9,7 @@ def at(f,w,col,row):
 def pd(p): return {k:p.get(k) for k in('status','diceCount','diceSides','bonus','damageTypePt','amount','critical')}|{'parts':[{k:q.get(k) for k in('key','labelPt','diceCount','diceSides','bonus','damageTypePt')} for q in p.get('parts',[])],'extras':[{k:q.get(k) for k in q if k not in('descPt',)} for q in p.get('extras',p.get('availableExtras',[]))]}
 def hit(f,w,t,key,face,typed=None,extras=None,parts=None,show=True,**k):
     """w attacks t from their own phone with a typed d20; the damage typed or by the app; what M, P and O read."""
-    who=CL.get(w,M); x=f.attack(who,w,t,key,face,_quiet=True,**k)
+    who=CL.get(w,M); x=f.attack(who,w,t,key,None if isinstance(face,list) else face,_quiet=True,**(k|({'d20Faces':face} if isinstance(face,list) else {})))
     if isinstance(x,Err): log(f'   {w} -> {t} {key} d20={face}: REFUSED',str(x)[:300]); return x
     ro=x.get('roll',{}); log(f'   {w} -> {t} {key} d20={face}:',{q:ro.get(q) for q in ('total','outcome','critical','modifier') if ro.get(q) is not None},str(ro)[:0]); f.settle()
     P=[p for p in f.pend(w)] 
