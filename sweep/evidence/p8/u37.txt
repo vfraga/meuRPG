@@ -1,0 +1,15 @@
+1
+
+1
+
+["casino / Rolar dano","casino / Rolar ataque"]
+1 1
+
+M chevron_left | A09 | Sessão 1 | Ao vivo | desde 24/12 às 23:42 | tv | expand_more | Tela da mesa | casino | Dados | expand_more | Sessão | Combate · Luta | Rodada 1 | O | Vez de Orc e Ogro | Em seguida: Dara | hourglass_top | Esperando a reação de Dara | skip_ ... [
+  'e com desvantagem e, se falhar, volta à forma original e não muda de forma até sair da luz; o cilindro fica em penumbra. | schedule | restam 1 min | Concentração de Dara | Aqui: Orc | more_vert | Mais ações | Uma zona acaba quando a concentração acaba, quando o tempo passa ou quando você a encerra. | more_horiz | Mais do combate | history | Registro | expand_more | hourglass_empty | Efeitos | expand_more | warning | Armadilhas | expand_more | star_outline | Tesouro | expand_more | Rolagens da mesa | Ninguém rolou dados nesta sessão ainda. As rolagens d'
+]
+D BACK hourglass_empty | Concentração em risco | Clava grande de Ogro · você sofreu 14 de dano · Rodada 1 | Você mantém a concentração em Raio Lunar. Faça um teste de resistência de Constituição. | Se falhar, a concentração em Raio Lunar acaba. O combate espera o seu teste. | casino | Rolar no app | Digitar o resultado | Deixar o mestre rolar por mim chevron_left | Sessão 1 | Ao vivo | casino | Dados | Combate · Rodada 1 | O | Vez de Orc e Ogro | Sua reação: Disponível. | swords | Ataque de oportunidade (Porrete) | swords | Ataque de oportunidade (Golpe desarmado) | Quando um inimigo sair do seu alcance, ataque com a reação. Só ataques corpo a corpo. | self_improvement | Concentrado em Raio Lunar | Encerrar concentração | D | Você | Dara | Jogador | hourglass_empty | Raio Lunar | Concentração: Raio Lunar | P | Pensa | Jogador | K | Kael | Jogador | B | Brasa | Jogador | O | Orc | Ferido | O | Ogro | Ileso | swords | Ações | Reação · Dispon
+D ROLLED hourglass_empty | Você perdeu a concentração | Raio Lunar · Rodada 1 | close | Concentração perdida | 1d20 (7) + 2 = 9. A concentração em Raio Lunar acabou. | Fechar chevron_left | Sessão 1 | Ao vivo | casino | Dados | hourglass_empty | Você perdeu a concentração em Raio Lunar. | Entendi | Combate · Rodada 1 | O | Vez de Orc e Ogro | Sua reação: Disponível. | swords | Ataque de oportunidade (Porrete) | swords | Ataque de oportunidade (Golpe desarmado) | Quando um inimigo sair do seu alcance, ataque com a reação. Só ataques corpo a corpo. | D | Você | Dara | Jo
+None 24 []
+
+LOG  | expand_less | Dara falhou no teste de concentração em Raio Lunar: 1d20 (7) + 2 = 9. | Dara | Druida 5, Alto Elfo | Pontos de vida: 24 de 38 | 24 | de 38 | Pontos de vida | Classe de Armadura | 14 | auto_awesomeEspaços de magia | 1º | 4 livres de 4 | 2º | 2 livres de 3 | 3º | 2 livres de 2 | check | Avisar na minha vez (som e vibração) | Zona encerrada: A, Raio Lunar · Dara. | casino | Rolagens 

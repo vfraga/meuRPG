@@ -1,0 +1,8 @@
+from table import *
+t = load('v'); c = lambda *a, **k: tr(t.cast, *a, **k)
+# C4 again: W holds haste on B and falls; the fight ends with spells on; the next one begins
+t.fight([('orc','O1',(3,8)),('mage','Ma',(12,3))], first=['W','D','B','K','O1','Ma'], pos={'W':(4,8),'D':(4,10),'K':(4,6),'B':(5,9)})
+c('W','haste',['B'],lvl=3); t.nt('D'); c('D','moonbeam',lvl=2,at=(12,4)); t.nt('B'); print('B hasted', [x['textPt'] for x in t.cb('B').get('effectLabels',[])], t.cb('B').get('armorClass')); t.hp('W',1); t.nt('O1'); tr(t.hit,'O1','W',19,by='M'); t.settle(); t.dmg(); show(t,'C4 W falls, haste on B ends','B'); t.nt('B'); print('B turn', t.cur(), [x['textPt'] for x in t.cb('B').get('effectLabels',[])]); r=tr(t.walk,'B',(6,9)); r=tr(t.hit,'B','O1',15)
+t.nt('D'); print('who', t.cur()); r=c('D','healing-word',['W'],lvl=1); print(short(r and r.get('cast'),500)); t.dmg(); show(t,'W healed','W'); print('W up', t.cb('W').get('hitPointsCurrent'), t.cb('W').get('state')); t.end()
+r=t.M('play.v1.LastingEffectService','ListCharacterEffects',campaignId=t.camp); print('after the end', [(x['characterName'],x['titlePt']) for x in r.get('effects',[])]); print('casts', [(x['spellNamePt'],x['casterName'],x.get('durationSeconds')) for x in t.M('play.v1.CastingService','ListSpellCasts',campaignId=t.camp).get('active',[])])
+t.rested=None; t.fight([('orc','O1',(12,9))], first=['W','D','B','K','O1'], pos={'W':(4,8),'D':(4,10),'K':(4,6),'B':(5,9)}); print('next fight', [(k,t.cb(k).get('concentrationSpell'),[x['textPt'] for x in t.cb(k).get('effectLabels',[])]) for k in 'WDKB'], [z.get('spellNamePt') for z in t.E().get('zones',[])]); show(t,'','D')

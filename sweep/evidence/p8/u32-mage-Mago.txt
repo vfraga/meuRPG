@@ -1,0 +1,10 @@
+Pr
+
+DLG D | Dara | a 6,0 m | gavel | Longe demais | radio_button_unchecked | K | Kael | a 7,5 m | gavel | Longe demais | radio_button_unchecked | B | Brasa | a 1,5 m | radio_button_unchecked | O | Ogro | Ileso · a 24,0 m | gavel | Longe demais | radio_button_unchecked | gavel | Fora da regra: como mestre, você pode escolher mesmo assim. O app avisa antes de seguir. | auto_awesome | Conjurar Voo | Cancelar
+RES CastSpell 200
+SAYS D | Dara | a 6,0 m | gavel | Longe demais | radio_button_unchecked | K | Kael | a 7,5 m | gavel | Longe demais | radio_button_unchecked | B | Brasa | a 1,5 m | radio_button_unchecked | O | Ogro | Ileso · a 24,0 m | gavel | Longe demais | radio_button_unchecked | gavel | Fora da regra: como mestre, você pode escolher mesmo assim. O app avisa antes de seguir. | auto_awesome | Conjurar Voo | Cancelar
+B chevron_left | Sessão 1 | Ao vivo | casino | Dados | Combate · Rodada 2 | M | Vez do Mago | hourglass_top | Esperando a reação de Pensa. O turno continua quando responder. | Sua reação: Disponível. | swords | Ataque de oportunidade (Espada longa) | s
+b9164655-d037-4af9-9d5a-3cf26f49f113 None [] None
+b9164655-d037-4af9-9d5a-3cf26f49f113
+
+M Pular para o conteúdo | MeuRPG | Início | Minhas campanhas | account_circle | Minha conta | Sair | chevron_left | A09 | Sessão 1 | Ao vivo | desde 24/12 às 23:45 | tv | expand_more | Tela da mesa | casino | Dados | expand_more | Sessão | Combate · Luta | Rodada 2 | M | Vez do Mago | Em seguida: Pens

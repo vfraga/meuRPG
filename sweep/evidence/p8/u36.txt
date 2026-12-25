@@ -1,0 +1,7 @@
+hidden
+None spell:hold-person
+
+K chevron_left | Sessão 1 | Ao vivo | casino | Dados | K | Sua vez, Kael | Rodada 1 · Luta · em seguida: Pensa | favorite_border | PV 38 de 38 | shield | CA 13 | auto_fix_high | 3º pacto | 1/2 | self_improvement | Concentrado em Imobilizar Pessoa | Encerrar concentração | O que você pode fazer | Ação | Bônus | Reação | 9,0 m | open_with | Mover | swords | Ataques | 7 | auto_fix_high | Magias | 9 | more_horiz | Outras | 8 | Ação · Usada | expand_mor
+turn of Dara
+
+LIST Quem a magia atinge (pode ser ninguém) | K | Kael | a 6,0 m | radio_button_unchecked | P | Pensa | a 3,0 m | radio_button_unchecked | B | Brasa | a 6,0 m | radio_button_unchecked | B | Bandido | Ileso · a 6,0 m | radio_button_unchecked | auto_awesome | Conjurar Fogo das Fadas | Cancelar goblin: false

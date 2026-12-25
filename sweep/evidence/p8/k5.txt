@@ -1,0 +1,16 @@
+  REFUSED failed_precondition: that is not a choice the spell allows [{"reason": "ENCOUNTER_BLOCKED_REASON_SUMMON_CHOICE_INVALID"}]
+['Dara', 'Pensa', 'Kael', 'Brasa', 'Ogro']
+after D lets go ['Dara', 'Pensa', 'Kael', 'Brasa', 'Ogro']
+
+## S47 the wolves go
+  M ord | Dara (4,10) hp 2
+Traceback (most recent call last):
+  File "/home/user/meuRPG/sweep/scripts/p8/k5.py", line 5, in <module>
+    t.do('D','EndConcentration',combatantId=t.id('D')); print('after D lets go', L()); show(t,'S47 the wolves go','DW'); t.undo(); print('undone', L(), t.cb('D').get('concentrationSpell'))
+                                                                                                                         ~~~~~~^^
+  File "/home/user/meuRPG/sweep/scripts/p8/table.py", line 197, in undo
+    return t.M(C, 'UndoLastAction', campaignId=t.camp, encounterId=t.enc, expectedEventId=r.get('undoableEventId', ''), idempotencyKey=idk())
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/meuRPG/sweep/scripts/p8/lib.py", line 34, in __call__
+    raise Err(j.get('code'), j.get('message'), [d.get('debug', d.get('type')) for d in j.get('details', [])])
+lib.Err: invalid_argument: expected_event_id must be a UUID []

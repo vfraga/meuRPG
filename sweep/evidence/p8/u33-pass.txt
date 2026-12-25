@@ -1,0 +1,25 @@
+Pr
+
+RES 200 without a cast
+SAYS do ponto | 1 criatura na área | error | Não deu para conjurar a magia: o servidor não respondeu. Tente de novo. | Cancelar | arrow_back | Mudar o local | auto_awesome | Conjurar Bola de Fogo
+W block | Mago está conjurando | Mago · a 6 m de você · Rodada 2 | Usar Contramágica? Se a magia for de nível igual ou menor que o espaço que você gastar, ela falha e não tem efeito. Se for maior, você faz um teste de habilidade de conjuração (CD 10 + o nível da
+W2 no dialog
+M2 do ponto | 1 criatura na área | error | Não deu para conjurar a magia: o servidor não respondeu. Tente de novo. | Cancelar | arrow_back | Mudar o local | auto_awesome | Conjurar Bola de Fogo
+RES 200 without a cast
+M3 Mago conjura Bola de Fogo | close | NPC · Ação · alcance 45 m · esfera de 6 m de raio · resistência de Destreza · 8d6 de fogo, metade se resistir · espaço de 3º nível | Espaço de magia a gastar | 3º nível | 3 livres de 3 | check_circle | 4º nível | 3 livres de 3 | radio_button_unchecked | 5º nível | ... do ponto | 1 criatura na área | error | Não deu para conjurar a magia: o servidor não respondeu. Tente de novo. | Cancelar | arrow_back | Mudar o local | auto_awesome | Conjurar Bola de Fogo
+True [{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}] [('Mago', 40), ('Pensa', 32), ('Dara', 38), ('Kael', 38), ('Brasa', 49), ('Ogro', 59)] 1
+[] null
+
+## log
+  M log | MONSTERS_ADDED -> {"hidden": true, "monsters": [{"combatantId": "83f9b0d9-1e93-48d7-a86b-255bc884c809", "label": "Mago", "hitPoints": 40}, {"combatantId": "d5047271-7d10-4345-9641-50110c6fa903", "label": "Ogro", "hitPoints": 59}]}
+  M log | COMBAT_BEGUN ->
+  M log | MOVED Mago ->
+  M log | MOVED Mago ->
+  M log | SPELL_CAST Mago -> Bola de Fogo <Brasa: SAVED [16+2=18] dc14 ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  M ord | Mago (8,9) hp 40 UNHURT A
+  M ord | Pensa (4,8) hp 32
+  M ord | Dara (4,10) hp 38
+  M ord | Kael (4,6) hp 38
+  M ord | Brasa (12,10) hp 49
+  M ord | Ogro (24,14) hp 59 UNHURT
+

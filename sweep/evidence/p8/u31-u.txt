@@ -1,0 +1,11 @@
+Pr
+
+REQ 358543 {"campaignId":"e240ee5e-6a73-4456-8734-48d37c4b7bfc","encounterId":"dea30618-4eb2-4cf7-b25c-ddda6fce11d4","casterId":"0d64160e-3608-4d4f-a568-d638f571e9d5","spellKey":"spell:spirit-guardians","slot":{"level":3},"idempotencyKey":"0637422c-5e38-47a2-806d-daa6b1b54080","origin":{"col":8,"row":9}}
+RES 358960 CastSpell 200 {"encounter":{"id":"dea30618-4eb2-4cf7-b25c-ddda6fce11d4","name":"Luta","status":"ENCOUNTER_STATUS_ACTIVE","round":1,"mapId":"eec3ddac-4cf1-45fa-a2d6-103d53ad5fc9","gridColumns":30,"gridRows":20,"currentCombatantId":"0d64160e-3608-4d4f-a568-d638f571e9d5","combatants":[{"id":"d4a462e9-2b2f-4317-88a6-
+SAYS igem | 2 | Quem está na área (você vê todos) | Na área | 1 criatura | S | Sacerdote (você) | Ileso | 1 criatura na área | info | A conjuração não atinge ninguém. | error | Não deu para conjurar a magia: o servidor não respondeu. Tente de novo. | Cancelar | auto_awesome | Conjurar Espíritos Guardiões
+REQ 362338 {"campaignId":"e240ee5e-6a73-4456-8734-48d37c4b7bfc","encounterId":"dea30618-4eb2-4cf7-b25c-ddda6fce11d4","casterId":"0d64160e-3608-4d4f-a568-d638f571e9d5","spellKey":"spell:spirit-guardians","slot":{"level":3},"idempotencyKey":"0637422c-5e38-47a2-806d-daa6b1b54080","origin":{"col":8,"row":9}}
+RES 362527 CastSpell 200 {"encounter":{"id":"dea30618-4eb2-4cf7-b25c-ddda6fce11d4","name":"Luta","status":"ENCOUNTER_STATUS_ACTIVE","round":1,"mapId":"eec3ddac-4cf1-45fa-a2d6-103d53ad5fc9","gridColumns":30,"gridRows":20,"currentCombatantId":"0d64160e-3608-4d4f-a568-d638f571e9d5","combatants":[{"id":"d4a462e9-2b2f-4317-88a6-
+AGAIN igem | 2 | Quem está na área (você vê todos) | Na área | 1 criatura | S | Sacerdote (você) | Ileso | 1 criatura na área | info | A conjuração não atinge ninguém. | error | Não deu para conjurar a magia: o servidor não respondeu. Tente de novo. | Cancelar | auto_awesome | Conjurar Espíritos Guardiões
+ERRS []
+0 None []
+

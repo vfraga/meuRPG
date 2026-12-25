@@ -1,0 +1,26 @@
+Pr
+
+RES 200 with the cast
+SAYS no dialog
+W no dialog
+TimeoutError: locator.click: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting for locato
+W2 no dialog
+M2 no dialog
+True [{'level': 1, 'total': 4}, {'level': 2, 'total': 3}, {'level': 3, 'total': 2}] [('Mago', 40), ('Pensa', 32), ('Dara', 38), ('Kael', 38), ('Brasa', 49), ('Ogro', 59)] 1
+[] null
+
+## log
+  M log | MONSTERS_ADDED -> {"hidden": true, "monsters": [{"combatantId": "adf9353c-b538-4152-bcc1-a9b694e1d9bd", "label": "Mago", "hitPoints": 40}, {"combatantId": "30343d0d-f3ea-49e9-a3ed-b0461a29f038", "label": "Ogro", "hitPoints": 59}]}
+  M log | COMBAT_BEGUN ->
+  M log | MOVED Mago ->
+  M log | MOVED Mago ->
+  M log | SPELL_CAST Mago -> Bola de Fogo <Brasa: SAVED [15+2=17] dc14 ?  AWAITING_ROLL  {}> {"slot": {"level": 3}}
+  M ord | Mago (8,9) hp 40 UNHURT A
+  M ord | Pensa (29,1) hp 32
+  M ord | Dara (4,10) hp 38
+  M ord | Kael (4,6) hp 38
+  M ord | Brasa (12,10) hp 49
+  M ord | Ogro (24,16) hp 59 UNHURT
+

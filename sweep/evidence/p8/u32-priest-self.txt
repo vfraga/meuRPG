@@ -1,0 +1,10 @@
+Pr
+
+DLG , linha 10 | Dara, coluna 5, linha 11 | Kael, coluna 5, linha 7 | Brasa, coluna 10, linha 11 | Ogro, coluna 25, linha 15 | Área da magia | Ponto de origem | 2 | Quem está na área (você vê todos) | Na área | 2 criaturas | S | Sacerdote (você) | Ileso | B | Brasa | a 1,5 m de você | 2 criaturas na área | info | A conjuração não atinge ninguém. | Cancelar | auto_awesome | Conjurar Espíritos Guardiões
+RES CastSpell 200
+SAYS , linha 11 | Ogro, coluna 25, linha 15 | Área da magia | Ponto de origem | 2 | Quem está na área (você vê todos) | Na área | 2 criaturas | S | Sacerdote (você) | Ileso | B | Brasa | a 1,5 m de você | 2 criaturas na área | info | A conjuração não atinge ninguém. | error | Não deu para conjurar a magia: o servidor não respondeu. Tente de novo. | Cancelar | auto_awesome | Conjurar Espíritos Guardiões
+B chevron_left | Sessão 1 | Ao vivo | casino | Dados | Combate · Rodada 1 | S | Vez de Pensa e Sacerdote | link | Turno conjunto | hourglass_top | Esperando a reação de Pensa. O turno continua quando responder. | A sua vez vem depois do Kael. | Quem já
+dec64b8a-43d0-4864-971d-cf1fc54008cf None [] None
+dec64b8a-43d0-4864-971d-cf1fc54008cf
+
+M Pular para o conteúdo | MeuRPG | Início | Minhas campanhas | account_circle | Minha conta | Sair | chevron_left | A09 | Sessão 1 | Ao vivo | desde 24/12 às 23:42 | tv | expand_more | Tela da mesa | casino | Dados | expand_more | Sessão | Combate · Luta | Rodada 1 | S | Vez de Pensa e Sacerdote | Em 

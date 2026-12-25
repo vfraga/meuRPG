@@ -1,0 +1,53 @@
+B hasted [] 16
+
+## C4 W falls, haste on B ends
+  M log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  M log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true, "zoneLaid": true}
+  M log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Brasa"]}}
+  M log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "spell:haste", "sourceNamePt": "Velocidade", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "concentration"}}
+  M log | CONDITIONS_CHANGED -> Pensa {"concentrationEndedKey": "spell:haste", "concentrationEnded": true}
+  M log | ATTACK Orc -> Pensa Machado grande HIT [19+5=24] 6 cortante[3+3=6] APPLIED {"hitPointsAfter": 0, "targetArmorClass": 12, "fell": ["Pensa"]}
+  M ord | Pensa (4,8) hp 0 DOWN ['condition:prone'] A
+  M ord | Dara (4,10) hp 38 CONC:spell:moonbeam A
+  M ord | Orc (3,8) hp 15 UNHURT A
+  B log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  B log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true}
+  B log | ATTACK Orc -> Pensa Machado grande HIT 6 cortante APPLIED {"fell": ["Pensa"]}
+  B log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Brasa"]}}
+  B log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "spell:haste", "sourceNamePt": "Velocidade", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "concentration"}}
+  B log | CONDITIONS_CHANGED -> Pensa {"concentrationEnded": true}
+  B ord | Pensa (4,8) DOWN ['condition:prone']
+  B ord | Dara (4,10) CONC:spell:moonbeam
+B turn Brasa []
+  REFUSED failed_precondition: that is beyond your movement [{"reason": "ENCOUNTER_BLOCKED_REASON_TOO_FAR", "missingFt": 5, "missingDft": 50}]
+  REFUSED failed_precondition: the combatant cannot act now [{"reason": "ENCOUNTER_BLOCKED_REASON_CANNOT_ACT"}]
+who Dara
+null
+
+## W healed
+  M log | EFFECT Dara -> Mago spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Mago"], "ability": "con", "d20": 3, "total": 3, "dc": 14, "amount": 15, "reason": "zone_start"}}
+  M log | DEATH_SAVE Pensa -> {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "total": 11, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1, "mode": "ROLL_MODE_NORMAL"}, "byMaster": true}
+  M log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "duration"}}
+  M log | EFFECT Dara -> Mago spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Mago"], "ability": "con", "d20": 14, "total": 14, "dc": 14, "amount": 6, "reason": "zone_start"}}
+  M log | DEATH_SAVE Pensa -> {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "total": 11, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 2, "mode": "ROLL_MODE_NORMAL"}, "byMaster": true}
+  M ord | Pensa (4,8) hp 0 DOWN ['condition:prone']
+  M ord | Dara (4,10) hp 38 CONC:spell:moonbeam
+  M ord | Orc (3,8) hp 15 UNHURT
+  M ord | Mago (12,3) hp 19 BADLY_HURT
+  W log | SPELL_CAST Pensa -> Velocidade <Brasa:   dc-   {}> {"slot": {"level": 3}, "concentrating": true}
+  W log | SPELL_CAST Dara -> Raio Lunar {"slot": {"level": 2}, "concentrating": true}
+  W log | ATTACK Orc -> Pensa Machado grande HIT 6 cortante APPLIED {"fell": ["Pensa"]}
+  W log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ADDED", "targetLabels": ["Brasa"]}}
+  W log | CONDITIONS_CHANGED -> Pensa {"concentrationEndedKey": "spell:haste", "concentrationEnded": true}
+  W log | EFFECT Dara -> Mago spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVE_FAILED", "targetLabels": ["Mago"], "ability": "con", "amount": 15, "reason": "zone_start"}}
+  W log | DEATH_SAVE Pensa -> {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "total": 11, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 1, "mode": "ROLL_MODE_NORMAL"}, "byMaster": true}
+  W log | EFFECT Pensa -> Brasa {"effect": {"sourceKey": "effect:lethargy", "sourceNamePt": "Letargia", "change": "COMBAT_LOG_EFFECT_CHANGE_ENDED", "targetLabels": ["Brasa"], "reason": "duration"}}
+  W log | EFFECT Dara -> Mago spell:moonbeam {"effect": {"sourceKey": "spell:moonbeam", "sourceNamePt": "Raio Lunar", "change": "COMBAT_LOG_EFFECT_CHANGE_SAVED", "targetLabels": ["Mago"], "ability": "con", "amount": 6, "reason": "zone_start"}}
+  W log | DEATH_SAVE Pensa -> {"deathSave": {"roll": {"diceCount": 1, "diceSides": 20, "faces": [11], "total": 11, "physical": true}, "outcome": "DEATH_SAVE_OUTCOME_SUCCESS", "successes": 2, "mode": "ROLL_MODE_NORMAL"}, "byMaster": true}
+  W ord | Pensa (4,8) DOWN ['condition:prone']
+  W ord | Dara (4,10) CONC:spell:moonbeam
+  W ord | Mago (12,3) BADLY_HURT
+W up 0 COMBATANT_STATE_DOWN
+after the end []
+casts [('Raio Lunar', 'Dara', 48)]
+next fight [('W', None, []), ('D', 'spell:moonbeam', []), ('K', None, []), ('B', None, [])] []

@@ -1,0 +1,10 @@
+Pr
+
+DLG nha 15 | Área da magia | Ponto de origem | Ponto a 1,5 m de você, 2 criaturas na área | 2 | Quem está na área (você vê todos) | warning | Mago está na área. A magia atinge todos na área. | Na área | 2 criaturas | M | Mago (você) | Ileso | Sem cobertura | B | Brasa | Sem cobertura · a 0,0 m do ponto | 2 criaturas na área | Cancelar | arrow_back | Mudar o local | auto_awesome | Conjurar Bola de Fogo
+RES CastSpell 200
+SAYS rea | 2 | Quem está na área (você vê todos) | warning | Mago está na área. A magia atinge todos na área. | Na área | 2 criaturas | M | Mago (você) | Ileso | Sem cobertura | B | Brasa | Sem cobertura · a 0,0 m do ponto | 2 criaturas na área | error | Não deu para conjurar a magia: o servidor não respondeu. Tente de novo. | Cancelar | arrow_back | Mudar o local | auto_awesome | Conjurar Bola de Fogo
+B chevron_left | Sessão 1 | Ao vivo | casino | Dados | Combate · Rodada 2 | M | Vez do Mago | hourglass_top | Esperando a reação de Pensa. O turno continua quando responder. | Sua reação: Disponível. | swords | Ataque de oportunidade (Espada longa) | s
+eb7b974c-c7b7-44fe-afd3-9ce1b9c06218 None [] None
+eb7b974c-c7b7-44fe-afd3-9ce1b9c06218
+
+M Pular para o conteúdo | MeuRPG | Início | Minhas campanhas | account_circle | Minha conta | Sair | chevron_left | A09 | Sessão 1 | Ao vivo | desde 24/12 às 23:45 | tv | expand_more | Tela da mesa | casino | Dados | expand_more | Sessão | Combate · Luta | Rodada 2 | M | Vez do Mago | Em seguida: Pens
