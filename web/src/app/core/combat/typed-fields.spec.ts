@@ -1,5 +1,6 @@
 import type { DamagePart } from '../../../gen/meurpg/play/v1/combat_rolls_pb';
-import { typedBonusLine, typedEntries, typedFields } from './typed-fields';
+import { noDamagePending } from './no-damage-testing';
+import { splitFields, typedBonusLine, typedEntries, typedFields } from './typed-fields';
 
 const part = (over: Partial<DamagePart>): DamagePart =>
   ({
@@ -229,5 +230,21 @@ describe('typedFields: the die of a bonus damage on a spell', () => {
       ['Raio de Fogo, fogo: 1d10', 'De 1 a 10.'],
       [`Cinza, ${typePt}: 1d8`, 'De 1 a 8.'],
     ]);
+  });
+});
+
+describe('splitFields: a damage with no dice of its own', () => {
+  it.each([
+    [false, 'Marca de Nanquim, necrótico: 1d8', 'De 1 a 8.'],
+    [true, 'Marca de Nanquim, necrótico: 2d8', 'De 2 a 16.'],
+  ])('gives the one rolled part its field (critical: %s)', (critical, label, hint) => {
+    const fields = splitFields(noDamagePending(critical).parts);
+    expect(fields.map((f) => [f.key, f.label, f.hint])).toEqual([
+      ['damage-type:necrotic', label, hint],
+    ]);
+  });
+
+  it('gives none when the one rolled part is the damage’s own', () => {
+    expect(splitFields([rapier, part({ key: 'rage', diceCount: 0, flat: 2 })])).toEqual([]);
   });
 });

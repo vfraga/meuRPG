@@ -1,3 +1,4 @@
+import { rolledDice } from '../../../../core/combat/damage-parts';
 import { partsFlat, splitFields, typedBonusLine } from '../../../../core/combat/typed-fields';
 import { amountIgnoring } from '../../../../core/combat/amount-ignoring';
 import { weaponAlone } from '../../../../core/combat/second-creature';
@@ -8,17 +9,12 @@ import {
   PendingDamageStatus,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { hitPointsAfter, hitPointsLine } from '../../../../core/combat/attack-flow';
-import {
-  damageFormula,
-  diceName,
-  extraDiceOf,
-  sumRange,
-} from '../../../../core/combat/combat-dice';
+import { damageFormula, diceName, extraDiceOf } from '../../../../core/combat/combat-dice';
 import { article } from '../../../../core/combat/combat-log';
 import {
   brutalLabel,
   brutalTypedHint,
-  criticalHint,
+  criticalHintFor,
   criticalSentence,
   criticalTypedHint,
   diceToRoll,
@@ -123,13 +119,14 @@ function heldText(p: PendingDamage, e: Encounter, target: Combatant | undefined)
  * dice a feature adds to a critical hit, the dice and the sum count them, as the server does. */
 function rollForm(p: PendingDamage) {
   const extra = hasExtraDice(p);
-  const name = diceName(extra ? diceToRoll(p) : p.diceCount, p.diceSides);
-  const range = extra ? typedRange(p) : sumRange(p.diceCount, p.diceSides);
+  const own = rolledDice(p);
+  const name = extra ? diceName(diceToRoll(p), p.diceSides) : own.name;
+  const range = extra ? typedRange(p) : { min: own.min, max: own.max };
   const goal = p.healing ? 'a cura' : 'o dano';
   const plain =
-    p.diceCount > 1 ? `Role ${name} para ${goal}: some os dois` : `Role ${name} para ${goal}`;
+    own.count > 1 ? `Role ${name} para ${goal}: some os dois` : `Role ${name} para ${goal}`;
   // A critical hit follows the table's rule: what to roll, said the way it asks.
-  const hint = criticalHint(p.criticalRule, p.diceCount, p.diceSides, p.criticalMax)?.line;
+  const hint = criticalHintFor(p.criticalRule, own.name, p.criticalMax)?.line;
   return {
     dice: name,
     range,
@@ -286,7 +283,7 @@ function takeOutOf(p: PendingDamage) {
     : { removable, noTakeOut: '' };
 }
 
-/** One typed field for each part when the dice come in more than one, else none (one `typed_sum`). */
+/** The typed fields of the parts (`splitFields`); none when only the damage's own dice are rolled (one `typed_sum`). */
 function typedByPart(p: PendingDamage) {
   const parts = weaponAlone(p.attackKey ?? '', p.parts ?? []);
   const flat = partsFlat(parts);

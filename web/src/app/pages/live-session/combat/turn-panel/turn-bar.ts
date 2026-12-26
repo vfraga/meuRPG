@@ -29,7 +29,7 @@ import { EndTurn } from './end-turn';
         @if (!asking()) {
           <p class="what">{{ note(who) }}</p>
         }
-        <app-end-part [left]="partLeft()" [stillToMake]="stillToMake()" [busy]="busy()" (endPart)="endTurn.emit()" (asked)="asking.set($event)" />
+        <app-end-part [left]="partLeft()" [own]="me" [attacksLeft]="attacksLeft()" [stillToMake]="stillToMake()" [settling]="optionsSettling()" [busy]="busy()" (endPart)="endTurn.emit()" (asked)="asking.set($event)" />
       } @else {
         <div class="row">
           @if (waiting() && !masterWait()) {
@@ -104,7 +104,7 @@ export class TurnBar {
   readonly attacksLeft = input(0);
   /** The beams or strikes still to make, `''` when there is none (`EndTurn` and `EndPart`). */
   readonly stillToMake = input('');
-  /** The turn's options are being read again after a change: "Encerrar turno" waits for them (`EndTurn.settling`). */
+  /** The turn's options are being read again after a change: "Encerrar turno" and "Encerrar a minha parte" wait for them (`EndTurn.settling`, `EndPart.settling`). */
   readonly optionsSettling = input(false);
   /** An opportunity attack waits for an answer: the list of what is left and the end button say so instead. */
   readonly waiting = input('');

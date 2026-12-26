@@ -1,6 +1,7 @@
 import { expect, type Browser, type Page } from '@playwright/test';
 import { test } from './diagnostics';
 
+import { jumpPastTheWait } from './clock-support';
 import { beginAttackCombatRPC, combatRPC, getEncounterRPC, pensantusCasting, tableForCombat } from './combat-support';
 import { endOpenSessionRPC, openSessionPage } from './live-session-support';
 import { undoFire } from './ready-map-support';
@@ -104,7 +105,7 @@ test('a barra do mestre no celular conta e passa depois da marca dos 10 s', { ta
     await expect(m.getByTestId('reaction-unanswered')).toBeVisible();
     await expect(bar).toContainText(/Falta responder por Pensantus.*passa sozinho em (1?\d|20) s/);
 
-    await m.clock.fastForward(31_000);
+    await jumpPastTheWait(m, 31_000);
     await expect.poll(async () => (await openWindows(m, campaignId)).length).toBe(0);
     await expect(m.getByTestId('reaction-unanswered')).toHaveCount(0);
   } finally {
@@ -123,14 +124,14 @@ test('o ataque de oportunidade passa sozinho no celular do mestre, e depois do d
     const card = m.getByRole('group', { name: 'Ataque de oportunidade de Pensantus' });
     await expect(card).toContainText(/Esperando a reação .*Pensantus.*Passa sozinho em \d+ s/);
 
-    await m.clock.fastForward(31_000);
+    await jumpPastTheWait(m, 31_000);
     await expect.poll(async () => (await openOffers(m, campaignId)).length).toBe(0);
     await expect(card).toHaveCount(0);
 
     // The pass is undone (`undoFire` takes back the last action, whatever it was): the question is back with a count of its own.
     await undoFire(m, campaignId);
     await expect(card).toContainText(/Passa sozinho em (2\d|30) s/);
-    await m.clock.fastForward(31_000);
+    await jumpPastTheWait(m, 31_000);
     await expect.poll(async () => (await openOffers(m, campaignId)).length).toBe(0);
     await expect(card).toHaveCount(0);
   } finally {

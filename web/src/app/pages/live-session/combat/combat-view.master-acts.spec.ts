@@ -83,6 +83,7 @@ const strike = create(AttackOptionSchema, {
 interface Mounted {
   phone?: boolean;
   attacks?: AttackOption[];
+  attacksLeft?: number;
   /** While it says `true` the options of the turn do not come back. */
   hold?: () => boolean;
 }
@@ -107,7 +108,10 @@ async function mount(first: ReturnType<typeof enc>, opts: Mounted = {}) {
             await new Promise(() => undefined);
           }
           return {
-            options: create(TurnOptionsSchema, { attacks: opts.attacks ?? [] }),
+            options: create(TurnOptionsSchema, {
+              attacks: opts.attacks ?? [],
+              economy: { attacksLeft: opts.attacksLeft ?? 0 },
+            }),
             attackTargets: [],
             spellTargets: [],
             pendingDamages: [],
@@ -292,6 +296,21 @@ describe('the master ends the turn of a character with something still to make',
     },
   );
 
+  it.each([
+    ['laptop bar', false, 'app-combat-bar'],
+    ['phone bar', true, '.phone__bar'],
+  ])('asks from the %s about the attack still to make', async (_, phone, host) => {
+    const spent = { ...enc('p'), combatants: [pensantus({ actionUsed: true }), goblin] };
+    const { fixture, el, turnsEnded } = await mount(spent, { phone, attacksLeft: 1 });
+    button(el, 'Agir por Pensantus')!.click();
+    await settle(fixture);
+    el.querySelector<HTMLButtonElement>(`${host} app-next-turn .next`)!.click();
+    await settle(fixture);
+    const ask = el.querySelector<HTMLElement>(`${host} app-next-turn [role="alertdialog"]`)!;
+    expect(plain(ask?.textContent)).toContain('Ainda falta 1 ataque desta ação. Encerrar mesmo?');
+    expect(turnsEnded).toEqual([]);
+  });
+
   it('"Próximo turno" on a turn the master did not take passes at once', async () => {
     const { fixture, el, turnsEnded } = await mount(enc('g'), { attacks: [beam] });
     button(el, 'Próximo turno')!.click();
@@ -334,6 +353,48 @@ describe('the master ends a part in a joint turn of two players', () => {
     expect(turnsEnded).toEqual([]);
     button(question(el)!, end)!.click();
     await settle(fixture);
+    expect(turnsEnded).toEqual(['p']);
+  });
+
+  it('asks about the attack still to make of the one the master acts for', async () => {
+    const acted = group(['p', 'b'], {
+      combatants: [pensantus({ actionUsed: true }), brisa, goblin],
+    });
+    const { fixture, el, turnsEnded } = await mount(acted, { attacksLeft: 1 });
+    button(el, 'Agir por Pensantus')!.click();
+    await settle(fixture);
+    button(card(el), end)!.click();
+    await settle(fixture);
+    expect(plain(question(el)?.textContent)).toContain('Ainda falta 1 ataque desta ação.');
+    expect(turnsEnded).toEqual([]);
+  });
+
+  it('names the beam, not the attack, when both are still to make', async () => {
+    const acted = group(['p', 'b'], {
+      combatants: [pensantus({ actionUsed: true }), brisa, goblin],
+    });
+    const { fixture, el } = await mount(acted, { attacks: [beam], attacksLeft: 1 });
+    button(el, 'Agir por Pensantus')!.click();
+    await settle(fixture);
+    button(card(el), end)!.click();
+    await settle(fixture);
+    expect(plain(question(el)?.textContent)).toContain('Ainda falta 1 raio de Rajada Mística.');
+    expect(plain(question(el)?.textContent)).not.toContain('desta ação');
+  });
+
+  it("never says another's attacks: with an NPC's options on screen it asks nothing of them", async () => {
+    const acted = [pensantus({ actionUsed: true }), brisa, goblin];
+    const { fixture, el, state, turnsEnded } = await mount(
+      group(['p', 'b'], { combatants: acted }),
+      { attacksLeft: 1 },
+    );
+    button(el, 'Agir por Pensantus')!.click();
+    await settle(fixture);
+    state.apply(group(['p', 'b', 'g'], { combatants: acted, revision: 9 }));
+    await settle(fixture);
+    button(card(el), end)!.click();
+    await settle(fixture);
+    expect(question(el)).toBeNull();
     expect(turnsEnded).toEqual(['p']);
   });
 

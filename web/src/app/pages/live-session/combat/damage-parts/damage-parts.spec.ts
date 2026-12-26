@@ -176,6 +176,30 @@ describe('DamageParts hit effect', () => {
     expect(el.querySelectorAll('input')).toHaveLength(0);
   });
 
+  it("lists the server's part on a cantrip's beam as an automatic line with its note", () => {
+    const beam = {
+      key: 'weapon',
+      labelPt: 'Rajada Mística',
+      diceCount: 1,
+      diceSides: 10,
+      flat: 0,
+      damageTypePt: 'energia',
+    };
+    const marked = {
+      ...effect,
+      key: 'spell:sinal-da-presa',
+      labelPt: 'Sinal da Presa',
+      diceCount: 1,
+      damageTypePt: 'necrótico',
+      notePt: 'Vale enquanto você se concentra.',
+    };
+    const { el, text } = render([beam, marked]);
+    expect(text('.fixed .line')[1]).toBe(
+      'Sinal da Presa 1d6 de necrótico automáticoVale enquanto você se concentra.',
+    );
+    expect(el.querySelectorAll('input')).toHaveLength(0);
+  });
+
   it('says "dados dobrados" on the weapon and on the effect under a critical', () => {
     const { text } = render([
       { ...weapon, diceCount: 2, doubled: true },

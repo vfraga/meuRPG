@@ -14233,8 +14233,8 @@ type PendingDamage struct {
 	CriticalMax int32 `protobuf:"varint,24,opt,name=critical_max,json=criticalMax,proto3" json:"critical_max,omitempty"`
 	// The parts of the damage: the weapon, the extras the player may add (always listed,
 	// disabled with the reason when their condition fails) and the automatic lines.
-	// Empty for a damage that is one roll (a spell's, a trap's). When there are parts,
-	// dice_count, dice_sides and bonus are the weapon's part alone.
+	// Empty for a damage that is one roll (a trap's, a spell's with nothing added). With parts,
+	// dice_count, dice_sides and bonus are the first one's (the weapon's or the spell's own).
 	Parts []*DamagePart `protobuf:"bytes,27,rep,name=parts,proto3" json:"parts,omitempty"`
 	// The steps that resistance, vulnerability and immunity take the damage through,
 	// once it is rolled. Only the master and the owner of a player's character that

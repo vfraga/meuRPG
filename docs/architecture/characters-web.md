@@ -169,6 +169,8 @@ The screens of MR-025 and RN-23 use only the server of [Table content](character
   Those are a cantrip, a ritual, a target other than the caster, a stored zone, and a stored effect that is for those who fail a save or are hit or that has an instantaneous duration.
 - **The spell's "Efeito no próximo golpe"** (`core/content/hit-effect-draft`, `core/content/hit-effect-read`, `pages/content/spell-editor/hit-effect-block`, `core/content/content-violation-texts-hit`) edits the `weapon_hit_damage` modifier of `TableSpell.effect`.
   The draft edits only that modifier.
+  On the marked target the block has the row "Vale também em ataque de magia" (`spell_attacks`).
+  While it is ticked there (`countsSpellAttacks`), the preview, the spell's page and the caster's card name the spell attack, a damage with no type reads "do tipo do ataque", and the empty option of the damage type reads "O do ataque".
   `applyHit` writes it back in its own place and leaves the rest of the stored `kept.effect` alone: the other modifiers, the conditions, `applies`, the audience and the label.
   An effect left with no modifier and no condition is not sent.
   The cap "No máximo" is from 1 to 20 dice and may stay empty, which is no limit.

@@ -208,9 +208,43 @@ func TestStreamLines(t *testing.T) {
 	}
 }
 
-// A stream an idle instance ends is a deploy, not a failure: the client gets unavailable and reconnects, and the
-// log stays below WARNING with its own close reason. Any other unavailable stays an ERROR.
-func TestIdleInstanceEndIsNotAnError(t *testing.T) {
+// replacedError is the error play ends a stream with when a newer one of the same person took its place.
+func replacedError(t *testing.T) error {
+	t.Helper()
+	failure := connect.NewError(connect.CodeUnavailable, errors.New("this stream was replaced"))
+	detail, err := connect.NewErrorDetail(&playv1.GameSessionBlocked{Reason: playv1.GameSessionBlockedReason_GAME_SESSION_BLOCKED_REASON_STREAM_REPLACED})
+	if err != nil {
+		t.Fatal(err)
+	}
+	failure.AddDetail(detail)
+	return failure
+}
+
+func TestStreamReplacedReasonIsPlays(t *testing.T) {
+	t.Parallel()
+	if want := playv1.GameSessionBlockedReason_GAME_SESSION_BLOCKED_REASON_STREAM_REPLACED.String(); reasonStreamReplaced != want {
+		t.Errorf("reasonStreamReplaced = %q, want %q", reasonStreamReplaced, want)
+	}
+}
+
+// endStream runs one stream that ends with err and returns what the client got.
+func endStream(t *testing.T, r *rig) error {
+	t.Helper()
+	c := connect.NewClient[playv1.WatchGameSessionRequest, playv1.WatchGameSessionResponse](r.server.Client(), r.server.URL+"/test.Svc/Stream")
+	stream, err := c.CallServerStream(t.Context(), connect.NewRequest(&playv1.WatchGameSessionRequest{CampaignId: campaign}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = stream.Close() }()
+	for stream.Receive() {
+	}
+	return stream.Err()
+}
+
+// An idle instance's end is a deploy and a replaced stream's end is the person opening another one, not failures: the
+// client gets unavailable and reconnects, and the log stays below WARNING with its own close reason. Any other
+// unavailable stays an ERROR.
+func TestOrdinaryStreamEndIsNotAnError(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name         string
@@ -219,6 +253,7 @@ func TestIdleInstanceEndIsNotAnError(t *testing.T) {
 		wantReason   string
 	}{
 		{"instance idle", connect.NewError(connect.CodeUnavailable, ErrInstanceIdle), "INFO", "instance_idle"},
+		{"replaced", replacedError(t), "INFO", "replaced"},
 		{"instance full", connect.NewError(connect.CodeUnavailable, ErrInstanceFull), "ERROR", "instance_full"},
 		{"fell behind", connect.NewError(connect.CodeUnavailable, errors.New("fell behind")), "ERROR", "error"},
 	}
@@ -226,34 +261,46 @@ func TestIdleInstanceEndIsNotAnError(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			r := newRig(t, nil, func(context.Context, *connect.ServerStream[playv1.WatchGameSessionResponse]) error { return tt.err })
-			c := connect.NewClient[playv1.WatchGameSessionRequest, playv1.WatchGameSessionResponse](r.server.Client(), r.server.URL+"/test.Svc/Stream")
-			stream, err := c.CallServerStream(t.Context(), connect.NewRequest(&playv1.WatchGameSessionRequest{CampaignId: campaign}))
-			if err != nil {
-				t.Fatal(err)
-			}
-			for stream.Receive() {
-			}
-			if connect.CodeOf(stream.Err()) != connect.CodeUnavailable {
-				t.Errorf("the client got %v, want unavailable", stream.Err())
-			}
-			_ = stream.Close()
+			got := endStream(t, r)
+			assertSameError(t, got, tt.err)
 
-			var closed, rpc map[string]any
-			for _, l := range r.lines(t) {
-				switch l["message"] {
-				case "stream closed":
-					closed = l
-				case "rpc":
-					rpc = l
-				}
-			}
-			if closed["close_reason"] != tt.wantReason {
+			lines := linesByMessage(t, r, tt.wantSeverity == "ERROR")
+			if closed := lines["stream closed"]; closed["close_reason"] != tt.wantReason {
 				t.Errorf("close_reason = %v, want %s", closed["close_reason"], tt.wantReason)
 			}
-			if rpc["severity"] != tt.wantSeverity || rpc["code"] != "unavailable" {
+			if rpc := lines["rpc"]; rpc["severity"] != tt.wantSeverity || rpc["code"] != "unavailable" {
 				t.Errorf("rpc = %v, want severity %s", rpc, tt.wantSeverity)
 			}
 		})
+	}
+}
+
+// linesByMessage indexes the rig's lines and, unless an ERROR is expected, fails on any line at ERROR.
+func linesByMessage(t *testing.T, r *rig, errorExpected bool) map[any]map[string]any {
+	t.Helper()
+	lines := map[any]map[string]any{}
+	for _, l := range r.lines(t) {
+		lines[l["message"]] = l
+		if l["severity"] == "ERROR" && !errorExpected {
+			t.Errorf("an ordinary end wrote an ERROR line: %v", l)
+		}
+	}
+	return lines
+}
+
+// assertSameError checks that the client got the code, the words and the typed reason the handler returned.
+func assertSameError(t *testing.T, got, sent error) {
+	t.Helper()
+	gotErr, ok := errors.AsType[*connect.Error](got)
+	if !ok {
+		t.Fatalf("the client got %v, want a connect error", got)
+	}
+	sentErr, ok := errors.AsType[*connect.Error](sent)
+	if !ok {
+		t.Fatalf("the handler returned %v, want a connect error", sent)
+	}
+	if gotErr.Code() != sentErr.Code() || gotErr.Message() != sentErr.Message() || reasonOf(gotErr) != reasonOf(sentErr) {
+		t.Errorf("the client got %v (%s), want %v (%s)", gotErr, reasonOf(gotErr), sentErr, reasonOf(sentErr))
 	}
 }
 
@@ -275,6 +322,8 @@ func TestStreamCloseReasons(t *testing.T) {
 		{"session ended", context.Background(), connect.NewError(connect.CodeUnauthenticated, errors.New("x")), false, "access_lost"},
 		{"fell behind", context.Background(), connect.NewError(connect.CodeUnavailable, errors.New("x")), false, "error"},
 		{"instance idle", context.Background(), connect.NewError(connect.CodeUnavailable, ErrInstanceIdle), false, "instance_idle"},
+		{"replaced", context.Background(), replacedError(t), false, "replaced"},
+		{"replaced and send failed", context.Background(), replacedError(t), true, "client_gone"},
 	}
 	for _, tt := range tests {
 		if got := closeReasonOf(tt.ctx, tt.err, tt.sendFailed); got != tt.want {

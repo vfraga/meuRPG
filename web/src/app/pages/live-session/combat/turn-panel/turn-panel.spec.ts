@@ -12,6 +12,7 @@ import { create } from '@bufbuild/protobuf';
 import { CuttingWordsAsk } from '../../../../../gen/meurpg/characters/v1/characters_pb';
 import { CombatantCuttingWordsSchema } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { combatant, encounter } from '../../../../core/combat/combat-testing';
+import { expectPartWaits } from '../joint-turn/end-part-testing';
 import { TurnPanel } from './turn-panel';
 import { wolfTurn } from './turn-panel-testing';
 
@@ -73,6 +74,58 @@ describe('TurnPanel', () => {
       'Ainda falta 1 raio de Rajada Mística. Ainda sobram',
     );
   });
+
+  it.each([
+    ['the banner', false],
+    ['the phone card', true],
+  ])('in a joint turn %s says the attack still to make', (_, phone) => {
+    if (phone) {
+      onPhone();
+    }
+    const fixture = TestBed.createComponent(TurnPanel);
+    fixture.componentRef.setInput(
+      'encounter',
+      encounter({
+        combatants: order.map((c) => (c.id === 'pen' ? { ...c, actionUsed: true } : c)),
+        currentCombatantId: 'brisa',
+        turnGroupIds: ['brisa', 'pen'],
+      }),
+    );
+    fixture.componentRef.setInput('attacksLeft', 1);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('app-end-part button')!.click();
+    fixture.detectChanges();
+    expect(textOf(el.querySelector('app-end-part .ask__text'))).toContain(
+      'Ainda falta 1 ataque desta ação.',
+    );
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ['the banner', false, 2, 1],
+    ['the banner', false, 1, 0],
+    ['the phone card', true, 2, 1],
+    ['the phone card', true, 1, 0],
+  ] as const)(
+    'the part on %s waits for the options (phone: %s, %i then %i)',
+    (_, phone, before, after) => {
+      if (phone) {
+        onPhone();
+      }
+      const fixture = TestBed.createComponent(TurnPanel);
+      fixture.componentRef.setInput(
+        'encounter',
+        encounter({
+          combatants: order.map((c) => (c.id === 'pen' ? { ...c, actionUsed: true } : c)),
+          currentCombatantId: 'brisa',
+          turnGroupIds: ['brisa', 'pen'],
+        }),
+      );
+      expectPartWaits(fixture, 'optionsSettling', [before, after]);
+      vi.unstubAllGlobals();
+    },
+  );
 
   it('says a spent reaction stays spent until the start of the next turn', () => {
     const spent = order.map((c) => (c.id === 'pen' ? { ...c, reactionUsed: true } : c));

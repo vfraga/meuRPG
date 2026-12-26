@@ -216,6 +216,7 @@ func TestAHitEffectRefusalNamesItsField(t *testing.T) {
 		{"an unknown condition", effect(`{"conditions":["condition:bored"]}`), ".hit_effect.conditions[0]"},
 		{"next-hit damage", effect(`{"modifiers":[{"kind":"weapon_hit_damage","trigger":"next_hit","die":6,"dice":1}]}`), ".hit_effect.modifiers[0].kind"},
 		{"except_source on another kind", effect(`{"modifiers":[{"kind":"ac_bonus","value":1,"except_source":true}]}`), ".hit_effect.modifiers[0].except_source"},
+		{"spell_attacks on another kind", effect(`{"modifiers":[{"kind":"ac_bonus","value":1,"spell_attacks":true}]}`), ".hit_effect.modifiers[0].spell_attacks"},
 		{"a long label", effect(`{"conditions":["condition:prone"],"PlayerLabelPT":"` + strings.Repeat("a", 31) + `"}`), ".hit_effect.player_label_pt"},
 		{"an unknown audience", effect(`{"conditions":["condition:prone"],"visibility":"all"}`), ".hit_effect.visibility"},
 	}

@@ -323,7 +323,7 @@ func (s *Service) checkOutsideCast(ctx context.Context, c *combatTx, m authz.Mem
 	return s.checkCastInput(ctx, c, m, plan)
 }
 
-// checkNotAHitSpell refuses a spell that adds damage to the caster's weapon hits (a weapon_hit_damage): its effect
+// checkNotAHitSpell refuses a spell that adds damage to the caster's hits (a weapon_hit_damage): its effect
 // is spent on the hits of a combat, and a character outside one has no hit to spend it on.
 func (s *Service) checkNotAHitSpell(ctx context.Context, c *combatTx, plan castPlan) error {
 	content, err := s.contentOf(ctx, c)
@@ -332,7 +332,7 @@ func (s *Service) checkNotAHitSpell(ctx context.Context, c *combatTx, plan castP
 	}
 	if def, ok := content.CombatSpellEffect(plan.spell); ok {
 		if _, hits := effectmods.HitModifier(def.Modifiers); hits {
-			return connect.NewError(connect.CodeFailedPrecondition, errors.New("this spell adds damage to weapon hits and works only in a combat"))
+			return connect.NewError(connect.CodeFailedPrecondition, errors.New("this spell adds damage to its caster's hits and works only in a combat"))
 		}
 	}
 	return nil

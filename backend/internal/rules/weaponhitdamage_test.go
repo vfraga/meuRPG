@@ -34,6 +34,20 @@ func TestWeaponHitDamageEveryTriggerIsAccepted(t *testing.T) {
 	}
 }
 
+// The marked_target trigger alone may ride on spell attacks too, and the choice reaches the effect.
+func TestWeaponHitDamageSpellAttacksOnMarkedTarget(t *testing.T) {
+	t.Parallel()
+	for _, want := range []bool{false, true} {
+		c, err := withEffectSpell(t, oneMod(hitMod(func(m *EffectModifier) { m.Trigger, m.SpellAttacks = HitTriggerMarkedTarget, want })))
+		if err != nil {
+			t.Fatalf("spell_attacks %v: %v", want, err)
+		}
+		if d, ok := c.CombatSpellEffect(effectSpell(nil).Key); !ok || len(d.Modifiers) != 1 || d.Modifiers[0].SpellAttacks != want {
+			t.Errorf("effect = %+v, want spell_attacks %v", d, want)
+		}
+	}
+}
+
 // A cap left empty is no limit: the dice are the ones of the slot, as many as the levels above give.
 func TestWeaponHitDamageEmptyCapIsNoLimit(t *testing.T) {
 	t.Parallel()
@@ -103,6 +117,10 @@ func TestWeaponHitDamageRefusalsNameTheirField(t *testing.T) {
 		{"a stray skill", with(func(m *EffectModifier) { m.Skill = "skill:stealth" }), ".skill"},
 		{"stray abilities", with(func(m *EffectModifier) { m.Abilities = []string{"str"} }), ".abilities"},
 		{"a stray except_source", with(func(m *EffectModifier) { m.ExceptSource = true }), ".except_source"},
+		{"spell_attacks on next_hit", with(func(m *EffectModifier) { m.SpellAttacks = true }), ".spell_attacks"},
+		{"spell_attacks on next_melee_hit", with(func(m *EffectModifier) { m.Trigger, m.SpellAttacks = HitTriggerNextMeleeHit, true }), ".spell_attacks"},
+		{"spell_attacks on each_hit", with(func(m *EffectModifier) { m.Trigger, m.SpellAttacks = HitTriggerEachHit, true }), ".spell_attacks"},
+		{"spell_attacks on another kind", oneMod(EffectModifier{Kind: ModifierACBonus, Value: 1, SpellAttacks: true}), ".spell_attacks"},
 		{"a stray once", with(func(m *EffectModifier) { m.Once = true }), ".once"},
 		{"a stray choose", with(func(m *EffectModifier) { m.Choose = true }), ".choose"},
 		{"a stray from_caster", with(func(m *EffectModifier) { m.FromCaster = true }), ".from_caster"},

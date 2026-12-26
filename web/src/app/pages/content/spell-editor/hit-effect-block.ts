@@ -10,6 +10,7 @@ import {
   HIT_NEXT,
   HIT_PER_SLOT_MAX,
   INSTANT_LOCK_PT,
+  countsSpellAttacks,
   NEEDS_CONCENTRATION_PT,
   type HitDraft,
   type HitLasts,
@@ -19,6 +20,8 @@ import {
   hitMovedNote,
   needsConcentration,
 } from '../../../core/content/hit-effect-draft';
+import { ownTypeText } from '../../../core/content/hit-effect-read';
+import { CheckRow } from '../../../shared/form-fields/check-row';
 import { FieldNote } from '../../../shared/form-fields/field-note';
 import { SelectField, type SelectOption } from '../../../shared/form-fields/select-field';
 import { SwitchField } from '../../../shared/form-fields/switch-field';
@@ -54,15 +57,15 @@ export const HIT_HOW_PT =
   'O efeito fica em quem conjura e espera o golpe que acerta. Num crítico, os dados dobram. Com teste de resistência, o alvo testa depois do dano, contra a CD de magia de quem conjura. Quando a concentração (ou a duração) acaba, o efeito acaba, com ou sem golpe.';
 
 /**
- * "Efeito no próximo golpe" of the spell editor (#577): the extra damage the caster's weapon hits carry while the spell lasts,
- * and an optional saving throw that puts a condition on the target. The block edits a `HitDraft` and nothing else: the spell's
+ * "Efeito no próximo golpe" of the spell editor (#577): the extra damage the caster's weapon hits carry while the spell lasts
+ * (the marked target's may count on spell attacks too), and an optional saving throw that puts a condition on the target. The block edits a `HitDraft` and nothing else: the spell's
  * target, its duration and its concentration come in as they are, and the refusals come by path from the page (the server's, and
  * the form's own). It is off by default; a spell that does not last cannot keep it, and says why.
  */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-hit-effect-block',
-  imports: [FieldNote, MatIconModule, SelectField, SwitchField, TextField],
+  imports: [CheckRow, FieldNote, MatIconModule, SelectField, SwitchField, TextField],
   templateUrl: './hit-effect-block.html',
   styleUrl: './hit-effect-block.scss',
 })
@@ -114,6 +117,8 @@ export class HitEffectBlock {
       ? hitMovedNote(this.lock())
       : '',
   );
+  /** The yes of the spell attack is drawn only for the marked target; its tick stays in the draft under the others. */
+  protected readonly marked = computed(() => this.hit().trigger === HIT_MARKED);
   protected readonly cards = computed(() =>
     TRIGGER_CARDS.map((c) => ({
       ...c,
@@ -145,7 +150,7 @@ export class HitEffectBlock {
     const type = this.damageTypes()
       .find((o) => o.value === h.damageType)
       ?.label.toLowerCase();
-    return `+${h.dice}d${h.die} ${h.damageType ? (type ?? '') : 'do tipo da arma'} ${TRIGGER_SHORT[h.trigger as HitTriggerKey] ?? ''}`
+    return `+${h.dice}d${h.die} ${h.damageType ? (type ?? '') : ownTypeText(h)} ${TRIGGER_SHORT[h.trigger as HitTriggerKey] ?? ''}`
       .replace(/\s+/g, ' ')
       .trim();
   });
@@ -157,7 +162,9 @@ export class HitEffectBlock {
     label: `d${n}`,
   }));
   protected readonly damageOptions = computed<SelectOption[]>(() => [
-    { value: '', label: 'O da arma', side: 'cortante, perfurante ou concussão, como a arma' },
+    countsSpellAttacks(this.hit())
+      ? { value: '', label: 'O do ataque', side: 'o da arma ou o da magia que acertou' }
+      : { value: '', label: 'O da arma', side: 'cortante, perfurante ou concussão, como a arma' },
     ...this.damageTypes(),
   ]);
   protected readonly abilityOptions = computed<SelectOption[]>(() => [

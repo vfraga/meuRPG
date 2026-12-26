@@ -43,7 +43,7 @@ flowchart LR
 | Cloud Build and Artifact Registry | One build per release, run as the `meurpg-build` service account | `deploy/gcp/cloudbuild.yaml`; the registry keeps the 10 newest images and deletes the rest after 30 days |
 | Load balancer and Cloud Armor | Terminates TLS for `meurpg.app`, applies the [edge policy](runbook.md#the-edge-policy-cloud-armor) | Cloud Run domain mappings are not offered in this region, so the domain sits behind a load balancer |
 | Cloud DNS and Cloud Domains | The zone (DNSSEC on) and the `.app` registration | [DNS records](runbook.md#dns-certificates-and-e-mail) |
-| Cloud Monitoring and Cloud Billing | An uptime check and alert on `/readyz`; two budgets | [Alerts](reference.md#alerts) |
+| Cloud Monitoring and Cloud Billing | An uptime check and alert on `/readyz`; alerts on a logged error and on a second instance; two budgets | [Alerts](reference.md#alerts) |
 | ImprovMX | Forwards mail sent to `@meurpg.app` | A processor ([Privacy](../privacy.md#processors-and-where-data-lives)) |
 
 Nothing here is created from the repository by automation: the GCP resources are made by the commands of the [first deploy](runbook.md#first-deploy), and releases are run by hand ([release](runbook.md#release-a-new-version)). CI never deploys.

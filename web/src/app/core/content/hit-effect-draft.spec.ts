@@ -13,7 +13,9 @@ import {
 } from '../../../gen/meurpg/rules/v1/table_content_pb';
 import {
   applyHit,
+  countsSpellAttacks,
   emptyHit,
+  hitFieldPaths,
   hitAbilityKey,
   hitAvailable,
   hitFromEffect,
@@ -61,6 +63,7 @@ describe('the hit effect draft (#577)', () => {
       perSlot: '1',
       cap: '5',
       damageType: 'damage-type:cold',
+      spellAttacks: false,
       saveAbility: 'str',
       condition: 'condition:restrained',
       extraConditions: [],
@@ -368,5 +371,49 @@ describe('a saved spell with a hit effect', () => {
     const d = spellToDraft(stored);
     const sent = draftToSpell({ ...d, duration: 'instant' });
     expect(create(TableSpellEffectSchema, sent.effect as never).modifiers).toHaveLength(1);
+  });
+});
+
+describe('the yes of a spell attack (marked target only)', () => {
+  const ticked = {
+    ...emptyHit(),
+    enabled: true,
+    trigger: 'marked_target' as const,
+    spellAttacks: true,
+  };
+
+  it('sends spell_attacks only with the marked target', () => {
+    expect(hitToModifier(ticked).spellAttacks).toBe(true);
+    expect(hitToModifier({ ...ticked, spellAttacks: false }).spellAttacks).toBe(false);
+    for (const trigger of ['next_hit', 'next_melee_hit', 'each_hit', ''] as const) {
+      expect(hitToModifier({ ...ticked, trigger }).spellAttacks).toBe(false);
+    }
+  });
+
+  it('reads it from the stored modifier, and a stored spell without it opens unticked', () => {
+    const read = (spellAttacks = false) =>
+      hitFromEffect(
+        create(TableSpellEffectSchema, {
+          modifiers: [{ ...hitMod(), spellAttacks }],
+        }),
+      ).spellAttacks;
+    expect(read(true)).toBe(true);
+    expect(read()).toBe(false);
+  });
+
+  it('keeps the tick in the draft when the lock moves the trigger', () => {
+    const moved = settleHit({ ...emptySpell(), target: 'area' as const, hit: ticked });
+    expect(moved.hit).toMatchObject({ trigger: 'next_hit', spellAttacks: true });
+    expect(hitToModifier(moved.hit).spellAttacks).toBe(false);
+  });
+
+  it('counts spell attacks only when ticked on the marked target', () => {
+    expect(countsSpellAttacks(ticked)).toBe(true);
+    expect(countsSpellAttacks({ ...ticked, spellAttacks: false })).toBe(false);
+    expect(countsSpellAttacks({ ...ticked, trigger: 'each_hit' })).toBe(false);
+  });
+
+  it('draws a field path for a refusal at spell_attacks', () => {
+    expect(hitFieldPaths(undefined)).toContain('effect.modifiers[0].spell_attacks');
   });
 });

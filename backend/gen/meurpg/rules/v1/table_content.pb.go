@@ -842,7 +842,7 @@ const (
 	TableEffectModifierKind_TABLE_EFFECT_MODIFIER_KIND_SAVE_DISADVANTAGE TableEffectModifierKind = 18
 	// Disadvantage on the ability checks of `abilities`.
 	TableEffectModifierKind_TABLE_EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE TableEffectModifierKind = 19
-	// Extra weapon damage on a hit the caster makes, as `trigger` says: `die` (d4, d6, d8, d10 or d12),
+	// Extra damage on a weapon hit the caster makes (with `spell_attacks`, a spell attack's hit too), as `trigger` says: `die` (d4, d6, d8, d10 or d12),
 	// `dice`, `per_slot_dice`, `max_dice`, `damage_type`, and optionally a `save` with the
 	// `on_fail_conditions` it puts on the target. Needs `trigger`, `die` and `dice`; reads no other field. A spell has one of these. The
 	// spell must last (not instantaneous), and EACH_HIT and MARKED_TARGET need concentration.
@@ -916,7 +916,8 @@ func (TableEffectModifierKind) EnumDescriptor() ([]byte, []int) {
 	return file_meurpg_rules_v1_table_content_proto_rawDescGZIP(), []int{12}
 }
 
-// TableHitTrigger is which weapon hit of the caster a WEAPON_HIT_DAMAGE modifier rides on.
+// TableHitTrigger is which hit of the caster a WEAPON_HIT_DAMAGE modifier rides on: a weapon hit, except where
+// `TableEffectModifier.spell_attacks` adds spell attacks to MARKED_TARGET.
 type TableHitTrigger int32
 
 const (
@@ -927,7 +928,8 @@ const (
 	TableHitTrigger_TABLE_HIT_TRIGGER_NEXT_MELEE_HIT TableHitTrigger = 2
 	// Every weapon hit of the caster while the spell is concentrated on.
 	TableHitTrigger_TABLE_HIT_TRIGGER_EACH_HIT TableHitTrigger = 3
-	// Every hit on the creature the spell marked, while it is concentrated on.
+	// Every weapon hit on the creature the spell marked, while it is concentrated on; with
+	// `TableEffectModifier.spell_attacks`, every spell attack that rolls to hit and hits it too.
 	TableHitTrigger_TABLE_HIT_TRIGGER_MARKED_TARGET TableHitTrigger = 4
 )
 
@@ -6969,7 +6971,7 @@ type TableEffectModifier struct {
 	// WEAPON_HIT_DAMAGE only: the most dice the damage has, from `dice` to 20; 0 is no limit.
 	MaxDice int32 `protobuf:"varint,14,opt,name=max_dice,json=maxDice,proto3" json:"max_dice,omitempty"`
 	// WEAPON_HIT_DAMAGE only: the SRD damage type key of the extra damage ("damage-type:fire"). Unset is
-	// the weapon's own type.
+	// the type of the attack: the weapon's, or the spell's for a spell attack.
 	DamageType string `protobuf:"bytes,15,opt,name=damage_type,json=damageType,proto3" json:"damage_type,omitempty"`
 	// WEAPON_HIT_DAMAGE only: the ability key ("str", "dex", "con", "int", "wis", "cha") of the saving
 	// throw the target makes against the hit. Needs `on_fail_conditions`.
@@ -6988,7 +6990,11 @@ type TableEffectModifier struct {
 	ValueMin int32 `protobuf:"varint,20,opt,name=value_min,json=valueMin,proto3" json:"value_min,omitempty"`
 	// ATTACK_DISADVANTAGE only: the disadvantage spares the creature that put the effect on (it holds against every
 	// other target). Only the `hit_effect` of a hit_rider takes it: on a table spell's effect it is refused.
-	ExceptSource  bool `protobuf:"varint,21,opt,name=except_source,json=exceptSource,proto3" json:"except_source,omitempty"`
+	ExceptSource bool `protobuf:"varint,21,opt,name=except_source,json=exceptSource,proto3" json:"except_source,omitempty"`
+	// WEAPON_HIT_DAMAGE with the trigger MARKED_TARGET only: every spell attack of the caster that rolls to hit and
+	// hits the marked creature carries the damage too; a spell with a saving throw never does. False (and unset) is
+	// weapon hits only. Refused at its field on every other trigger and kind.
+	SpellAttacks  bool `protobuf:"varint,22,opt,name=spell_attacks,json=spellAttacks,proto3" json:"spell_attacks,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -7166,6 +7172,13 @@ func (x *TableEffectModifier) GetValueMin() int32 {
 func (x *TableEffectModifier) GetExceptSource() bool {
 	if x != nil {
 		return x.ExceptSource
+	}
+	return false
+}
+
+func (x *TableEffectModifier) GetSpellAttacks() bool {
+	if x != nil {
+		return x.SpellAttacks
 	}
 	return false
 }
@@ -11015,7 +11028,7 @@ const file_meurpg_rules_v1_table_content_proto_rawDesc = "" +
 	"\x04aura\x18\x06 \x01(\v2 .meurpg.rules.v1.TableEffectAuraR\x04aura\"k\n" +
 	"\x0fTableEffectAura\x12\x1b\n" +
 	"\tradius_ft\x18\x01 \x01(\x05R\bradiusFt\x12;\n" +
-	"\aaffects\x18\x02 \x01(\x0e2!.meurpg.rules.v1.TableAuraAffectsR\aaffects\"\xfe\x06\n" +
+	"\aaffects\x18\x02 \x01(\x0e2!.meurpg.rules.v1.TableAuraAffectsR\aaffects\"\xa3\a\n" +
 	"\x13TableEffectModifier\x12<\n" +
 	"\x04kind\x18\x01 \x01(\x0e2(.meurpg.rules.v1.TableEffectModifierKindR\x04kind\x12\x10\n" +
 	"\x03die\x18\x02 \x01(\x05R\x03die\x12\x12\n" +
@@ -11042,7 +11055,8 @@ const file_meurpg_rules_v1_table_content_proto_rawDesc = "" +
 	"\x12condition_duration\x18\x12 \x01(\x0e2*.meurpg.rules.v1.TableHitConditionDurationR\x11conditionDuration\x12)\n" +
 	"\rvalue_ability\x18\x13 \x01(\tB\x04\x90\xb5\x18\x10R\fvalueAbility\x12\x1b\n" +
 	"\tvalue_min\x18\x14 \x01(\x05R\bvalueMin\x12#\n" +
-	"\rexcept_source\x18\x15 \x01(\bR\fexceptSource\"q\n" +
+	"\rexcept_source\x18\x15 \x01(\bR\fexceptSource\x12#\n" +
+	"\rspell_attacks\x18\x16 \x01(\bR\fspellAttacks\"q\n" +
 	"\x15TableContentViolation\x12\x14\n" +
 	"\x05field\x18\x01 \x01(\tR\x05field\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x18\n" +

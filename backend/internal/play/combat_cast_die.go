@@ -29,14 +29,26 @@ func dieParts(dies []link.Die, castID string) []partRecord {
 	return out
 }
 
-// addCastDies stores the parts of a spell's damage that may take dice of the cast: its own, then the dice.
-func addCastDies(ctx context.Context, c *combatTx, pendingID, name string, dmg link.Dice, dies []link.Die) error {
-	if len(dies) == 0 {
+// addCastDies stores the parts of a spell's damage that has more than its own: its own, then the dice of the cast, then more.
+func addCastDies(ctx context.Context, c *combatTx, pendingID, name string, dmg link.Dice, dies []link.Die, more ...partRecord) error {
+	if len(dies)+len(more) == 0 {
 		return nil
 	}
 	own := link.Attack{Name: cmp.Or(name, "Dano da magia"), DiceCount: dmg.Count, DiceSides: dmg.Sides, DamageType: dmg.DamageType}
-	_, err := storeBonusParts(ctx, c, own, dmg.Bonus, pendingID, dieParts(dies, c.castID))
+	_, err := storeBonusParts(ctx, c, own, dmg.Bonus, pendingID, append(dieParts(dies, c.castID), more...))
 	return err
+}
+
+// spellAttackParts are the spell's own damage, its first type or none (no attack spell of the SRD lists a second), and
+// what the caster's spells add to the hit. A concentration spell has just ended what the caster held: read again.
+func (s *Service) spellAttackParts(ctx context.Context, c *combatTx, sp link.Spell, caster, target playdb.Combatant, modes *spellModes) (link.Dice, []partRecord, error) {
+	dmg := append(slices.Clip(sp.Damages), link.Dice{})[0]
+	states, err := s.readStates(ctx, c.tx, c.enc.ID)
+	if err != nil {
+		return dmg, nil, err
+	}
+	h := hitFacts{attacker: caster, target: target, states: states, names: modes.names, attack: link.Attack{Spell: true, DamageType: dmg.DamageType}}
+	return dmg, h.hitEffectParts(), nil
 }
 
 // cantripDies are the dice a player's options add to the hit of the cantrip the attack casts. Their casting is the one of

@@ -89,7 +89,7 @@ A row with `condition_choice` (Blindness/Deafness) takes `condition_key` on `Cas
 `Content.PickedEffect` makes the cast's copy of the definition, with that condition and its audience.
 A readied spell keeps the pick in the event of its Ready (`heldPickOf`), and a held cast keeps it in its stored request.
 `AddLastingEffect` refuses such a spell: the master adds the condition.
-A `roll_bonus` with `save_abilities` counts only on a saving throw of those abilities (`combat.RollBonus`; every road that rolls or previews a save asks `withRollBonus` with the ability, and a table's spell may not write it), and `hit` rows of an attack that deals no damage (Ray of Enfeeblement) land at the cast.
+A `roll_bonus` with `save_abilities` counts only on a saving throw of those abilities (`combat.RollBonus`; every road that rolls or previews a save asks `withRollBonus` with the ability, and a table's spell may not write it), and `hit` rows of an attack that opens no damage (Ray of Enfeeblement) land at the cast.
 
 Slow, Fear and Ray of Enfeeblement are `public` rows with a `player_label_pt`: who does not play the creature reads that label alone (the card is the master's and the owner's), a hidden creature or effect gives them nothing, and the table screen shows no effect of anybody (`leaktest/holdrows_test.go`).
 Fear's `end_save.note_pt` is added to the save window's text: the app asks nothing about sight.
@@ -258,7 +258,7 @@ A table spell writes none of `attacked_disadvantage`, `duplicates`, `weapon_bonu
   Outside a combat the same holds on the vitals of each character the cast reaches (`giveCharacterTempHP`, `afterCharacterEffectsGone`).
 
 - **`weapon_hit_damage`.**
-  Damage added to the caster's weapon hits; it has a section of its own [below](#the-damage-a-spell-adds-to-the-casters-hits).
+  Damage added to the caster's hits; it has a section of its own [below](#the-damage-a-spell-adds-to-the-casters-hits).
 
 ## Auras
 
@@ -307,6 +307,7 @@ The leak rows plant 77 temporary hit points and a +13 bonus and read them as eve
 ## The damage a spell adds to the caster's hits
 
 A spell with a `weapon_hit_damage` modifier (`lasting_effects_hit.go`, `applyHitSpell`) leaves its effect on the caster, not on the spell's target.
+The damage counts on the caster's weapon hits, and a `marked_target` with `spell_attacks` counts it on the hits of spell attacks too.
 How the hit uses it is in [Attacks and damage](attacks-and-damage.md#a-spells-hit-effect).
 
 - **The pending effect is the caster's row.**
@@ -328,7 +329,7 @@ How the hit uses it is in [Attacks and damage](attacks-and-damage.md#a-spells-hi
 - **Only in a combat.**
   A character outside a combat has no hit to spend it on: the cast is refused with `failed_precondition` before a slot is spent (`checkNotAHitSpell`).
 - **The card.**
-  `EffectModifier.hit` (`WeaponHitDamage`: `trigger`, `die`, `dice`, `per_slot_dice`, `max_dice`, `damage_type_key`, `damage_type_pt`, `save`, `condition_keys`, `condition_names_pt`, `condition_duration`) is set by `effectViewer.modifierCard`, and `LastingEffect.spent` says a `next_hit` was used.
+  `EffectModifier.hit` (`WeaponHitDamage`: `trigger`, `die`, `dice`, `per_slot_dice`, `max_dice`, `damage_type_key`, `damage_type_pt`, `save`, `condition_keys`, `condition_names_pt`, `condition_duration`, `spell_attacks`) is set by `effectViewer.modifierCard`, and `LastingEffect.spent` says a `next_hit` was used.
   The card of the caster says "pending" or "used"; its tags read the damage ("+1d6 no próximo golpe com arma, ...", `effectmods.RowTags`), and a row on a target reads what the spell does to that creature, never the damage.
   Only the master and the combatant's own player are given a card at all (`decorateCard`), and a mark has no modifier, so no other player is ever given these numbers: they read the label alone.
 - **The marked creature's id.**

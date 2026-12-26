@@ -3,8 +3,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
 
 import {
+  type Combatant,
   CombatantKind,
   CombatantSide,
+  CombatantState,
   CoverDegree,
   CoverSource,
   PendingDamageStatus,
@@ -664,15 +666,23 @@ describe('NpcCard: compact in the rail (C7-02)', () => {
 describe('NpcCard: the target an NPC attack starts on (G3)', () => {
   const armor = () =>
     combatant({ id: 'armor', label: 'Armadura animada', side: CombatantSide.ENEMY });
+  /** The party's characters. The server sends no state for them in the target list: the fall is in the combat. */
+  const character = (id: string, label: string) =>
+    combatant({ id, label, side: CombatantSide.PARTY, kind: CombatantKind.PLAYER });
   const everyone = () => [
     armor(),
     combatant({ id: 'espada', label: 'Espada voadora 2', side: CombatantSide.ENEMY }),
-    combatant({ id: 'toren', label: 'Toren', side: CombatantSide.PARTY }),
-    combatant({ id: 'pens', label: 'Pensantus', side: CombatantSide.PARTY }),
-    combatant({ id: 'brisa', label: 'Brisa', side: CombatantSide.PARTY }),
+    character('toren', 'Toren'),
+    character('pens', 'Pensantus'),
+    character('brisa', 'Brisa'),
+    combatant({ id: 'guarda', label: 'Guarda', side: CombatantSide.PARTY }),
   ];
+  type Change = Record<string, Partial<Combatant>>;
+  const changed = (change: Change) =>
+    encounter({ combatants: everyone().map((c) => ({ ...c, ...change[c.id] })) });
+  const down = { state: CombatantState.DOWN };
   /** The options of the armor's "Pancada": each target with its distance in feet and whether it is out of reach. */
-  const withDistances = (rows: [string, number, boolean][]) =>
+  const withDistances = (rows: [string, number | undefined, boolean, object?][]) =>
     ({
       options: {
         attacks: [
@@ -693,25 +703,32 @@ describe('NpcCard: the target an NPC attack starts on (G3)', () => {
       attackTargets: [
         {
           attackKey: 'a1',
-          targets: rows.map(([id, distanceFt, tooFar]) => ({
+          targets: rows.map(([id, distanceFt, tooFar, extra]) => ({
             combatantId: id,
             label: id,
             distanceFt,
             tooFar,
+            ...extra,
           })),
         },
       ],
       pendingDamages: [],
     }) as never;
 
-  async function mount(options: never) {
+  const rolled = { encounter: undefined, roll: {}, pending: null };
+
+  async function mount(
+    options: never,
+    rollAttack = vi.fn(async () => rolled),
+    change: Change = {},
+  ) {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [{ provide: CombatClient, useValue: fakeCombatClient({}) }],
+      providers: [{ provide: CombatClient, useValue: fakeCombatClient({ rollAttack }) }],
     });
     const fixture = TestBed.createComponent(NpcCard);
     fixture.componentRef.setInput('campaignId', 'c');
-    fixture.componentRef.setInput('encounter', encounter({ combatants: everyone() }));
+    fixture.componentRef.setInput('encounter', changed(change));
     fixture.componentRef.setInput('subject', armor());
     fixture.componentRef.setInput('state', {
       apply: vi.fn(),
@@ -725,14 +742,274 @@ describe('NpcCard: the target an NPC attack starts on (G3)', () => {
     const card = fixture.componentInstance as unknown as {
       targetId(): string;
       pickTarget(id: string): void;
+      rollApp(): Promise<void>;
+    };
+    const turnOf = async (id: string) => {
+      fixture.componentRef.setInput(
+        'subject',
+        everyone().find((c) => c.id === id),
+      );
+      fixture.detectChanges();
+      await fixture.whenStable();
     };
     const refresh = async (next: never) => {
       fixture.componentRef.setInput('options', next);
       fixture.detectChanges();
       await fixture.whenStable();
     };
-    return { card, refresh };
+    /** The combat is read again, with the target list as it is. */
+    const combat = async (next: Change) => {
+      fixture.componentRef.setInput('encounter', changed(next));
+      fixture.detectChanges();
+      await fixture.whenStable();
+    };
+    return { card, refresh, turnOf, combat };
   }
+
+  /** Toren in reach and nearest, the others farther. */
+  const torenNearest = () =>
+    withDistances([
+      ['toren', 5, false],
+      ['pens', 10, false],
+    ]);
+  const pensNearer = (toren: object = {}) =>
+    withDistances([
+      ['toren', 10, false, toren],
+      ['pens', 5, false],
+    ]);
+
+  /** The same options with the server's count of the turn's attacks: `left` of `per` still to make. */
+  const counted = (options: never, left: number, per = 1) => {
+    const o = options as { options: object };
+    return {
+      ...o,
+      options: { ...o.options, economy: { attacksPerAction: per, attacksLeft: left } },
+    } as never;
+  };
+
+  it('starts on a standing creature, not on a nearer one that fell', async () => {
+    const { card } = await mount(
+      withDistances([
+        ['toren', 5, false],
+        ['pens', 10, false],
+      ]),
+      undefined,
+      { toren: down },
+    );
+    expect(card.targetId()).toBe('pens');
+  });
+
+  it('with no map, both beside, starts on the one that stands though the first of the list fell', async () => {
+    const { card } = await mount(
+      withDistances([
+        ['toren', undefined, false, { beside: true }],
+        ['pens', undefined, false, { beside: true }],
+      ]),
+      undefined,
+      { toren: down },
+    );
+    expect(card.targetId()).toBe('pens');
+  });
+
+  it('when all have fallen starts on the best of them', async () => {
+    const { card } = await mount(torenNearest(), undefined, { toren: down, pens: down });
+    expect(card.targetId()).toBe('toren');
+  });
+
+  it('passes over a defeated NPC of the party', async () => {
+    const { card } = await mount(
+      withDistances([
+        ['guarda', 5, false, { state: CombatantState.DEFEATED }],
+        ['pens', 10, false],
+      ]),
+      undefined,
+      { guarda: { defeated: true, state: CombatantState.DEFEATED } },
+    );
+    expect(card.targetId()).toBe('pens');
+  });
+
+  it('leaves the target that fell at the first of three attacks, though the list is the same', async () => {
+    const list = counted(torenNearest(), 3, 3);
+    const { card, refresh, combat } = await mount(list);
+    await card.rollApp();
+    await combat({ toren: down });
+    expect(card.targetId()).toBe('pens');
+    await refresh(counted(torenNearest(), 2, 3));
+    expect(card.targetId()).toBe('pens');
+  });
+
+  it('holds again the one healed between two attacks, once it is rolled at', async () => {
+    const { card, refresh, combat } = await mount(counted(torenNearest(), 3, 3));
+    await card.rollApp();
+    await combat({ toren: down });
+    expect(card.targetId()).toBe('pens');
+    await combat({});
+    expect(card.targetId()).toBe('toren');
+    await card.rollApp();
+    await refresh(counted(pensNearer(), 1, 3));
+    expect(card.targetId()).toBe('toren');
+  });
+
+  it('keeps passing over one that was stabilised at 0 between two attacks', async () => {
+    const { card, combat } = await mount(counted(torenNearest(), 3, 3));
+    await card.rollApp();
+    await combat({ toren: { state: CombatantState.DYING } });
+    expect(card.targetId()).toBe('pens');
+    await combat({ toren: { state: CombatantState.STABLE } });
+    expect(card.targetId()).toBe('pens');
+  });
+
+  it('with no map starts on the one beside, though it is second in the list', async () => {
+    const { card } = await mount(
+      withDistances([
+        ['toren', undefined, false, { beside: false }],
+        ['pens', undefined, false, { beside: true }],
+      ]),
+    );
+    expect(card.targetId()).toBe('pens');
+  });
+
+  it('keeps the target rolled at when another comes nearer, through two reads', async () => {
+    const { card, refresh } = await mount(torenNearest());
+    await card.rollApp();
+    await refresh(pensNearer());
+    expect(card.targetId()).toBe('toren');
+    await refresh(pensNearer());
+    expect(card.targetId()).toBe('toren');
+  });
+
+  it('follows the creature before the first roll', async () => {
+    const { card, refresh } = await mount(torenNearest());
+    await refresh(pensNearer());
+    expect(card.targetId()).toBe('pens');
+  });
+
+  it('does not hold the target of a roll the server refused', async () => {
+    const refused = vi.fn().mockRejectedValue(new Error('lost'));
+    const { card, refresh } = await mount(torenNearest(), refused);
+    await card.rollApp();
+    await refresh(pensNearer());
+    expect(card.targetId()).toBe('pens');
+  });
+
+  it('leaves the held target when it falls, and does not hold the new one', async () => {
+    const { card, refresh, combat } = await mount(torenNearest());
+    await card.rollApp();
+    await combat({ toren: down });
+    await refresh(pensNearer());
+    expect(card.targetId()).toBe('pens');
+    await combat({});
+    await refresh(torenNearest());
+    expect(card.targetId()).toBe('toren');
+  });
+
+  it.each([
+    ['becomes untargetable', pensNearer({ untargetable: true })],
+    ['leaves the list', withDistances([['pens', 5, false]])],
+  ])('leaves the held target when it %s', async (_, next) => {
+    const { card, refresh } = await mount(torenNearest());
+    await card.rollApp();
+    await refresh(next);
+    expect(card.targetId()).toBe('pens');
+  });
+
+  it('leaves the held target when the attack does not reach it and reaches another that stands', async () => {
+    const { card, refresh } = await mount(torenNearest());
+    await card.rollApp();
+    await refresh(
+      withDistances([
+        ['toren', 10, true],
+        ['pens', 5, false],
+      ]),
+    );
+    expect(card.targetId()).toBe('pens');
+  });
+
+  it('keeps the held target out of reach when the attack reaches no other that stands', async () => {
+    const { card, refresh, combat } = await mount(torenNearest());
+    await card.rollApp();
+    await combat({ pens: down });
+    await refresh(
+      withDistances([
+        ['toren', 40, true],
+        ['pens', 5, false],
+        ['brisa', 30, true],
+      ]),
+    );
+    expect(card.targetId()).toBe('toren');
+  });
+
+  it('keeps the target picked by hand when it falls', async () => {
+    const { card, refresh, combat } = await mount(torenNearest());
+    card.pickTarget('toren');
+    await combat({ toren: down });
+    await refresh(pensNearer());
+    expect(card.targetId()).toBe('toren');
+  });
+
+  it('starts clean on a new turn', async () => {
+    const { card, refresh, turnOf } = await mount(torenNearest());
+    await card.rollApp();
+    await turnOf('espada');
+    await refresh(pensNearer());
+    expect(card.targetId()).toBe('pens');
+  });
+
+  it('holds nothing for the new turn when the answer arrives after the turn moved', async () => {
+    let answer!: () => void;
+    const late = vi.fn(
+      () => new Promise<typeof rolled>((resolve) => (answer = () => resolve(rolled))),
+    );
+    const { card, refresh, turnOf } = await mount(torenNearest(), late);
+    const sent = card.rollApp();
+    await turnOf('espada');
+    answer();
+    await sent;
+    await refresh(pensNearer());
+    expect(card.targetId()).toBe('pens');
+  });
+
+  it('frees the target when the only attack of a creature with no routine is undone', async () => {
+    const { card, refresh } = await mount(counted(torenNearest(), 1));
+    await card.rollApp();
+    await refresh(counted(torenNearest(), 0));
+    await refresh(counted(torenNearest(), 1));
+    await refresh(counted(pensNearer(), 1));
+    expect(card.targetId()).toBe('pens');
+  });
+
+  it('keeps the target when only the second of two attacks is undone', async () => {
+    const { card, refresh } = await mount(counted(torenNearest(), 2, 2));
+    await card.rollApp();
+    await refresh(counted(torenNearest(), 1, 2));
+    await card.rollApp();
+    await refresh(counted(torenNearest(), 0, 2));
+    await refresh(counted(pensNearer(), 1, 2));
+    expect(card.targetId()).toBe('toren');
+  });
+
+  it('holds the target rolled at while the count is still the one from before the roll', async () => {
+    const { card, refresh } = await mount(counted(torenNearest(), 1));
+    await card.rollApp();
+    await refresh(counted(pensNearer(), 1));
+    expect(card.targetId()).toBe('toren');
+    await refresh(counted(pensNearer(), 0));
+    expect(card.targetId()).toBe('toren');
+  });
+
+  it('does not hold a target the roll was not made at, when the answer arrives after it moved', async () => {
+    let answer!: () => void;
+    const late = vi.fn(
+      () => new Promise<typeof rolled>((resolve) => (answer = () => resolve(rolled))),
+    );
+    const { card, refresh } = await mount(torenNearest(), late);
+    const sent = card.rollApp();
+    await refresh(pensNearer());
+    answer();
+    await sent;
+    await refresh(torenNearest());
+    expect(card.targetId()).toBe('toren');
+  });
 
   it('starts on a player character in reach, not on its own ally standing first in the list', async () => {
     const { card } = await mount(

@@ -6105,8 +6105,8 @@ export type PendingDamage = Message<"meurpg.play.v1.PendingDamage"> & {
   /**
    * The parts of the damage: the weapon, the extras the player may add (always listed,
    * disabled with the reason when their condition fails) and the automatic lines.
-   * Empty for a damage that is one roll (a spell's, a trap's). When there are parts,
-   * dice_count, dice_sides and bonus are the weapon's part alone.
+   * Empty for a damage that is one roll (a trap's, a spell's with nothing added). With parts,
+   * dice_count, dice_sides and bonus are the first one's (the weapon's or the spell's own).
    *
    * @generated from field: repeated meurpg.play.v1.DamagePart parts = 27;
    */

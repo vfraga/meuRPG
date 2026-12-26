@@ -207,8 +207,8 @@ func TestRN10_ABothBlocksSpellKeepsTheHitCardOffTheTarget(t *testing.T) {
 	}
 }
 
-// A spell that adds damage to weapon hits has its place in a combat: cast out of one it is refused before a slot is
-// spent, and leaves no record of the character.
+// A spell that adds damage to the caster's hits has its place in a combat: cast out of one it is refused before a
+// slot is spent, and leaves no record of the character.
 func TestAHitSpellCastOutsideACombatIsRefusedBeforeSpendingAnything(t *testing.T) {
 	t.Parallel()
 	for name, mods := range map[string][]*tableMod{

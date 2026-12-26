@@ -46,7 +46,7 @@ import { EndTurn } from '../turn-panel/end-turn';
         @if (ownerTurn(); as own) {
           <div class="hero__end hero__end--side">
             @if (joint()) {
-              <app-end-part [left]="partLeft()" [stillToMake]="stillToMake()" [busy]="busy()" (asked)="asked.emit($event)" (endPart)="endOwnTurn.emit()" />
+              <app-end-part [left]="partLeft()" [own]="own" [attacksLeft]="attacksLeft()" [stillToMake]="stillToMake()" [settling]="settling()" [busy]="busy()" (asked)="asked.emit($event)" (endPart)="endOwnTurn.emit()" />
             } @else {
               <app-end-turn
                 [own]="own"

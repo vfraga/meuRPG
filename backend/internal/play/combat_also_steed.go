@@ -86,7 +86,7 @@ func (f *castFlow) checkAlsoSteed(ctx context.Context) error {
 	return nil
 }
 
-// hitsOnly says the effect is the damage a weapon hit adds, which is the caster's alone.
+// hitsOnly says the effect is the damage the caster's hits add, which is the caster's alone.
 func hitsOnly(def *rules.EffectDef) bool {
 	_, hits := effectmods.HitModifier(def.Modifiers)
 	return hits

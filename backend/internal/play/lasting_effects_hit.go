@@ -14,7 +14,7 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
-// What a spell that adds weapon damage to the caster's hits leaves (#577): the effect rides on the CASTER, not
+// What a spell that adds damage to the caster's hits leaves (#577): the effect rides on the CASTER, not
 // on the spell's target. Its row carries the weapon_hit_damage modifier with the dice worked out for the slot
 // the cast used (Dice set, PerSlotDice zeroed, as effectmods.DefAtSlot does for a trigger), and the spell's save DC.
 // For the trigger marked_target the cast also writes a second row of the same group on the TARGET: a mark with

@@ -352,4 +352,105 @@ describe('HitEffectBlock (#577)', () => {
       expect(text(el)).toContain(msgs[0]);
     }
   });
+
+  describe('the yes of a spell attack', () => {
+    const marked = (over: Partial<HitDraft> = {}) => on({ trigger: 'marked_target', ...over });
+    const rows = (el: HTMLElement) => Array.from(el.querySelectorAll('app-check-row'));
+    const box = (el: HTMLElement) => field(el, 'spell_attacks') as HTMLInputElement;
+    const typeOption = (el: HTMLElement) => {
+      const option = (field(el, 'damage_type') as HTMLSelectElement).options[0];
+      return [text(option).trim(), option.getAttribute('data-side')];
+    };
+
+    it('is one row after "Quando vale" and before the columns, only for the marked target', () => {
+      const el = setup({ hit: marked() });
+      expect(rows(el)).toHaveLength(1);
+      const row = rows(el)[0];
+      expect(text(row)).toContain('Vale também em ataque de magia');
+      expect(text(row)).toContain('Magia com teste de resistência não conta.');
+      expect(row.closest('.when')).toBeNull();
+      expect(row.previousElementSibling!.classList).toContain('when');
+      expect(row.nextElementSibling!.classList).toContain('columns');
+      expect(box(el).checked).toBe(false);
+      for (const trigger of ['next_hit', 'next_melee_hit', 'each_hit', ''] as const) {
+        expect(rows(setup({ hit: on({ trigger }) }))).toHaveLength(0);
+      }
+    });
+
+    it('writes the tick into the draft', async () => {
+      const el = setup({ hit: marked() });
+      box(el).click();
+      await settle(fixture, 2);
+      expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ spellAttacks: true }));
+    });
+
+    it('keeps the tick through another card and back', async () => {
+      const el = setup({ hit: marked({ spellAttacks: true }) });
+      el.querySelectorAll<HTMLInputElement>('.card input')[2].click();
+      await settle(fixture, 2);
+      expect(changed).toHaveBeenLastCalledWith(
+        expect.objectContaining({ trigger: 'each_hit', spellAttacks: true }),
+      );
+      fixture.componentRef.setInput('hit', on({ trigger: 'each_hit', spellAttacks: true }));
+      await settle(fixture, 2);
+      expect(rows(el)).toHaveLength(0);
+      fixture.componentRef.setInput('hit', marked({ spellAttacks: true }));
+      await settle(fixture, 2);
+      expect(box(el).checked).toBe(true);
+    });
+
+    it('leaves with the lock and comes back ticked with one creature', async () => {
+      const el = setup({
+        target: 'area',
+        moved: true,
+        hit: on({ trigger: 'next_hit', spellAttacks: true }),
+      });
+      expect(rows(el)).toHaveLength(0);
+      expect(text(el.querySelector('[role="status"]')!)).toContain('Mudamos para');
+      fixture.componentRef.setInput('target', 'creature');
+      fixture.componentRef.setInput('hit', marked({ spellAttacks: true }));
+      await settle(fixture, 2);
+      expect(box(el).checked).toBe(true);
+    });
+
+    it('keeps the concentration note under the cards, and the row usable below it', () => {
+      const el = setup({ concentration: false, hit: marked() });
+      expect(text(el.querySelector('.when .note')!)).toContain('Ligue Concentração');
+      expect(box(el).disabled).toBe(false);
+    });
+
+    it('is gone with the block on an instantaneous spell', () => {
+      expect(rows(setup({ duration: 'instant', hit: marked({ spellAttacks: true }) }))).toEqual([]);
+    });
+
+    it('says a refusal at spell_attacks at the row', () => {
+      const issues = (p: string) => (p.endsWith('.spell_attacks') ? ['Só no alvo marcado.'] : []);
+      const el = setup({ hit: marked(), issuesOf: issues });
+      expect(box(el).getAttribute('aria-invalid')).toBe('true');
+      const id = box(el).getAttribute('aria-describedby')!;
+      expect(text(el.querySelector(`[id="${id}"]`)!)).toContain('Só no alvo marcado.');
+    });
+
+    it("calls the empty damage type the attack's while ticked, and the weapon's otherwise", () => {
+      let el = setup({ hit: marked({ spellAttacks: true }) });
+      expect(typeOption(el)).toEqual(['O do ataque', 'o da arma ou o da magia que acertou']);
+      for (const hit of [marked(), on({ spellAttacks: true })]) {
+        el = setup({ hit });
+        expect(typeOption(el)).toEqual([
+          'O da arma',
+          'cortante, perfurante ou concussão, como a arma',
+        ]);
+      }
+    });
+
+    it('sums the hit up as "do tipo do ataque" while ticked', () => {
+      const chip = (hit: HitDraft) =>
+        text(setup({ hit, alsoEffect: true }).querySelector('.head .mr-tag')!);
+      expect(chip(marked({ spellAttacks: true }))).toBe(
+        '+2d6 do tipo do ataque em cada golpe no alvo marcado',
+      );
+      expect(chip(marked())).toBe('+2d6 do tipo da arma em cada golpe no alvo marcado');
+      expect(chip(on({ spellAttacks: true }))).toBe('+2d6 do tipo da arma no próximo golpe');
+    });
+  });
 });

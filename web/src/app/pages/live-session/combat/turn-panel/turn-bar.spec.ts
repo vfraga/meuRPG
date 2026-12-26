@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { combatant } from '../../../../core/combat/combat-testing';
+import { expectPartWaits } from '../joint-turn/end-part-testing';
 import { TurnBar } from './turn-bar';
 
 describe('TurnBar', () => {
@@ -81,5 +82,25 @@ describe('TurnBar', () => {
     expect(text(el.querySelector('.ask__text'))).toContain(
       'Ainda falta 1 raio de Rajada Mística. Ainda sobram',
     );
+  });
+
+  it('in a joint turn says the attack still to make in the question of the part', () => {
+    const el = setup({ actionUsed: true }, { joint: ['Brisa'], attacksLeft: 1 });
+    el.querySelector<HTMLButtonElement>('app-end-part button')!.click();
+    TestBed.tick();
+    expect(text(el.querySelector('.ask__text'))).toContain('Ainda falta 1 ataque desta ação.');
+  });
+
+  it.each([
+    [2, 1],
+    [1, 0],
+  ] as const)('the part waits for the options: %i attacks, then %i', (before, after) => {
+    const fixture = TestBed.createComponent(TurnBar);
+    fixture.componentRef.setInput(
+      'own',
+      combatant({ id: 'p', label: 'Pensantus', actionUsed: true }),
+    );
+    fixture.componentRef.setInput('joint', ['Brisa']);
+    expectPartWaits(fixture, 'optionsSettling', [before, after]);
   });
 });

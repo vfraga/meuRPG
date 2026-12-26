@@ -5,13 +5,19 @@ import {
   Injector,
   afterNextRender,
   inject,
+  computed,
+  effect,
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+
+import type { Combatant } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { attacksLeftWords } from '../../../../core/combat/combat-options';
 
 /**
  * "Encerrar a minha parte" of a joint turn (E8-01, states 5 and 6): the
@@ -20,7 +26,9 @@ import { MatIconModule } from '@angular/material/icon';
  * that ended cannot be reopened, so the button asks in place first,
  * "Encerrar a sua parte?", with what is still to make and still left, and
  * "Voltar" takes the focus; "Encerrar a minha parte" under it ends it. It stands in the pinned
- * bar on a phone and in the turn card from the tablet up.
+ * bar on a phone and in the turn card from the tablet up. As with `EndTurn`, a tap while the turn's options are being
+ * read again (`settling`) is kept and asks once that read is over, so the question does not open on what was left before
+ * the action just spent; a question already open confirms nothing meanwhile.
  */
 @Component({
   selector: 'app-end-part',
@@ -30,7 +38,7 @@ import { MatIconModule } from '@angular/material/icon';
       <div #question class="ask" role="alertdialog" aria-labelledby="part-title" aria-describedby="part-text">
         <h3 class="ask__title" id="part-title">{{ heading() }}</h3>
         <p class="ask__text" id="part-text">
-          {{ stillToMake() }}
+          {{ toMake() }}
           @if (detail()) {
             {{ detail() }}
           } @else if (left()) {
@@ -41,7 +49,15 @@ import { MatIconModule } from '@angular/material/icon';
         <!-- "Voltar" outlined, the answer filled: not the same button twice. -->
         <div class="ask__buttons">
           <button #safe matButton="outlined" type="button" class="btn btn--back" (click)="back()">Voltar</button>
-          <button matButton="filled" type="button" class="btn btn--go" [disabled]="busy()" (click)="confirm()">
+          <button
+            matButton="filled"
+            type="button"
+            class="btn btn--go"
+            [disabled]="busy() || settling()"
+            disabledInteractive
+            [attr.aria-busy]="settling() || null"
+            (click)="confirm()"
+          >
             {{ confirmLabel() }}
           </button>
         </div>
@@ -50,7 +66,16 @@ import { MatIconModule } from '@angular/material/icon';
       @if (note()) {
         <p class="note">{{ note() }}</p>
       }
-      <button #open matButton="outlined" type="button" class="btn" [disabled]="busy()" disabledInteractive (click)="ask()">
+      <button
+        #open
+        matButton="outlined"
+        type="button"
+        class="btn"
+        [disabled]="busy() || queued()"
+        disabledInteractive
+        [attr.aria-busy]="queued() || null"
+        (click)="press()"
+      >
         <mat-icon aria-hidden="true">flag</mat-icon>{{ label() }}
       </button>
     }
@@ -132,6 +157,14 @@ export class EndPart {
         this.asked.emit(false);
       }
     });
+    effect(() => {
+      if (this.queued() && !this.settling()) {
+        untracked(() => {
+          this.queued.set(false);
+          this.ask();
+        });
+      }
+    });
   }
 
   /** The button's words, and the question's: "Encerrar a parte dos Lobos" asks "Encerrar a parte dos Lobos?" (E9-12). */
@@ -139,25 +172,56 @@ export class EndPart {
   readonly heading = input('Encerrar a sua parte?');
   readonly confirmLabel = input('Encerrar a minha parte');
   readonly warning = input('Não dá para reabrir a sua parte depois.');
-  /** The beams or strikes still to make (`stillToMakeWords`), said before what is left; `''` when there is none. */
+  /**
+   * What is still to make, said before what is left; `''` when there is none. The beams or strikes (`stillToMakeWords`); the
+   * master's card, which gives no `own`, puts the attacks sentence here too.
+   */
   readonly stillToMake = input('');
+  /** The one who ends the part, to say its attacks still to make; `null` for a part that names none. */
+  readonly own = input<
+    | (Pick<Combatant, 'actionUsed' | 'bonusActionUsed'> & Partial<Pick<Combatant, 'conditions'>>)
+    | null
+  >(null);
+  /** Extra Attack: the attacks left once the first spent the action, said when there is no beam or strike to say. */
+  readonly attacksLeft = input(0);
+  protected readonly toMake = computed(() => {
+    const own = this.own();
+    return this.stillToMake() || (own ? attacksLeftWords(own, this.attacksLeft()) : '');
+  });
   /** What is still left, "Ação, Ação bônus, Reação e 9 m · 6 quadrados"; empty when nothing. */
   readonly left = input('');
   /** The whole sentence of what is left, when the caller has it better than a list ("Os 2 Lobos ainda têm ação e movimento."). */
   readonly detail = input('');
   /** The line above the button: "O turno passa quando você e a Brisa encerrarem." */
   readonly note = input('');
+  /** A call is running: a tap asks nothing and ends nothing meanwhile. The master's card counts its options being read again here. */
   readonly busy = input(false);
+  /** The turn's options are being read again after a change of the combat (`TurnOptionsState.settling`): `attacksLeft` and `stillToMake` may be old. */
+  readonly settling = input(false);
   readonly endPart = output<void>();
   /** The question is open: the footer leaves its list out while it asks. */
   readonly asked = output<boolean>();
 
   protected readonly asking = signal(false);
+  /** A tap that came while the options were settling: the question opens as soon as they are fresh. */
+  protected readonly queued = signal(false);
   private readonly safe = viewChild('safe', { read: ElementRef<HTMLButtonElement> });
   private readonly question = viewChild('question', { read: ElementRef<HTMLElement> });
   private readonly open = viewChild('open', { read: ElementRef<HTMLButtonElement> });
 
-  protected ask(): void {
+  protected press(): void {
+    // `disabledInteractive` keeps the button focusable, so a tap still comes.
+    if (this.busy()) {
+      return;
+    }
+    if (this.settling()) {
+      this.queued.set(true);
+      return;
+    }
+    this.ask();
+  }
+
+  private ask(): void {
     this.asking.set(true);
     this.asked.emit(true);
     afterNextRender(
@@ -177,6 +241,9 @@ export class EndPart {
   }
 
   protected confirm(): void {
+    if (this.busy() || this.settling()) {
+      return;
+    }
     this.asking.set(false);
     this.asked.emit(false);
     this.endPart.emit();

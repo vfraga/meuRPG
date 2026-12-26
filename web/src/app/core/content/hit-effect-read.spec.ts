@@ -225,4 +225,20 @@ describe('what a player reads of the next-hit effect (#577)', () => {
     expect(read.text).toEqual(['O frio sobe.']);
     expect(read.rows.map((r) => r.label)).not.toContain('Efeito no próximo golpe');
   });
+
+  it('adds the spell attack to the marked target that counts it', () => {
+    const marked = { trigger: TableHitTrigger.MARKED_TARGET, damageType: '' };
+    const h = hitOf(spell({ ...marked, spellAttacks: true }))!;
+    expect(flat(h.where)).toBe(
+      'Em quem conjura: cada golpe com arma ou ataque de magia no alvo marcado, por até 1 minuto.',
+    );
+    expect(h.lead).toBe('Em cada golpe com arma ou ataque de magia no alvo marcado:');
+    expect(h.damage).toBe('+2d8 do tipo do ataque');
+    const not = hitOf(spell(marked))!;
+    expect(not.lead).toBe('Em cada golpe com arma no alvo marcado:');
+    expect(not.damage).toBe('+2d8 do tipo da arma');
+    const other = hitOf(spell({ spellAttacks: true, damageType: '' }))!;
+    expect(other.lead).toBe('No próximo golpe corpo a corpo:');
+    expect(other.damage).toBe('+2d8 do tipo da arma');
+  });
 });

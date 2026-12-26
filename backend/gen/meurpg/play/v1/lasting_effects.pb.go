@@ -580,7 +580,7 @@ type EffectModifier struct {
 	// ("damage-type:fire", or "all", or "nonmagical_bps").
 	ResistanceKind string   `protobuf:"bytes,9,opt,name=resistance_kind,json=resistanceKind,proto3" json:"resistance_kind,omitempty"`
 	DamageTypes    []string `protobuf:"bytes,10,rep,name=damage_types,json=damageTypes,proto3" json:"damage_types,omitempty"`
-	// WEAPON_HIT_DAMAGE: the damage a spell adds to the caster's weapon hits. Set only on the card the
+	// WEAPON_HIT_DAMAGE: the damage a spell adds to the caster's hits (see WeaponHitDamage). Set only on the card the
 	// caster's player and the master read: a modifier is never sent to any other player (they read the
 	// label of the effect, RN-10).
 	Hit *WeaponHitDamage `protobuf:"bytes,11,opt,name=hit,proto3,oneof" json:"hit,omitempty"`
@@ -713,7 +713,8 @@ func (x *EffectModifier) GetWeaponNamePt() string {
 	return ""
 }
 
-// WeaponHitDamage is the pending damage a spell adds to the caster's weapon hits, as its card reads it.
+// WeaponHitDamage is the pending damage a spell adds to the caster's weapon hits (and, with `spell_attacks`, spell
+// attack hits), as its card reads it.
 type WeaponHitDamage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The hit it rides on: "next_hit", "next_melee_hit", "each_hit" or "marked_target".
@@ -724,7 +725,7 @@ type WeaponHitDamage struct {
 	Dice        int32 `protobuf:"varint,3,opt,name=dice,proto3" json:"dice,omitempty"`
 	PerSlotDice int32 `protobuf:"varint,4,opt,name=per_slot_dice,json=perSlotDice,proto3" json:"per_slot_dice,omitempty"`
 	MaxDice     int32 `protobuf:"varint,5,opt,name=max_dice,json=maxDice,proto3" json:"max_dice,omitempty"`
-	// The damage type, empty for the weapon's own.
+	// The damage type, empty for the type of the attack (the weapon's, or the spell's).
 	DamageTypeKey string `protobuf:"bytes,6,opt,name=damage_type_key,json=damageTypeKey,proto3" json:"damage_type_key,omitempty"`
 	DamageTypePt  string `protobuf:"bytes,7,opt,name=damage_type_pt,json=damageTypePt,proto3" json:"damage_type_pt,omitempty"`
 	// The saving throw of the target of a hit ("wis", empty for none), the conditions a failure gives and how
@@ -733,8 +734,11 @@ type WeaponHitDamage struct {
 	ConditionKeys     []string `protobuf:"bytes,9,rep,name=condition_keys,json=conditionKeys,proto3" json:"condition_keys,omitempty"`
 	ConditionNamesPt  []string `protobuf:"bytes,10,rep,name=condition_names_pt,json=conditionNamesPt,proto3" json:"condition_names_pt,omitempty"`
 	ConditionDuration string   `protobuf:"bytes,11,opt,name=condition_duration,json=conditionDuration,proto3" json:"condition_duration,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// "marked_target" only: the damage rides on the caster's spell attack hits on the marked creature too, not only
+	// on weapon hits.
+	SpellAttacks  bool `protobuf:"varint,12,opt,name=spell_attacks,json=spellAttacks,proto3" json:"spell_attacks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *WeaponHitDamage) Reset() {
@@ -842,6 +846,13 @@ func (x *WeaponHitDamage) GetConditionDuration() string {
 		return x.ConditionDuration
 	}
 	return ""
+}
+
+func (x *WeaponHitDamage) GetSpellAttacks() bool {
+	if x != nil {
+		return x.SpellAttacks
+	}
+	return false
 }
 
 // EffectEnd is the moment an effect ends: the turn of a combatant in a round.
@@ -2580,7 +2591,7 @@ const file_meurpg_play_v1_lasting_effects_proto_rawDesc = "" +
 	"\n" +
 	"weapon_key\x18\f \x01(\tR\tweaponKey\x12$\n" +
 	"\x0eweapon_name_pt\x18\r \x01(\tR\fweaponNamePtB\x06\n" +
-	"\x04_hit\"\xf6\x02\n" +
+	"\x04_hit\"\x9b\x03\n" +
 	"\x0fWeaponHitDamage\x12\x18\n" +
 	"\atrigger\x18\x01 \x01(\tR\atrigger\x12\x10\n" +
 	"\x03die\x18\x02 \x01(\x05R\x03die\x12\x12\n" +
@@ -2593,7 +2604,8 @@ const file_meurpg_play_v1_lasting_effects_proto_rawDesc = "" +
 	"\x0econdition_keys\x18\t \x03(\tR\rconditionKeys\x12,\n" +
 	"\x12condition_names_pt\x18\n" +
 	" \x03(\tR\x10conditionNamesPt\x12-\n" +
-	"\x12condition_duration\x18\v \x01(\tR\x11conditionDuration\"w\n" +
+	"\x12condition_duration\x18\v \x01(\tR\x11conditionDuration\x12#\n" +
+	"\rspell_attacks\x18\f \x01(\bR\fspellAttacks\"w\n" +
 	"\tEffectEnd\x12\x14\n" +
 	"\x05round\x18\x01 \x01(\x05R\x05round\x12!\n" +
 	"\fcombatant_id\x18\x02 \x01(\tR\vcombatantId\x121\n" +

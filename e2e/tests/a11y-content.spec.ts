@@ -596,6 +596,15 @@ async function scanNextHit(browser: Browser, colorScheme: 'light' | 'dark', widt
       if (width >= 768) {
         await expectHeadNotStranded(block, where);
       }
+      await block.locator('app-check-row', { hasText: 'Vale também em ataque de magia' }).click();
+      await expect(block.getByRole('checkbox', { name: /^Vale também em ataque de magia/ })).toBeChecked();
+      await expect(m.getByRole('complementary', { name: 'Como os jogadores veem' })).toContainText('Em cada golpe com arma ou ataque de magia no alvo marcado:');
+      const damageType = block.getByLabel('Tipo de dano');
+      await damageType.selectOption({ value: '' });
+      await expect(damageType).toHaveValue('');
+      await expect(damageType.locator('option', { hasText: 'O do ataque' })).toHaveCount(1);
+      await expectNextHitTouchable(m, `${where}, com o alvo marcado em ataque de magia`);
+      await expectScreenPasses(m, `Editor de magia, o alvo marcado que vale em ataque de magia ${where}`);
 
       // The two blocks that write one effect, both on: each head sums itself up and one line says the concentration ends both.
       await open(m, entryRoute(campaignId, twin));

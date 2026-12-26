@@ -43,8 +43,10 @@ export interface HitDraft {
   perSlot: string;
   /** The most dice at any level, 1 to 20; empty is no limit. */
   cap: string;
-  /** The SRD damage type key; empty is the weapon's own. */
+  /** The SRD damage type key; empty is the attack's own: the weapon's, or the spell's when `countsSpellAttacks`. */
   damageType: string;
+  /** "Vale também em ataque de magia". Kept while another trigger is chosen, and sent only with the marked target. */
+  spellAttacks: boolean;
   /** The ability key of the target's saving throw ("con"); empty is no test. */
   saveAbility: string;
   /** The condition a failed test gives ("condition:blinded"); empty is none. */
@@ -87,6 +89,7 @@ export function emptyHit(): HitDraft {
     perSlot: '',
     cap: '',
     damageType: '',
+    spellAttacks: false,
     saveAbility: '',
     condition: '',
     extraConditions: [],
@@ -104,6 +107,11 @@ const TRIGGER: Record<HitTriggerKey, TableHitTrigger> = {
 /** Whether the trigger lasts as long as the caster concentrates (the server's `HitTriggerNeedsConcentration`). */
 export function needsConcentration(trigger: HitTriggerChoice): boolean {
   return trigger === HIT_EACH || trigger === HIT_MARKED;
+}
+
+/** Whether the hit counts on spell attacks too: the yes is ticked and the trigger is the marked target. */
+export function countsSpellAttacks(h: Pick<HitDraft, 'trigger' | 'spellAttacks'>): boolean {
+  return h.trigger === HIT_MARKED && h.spellAttacks;
 }
 
 const ABILITY_KEY: Readonly<Record<number, string>> = {
@@ -148,6 +156,7 @@ export function hitFromEffect(effect: TableSpellEffect | undefined): HitDraft {
     perSlot: wholeText(m.perSlotDice),
     cap: wholeText(m.maxDice),
     damageType: m.damageType,
+    spellAttacks: m.spellAttacks,
     saveAbility: m.save,
     condition: first,
     extraConditions: rest,
@@ -174,6 +183,7 @@ export function hitToModifier(h: HitDraft): TableEffectModifier {
     perSlotDice: count(h.perSlot),
     maxDice: count(h.cap),
     damageType: h.damageType,
+    spellAttacks: countsSpellAttacks(h),
     ...(hasSave
       ? {
           save: h.saveAbility,
@@ -282,6 +292,7 @@ export function hitFieldPaths(effect: TableSpellEffect | undefined): string[] {
     'per_slot_dice',
     'max_dice',
     'damage_type',
+    'spell_attacks',
     'save',
     'on_fail_conditions',
     'condition_duration',

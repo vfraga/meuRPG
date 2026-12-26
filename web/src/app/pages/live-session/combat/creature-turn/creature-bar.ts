@@ -24,7 +24,7 @@ import { EndTurn } from '../turn-panel/end-turn';
     @if (tab().command) {
       @if (ownerTurn(); as own) {
         @if (joint()) {
-          <app-end-part [left]="partLeft()" [stillToMake]="stillToMake()" [busy]="busy()" (asked)="asking.set($event)" (endPart)="endOwnTurn.emit()" />
+          <app-end-part [left]="partLeft()" [own]="own" [attacksLeft]="attacksLeft()" [stillToMake]="stillToMake()" [settling]="settling()" [busy]="busy()" (asked)="asking.set($event)" (endPart)="endOwnTurn.emit()" />
         } @else {
         <app-end-turn
           [own]="own"

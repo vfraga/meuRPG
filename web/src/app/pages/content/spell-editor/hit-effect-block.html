@@ -83,6 +83,22 @@
     </div>
   </div>
 
+  @if (marked()) {
+    <app-check-row
+      label="Vale também em ataque de magia"
+      sub="Magia com teste de resistência não conta."
+      [checked]="h.spellAttacks"
+      [path]="path('spell_attacks')"
+      [invalid]="issues('spell_attacks').length > 0"
+      [ariaInvalid]="issues('spell_attacks').length > 0"
+      [describedby]="issues('spell_attacks').length > 0 ? whenId + '-spell-attacks' : ''"
+      (toggled)="patch({ spellAttacks: $event })"
+    />
+    @if (issues('spell_attacks').length > 0) {
+      <app-field-note [id]="whenId + '-spell-attacks'" [issues]="issues('spell_attacks')" />
+    }
+  }
+
   <div class="columns">
     <fieldset class="col">
       <legend class="label">Dano a mais</legend>

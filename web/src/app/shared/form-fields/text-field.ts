@@ -78,7 +78,7 @@ let nextId = 0;
     }
 
     .suffix {
-      padding-right: 12px;
+      padding-right: var(--text-field-suffix-end, 12px);
       white-space: nowrap;
       color: var(--mr-ink-muted);
     }

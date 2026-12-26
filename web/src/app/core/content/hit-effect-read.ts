@@ -2,7 +2,13 @@ import { draftToEffect, hitShell } from './spell-effect-draft';
 import { TableEffectAudience } from '../../../gen/meurpg/rules/v1/table_content_pb';
 import { conditionName } from '../combat/conditions';
 import { formatDuration } from '../../shared/spell-details/spell-details-format';
-import { hitAvailable, type HitDraft, type HitLasts, type HitTriggerKey } from './hit-effect-draft';
+import {
+  countsSpellAttacks,
+  hitAvailable,
+  type HitDraft,
+  type HitLasts,
+  type HitTriggerKey,
+} from './hit-effect-draft';
 import type { SpellDraft } from './spell-types';
 
 /**
@@ -54,6 +60,9 @@ const LEAD: Record<HitTriggerKey, string> = {
   marked_target: 'Em cada golpe com arma no alvo marcado:',
 };
 
+/** The marked target's words when the hit counts on spell attacks too (`countsSpellAttacks`). */
+export const MARKED_HITS_PT = 'cada golpe com arma ou ataque de magia';
+
 /** The save's wire key ("con") by the catalog's key for the ability. */
 const ABILITY_CATALOG: Readonly<Record<string, string>> = {
   str: 'ability:strength',
@@ -80,8 +89,13 @@ function lastsText(d: SpellDraft): string {
   return length ? `até ${length.replace(/^até /, '')}` : 'até ser dissipada';
 }
 
+/** What a damage with no type of its own is called: the attack's when the hit counts on spell attacks too. */
+export function ownTypeText(h: Pick<HitDraft, 'trigger' | 'spellAttacks'>): string {
+  return countsSpellAttacks(h) ? 'do tipo do ataque' : 'do tipo da arma';
+}
+
 export function damageChip(h: HitDraft, nameOf: (key: string) => string): string {
-  const type = h.damageType ? nameOf(h.damageType) : 'do tipo da arma';
+  const type = h.damageType ? nameOf(h.damageType) : ownTypeText(h);
   return `+${h.dice}d${h.die} ${type}`;
 }
 
@@ -134,10 +148,12 @@ export function readHit(d: SpellDraft, nameOf: (key: string) => string): ReadHit
   if (!h.enabled || !hitAvailable(d) || h.trigger === '') {
     return null;
   }
+  const spells = countsSpellAttacks(h);
+  const where = spells ? `${MARKED_HITS_PT} no alvo marcado` : WHERE[h.trigger];
   return {
     title: HIT_SECTION_TITLE,
-    where: `Em quem conjura: ${WHERE[h.trigger]}, por ${lastsText(d)}.`,
-    lead: LEAD[h.trigger],
+    where: `Em quem conjura: ${where}, por ${lastsText(d)}.`,
+    lead: spells ? `Em ${MARKED_HITS_PT} no alvo marcado:` : LEAD[h.trigger],
     whileLasts: h.trigger === 'each_hit' || h.trigger === 'marked_target',
     damage: damageChip(h, nameOf),
     more: moreChip(h, d.level),

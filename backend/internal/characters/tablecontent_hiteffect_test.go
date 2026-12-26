@@ -8,6 +8,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/characters/charactersdb"
 	"github.com/PuraFome/meuRPG/backend/internal/rules"
 )
 
@@ -87,5 +88,83 @@ func TestAHitEffectIsStoredWholeAndItsLabelIsTheMasters(t *testing.T) {
 	}
 	if chill := body.GetLevels()[0].GetFeatures()[0].GetEffects()[0]; chill.GetHitEffect().GetPlayerLabelPt() == "" {
 		t.Error("the master's entry lost its label")
+	}
+}
+
+// markedForSpells is a table spell whose marked_target damage rides on spell attacks too.
+func markedForSpells() *rulesv1.TableSpell {
+	m := weaponHitModifier()
+	m.SpellAttacks = true
+	return effectTestSpell("Alvo de teste", &rulesv1.TableSpellEffect{Modifiers: []*rulesv1.TableEffectModifier{m}})
+}
+
+// spell_attacks reaches the rules, and a stored modifier without the key reads as no.
+func TestSpellAttacksOfAHitModifierReachesTheRules(t *testing.T) {
+	t.Parallel()
+	body := markedForSpells()
+	raw, err := storeJSON.Marshal(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), `"spell_attacks":`) {
+		t.Errorf("stored = %s, want the key spell_attacks", raw)
+	}
+	back := &rulesv1.TableSpell{}
+	if err := loadJSON.Unmarshal(raw, back); err != nil || !proto.Equal(back, body) {
+		t.Fatalf("round trip = %v, %v; want %v", back, err, body)
+	}
+	if !tableSpellEffectOf(back.GetEffect()).Modifiers[0].SpellAttacks {
+		t.Error("spell_attacks is lost on the way to the rules")
+	}
+	old := &rulesv1.TableSpellEffect{}
+	if err := loadJSON.Unmarshal([]byte(`{"modifiers":[{"kind":"TABLE_EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE","trigger":"TABLE_HIT_TRIGGER_MARKED_TARGET"}]}`), old); err != nil {
+		t.Fatal(err)
+	}
+	if tableSpellEffectOf(old).Modifiers[0].SpellAttacks {
+		t.Error("a modifier without the key reads as yes")
+	}
+}
+
+// A pack file of the table keeps spell_attacks: exported and imported, the spell is the same.
+func TestSpellAttacksSurvivesAPackFile(t *testing.T) {
+	t.Parallel()
+	body := markedForSpells()
+	pack := &rulesv1.TableContentPack{Format: PackFormat, Version: PackVersion, Entries: []*rulesv1.TableEntry{{
+		Key: "spell:alvo-de-teste@mesa", Kind: rulesv1.TableContentKind_TABLE_CONTENT_KIND_SPELL,
+		Body: &rulesv1.TableEntry_TableSpell{TableSpell: body},
+	}}}
+	file, err := storeJSON.Marshal(pack)
+	if err != nil {
+		t.Fatal(err)
+	}
+	read, unknown, err := readImportRequest(&rulesv1.ImportTableContentRequest{Mode: rulesv1.TableImportMode_TABLE_IMPORT_MODE_APPLY, PackJson: file})
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries, violations := checkPack(read, unknown)
+	if len(violations) != 0 || len(entries) != 1 || !proto.Equal(entries[0].body, body) {
+		t.Errorf("entries = %v, violations = %v, want the body back", entries, violations)
+	}
+}
+
+// A refusal of spell_attacks names the modifier's own field in the request.
+func TestSpellAttacksIsRefusedAtItsFieldOfTheRequest(t *testing.T) {
+	t.Parallel()
+	const key = "spell:alvo-de-teste@mesa"
+	body := markedForSpells()
+	body.Concentration = true
+	body.Effect.Modifiers[0].Trigger = rulesv1.TableHitTrigger_TABLE_HIT_TRIGGER_NEXT_HIT
+	srd, err := rules.LoadSRD()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = srd.With(rules.Overlay{Spells: []rules.TableSpell{tableSpellOf(rules.TableEntry{Key: key, NamePT: body.GetNamePt()}, body)}})
+	if err == nil {
+		t.Fatal("accepted")
+	}
+	idx := overlayIndex{"spells": {{kind: rulesv1.TableContentKind_TABLE_CONTENT_KIND_SPELL, row: charactersdb.CampaignContent{ContentKey: key}}}}
+	v := violationsOf(err, idx, key)
+	if len(v) != 1 || v[0].GetField() != "table_spell.effect.modifiers[0].spell_attacks" {
+		t.Errorf("violations = %v", v)
 	}
 }

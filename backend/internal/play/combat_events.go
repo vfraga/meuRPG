@@ -208,8 +208,8 @@ type castHit struct {
 	// the players' view of the cast never lists it, even after it is revealed, and
 	// the master's marks it.
 	HiddenAtCast bool `json:"hidden_at_cast,omitempty"`
-	// waits says a failed save of this target waits quietly (combat_quiet_save.go); it is not stored.
-	waits bool
+	// waits: a failed save of this target waits quietly (combat_quiet_save.go). byHit: the hit puts the effect. Not stored.
+	waits, byHit bool
 	// Fogged says the target is an NPC that a map with the fog of war made visible to some
 	// players only, and SeenMask (bits of the event's CoverUsers) says to which, as they stood
 	// when the spell hit: the players' line lists the target only to them.

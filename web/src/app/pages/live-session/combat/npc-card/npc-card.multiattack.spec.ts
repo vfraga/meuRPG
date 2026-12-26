@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { CombatantSide } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { provideRouter } from '@angular/router';
 import { create } from '@bufbuild/protobuf';
 
@@ -381,6 +382,39 @@ describe('NpcCard: the next attack of the routine', () => {
     await roll(fixture);
     await counted(fixture, PAIR, 2, 1);
     expect(chosen(root)).toBe('basic:0');
+  });
+
+  it('the next attack of the routine keeps the target rolled at, though another is nearer', async () => {
+    const { fixture } = await open(gargoyle(), PAIR, 2, 2, { side: CombatantSide.ENEMY });
+    const npc = combatant({
+      id: 'npc',
+      label: 'Gárgula',
+      bestiaryCreatureKey: 'monster:gargoyle',
+      side: CombatantSide.ENEMY,
+    });
+    const party = ['toren', 'brisa'].map((id) =>
+      combatant({ id, label: id, side: CombatantSide.PARTY }),
+    );
+    fixture.componentRef.setInput('encounter', encounter({ combatants: [npc, ...party] }));
+    const options = (left: number, toren: number, brisa: number) => ({
+      ...(optionsOf(PAIR, 2, left) as object),
+      attackTargets: PAIR.map(([key]) => ({
+        attackKey: key,
+        targets: [
+          { combatantId: 'toren', label: 'Toren', distanceFt: toren },
+          { combatantId: 'brisa', label: 'Brisa', distanceFt: brisa },
+        ],
+      })),
+    });
+    fixture.componentRef.setInput('options', options(2, 5, 10));
+    await settle(fixture);
+    const card = fixture.componentInstance as unknown as { targetId(): string };
+    expect(card.targetId()).toBe('toren');
+    await roll(fixture);
+    fixture.componentRef.setInput('options', options(1, 10, 5));
+    await settle(fixture);
+    expect(chosen(fixture.nativeElement)).toBe('basic:1');
+    expect(card.targetId()).toBe('toren');
   });
 
   it('an undo gives the part back', async () => {

@@ -178,6 +178,8 @@ The endpoint is not under the per-IP limit: `ratelimit.Middleware` limits only t
 | Alert | Fires when | Goes to |
 | --- | --- | --- |
 | Uptime check `meurpg-readyz` and policy `MeuRPG is down (readyz)` | `https://meurpg.app/readyz` fails from 2 or more checker regions for 10 minutes (period 5 minutes, timeout 10 s). `/readyz` answers `200` only with the database up | The operator's e-mail channel |
+| Policy `MeuRPG logged an error` | The service writes a log line at `ERROR` or above, a recovered panic included. One e-mail an hour at most | The same channel |
+| Policy `MeuRPG runs on two instances` | More than one active instance for 5 minutes. A release overlaps two for a minute or two, which is under it | The same channel |
 | Budget `R$100 Monthly budget alert` | The whole billing account passes 50, 90, 100 and 150 % of R$ 100 a month | The billing account's administrators |
 | Budget `MeuRPG projeto R$250/mes` | This project passes 80, 100 and 120 % of R$ 250 a month, or 100 % of the forecast | The same |
 
