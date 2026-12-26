@@ -1,0 +1,426 @@
+{
+ "counter-1": {
+  "bruma": [
+   [
+    1,
+    null,
+    [
+     "Contramágica fechou."
+    ]
+   ],
+   [
+    3,
+    null,
+    [
+     "Contramágica fechou."
+    ]
+   ],
+   [
+    6,
+    null,
+    [
+     "Contramágica fechou."
+    ]
+   ]
+  ],
+  "master": [
+   "A Contramágica de Bruma fechou: a magia já foi anulada.",
+   "Pensa usou Contramágica (espaço de 3º nível): a Bola de Fogo de Mago (3º nível) foi anulada, sem teste."
+  ]
+ },
+ "counter-2": {
+  "bruma": [
+   [
+    1,
+    null,
+    [
+     "Contramágica fechou."
+    ]
+   ],
+   [
+    3,
+    null,
+    [
+     "Contramágica fechou."
+    ]
+   ],
+   [
+    6,
+    null,
+    [
+     "Contramágica fechou."
+    ]
+   ]
+  ],
+  "master": [
+   "A Contramágica de Bruma fechou: a magia já foi anulada.",
+   "Pensa usou Contramágica (espaço de 3º nível): a Bola de Fogo de Mago (3º nível) foi anulada, sem teste."
+  ]
+ },
+ "cutting-1": {
+  "brisa": "record_voice_over / Palavras de Interrupção usadas / Goblin · Rodada 1 / O d8 saiu 3 e foi subtraído da rolagem. O ataque do Goblin errou a Folha. / Reação usada / O total e a CA não aparecem: só “acertou” ou “errou”. / Fechar",
+  "state": [
+   "PROTECTION Brasa OPEN now"
+  ],
+  "before": [
+   "Brisa usou Palavras de Interrupção: d8 (3) subtraído do ataque de Goblin (aguardando a rolagem)."
+  ],
+  "after": [
+   "ATTACK_OUTCOME_HIT",
+   "Brisa usou Palavras de Interrupção: d8 (3) subtraído do ataque de Goblin: 23 → 20 contra CA 12: acertou."
+  ],
+  "stillReads": "record_voice_over / Palavras de Interrupção usadas / Goblin · Rodada 1 / O d8 saiu 3 e foi subtraído da rolagem. O ataque do Goblin errou a Folha. / Reação usada / O total e a CA não aparecem: só “acertou” ou “errou”. / Fechar",
+  "folha": [
+   "Goblin ataca a Folha com a Cimitarra: acertou, falta rolar o dano"
+  ]
+ },
+ "cutting-2": {
+  "brisa": "record_voice_over / Palavras de Interrupção usadas / Goblin · Rodada 1 / O d8 saiu 6 e foi subtraído da rolagem. O ataque do Goblin errou a Folha. / Reação usada / O total e a CA não aparecem: só “acertou” ou “errou”. / Fechar",
+  "state": [
+   "PROTECTION Brasa OPEN now"
+  ],
+  "before": [
+   "Brisa usou Palavras de Interrupção: d8 (6) subtraído do ataque de Goblin (aguardando a rolagem)."
+  ],
+  "after": [
+   "ATTACK_OUTCOME_HIT",
+   "Brisa usou Palavras de Interrupção: d8 (6) subtraído do ataque de Goblin: 23 → 17 contra CA 12: acertou."
+  ],
+  "stillReads": "record_voice_over / Palavras de Interrupção usadas / Goblin · Rodada 1 / O d8 saiu 6 e foi subtraído da rolagem. O ataque do Goblin errou a Folha. / Reação usada / O total e a CA não aparecem: só “acertou” ou “errou”. / Fechar",
+  "folha": [
+   "Goblin ataca a Folha com a Cimitarra: acertou, falta rolar o dano"
+  ]
+ },
+ "ended-1": {
+  "brisa": "record_voice_over / O Goblin vai atacar / Goblin ataca a Folha · a 1,5 m de você · Rodada 1 / O mestre respondeu por você: esta reação já não espera a sua resposta. / Fechar",
+  "brasa": "shield / O Goblin vai atacar / Goblin ataca a Folha · Rodada 1 / O mestre respondeu por você: esta reação já não espera a sua resposta. / Fechar"
+ },
+ "ended-2": {
+  "brisa": "record_voice_over / O Goblin vai atacar / Goblin ataca a Folha · a 1,5 m de você · Rodada 1 / O mestre respondeu por você: esta reação já não espera a sua resposta. / Fechar",
+  "brasa": "shield / O Goblin vai atacar / Goblin ataca a Folha · Rodada 1 / O mestre respondeu por você: esta reação já não espera a sua resposta. / Fechar"
+ },
+ "handover-1": [
+  [
+   5,
+   [
+    "Esperando a reação de Brasa · passa sozinho em 26 s",
+    "Respondendo no celular · vez de responder",
+    "Passa sozinho em 26 s",
+    "Usar pelo jogador",
+    "Deixar passar pelo jogador"
+   ],
+   null
+  ],
+  [
+   9,
+   [
+    "Esperando a reação de Brasa · passa sozinho em 22 s",
+    "Respondendo no celular · vez de responder",
+    "Passa sozinho em 22 s",
+    "Usar pelo jogador",
+    "Deixar passar pelo jogador"
+   ],
+   null
+  ],
+  [
+   11,
+   [
+    "Esperando a reação de Brasa · passa sozinho em 20 s",
+    "Respondendo no celular · vez de responder",
+    "Passa sozinho em 20 s",
+    "Usar pelo jogador",
+    "Deixar passar pelo jogador"
+   ],
+   null
+  ],
+  [
+   13,
+   [
+    "Falta responder por Brasa · passa sozinho em 18 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ],
+   null
+  ],
+  [
+   16,
+   [
+    "Falta responder por Brasa · passa sozinho em 15 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ],
+   [
+    "Falta responder por Brasa · passa sozinho em 15 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ]
+  ],
+  [
+   20,
+   [
+    "Falta responder por Brasa · passa sozinho em 11 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ],
+   [
+    "Falta responder por Brasa · passa sozinho em 11 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ]
+  ],
+  [
+   25,
+   [
+    "Falta responder por Brasa · passa sozinho em 6 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ],
+   [
+    "Falta responder por Brasa · passa sozinho em 6 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ]
+  ],
+  [
+   29,
+   [
+    "Falta responder por Brasa · passa sozinho em 2 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ],
+   [
+    "Falta responder por Brasa · passa sozinho em 2 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ]
+  ]
+ ],
+ "handover-2": [
+  [
+   5,
+   [
+    "Esperando a reação de Brasa · passa sozinho em 26 s",
+    "Respondendo no celular · vez de responder",
+    "Passa sozinho em 26 s",
+    "Usar pelo jogador",
+    "Deixar passar pelo jogador"
+   ],
+   null
+  ],
+  [
+   9,
+   [
+    "Esperando a reação de Brasa · passa sozinho em 22 s",
+    "Respondendo no celular · vez de responder",
+    "Passa sozinho em 22 s",
+    "Usar pelo jogador",
+    "Deixar passar pelo jogador"
+   ],
+   null
+  ],
+  [
+   11,
+   [
+    "Esperando a reação de Brasa · passa sozinho em 20 s",
+    "Respondendo no celular · vez de responder",
+    "Passa sozinho em 20 s",
+    "Usar pelo jogador",
+    "Deixar passar pelo jogador"
+   ],
+   null
+  ],
+  [
+   13,
+   [
+    "Esperando a reação de Brasa · passa sozinho em 18 s",
+    "Respondendo no celular · vez de responder",
+    "Passa sozinho em 18 s",
+    "Usar pelo jogador",
+    "Deixar passar pelo jogador"
+   ],
+   null
+  ],
+  [
+   16,
+   [
+    "Esperando a reação de Brasa · passa sozinho em 15 s",
+    "Respondendo no celular · vez de responder",
+    "Passa sozinho em 15 s",
+    "Usar pelo jogador",
+    "Deixar passar pelo jogador"
+   ],
+   [
+    "Falta responder por Brasa · passa sozinho em 15 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ]
+  ],
+  [
+   20,
+   [
+    "Falta responder por Brasa · passa sozinho em 11 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ],
+   [
+    "Falta responder por Brasa · passa sozinho em 11 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ]
+  ],
+  [
+   25,
+   [
+    "Falta responder por Brasa · passa sozinho em 6 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ],
+   [
+    "Falta responder por Brasa · passa sozinho em 6 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ]
+  ],
+  [
+   29,
+   [
+    "Falta responder por Brasa · passa sozinho em 2 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ],
+   [
+    "Falta responder por Brasa · passa sozinho em 2 s",
+    "10 s sem resposta",
+    "Usar",
+    "Não usar"
+   ]
+  ]
+ ],
+ "late10-1": {
+  "early": false,
+  "seconds": 14.93
+ },
+ "late10-2": {
+  "early": true,
+  "seconds": 19.487
+ },
+ "late10-3": {
+  "early": false,
+  "seconds": 19.735
+ },
+ "late10-4": {
+  "early": true,
+  "seconds": 19.222
+ },
+ "late10-5": {
+  "early": false,
+  "seconds": 18.985
+ },
+ "late10-6": {
+  "early": true,
+  "seconds": 19.247
+ },
+ "lone10-1": {
+  "open": [
+   "SHIELD Pensa OPEN now"
+  ],
+  "seconds": 18.224
+ },
+ "lone10-2": {
+  "open": [
+   "SHIELD Pensa OPEN now"
+  ],
+  "seconds": 22.153
+ },
+ "lone10-3": {
+  "open": [
+   "SHIELD Pensa OPEN now"
+  ],
+  "seconds": 22.41
+ },
+ "moved-1": {
+  "asks": [
+   "Passar a vez de Brisa, que ainda não agiu?"
+  ],
+  "brisa": 50,
+  "turn": "Brisa"
+ },
+ "moved-2": {
+  "asks": [
+   "Passar a vez de Brisa, que ainda não agiu?"
+  ],
+  "brisa": 50,
+  "turn": "Brisa"
+ },
+ "over-1": {
+  "quiet": "Atacar com Espada longa / Ação · +5 para acertar · 1d8 + 3 cortante · corpo a corpo / close / check / Alvo / 2 / Rolar / 3 / Dano / check / Alvo / Ogro · Ileso · a 1,5 m / Trocar / Como rolar o d20 / radio_button_checked / Normal / sugerido / radio_button_unchecked / Vantagem / radio_button_unchecked / Desvantagem / casino / Rolar no app / Digitar o resultado",
+  "on": true,
+  "pressed": "Atacar com Espada longa / Ação · +5 para acertar · 1d8 + 3 cortante · corpo a corpo / close / check / Alvo / 2 / Rolar / 3 / Dano / error / Não é a sua vez. / check / Alvo / Ogro · Ileso · a 1,5 m / Trocar / Como rolar o d20 / radio_button_checked / Normal / sugerido / radio_button_unchecked / Vantagem / radio_button_unchecked / Desvantagem / casino / Rolar no app / Digitar o resultado"
+ },
+ "over-2": {
+  "quiet": "Atacar com Espada longa / Ação · +5 para acertar · 1d8 + 3 cortante · corpo a corpo / close / check / Alvo / 2 / Rolar / 3 / Dano / check / Alvo / Ogro · Ileso · a 1,5 m / Trocar / Como rolar o d20 / radio_button_checked / Normal / sugerido / radio_button_unchecked / Vantagem / radio_button_unchecked / Desvantagem / casino / Rolar no app / Digitar o resultado",
+  "on": true,
+  "pressed": "Atacar com Espada longa / Ação · +5 para acertar · 1d8 + 3 cortante · corpo a corpo / close / check / Alvo / 2 / Rolar / 3 / Dano / error / Não é a sua vez. / check / Alvo / Ogro · Ileso · a 1,5 m / Trocar / Como rolar o d20 / radio_button_checked / Normal / sugerido / radio_button_unchecked / Vantagem / radio_button_unchecked / Desvantagem / casino / Rolar no app / Digitar o resultado"
+ },
+ "queued-1": {
+  "offers": "shield / O Goblin vai atacar / Goblin ataca a Folha · Rodada 1 / Usar Proteção? A jogada de ataque contra a Folha tem desvantagem. Você precisa estar com o escudo em mãos. Gasta a sua reação, que só volta no começo do seu próximo turno. / Reação / Sem espaço de magia / O ataque ainda não foi rolado. Vale para uma criatura que você vê atacando alguém a até 1,5 m de você. / Usar Proteção / Deixar passar / info / Se você não responder, o mestre pode decidir por você.",
+  "first": "shield / O Goblin vai atacar / Goblin ataca a Folha · Rodada 1 / error / Essa reação não espera a sua resposta agora. A tela foi atualizada. / Usar Proteção? A jogada de ataque contra a Folha tem desvantagem. Você precisa estar com o escudo em mãos. Gasta a sua reação, que só volta no começo do seu próximo turno. / Reação / Sem espaço de magia / O ataque ainda não foi rolado. Vale para uma criatura que você vê atacando alguém a até 1,5 m de você. / Usar Proteção / Deixar passar / info / Se você não responder, o mestre pode decidir por você.",
+  "state": [
+   "CUTTING_WORDS Brisa OPEN now",
+   "PROTECTION Brasa OPEN queued"
+  ],
+  "second": "shield / Proteção usada / Rodada 1 / O ataque é rolado com desvantagem. / Reação usada / Fechar"
+ },
+ "queued-2": {
+  "offers": "shield / O Goblin vai atacar / Goblin ataca a Folha · Rodada 1 / Usar Proteção? A jogada de ataque contra a Folha tem desvantagem. Você precisa estar com o escudo em mãos. Gasta a sua reação, que só volta no começo do seu próximo turno. / Reação / Sem espaço de magia / O ataque ainda não foi rolado. Vale para uma criatura que você vê atacando alguém a até 1,5 m de você. / Usar Proteção / Deixar passar / info / Se você não responder, o mestre pode decidir por você.",
+  "first": "shield / O Goblin vai atacar / Goblin ataca a Folha · Rodada 1 / error / Essa reação não espera a sua resposta agora. A tela foi atualizada. / Usar Proteção? A jogada de ataque contra a Folha tem desvantagem. Você precisa estar com o escudo em mãos. Gasta a sua reação, que só volta no começo do seu próximo turno. / Reação / Sem espaço de magia / O ataque ainda não foi rolado. Vale para uma criatura que você vê atacando alguém a até 1,5 m de você. / Usar Proteção / Deixar passar / info / Se você não responder, o mestre pode decidir por você.",
+  "state": [
+   "CUTTING_WORDS Brisa OPEN now",
+   "PROTECTION Brasa OPEN queued"
+  ],
+  "second": "shield / Proteção usada / Rodada 1 / O ataque é rolado com desvantagem. / Reação usada / Fechar"
+ },
+ "stale-1": {
+  "told": [
+   "Ainda falta rolar ou aplicar o dano do ataque antes de passar o turno."
+  ],
+  "afterDamage": [
+   "Ainda falta rolar ou aplicar o dano do ataque antes de passar o turno."
+  ],
+  "afterTurn": [],
+  "nextFight": []
+ },
+ "stale-2": {
+  "told": [
+   "Ainda falta rolar ou aplicar o dano do ataque antes de passar o turno."
+  ],
+  "afterDamage": [
+   "Ainda falta rolar ou aplicar o dano do ataque antes de passar o turno."
+  ],
+  "afterTurn": [],
+  "nextFight": []
+ },
+ "undone-1": {
+  "quiet": "Atacar com Espada longa / Ação · +5 para acertar · 1d8 + 3 cortante · corpo a corpo / close / check / Alvo / check / Rolar / 3 / Dano / check / Alvo / Ogro / check / Rolar / 25 / 1d20 (20) + 5 = 25 / check / Crítico / Acerto crítico: o dano segue a regra da mesa. / casino / Rolar 2d8 no app / Digitar o resultado",
+  "pressed": "Atacar com Espada longa / Ação · +5 para acertar · 1d8 + 3 cortante · corpo a corpo / close / check / Alvo / check / Rolar / 3 / Dano / error / Esse combate não existe mais, ou você não o vê. Recarregue a página. / check / Alvo / Ogro / check / Rolar / 25 / 1d20 (20) + 5 = 25 / check / Crítico / Acerto crítico: o dano segue a regra da mesa. / casino / Rolar 2d8 no app / Digitar o resultado"
+ },
+ "undone-2": {
+  "quiet": "Atacar com Espada longa / Ação · +5 para acertar · 1d8 + 3 cortante · corpo a corpo / close / check / Alvo / check / Rolar / 3 / Dano / check / Alvo / Ogro / check / Rolar / 16 / 1d20 (11) + 5 = 16 / check / Acertou / Acertou: role o dano. / casino / Rolar 1d8 no app / Digitar o resultado",
+  "pressed": "Atacar com Espada longa / Ação · +5 para acertar · 1d8 + 3 cortante · corpo a corpo / close / check / Alvo / check / Rolar / 3 / Dano / error / Esse combate não existe mais, ou você não o vê. Recarregue a página. / check / Alvo / Ogro / check / Rolar / 16 / 1d20 (11) + 5 = 16 / check / Acertou / Acertou: role o dano. / casino / Rolar 1d8 no app / Digitar o resultado"
+ }
+}
