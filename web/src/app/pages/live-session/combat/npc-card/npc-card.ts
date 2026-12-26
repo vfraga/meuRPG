@@ -265,9 +265,7 @@ export class NpcCard {
   protected readonly others = computed(() =>
     this.pendings().filter((p) => !this.isLast(p.id) && !this.creatureDamageIds().includes(p.id)),
   );
-  private isLast(id: string): boolean {
-    return this.last()?.pending?.id === id;
-  }
+  private readonly isLast = (id: string): boolean => this.last()?.pending?.id === id;
   protected readonly turn = new MultiattackTurn({
     id: () => this.subject().id,
     block: () => this.block(),
@@ -299,6 +297,7 @@ export class NpcCard {
     targets: () => this.targets(),
     encounter: () => this.encounter(),
     subject: () => this.subject(),
+    made: () => this.turn.made(),
     moved: () => this.far.reset(),
   });
   protected readonly targetId = this.aim.id;
@@ -438,6 +437,7 @@ export class NpcCard {
       this.dups.succeeded(target);
       this.state().apply(res.encounter);
       this.turn.rolled(attackerId, a.key, seen, res.roll);
+      this.aim.rolled(attackerId, target);
       if (this.subject().id === attackerId) {
         this.last.set(lastRollOf(res, attackerId, target));
       }

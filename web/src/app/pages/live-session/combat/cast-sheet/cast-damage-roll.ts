@@ -6,7 +6,7 @@ import { RollPicker } from '../../../../shared/roll-picker/roll-picker';
 import type { nextRollOf } from './cast-result-view';
 
 /** The damage step of the cast sheet: what is rolled next and how, "Rolar no app" or the physical dice typed. A damage
- * with more than one dice part asks one sum for each (`typed_parts`), any other one sum (`typed_sum`). */
+ * with a dice part beside its own asks a sum for each field (`typed_parts`), any other one sum (`typed_sum`). */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-cast-damage-roll',

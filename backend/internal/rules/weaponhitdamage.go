@@ -5,6 +5,25 @@ import (
 	"slices"
 )
 
+// The hits a ModifierWeaponHitDamage rides on.
+const (
+	// HitTriggerNextHit is the caster's next weapon hit, and HitTriggerNextMeleeHit the next melee one.
+	HitTriggerNextHit      = "next_hit"
+	HitTriggerNextMeleeHit = "next_melee_hit"
+	// HitTriggerEachHit is every weapon hit of the caster while it concentrates.
+	HitTriggerEachHit = "each_hit"
+	// HitTriggerMarkedTarget is every weapon hit on the marked creature while the caster concentrates, and every spell
+	// attack hit on it too when the modifier says SpellAttacks.
+	HitTriggerMarkedTarget = "marked_target"
+)
+
+// The lengths of the conditions a weapon_hit_damage's failed save gives: until the end of the target's next turn
+// (the default, as the SRD's riders do), or as long as the spell.
+const (
+	ConditionDurationNextTurn = "next_turn"
+	ConditionDurationSpellEnd = "spell_end"
+)
+
 // The bounds of a weapon_hit_damage.
 const (
 	maxHitBaseDice    = 10 // the dice at the spell's own slot level
@@ -34,6 +53,9 @@ func checkWeaponHitDamage(m EffectModifier) error {
 	}
 	if !slices.Contains(hitTriggers, m.Trigger) {
 		return modifierField("trigger", "weapon_hit_damage needs a trigger: next_hit, next_melee_hit, each_hit or marked_target")
+	}
+	if m.SpellAttacks && m.Trigger != HitTriggerMarkedTarget {
+		return modifierField("spell_attacks", "spell_attacks goes with the trigger marked_target only")
 	}
 	if !slices.Contains(hitDice, m.Die) {
 		return modifierField("die", "weapon_hit_damage rolls a d4, d6, d8, d10 or d12")

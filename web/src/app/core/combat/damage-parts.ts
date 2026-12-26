@@ -1,8 +1,11 @@
+import type { PendingDamage } from '../../../gen/meurpg/play/v1/combat_pb';
 import type {
   DamagePart,
   DamagePartRoll,
   SlotOption,
 } from '../../../gen/meurpg/play/v1/combat_rolls_pb';
+import { diceName, sumRange } from './combat-dice';
+import { damageTypeName } from './table-cast-options';
 
 /** What the player marked for one extra: the slot Divine Smite spends. */
 export interface ExtraPick {
@@ -88,6 +91,44 @@ export function rollFormula(parts: readonly DamagePart[], picks: readonly ExtraP
   return `${dice.join(' + ')}${bonus}`;
 }
 
+/**
+ * The dice a damage asks for: its own, or, when it has none (a spell with no damage that takes a mark's die), those of the
+ * parts that count, which the server already sends doubled on a critical hit. `count` is how many dice, `min` and `max`
+ * what their sum may be.
+ */
+export function rolledDice(p: Pick<PendingDamage, 'diceCount' | 'diceSides' | 'parts'>): {
+  name: string;
+  count: number;
+  min: number;
+  max: number;
+} {
+  const parts = p.parts ?? [];
+  const picks = initialPicks(parts);
+  const ofParts = activeParts(parts, picks)
+    .map((part) =>
+      partDice(
+        part,
+        picks.find((x) => x.key === part.key),
+      ),
+    )
+    .filter((d) => d.count > 0);
+  const dice =
+    p.diceCount > 0 || ofParts.length === 0
+      ? [{ count: p.diceCount, sides: p.diceSides }]
+      : ofParts;
+  return {
+    name: dice.map((d) => diceName(d.count, d.sides)).join(' + '),
+    count: dice.reduce((n, d) => n + d.count, 0),
+    min: dice.reduce((n, d) => n + sumRange(d.count, d.sides).min, 0),
+    max: dice.reduce((n, d) => n + sumRange(d.count, d.sides).max, 0),
+  };
+}
+
+/** A part with nothing in it, not even a damage type: the own part of a spell with no damage. */
+export function isEmptyPart(roll: DamagePartRoll): boolean {
+  return roll.diceCount === 0 && roll.flat === 0 && roll.sum === 0 && roll.damageTypeKey === '';
+}
+
 /** What a part took off the damage if it were taken out: its dice and its fixed number. */
 export function partTotal(roll: DamagePartRoll): number {
   return roll.sum + roll.flat;
@@ -138,6 +179,19 @@ export function inTypedGroup(roll: DamagePartRoll, rolls: readonly DamagePartRol
     roll.damageTypeKey !== '' &&
     rolls.some((o) => o !== roll && groupHolder(o, rolls) === roll)
   );
+}
+
+/** The one type a rolled sum is called by: the damage's own, or none when a part that counts has another. A damage with
+ * no type of its own is called by the one type of its parts; an empty part does not count. */
+export function sumTypePt(
+  p: Pick<PendingDamage, 'damageTypeKey' | 'damageTypePt' | 'partRolls'>,
+): string {
+  const counted = (p.partRolls ?? []).filter((r) => r.counted && !isEmptyPart(r));
+  const [first] = counted;
+  if (!p.damageTypeKey && first && counted.every((r) => r.damageTypeKey === first.damageTypeKey)) {
+    return first.damageTypeKey ? damageTypeName(first.damageTypeKey).toLowerCase() : '';
+  }
+  return counted.some((r) => r.damageTypeKey !== p.damageTypeKey) ? '' : p.damageTypePt;
 }
 
 /** "rolou de novo 1→4" for each die Great Weapon Fighting rolled again. */

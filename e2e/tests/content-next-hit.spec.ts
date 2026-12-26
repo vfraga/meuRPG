@@ -233,3 +233,50 @@ test('com os dois blocos ligados, cada cabeçalho se resume e uma concentração
     await Promise.all([master.close(), player.close()]);
   }
 });
+
+test('o mestre faz o efeito do alvo marcado valer também em ataque de magia, e o jogador lê @MR-025', { tag: ['@MR-025', '@RN-23'] }, async ({ browser }) => {
+  const master = await newSignedInContext(browser, 'Mestre Teste');
+  const player = await newSignedInContext(browser, 'Jogador Teste');
+  try {
+    const m = await master.newPage();
+    const p = await player.newPage();
+    await Promise.all([m.goto('/'), p.goto('/')]);
+    const campaignId = await campaignWithEmptyPlayer(m, p, `Próximo golpe com magia ${Date.now()}`);
+    const key = await createEntryRPC(
+      m,
+      campaignId,
+      'tableSpell',
+      hitSpellBody('Selo de Penumbra', { save: '', onFailConditions: [], conditionDuration: '' }, { target: { kind: 'TABLE_SPELL_TARGET_KIND_CREATURE' }, range: { kind: 'SPELL_RANGE_KIND_RANGED', distanceFt: 60 } }),
+    );
+
+    await m.goto(entryRoute(campaignId, key));
+    await expect(m.getByLabel('Nome', { exact: true })).toHaveValue('Selo de Penumbra');
+    const block = m.locator('app-hit-effect-block');
+    const row = block.locator('app-check-row', { hasText: 'Vale também em ataque de magia' });
+    const box = block.getByRole('checkbox', { name: /^Vale também em ataque de magia/ });
+    await pickRadio(block, 'Cada golpe no alvo marcado');
+    await expect(box).not.toBeChecked();
+    await row.click();
+    await expect(box).toBeChecked();
+    const preview = m.getByRole('complementary', { name: 'Como os jogadores veem' });
+    await expect(preview).toContainText('Em cada golpe com arma ou ataque de magia no alvo marcado:');
+
+    await m.getByRole('button', { name: 'Salvar magia' }).click();
+    await expect(m.getByText('A magia Selo de Penumbra foi salva.')).toBeVisible();
+    const stored = (await listEntriesJSON(m, campaignId)).entries!.find((e) => e.namePt === 'Selo de Penumbra')!;
+    expect(stored.tableSpell.effect.modifiers[0]).toMatchObject({ trigger: 'TABLE_HIT_TRIGGER_MARKED_TARGET', spellAttacks: true });
+
+    await m.reload();
+    await expect(m.getByLabel('Nome', { exact: true })).toHaveValue('Selo de Penumbra');
+    await expect(box).toBeChecked();
+    // The row belongs to the marked target alone.
+    await pickRadio(block, 'Cada golpe enquanto durar');
+    await expect(block.getByRole('radio', { name: /^Cada golpe enquanto durar/ })).toBeChecked();
+    await expect(row).toHaveCount(0);
+
+    await p.goto(entryRoute(campaignId, key));
+    await expect(p.getByText('Em quem conjura: cada golpe com arma ou ataque de magia no alvo marcado, por até 1 minuto.')).toBeVisible();
+  } finally {
+    await Promise.all([master.close(), player.close()]);
+  }
+});

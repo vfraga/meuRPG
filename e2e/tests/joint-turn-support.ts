@@ -15,8 +15,8 @@ export interface JointTable {
 }
 
 /** A table with Brisa (a story NPC) next to Pensantus, a map and an open session. */
-export async function jointTable(master: Page, player: Page, name: string): Promise<JointTable> {
-  const table = await tableForCombat(master, player, name);
+export async function jointTable(master: Page, player: Page, name: string, character?: Parameters<typeof tableForCombat>[5]): Promise<JointTable> {
+  const table = await tableForCombat(master, player, name, true, false, character);
   const res = await createCharacterRPC(master, table.campaignId, {
     kind: 'CHARACTER_KIND_STORY',
     name: 'Brisa',
@@ -30,9 +30,9 @@ export async function jointTable(master: Page, player: Page, name: string): Prom
  * Starts the combat with Brisa and two Goblins (all in plain sight), types
  * every initiative so the totals are the same on every run (physical dice:
  * a random roll could tie, and a tie is a joint turn) and begins:
- * Pensantus and Brisa share one total (11 or more), the goblins share 5.
+ * `member` (the player's character) and Brisa share one total (11 or more), the goblins share 5.
  */
-export async function beginJointCombat(master: Page, joint: JointTable): Promise<Encounter> {
+export async function beginJointCombat(master: Page, joint: JointTable, member = 'Pensantus'): Promise<Encounter> {
   const { table, brisaId } = joint;
   let enc = await startEncounterRPC(master, table, [
     { characterId: brisaId, count: 1, hidden: false },
@@ -43,8 +43,8 @@ export async function beginJointCombat(master: Page, joint: JointTable): Promise
       campaignId: table.campaignId, encounterId: enc.id, combatantId: enc.combatants.find((c) => c.label === label)!.id, d20Face,
     });
   };
-  await submit('Pensantus', 12);
-  const total = enc.combatants.find((c) => c.label === 'Pensantus')!.initiative!;
+  await submit(member, 12);
+  const total = enc.combatants.find((c) => c.label === member)!.initiative!;
   const bonus = (label: string) => (enc.combatants.find((c) => c.label === label) as { initiativeBonus?: number }).initiativeBonus ?? 0;
   await submit('Brisa', total - bonus('Brisa'));
   await submit('Goblin 1', 5 - bonus('Goblin 1'));

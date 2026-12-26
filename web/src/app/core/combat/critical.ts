@@ -27,7 +27,15 @@ export function criticalHint(
   sides: number,
   max: number,
 ): CriticalHint | null {
-  const dice = diceName(count, sides);
+  return criticalHintFor(rule, diceName(count, sides), max);
+}
+
+/** `criticalHint` for dice already named (a damage rolled by its parts may mix sides: "1d8 + 1d6"). */
+export function criticalHintFor(
+  rule: CriticalDamageRule,
+  dice: string,
+  max: number,
+): CriticalHint | null {
   switch (rule) {
     case CriticalDamageRule.DOUBLED_DICE:
       return {

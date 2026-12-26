@@ -25,7 +25,7 @@ import { combatantArmorClass } from '../../../../core/combat/combat-effects';
  * member of the group on turn, with its state in a word and an icon and what
  * it still has, and "Encerrar a parte da Brisa" in the block of each one who
  * still acts, so the master ends the part of a player who is away. For the
- * member the master acts for, with beams or strikes still to make, that button
+ * member the master acts for, with beams, strikes or attacks still to make, that button
  * asks first with the player's question (`EndPart`). There is no
  * "end the group's turn": it passes by itself when the last part ends. A live
  * line says who is missing and, when the turn passes, "A vez passou para ...".
@@ -44,7 +44,7 @@ export class JointCard {
   readonly busy = input(false);
   /** The combatant id of the member the master acts for, or `''`. */
   readonly actingId = input('');
-  /** The beams or strikes that member still has to make (`stillToMakeWords`), `''` for none. */
+  /** What that member still has to make, beams, strikes or attacks of the action, as a sentence; `''` for none. */
   readonly actingStillToMake = input('');
   /** That member's options are being read again after a change: no part of theirs ends on the old ones. */
   readonly actingSettling = input(false);

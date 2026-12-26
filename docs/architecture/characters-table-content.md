@@ -435,6 +435,8 @@ The violation is `table_spell.effect.modifiers[1].value` and the like.
 The spell editor of the web app builds its body from its own draft (`spell-draft.ts`), and the effect has two blocks that write it side by side.
 "Deixa um efeito nos alvos" (`spell-effect-draft.ts`, `spell-effect.ts`) edits every modifier but the next-hit one: seven kinds of change, "Em quem fica", the conditions, the aura, who sees it and the label.
 "Efeito no próximo golpe" (`hit-effect-draft.ts`) edits only the `weapon_hit_damage` modifier, and `spellEffect` writes it last, after the first block's modifiers, so the paths of that block's refusals keep their index.
+Its row "Vale também em ataque de magia" is drawn under the four cards only while the marked target is chosen.
+The draft keeps the tick under the other triggers, and `hitToModifier` sends `spell_attacks` only with the marked target (`countsSpellAttacks`, which the texts read too).
 With only the second block on, the stored effect's `applies`, audience and label go on carrying it; a modifier kind neither block offers goes back untouched.
 The editor has no call to tag a draft, so it writes the card's labels itself (`rowTags`), kept equal to `rules.EffectTagsPT` by a table of cases on each side.
 A zone is still kept as it was loaded; saving a spell in the editor replaces the body, so a zone written through the API stays only as the draft carried it.
@@ -459,16 +461,20 @@ The card's text is `auraItem` in `content-read-rolls.ts`.
 | `dice` | 12 | `int32`, 1 to 10 |
 | `per_slot_dice` | 13 | `int32`, 0 to 5 |
 | `max_dice` | 14 | `int32`, `dice` to 20, 0 is no limit |
-| `damage_type` | 15 | SRD damage type key, at most 64 characters |
+| `damage_type` | 15 | SRD damage type key, at most 64 characters; unset is the attack's type |
 | `save` | 16 | ability key, at most 16 characters |
 | `on_fail_conditions` | 17 | SRD condition keys, each at most 64 characters |
 | `condition_duration` | 18 | `TableHitConditionDuration`: `UNTIL_END_OF_NEXT_TURN` (1), `UNTIL_SPELL_END` (2); unset reads as the first |
+| `spell_attacks` | 22 | `bool`, `MARKED_TARGET` only: spell attacks that roll to hit carry the damage too; unset is weapon hits only |
 
 The die is the existing `die` (field 2).
+The card of the effect reads the same choice as `WeaponHitDamage.spell_attacks` (`play/v1/lasting_effects.proto`).
+A pack file keeps it, since it is the protojson of the entry (`TestSpellAttacksSurvivesAPackFile`), and a stored spell without the key reads as no.
 `tableSpellEffectOf` copies them through `hitTriggerOf` and `hitConditionDurationOf`; an enum left unset reaches the rules empty (refused at `trigger`) and a number this build does not know reaches them as `unknown`.
-The API accepts the modifier on a spell that lasts and refuses it at its field, as the rules do: `table_spell.effect.modifiers[0].trigger` for a concentration trigger on a spell without concentration, or `marked_target` on a spell whose target is not One creature; `...dice`, `...max_dice` and the other numbers out of range; `...on_fail_conditions` for a save with no condition or a condition with no save; `...condition_duration` for `spell_end` on a spell that neither lasts a set time, lasts until dispelled nor asks for concentration; `...modifiers[i].kind` for a second `weapon_hit_damage` on the same spell.
+The API accepts the modifier on a spell that lasts and refuses it at its field, as the rules do: `table_spell.effect.modifiers[0].trigger` for a concentration trigger on a spell without concentration, or `marked_target` on a spell whose target is not One creature; `...spell_attacks` on any other trigger or kind of modifier; `...dice`, `...max_dice` and the other numbers out of range; `...on_fail_conditions` for a save with no condition or a condition with no save; `...condition_duration` for `spell_end` on a spell that neither lasts a set time, lasts until dispelled nor asks for concentration; `...modifiers[i].kind` for a second `weapon_hit_damage` on the same spell.
 A spell with this modifier works only in a combat: casting it outside one is refused before a slot is spent.
-`TestTableSpellWeaponHitDamageIsReadFromTheMessage`, `TestTableSpellHitTriggersAreReadOneByOne` and `TestTableSpellHitConditionDurationsAreReadOneByOne` pin the copy.
+`TestTableSpellWeaponHitDamageIsReadFromTheMessage`, `TestTableSpellHitTriggersAreReadOneByOne`, `TestTableSpellHitConditionDurationsAreReadOneByOne` and `TestSpellAttacksOfAHitModifierReachesTheRules` pin the copy.
 The spell page of a player reads it through `readHit` (`core/content/hit-effect-read.ts`): the section "Efeito no próximo golpe" with the damage, the save and who sees it.
 The preview line says it as "Em cada golpe com arma no alvo marcado: +1d6 do tipo da arma, enquanto durar.".
+With `spell_attacks` on the marked target it says "Em cada golpe com arma ou ataque de magia no alvo marcado: +1d6 do tipo do ataque, enquanto durar.".
 The play side is in [Lasting effects](play/lasting-effects.md#the-damage-a-spell-adds-to-the-casters-hits).

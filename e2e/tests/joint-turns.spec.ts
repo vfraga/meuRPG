@@ -1,9 +1,10 @@
 import { expect } from '@playwright/test';
 import { test } from './diagnostics';
 
+import { combatRPC, getEncounterRPC, toren, torenSheet } from './combat-support';
 import { endPartRPC, beginJointCombat, jointTable } from './joint-turn-support';
 import { endOpenSessionRPC, openSessionPage } from './live-session-support';
-import { newSignedInContext } from './support';
+import { newSignedInContext, viaTargetList } from './support';
 
 // The joint turn on screen (MR-013, RN-19, RN-20): combatants adjacent in the
 // order with the same initiative total take one turn together. Pensantus (the
@@ -62,6 +63,46 @@ test(
       if (campaignId) {
         await endOpenSessionRPC(m, campaignId).catch(() => undefined);
       }
+      await master.close();
+      await player.close();
+    }
+  },
+);
+
+test(
+  'no turno conjunto, a pergunta de encerrar a parte diz o ataque do Ataque Extra que falta',
+  { tag: ['@MR-013', '@RN-19'] },
+  async ({ browser }) => {
+    test.setTimeout(180_000);
+    const master = await newSignedInContext(browser, 'Mestre Teste', { viewport: { width: 1280, height: 900 } });
+    const player = await newSignedInContext(browser, 'Jogador Teste', { viewport: { width: 390, height: 844 } });
+    const m = await master.newPage();
+    const p = await player.newPage();
+    let campaignId = '';
+    try {
+      await m.goto('/');
+      await p.goto('/');
+      const joint = await jointTable(m, p, `Ataque Extra no turno conjunto ${Date.now()}`, { build: toren, sheet: torenSheet });
+      campaignId = joint.table.campaignId;
+      await beginJointCombat(m, joint, 'Toren');
+      const enc = await getEncounterRPC(m, campaignId);
+      await combatRPC(m, 'MoveCombatant', { campaignId, encounterId: enc.id, combatantId: enc.combatants.find((c) => c.label === 'Toren')!.id, col: 8, row: 9 });
+
+      await openSessionPage(p, campaignId);
+      await p.getByRole('region', { name: 'O que você pode fazer' }).getByRole('button', { name: /^Atacar com Espada/ }).click();
+      const sheet = p.getByRole('dialog', { name: /Atacar com Espada/ });
+      await viaTargetList(p, sheet);
+      await sheet.locator('label', { hasText: 'Goblin 1' }).click();
+      await p.getByRole('button', { name: 'Digitar o resultado' }).click();
+      await p.getByLabel(/Role 1d20/).fill('1');
+      await p.getByRole('button', { name: 'Confirmar 1' }).click();
+      await p.getByRole('button', { name: 'Voltar à sua vez' }).click();
+
+      await p.getByRole('button', { name: 'Encerrar a minha parte' }).click();
+      await expect(p.getByRole('alertdialog', { name: 'Encerrar a sua parte?' })).toContainText('Ainda falta 1 ataque desta ação.');
+    } finally {
+      // With no campaign yet the list is refused, and the call returns by itself.
+      await endOpenSessionRPC(m, campaignId).catch(() => undefined);
       await master.close();
       await player.close();
     }

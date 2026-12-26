@@ -20,14 +20,16 @@ export { stateWord };
  * and what the player's banner reads. Tested without a DOM.
  */
 
-/** Whether a player's character is at 0 hit points and still in the story:
- * down, stable or dying. */
 /** A player's character that died: it has no reaction and takes no part in the fight. */
-export function isDead(c: Combatant): boolean {
-  return c.state === CombatantState.DEAD || c.defeated;
+export function isDead(
+  c: Pick<Combatant, 'state'> & Partial<Pick<Combatant, 'defeated'>>,
+): boolean {
+  return c.state === CombatantState.DEAD || !!c.defeated;
 }
 
-export function isDown(c: Combatant): boolean {
+/** Whether a player's character is at 0 hit points and still in the story:
+ * down, stable or dying. */
+export function isDown(c: Pick<Combatant, 'state'>): boolean {
   return (
     c.state === CombatantState.DOWN ||
     c.state === CombatantState.DYING ||

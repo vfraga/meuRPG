@@ -1020,12 +1020,14 @@ Os membros leem o conteúdo da campanha, menos as criaturas; só o mestre escrev
   Um efeito de quem os jogadores não veem não nomeia ninguém.
   Uma magia só em quem conjura pode fazer do efeito uma aura: ela alcança, a cada jogada, as criaturas dentro do raio no lado escolhido (“aliados” inclui quem conjura, como nas auras aliadas do SRD), dá só o que uma jogada lê, e o jogador lê o bônus dela como o nome da fonte ou "Outra fonte", nunca o raio de uma aura que não é dele.
   O efeito duradouro de uma classe ou característica é um estado do dono.
-  Uma magia também pode escrever um efeito no próximo golpe de quem conjura: dano extra de arma no próximo golpe, no próximo golpe corpo a corpo, em cada golpe enquanto concentra, ou em cada golpe no alvo marcado pela magia.
-  O mestre escolhe o dado, a quantidade (mais por nível de espaço acima, até um teto, que o mestre pode deixar sem) e o tipo de dano (o da arma, se não escolher nenhum).
+  Uma magia também pode escrever um efeito no próximo golpe de quem conjura: dano extra no próximo golpe com arma, no próximo golpe corpo a corpo, em cada golpe enquanto concentra, ou em cada golpe no alvo marcado pela magia.
+  O mestre escolhe o dado, a quantidade (mais por nível de espaço acima, até um teto, que o mestre pode deixar sem) e o tipo de dano (o do ataque, de arma ou de magia, se não escolher nenhum).
   Pode somar um teste de resistência do alvo do golpe, com as condições de uma falha, até o fim do próximo turno dele ou enquanto a magia durar.
   Assim uma magia da mesa escreve um efeito duradouro nos alvos, um efeito no próximo golpe de quem conjura, ou os dois, e nunca código.
-  O dano é oferecido sozinho depois de um golpe de arma, dobra num golpe crítico, e um erro mantém o efeito.
-  Um ataque de magia não o usa, e ele vale só em combate.
+  O dano é oferecido sozinho depois do golpe, dobra num golpe crítico, e um erro mantém o efeito.
+  Só no alvo marcado, o mestre pode dizer que vale também em ataque de magia: todo ataque de magia de quem conjura que rola para acertar e acerta essa criatura também leva o dano, e uma magia com teste de resistência nunca leva.
+  Sem isso, um ataque de magia não o usa.
+  Ele vale só em combate.
   O jogador de quem conjura e o mestre leem o efeito inteiro; os outros jogadores leem o dano como um valor, e um nome só quando o efeito é visível.
 - **Classes.** Uma classe da mesa traz a tabela de 20 níveis (bônus de proficiência, características, truques e magias conhecidos, espaços ou espaços de pacto), dado de vida, testes de resistência, perícias, proficiências, os níveis de aumento de habilidade (4, 8, 12, 16 e 19 por padrão) e conjuração (nenhuma, completa, metade ou pacto). O conjurador de um terço é uma subclasse que conjura. O editor de classe começa dos números do servidor. A multiclasse na criação e na subida de nível funciona com classes da mesa, com os pré-requisitos do SRD como aviso na ficha.
 - **Raças e sub-raças.** Uma sub-raça da mesa soma os bônus de habilidade e os traços dela aos da raça. Ela pode, em vez disso, substituir alguns traços da raça, ou todos os bônus de habilidade da raça, inclusive os que o jogador distribui. O personagem dessa sub-raça não tem um traço substituído, e o catálogo e a prévia do editor mostram o que ela substitui. Um traço pode oferecer uma escolha única de "um entre", pedida em "Escolhas" (RN-33). O editor de sub-raça lista os traços da raça numa lista para marcar os que ela substitui, e o editor de traço tem as opções de uma escolha "um entre". Um pacote traz os mesmos campos.

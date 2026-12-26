@@ -232,7 +232,7 @@ export class NextTurn {
   protected readonly whyId = `next-why-${nextWhy++}`;
   /** Whose turn it is and the round: the question belongs to one turn. */
   readonly turn = input('');
-  /** The beams or strikes still to make of the character the master acts for (`stillToMakeWords`), `''` for none or while he does not act. */
+  /** The beams, strikes or attacks of the action still to make of the character the master acts for, as a sentence; `''` for none or while he does not act. */
   readonly stillToMake = input('');
   /** That character's options are being read again after a change (`TurnOptionsState.settling`): `stillToMake` may be the old one. */
   readonly settling = input(false);

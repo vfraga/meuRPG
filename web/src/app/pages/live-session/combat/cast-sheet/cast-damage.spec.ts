@@ -129,6 +129,30 @@ describe('CastDamage', () => {
     expect(flag()).toBe(false);
   });
 
+  it.each([
+    ['names the type in the tray when every part that counts has it', 'fire', true, 'fogo'],
+    ['names none when the parts that count have two types', 'necrotic', true, undefined],
+    ['ignores a part that does not count', 'necrotic', false, 'fogo'],
+  ])('%s', async (_, type, counted, note) => {
+    answer = (id) =>
+      Promise.resolve({
+        encounter: encounter({}),
+        pending: owed(id, {
+          status: PendingDamageStatus.ROLLED,
+          damageTypeKey: 'damage-type:fire',
+          damageTypePt: 'fogo',
+          roll: create(DiceRollSchema, { diceCount: 1, diceSides: 8, faces: [5], total: 5 }),
+          partRolls: [
+            { damageTypeKey: 'damage-type:fire', counted: true },
+            { damageTypeKey: `damage-type:${type}`, counted },
+          ],
+        }),
+        cast: [],
+      });
+    await damage([owed('p1')]).rollAll();
+    expect((played[0] as { note?: string }).note).toBe(note);
+  });
+
   it('animates nothing when the damage has no roll to draw', async () => {
     answer = (id) => Promise.resolve({ encounter: encounter({}), pending: owed(id), cast: [] });
     await damage().rollAll();

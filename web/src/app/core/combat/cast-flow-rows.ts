@@ -15,6 +15,8 @@ import type { AdvantageSource, RollMode } from '../../../gen/meurpg/play/v1/comb
 import { LastingEffectOutcome } from '../../../gen/meurpg/play/v1/lasting_effects_pb';
 import { ActionEconomy } from '../../../gen/meurpg/rules/v1/rules_pb';
 import { rollFormula, typedTotal } from './combat-dice';
+import { partLine } from './combat-log-dice';
+import { isEmptyPart, partTotal, sumTypePt } from './damage-parts';
 import { d20Formula } from './roll-mode';
 import { tight } from '../format/text';
 import { article } from './combat-log';
@@ -104,9 +106,26 @@ export function castRows(
   if (cast.spellKey === 'spell:scorching-ray' && cast.targets.some((t) => t.duplicateRoll)) {
     return rayRows(cast, pendings, labels);
   }
-  return cast.targets.map((t) =>
-    castRow(t, pendings.get(t.pendingDamageId), labels.get(t.combatantId), cast),
+  return cast.targets.map((t) => {
+    const p = pendings.get(t.pendingDamageId);
+    return castRow(t, p && withSharedParts(p, pendings), labels.get(t.combatantId), cast);
+  });
+}
+
+/** The server keeps the parts of one roll for a whole cast (an area spell) only on the damage that was rolled: the others
+ * read them from it, when its counted parts add up to their own roll. Rays have no cast id, so they never share. */
+function withSharedParts(p: PendingDamage, all: ReadonlyMap<string, PendingDamage>): PendingDamage {
+  if (!p.castId || !p.roll || p.partRolls?.length) {
+    return p;
+  }
+  const rolled = [...all.values()].find(
+    (o) =>
+      o.castId === p.castId &&
+      o.damageTypeKey === p.damageTypeKey &&
+      !!o.partRolls?.length &&
+      o.partRolls.reduce((n, r) => n + (r.counted ? partTotal(r) : 0), 0) === p.roll?.total,
   );
+  return rolled ? { ...p, partRolls: rolled.partRolls } : p;
 }
 
 /** Raio Ardente against duplicates: one block for each creature, two lines for each ray (each reads the duplicates
@@ -409,9 +428,18 @@ function damagePart(
     return { lines, summary: '', owed };
   }
   if (t.darts === 0) {
-    lines.push(rollFormula(p.roll));
+    lines.push(...rollLines(p, p.roll));
   }
   return { lines, summary: damageSummary(p), owed };
+}
+
+/** The dice of a rolled damage: one line for each part when the app rolled more than one, so the written dice add up to
+ * the total ("Foco Ardente 1d8 (7) = 7"); else the one formula. */
+function rollLines(p: PendingDamage, roll: DiceRoll): string[] {
+  const parts = p.partRolls ?? [];
+  return parts.length > 1 && !roll.physical && !p.healing
+    ? parts.filter((x) => !isEmptyPart(x)).map((part) => partLine(part, parts))
+    : [rollFormula(roll)];
 }
 
 /** The big line of a rolled damage: "7 de energia", "8 de cura", "6 de frio. Esperando o mestre aplicar". */
@@ -419,7 +447,7 @@ function damageSummary(p: PendingDamage): string {
   if (p.healing) {
     return `${p.amount} de cura`;
   }
-  const base = `${p.amount} de ${p.damageTypePt || 'dano'}`;
+  const base = `${p.amount} de ${sumTypePt(p) || 'dano'}`;
   return p.status === PendingDamageStatus.ROLLED ? `${base}. Esperando o mestre aplicar` : base;
 }
 

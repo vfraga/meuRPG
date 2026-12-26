@@ -1588,14 +1588,15 @@ enum TableEffectModifierKind {
   TABLE_EFFECT_MODIFIER_KIND_SAVE_DISADVANTAGE = 18;
   // Disadvantage on the ability checks of `abilities`.
   TABLE_EFFECT_MODIFIER_KIND_CHECK_DISADVANTAGE = 19;
-  // Extra weapon damage on a hit the caster makes, as `trigger` says: `die` (d4, d6, d8, d10 or d12),
+  // Extra damage on a weapon hit the caster makes (with `spell_attacks`, a spell attack's hit too), as `trigger` says: `die` (d4, d6, d8, d10 or d12),
   // `dice`, `per_slot_dice`, `max_dice`, `damage_type`, and optionally a `save` with the
   // `on_fail_conditions` it puts on the target. Needs `trigger`, `die` and `dice`; reads no other field. A spell has one of these. The
   // spell must last (not instantaneous), and EACH_HIT and MARKED_TARGET need concentration.
   TABLE_EFFECT_MODIFIER_KIND_WEAPON_HIT_DAMAGE = 20;
 }
 
-// TableHitTrigger is which weapon hit of the caster a WEAPON_HIT_DAMAGE modifier rides on.
+// TableHitTrigger is which hit of the caster a WEAPON_HIT_DAMAGE modifier rides on: a weapon hit, except where
+// `TableEffectModifier.spell_attacks` adds spell attacks to MARKED_TARGET.
 enum TableHitTrigger {
   TABLE_HIT_TRIGGER_UNSPECIFIED = 0;
   // The caster's next weapon hit, melee or ranged; the effect is spent with it.
@@ -1604,7 +1605,8 @@ enum TableHitTrigger {
   TABLE_HIT_TRIGGER_NEXT_MELEE_HIT = 2;
   // Every weapon hit of the caster while the spell is concentrated on.
   TABLE_HIT_TRIGGER_EACH_HIT = 3;
-  // Every hit on the creature the spell marked, while it is concentrated on.
+  // Every weapon hit on the creature the spell marked, while it is concentrated on; with
+  // `TableEffectModifier.spell_attacks`, every spell attack that rolls to hit and hits it too.
   TABLE_HIT_TRIGGER_MARKED_TARGET = 4;
 }
 
@@ -1670,7 +1672,7 @@ message TableEffectModifier {
   // WEAPON_HIT_DAMAGE only: the most dice the damage has, from `dice` to 20; 0 is no limit.
   int32 max_dice = 14;
   // WEAPON_HIT_DAMAGE only: the SRD damage type key of the extra damage ("damage-type:fire"). Unset is
-  // the weapon's own type.
+  // the type of the attack: the weapon's, or the spell's for a spell attack.
   string damage_type = 15 [(meurpg.options.v1.max_len) = 64];
   // WEAPON_HIT_DAMAGE only: the ability key ("str", "dex", "con", "int", "wis", "cha") of the saving
   // throw the target makes against the hit. Needs `on_fail_conditions`.
@@ -1690,6 +1692,10 @@ message TableEffectModifier {
   // ATTACK_DISADVANTAGE only: the disadvantage spares the creature that put the effect on (it holds against every
   // other target). Only the `hit_effect` of a hit_rider takes it: on a table spell's effect it is refused.
   bool except_source = 21;
+  // WEAPON_HIT_DAMAGE with the trigger MARKED_TARGET only: every spell attack of the caster that rolls to hit and
+  // hits the marked creature carries the damage too; a spell with a saving throw never does. False (and unset) is
+  // weapon hits only. Refused at its field on every other trigger and kind.
+  bool spell_attacks = 22;
 }
 
 // TableZoneTrigger is when a table spell's area catches a creature.

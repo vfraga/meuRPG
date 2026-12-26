@@ -293,4 +293,9 @@ legend.label {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--mr-space-3);
   align-items: start;
+
+  // A narrow block has no room for the gap after a suffix ("dados") beside a placeholder.
+  @container (max-width: 479px) {
+    --text-field-suffix-end: 0;
+  }
 }

@@ -87,7 +87,8 @@ function field(key: string, own: boolean, rolled: readonly Rolled[], named: bool
 }
 
 /** The fields of a damage whose dice come in more than one part, with the extras marked as they come, for a screen that
- * has no extras to mark; empty with one part, typed as one sum (`typed_sum`). */
+ * has no extras to mark; empty with one part, typed as one sum (`typed_sum`). One rolled part that is not the damage's
+ * own (the first) has its field too: the damage has no dice of its own to ask a sum of. */
 export function splitFields(parts: readonly DamagePart[]): readonly TypedField[] {
   const picks = initialPicks(parts);
   const rolled = activeParts(parts, picks).filter(
@@ -97,7 +98,8 @@ export function splitFields(parts: readonly DamagePart[]): readonly TypedField[]
         picks.find((x) => x.key === p.key),
       ).count > 0,
   );
-  return rolled.length > 1 ? typedFields(parts, picks) : [];
+  const onlyOwn = rolled.length === 1 && rolled[0] === parts[0];
+  return rolled.length > 0 && !onlyOwn ? typedFields(parts, picks) : [];
 }
 
 /** The fixed numbers of the parts that count, which the player does not type. */

@@ -8,6 +8,7 @@ import { rollGroups } from '../../../../core/combat/cast-flow';
 import { type CombatClient } from '../../../../core/combat/combat-client';
 import { type DamageChoice, type DamageDie } from '../../../../core/combat/combat-client-types';
 import { combatErrorMessage } from '../../../../core/combat/combat-errors';
+import { sumTypePt } from '../../../../core/combat/damage-parts';
 import type { CombatState } from '../../../../core/combat/combat-state';
 import {
   CAST_DIE_PREFIX,
@@ -67,7 +68,7 @@ export class CastDamage {
   readonly groups = computed(() => rollGroups([...this.pendings().values()]));
   readonly owed = computed(() => this.groups().length > 0);
   private readonly parts = computed(() => this.groups()[0]?.[0]?.parts ?? []);
-  /** One field for each part of the first group when it has more than one dice part; else empty. */
+  /** The fields of the first group's parts (`splitFields`); empty when only the damage's own dice are rolled. */
   readonly fields = computed(() => splitFields(this.parts()));
   readonly flat = computed(() => partsFlat(this.parts()));
   /** One key per damage roll of a pending (its die): the same die again is a retry, another die a new request. */
@@ -132,7 +133,7 @@ export class CastDamage {
       this.pendings.set(withoutTaken(next, res.pending));
       const show = showOfDice('Dano', res.pending.roll, {
         withTotal: true,
-        note: res.pending.damageTypePt || undefined,
+        note: sumTypePt(res.pending) || undefined,
       });
       if (show) {
         this.host.animator.play(show);

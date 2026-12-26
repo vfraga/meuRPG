@@ -19,13 +19,13 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/rules/combat"
 )
 
-// The damage a spell adds to the caster's weapon hits (a weapon_hit_damage modifier on an effect row of the
-// caster, lasting_effects_hit.go). A weapon hit that the effect's trigger holds for offers it as an automatic part
-// (never choosable: it is the spell's rider) whose key is the spell's; the dice are the row's, rolled like those of
-// every other part and doubled by a critical hit. When the damage is rolled the effect is used: a next_hit or a
-// next_melee_hit row is marked spent (spent_at, the master's undo of the damage gives it back through
-// made.EffectsSpent), and a save with conditions is made by the target against the spell's DC. A miss never reaches
-// this: the parts are offered by a hit. The row, its dice, its trigger and its save are never in a payload of
+// The damage a spell adds to the caster's hits (a weapon_hit_damage modifier on an effect row of the caster,
+// lasting_effects_hit.go). A weapon hit that the effect's trigger holds for, or a spell attack's when the modifier says
+// so, offers it as an automatic part (never choosable: it is the spell's rider) whose key is the spell's; the dice are
+// the row's, rolled like those of every other part and doubled by a critical hit. When the damage is rolled the effect
+// is used: a next_hit or a next_melee_hit row is marked spent (spent_at, the master's undo of the damage gives it back
+// through made.EffectsSpent), and a save with conditions is made by the target against the spell's DC. A miss never
+// reaches this: the parts are offered by a hit. The row, its dice, its trigger and its save are never in a payload of
 // another player's: the part carries the row's id and nothing else (RN-10).
 
 // tableHitEffect is partRecord.Table of the part a spell's weapon_hit_damage makes; defaultHitSaveDC is the DC of a row
@@ -65,14 +65,15 @@ func carriesMark(onTarget []playdb.CombatantState, r playdb.CombatantState) bool
 	})
 }
 
-// hitEffectParts are the parts the attacker's spells add to this weapon hit.
+// hitEffectParts are the parts the attacker's spells add to this hit.
 func (h hitFacts) hitEffectParts() []partRecord {
-	if h.attack.Spell { // a spell attack is no weapon hit
-		return nil
-	}
 	var out []partRecord
 	for _, r := range hitRowsOf(h.states, h.attacker.ID) {
 		switch {
+		// A spell attack takes the damage only from a row that says it counts on spell attacks.
+		case h.attack.Spell && !r.mod.SpellAttacks:
+		// What is neither a spell attack nor a weapon's takes none.
+		case !h.attack.Spell && !h.attack.Weapon:
 		case h.hitTriggerHolds(r):
 			out = append(out, h.hitEffectPart(r))
 		case r.mod.Trigger == rules.HitTriggerNextMeleeHit: // the weapon is the mismatch: listed off, the effect keeps waiting

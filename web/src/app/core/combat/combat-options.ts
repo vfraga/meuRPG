@@ -11,9 +11,11 @@ import {
   type TurnOptions,
   VersatileGrip,
 } from '../../../gen/meurpg/rules/v1/rules_pb';
+import type { Combatant } from '../../../gen/meurpg/play/v1/combat_pb';
 import { ActionEconomy } from '../../../gen/meurpg/rules/v1/rules_pb';
 import { type MarksVm, attackMarksFor, markWords } from '../characters/gear';
 import { rechargeText } from './combat-errors';
+import { cannotAct } from './conditions';
 import { aboveOwnLevel, circleLabel } from './combat-grid';
 import { metersText } from '../units';
 import { joinDots, tight } from '../format/text';
@@ -205,9 +207,26 @@ export function stillToMakeWords(attacks: readonly AttackOption[]): string {
   return strike ? leftWords(strike.bonusAttacksLeft, 'golpe', 'golpes', 'Rajada de Golpes') : '';
 }
 
+/**
+ * What a part and the master's buttons say while attacks of the Attack action are still to make. `''` while the action
+ * is free (the server counts all the attacks then), when none is left, or when the one cannot act.
+ */
+export function attacksLeftWords(
+  own: Pick<Combatant, 'actionUsed' | 'bonusActionUsed'> & Partial<Pick<Combatant, 'conditions'>>,
+  attacksLeft: number,
+): string {
+  if (!own.actionUsed || attacksLeft <= 0 || cannotAct(own)) {
+    return '';
+  }
+  return `${leftCount(attacksLeft, 'ataque', 'ataques')} desta ação.`;
+}
+
 function leftWords(left: number, one: string, many: string, name: string): string {
-  const what = left === 1 ? `falta 1 ${one}` : `faltam ${left} ${many}`;
-  return `Ainda ${what} de ${name}.`;
+  return `${leftCount(left, one, many)} de ${name}.`;
+}
+
+function leftCount(left: number, one: string, many: string): string {
+  return left === 1 ? `Ainda falta 1 ${one}` : `Ainda faltam ${left} ${many}`;
 }
 
 /** What a beam spent, once it is fired: the beams still to fire, or the action

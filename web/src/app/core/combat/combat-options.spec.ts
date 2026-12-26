@@ -18,6 +18,7 @@ import {
   beamSpentText,
   beamsLeftLine,
   stillToMakeWords,
+  attacksLeftWords,
   bonusAttackLine,
   bonusSpentText,
   endTurnIsPrimary,
@@ -388,5 +389,20 @@ describe('what "Encerrar turno" says is still to make', () => {
     expect(stillToMakeWords([])).toBe('');
     expect(stillToMakeWords([blast(0), strikes(0)])).toBe('');
     expect(stillToMakeWords([blast(2, false), strikes(2, false)])).toBe('');
+  });
+});
+
+describe('attacksLeftWords', () => {
+  const spent = { actionUsed: true, bonusActionUsed: false };
+
+  it('names the attacks of the action still to make', () => {
+    expect(attacksLeftWords(spent, 1)).toBe('Ainda falta 1 ataque desta ação.');
+    expect(attacksLeftWords(spent, 2)).toBe('Ainda faltam 2 ataques desta ação.');
+  });
+
+  it('says nothing while the action is free, when none is left, or when the one cannot act', () => {
+    expect(attacksLeftWords({ actionUsed: false, bonusActionUsed: false }, 2)).toBe('');
+    expect(attacksLeftWords(spent, 0)).toBe('');
+    expect(attacksLeftWords({ ...spent, conditions: ['condition:paralyzed'] }, 1)).toBe('');
   });
 });

@@ -40,7 +40,7 @@ func (b *hitBook) keep(w playdb.ReactionWindow) {
 }
 
 // hitEffectOf is the effect the attack of the key leaves on a creature it hits, if any. One that adds damage to the
-// caster's weapon hits is not one: the cast puts it on the caster (lasting_effects_hit.go).
+// caster's hits is not one: the cast puts it on the caster (lasting_effects_hit.go).
 func hitEffectOf(content *rules.Content, key string) (*rules.EffectDef, bool) {
 	def, ok := content.CombatSpellEffect(key)
 	if !ok || def.Applies != "hit" {

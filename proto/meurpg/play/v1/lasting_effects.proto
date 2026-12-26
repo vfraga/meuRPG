@@ -148,7 +148,7 @@ message EffectModifier {
   // ("damage-type:fire", or "all", or "nonmagical_bps").
   string resistance_kind = 9;
   repeated string damage_types = 10;
-  // WEAPON_HIT_DAMAGE: the damage a spell adds to the caster's weapon hits. Set only on the card the
+  // WEAPON_HIT_DAMAGE: the damage a spell adds to the caster's hits (see WeaponHitDamage). Set only on the card the
   // caster's player and the master read: a modifier is never sent to any other player (they read the
   // label of the effect, RN-10).
   optional WeaponHitDamage hit = 11;
@@ -158,7 +158,8 @@ message EffectModifier {
   string weapon_name_pt = 13;
 }
 
-// WeaponHitDamage is the pending damage a spell adds to the caster's weapon hits, as its card reads it.
+// WeaponHitDamage is the pending damage a spell adds to the caster's weapon hits (and, with `spell_attacks`, spell
+// attack hits), as its card reads it.
 message WeaponHitDamage {
   // The hit it rides on: "next_hit", "next_melee_hit", "each_hit" or "marked_target".
   string trigger = 1;
@@ -168,7 +169,7 @@ message WeaponHitDamage {
   int32 dice = 3;
   int32 per_slot_dice = 4;
   int32 max_dice = 5;
-  // The damage type, empty for the weapon's own.
+  // The damage type, empty for the type of the attack (the weapon's, or the spell's).
   string damage_type_key = 6;
   string damage_type_pt = 7;
   // The saving throw of the target of a hit ("wis", empty for none), the conditions a failure gives and how
@@ -177,6 +178,9 @@ message WeaponHitDamage {
   repeated string condition_keys = 9;
   repeated string condition_names_pt = 10;
   string condition_duration = 11;
+  // "marked_target" only: the damage rides on the caster's spell attack hits on the marked creature too, not only
+  // on weapon hits.
+  bool spell_attacks = 12;
 }
 
 // EffectEnd is the moment an effect ends: the turn of a combatant in a round.

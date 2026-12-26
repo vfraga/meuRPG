@@ -59,14 +59,19 @@ func (s *Service) applyLastingSpell(
 		return nil
 	}
 	def = content.PickedEffect(def, sp.PickedCondition)
-	if _, onHit := hitEffectOf(content, sp.Key); onHit && len(sp.Damages) > 0 { // the hits put it where they stand (attack_hit_effect.go)
+	_, onHit := hitEffectOf(content, sp.Key)
+	if onHit && len(sp.Damages) > 0 { // the hits put it where they stand (attack_hit_effect.go)
 		reportHitEffects(c, sp.Key, made)
 		return nil
 	}
-	if _, hits := effectmods.HitModifier(def.Modifiers); hits { // the damage it adds to the caster's weapon hits (lasting_effects_hit.go)
+	for i := range made.Hits { // with no damage of its own, a hit that opened one for what the caster adds puts it too
+		made.Hits[i].byHit = onHit && made.Hits[i].Pending != ""
+	}
+	if _, hits := effectmods.HitModifier(def.Modifiers); hits { // the damage it adds to the caster's hits (lasting_effects_hit.go)
 		return s.applyHitSpell(ctx, c, cs, sp, slotLevel, caster, targs, ability, def, made)
 	}
 	_, err = s.putLastingOnTargets(ctx, c, cs, sp, slotLevel, caster, targs, ability, def, made)
+	reportHitEffects(c, sp.Key, made)
 	return err
 }
 
@@ -283,7 +288,7 @@ func (s *Service) markSpellHits(content *rules.Content, def *rules.EffectDef, st
 			continue
 		}
 		// The spell makes an attack roll and holds the ones it hit.
-		if def.Applies == "hit" && hit.Outcome != outcomeHit && hit.Outcome != outcomeCrit {
+		if def.Applies == "hit" && hit.Outcome != outcomeHit && hit.Outcome != outcomeCrit || hit.byHit {
 			continue
 		}
 		hit.Lasting = lastingApplied

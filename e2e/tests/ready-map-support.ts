@@ -95,7 +95,7 @@ export async function readyMapTable(
   const reactor = view.reactor ?? 'Pensantus';
   const master = await newSignedInContext(browser, 'Mestre Teste', { viewport: view.both ? viewport : { width: 1280, height: 900 }, colorScheme: view.colorScheme, ...featShotScale });
   if (view.masterClock) {
-    // The master's clock runs as usual but can be jumped: the 30 s pass counts on the master's screen (`m.clock.fastForward`), so a test need not wait for it.
+    // The master's clock runs as usual but can be jumped: the 30 s pass counts on the master's screen (`jumpPastTheWait`, clock-support.ts), so a test need not wait for it.
     await master.clock.install();
   }
   const player = await newSignedInContext(browser, 'Jogador Teste', { viewport, colorScheme: view.colorScheme, ...featShotScale });

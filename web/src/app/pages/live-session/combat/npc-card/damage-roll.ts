@@ -19,13 +19,13 @@ export interface DamageRollForm {
   /** "Dano total" and "Rolar dano", or the words of a healing. */
   readonly totalNote: string;
   readonly rollWord: string;
-  /** One field for each part when the dice come in more than one, else none; the fixed number beside them and its line. */
+  /** The typed fields of the parts, none when only the damage's own dice are rolled; the fixed number beside them and its line. */
   readonly fields: readonly TypedField[];
   readonly partsFlat: number;
   readonly partsNote: string;
 }
 
-/** The roll of an NPC's damage from the master's list, typed part by part when its dice come in more than one; with a
+/** The roll of an NPC's damage from the master's list, typed part by part when a part beside its own has dice; with a
  * second creature to pick, the same question the attacker's sheet asks comes first (#868). */
 @Component({
   selector: 'app-damage-roll',

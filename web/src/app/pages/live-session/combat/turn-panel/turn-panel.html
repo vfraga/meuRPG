@@ -30,7 +30,7 @@
     </div>
     <div class="banner__end">
       @if (banner().joint) {
-        <app-end-part [note]="footerNote()" [left]="partLeft()" [stillToMake]="stillToMake()" [busy]="busy()" (endPart)="endTurn.emit()" />
+        <app-end-part [note]="footerNote()" [left]="partLeft()" [own]="me" [attacksLeft]="attacksLeft()" [stillToMake]="stillToMake()" [settling]="optionsSettling()" [busy]="busy()" (endPart)="endTurn.emit()" />
       } @else {
         <app-end-turn class="banner__endturn" [block]="true" [filled]="true" [own]="me" [attacksLeft]="attacksLeft()" [stillToMake]="stillToMake()" [settling]="optionsSettling()" [busy]="busy()" [waiting]="waiting()?.title ?? ''" [label]="endLabel()" [surprised]="surprised()" (endTurn)="endTurn.emit()" />
       }
@@ -121,7 +121,7 @@
     <app-own-numbers class="turn__numbers" [own]="me" [armorClass]="armorClass()" [slots]="slots()" [hitPoints]="hitPoints()" />
     @if (banner().joint) {
       <div class="turn__end">
-        <app-end-part [note]="footerNote()" [left]="partLeft()" [stillToMake]="stillToMake()" [busy]="busy()" (endPart)="endTurn.emit()" />
+        <app-end-part [note]="footerNote()" [left]="partLeft()" [own]="me" [attacksLeft]="attacksLeft()" [stillToMake]="stillToMake()" [settling]="optionsSettling()" [busy]="busy()" (endPart)="endTurn.emit()" />
       </div>
     } @else {
       <app-end-turn class="turn__end" [own]="me" [attacksLeft]="attacksLeft()" [stillToMake]="stillToMake()" [settling]="optionsSettling()" [busy]="busy()" [waiting]="waiting()?.title ?? ''" [label]="endLabel()" [surprised]="surprised()" (endTurn)="endTurn.emit()" />

@@ -255,7 +255,7 @@ Onde um nível da magia puder ser confundido com o nível do personagem, o texto
 | Letargia | Lethargy | O turno em que uma criatura que terminou Velocidade não pode se mover nem agir. |
 | Exaustão | Exhaustion | Os seis níveis da condição do SRD; um descanso longo baixa um (RN-22). |
 | Efeito | Lasting effect | Algo que uma magia ou o mestre põe numa criatura por um tempo: uma condição com fim, um bônus, uma ação extra. Contado em rodadas no combate e em tempo de jogo fora dele (RN-22). |
-| Efeito no próximo golpe | Next-hit effect | Dano de arma que uma magia deixa nos golpes de quem conjura: o próximo golpe, o próximo golpe corpo a corpo, cada golpe enquanto concentra, ou cada golpe no alvo marcado. É somado depois de um golpe de arma, e o próximo golpe o gasta (RN-23). |
+| Efeito no próximo golpe | Next-hit effect | Dano que uma magia deixa nos golpes com arma de quem conjura: o próximo golpe, o próximo golpe corpo a corpo, cada golpe enquanto concentra, ou cada golpe no alvo marcado. O último pode valer também nos ataques de magia que rolam para acertar ("Vale também em ataque de magia"). É somado depois do golpe, e o próximo golpe o gasta (RN-23). |
 | Alvo marcado | Marked target | A criatura que um efeito no próximo golpe do tipo "Cada golpe no alvo marcado" segue. Acaba quando quem conjura deixa de se concentrar (RN-23). |
 | Tempo de jogo | Game time | O tempo na ficção; uma rodada tem 6 segundos. Fora do combate, só anda quando o mestre o anda. |
 | Janela de reação | Reaction window | A pergunta "você pode reagir?" que segura a ação que a abriu até ser respondida. O jogador lê só a própria; na de um NPC, "Esperando o mestre", e nada no teste de resistência de um efeito ou de concentração de uma criatura que ele não vê. |

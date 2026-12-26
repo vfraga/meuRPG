@@ -1,6 +1,6 @@
 import { computed, Directive } from '@angular/core';
 
-import { stillToMakeWords } from '../../../core/combat/combat-options';
+import { attacksLeftWords, stillToMakeWords } from '../../../core/combat/combat-options';
 import { isDead, isDown, isPlayer, soloTitle } from '../../../core/combat/combat-view';
 import { vitalsPool } from '../../../core/combat/form-pool';
 import { moveLine } from '../../../core/combat/move-line';
@@ -20,11 +20,15 @@ export abstract class CombatViewActingDirective extends CombatViewDerivedDirecti
   );
   /**
    * What the master's "Encerrar o turno de …" and "Encerrar a parte do …" ask about, and whether its options are being read again:
-   * only while he acts. Nothing when the options are another's (in a joint turn an NPC that still acts is the subject).
+   * only while he acts. The beams or strikes, else the attacks of the action still to make. Nothing when the options are
+   * another's (in a joint turn an NPC that still acts is the subject).
    */
   protected readonly actingStillToMake = computed(() => {
     const c = this.acting();
-    return c && this.subject()?.id === c.id ? this.stillToMake() : '';
+    if (!c || this.subject()?.id !== c.id) {
+      return '';
+    }
+    return this.stillToMake() || attacksLeftWords(c, this.attacksLeft());
   });
   protected readonly actingSettling = computed(() => !!this.acting() && this.turn.settling());
   /** The player character on turn, on its feet, that the master has not taken the turn of: its card has "Agir por". */

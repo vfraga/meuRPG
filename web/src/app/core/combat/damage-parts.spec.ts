@@ -7,7 +7,9 @@ import {
   partTotal,
   rerollText,
   rollFormula,
+  sumTypePt,
 } from './damage-parts';
+import { NO_DAMAGE_ROLLS } from './no-damage-testing';
 
 const weapon = {
   key: 'weapon',
@@ -157,5 +159,24 @@ describe('rollFormula', () => {
     expect(rollFormula([part(1, 8, 3), extra], [{ key: 'sneak', slotLevel: 0, pact: false }])).toBe(
       '1d8 + 1d6 + 3',
     );
+  });
+});
+
+describe('sumTypePt: the empty own part of a spell with no damage', () => {
+  const mine = { damageTypeKey: '', damageTypePt: '' };
+
+  it('calls the sum by the one type of the parts that have something', () => {
+    expect(sumTypePt({ ...mine, partRolls: NO_DAMAGE_ROLLS as never })).toBe('necrótico');
+  });
+
+  it('names no type when those parts have two', () => {
+    const fire = { ...NO_DAMAGE_ROLLS[1], damageTypeKey: 'damage-type:fire' };
+    expect(sumTypePt({ ...mine, partRolls: [...NO_DAMAGE_ROLLS, fire] as never })).toBe('');
+  });
+
+  it('keeps the damage’s own with no part rolls', () => {
+    expect(
+      sumTypePt({ damageTypeKey: 'damage-type:fire', damageTypePt: 'fogo', partRolls: [] }),
+    ).toBe('fogo');
   });
 });

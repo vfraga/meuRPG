@@ -71,3 +71,13 @@ func TestGameTimeSaysWhatIsLeftOrWhyThereIsNoClock(t *testing.T) {
 		}
 	}
 }
+
+func TestTheCardSaysWhetherAHitDamageReachesSpellAttacks(t *testing.T) {
+	t.Parallel()
+	for _, want := range []bool{false, true} {
+		m := rules.EffectModifier{Kind: rules.ModifierWeaponHitDamage, Trigger: rules.HitTriggerMarkedTarget, Die: 6, Dice: 1, SpellAttacks: want}
+		if got := Card(m, func(k string) string { return k }).GetHit().GetSpellAttacks(); got != want {
+			t.Errorf("card spell_attacks = %v, want %v", got, want)
+		}
+	}
+}

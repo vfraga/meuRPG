@@ -23,7 +23,8 @@ A release ships what is merged on `main`: build the image in Cloud Build, run th
 
 ```mermaid
 flowchart LR
-  A[No session open?] --> B[git archive origin/main]
+  A[No session open?] --> S[Settings as documented?]
+  S --> B[git archive origin/main]
   B --> C[Cloud Build<br/>deploy/gcp/cloudbuild.yaml]
   C --> D[Point meurpg-migrate<br/>at the new image]
   D --> E{New migrations?}
@@ -34,7 +35,13 @@ flowchart LR
 ```
 
 1. **Check that nobody is playing.** Cloud Run keeps the old instance until its requests end, while every new call, the master's included, reaches the new revision, whose in-memory hub those streams are not in. The old instance ends its streams after 3 minutes without a call (checked every 60 s), and each page reconnects to the new revision. Until then a page that was open before the release hears nothing new. So release between sessions (look for an open game session in the database first). When you cannot, tell the table to wait a few minutes, or to reload the session page.
-2. **Build.** The source is a `git archive` of the commit, with only what `backend/Dockerfile` reads (`.dockerignore`, `LICENSE`, `NOTICE`, `third_party`, `backend`, `web`), so nothing local enters the image. Pass `--service-account` every time: without it Cloud Build uses the default account, which has no role, and the build fails.
+2. **Check the settings.** The live ones must be [the documented ones](README.md#cloud-run-settings): `1`, `50` and `2100` below. If one differs, stop: a deploy keeps every flag of the previous revision, a wrong one too. Compare again after the deploy.
+
+   ```bash
+   gcloud run services describe $SERVICE --region=$REGION --format='value[separator=" "](spec.template.metadata.annotations["autoscaling.knative.dev/maxScale"],spec.template.spec.containerConcurrency,spec.template.spec.timeoutSeconds)'
+   ```
+
+3. **Build.** The source is a `git archive` of the commit, with only what `backend/Dockerfile` reads (`.dockerignore`, `LICENSE`, `NOTICE`, `third_party`, `backend`, `web`), so nothing local enters the image. Pass `--service-account` every time: without it Cloud Build uses the default account, which has no role, and the build fails.
 
    ```bash
    git fetch origin
@@ -46,20 +53,20 @@ flowchart LR
      --service-account=$BUILD_SA --substitutions=_IMAGE=$IMAGE,_COMMIT=$C
    ```
 
-3. **Migrate.** Point the job at the new image. Execute it when `backend/migrations/` changed since the commit that runs now; with nothing new, goose applies nothing, so running it is harmless. If it fails, stop and read its log ([read the logs](#read-the-logs)): the running revision is untouched.
+4. **Migrate.** Point the job at the new image. Execute it when `backend/migrations/` changed since the commit that runs now; with nothing new, goose applies nothing, so running it is harmless. If it fails, stop and read its log ([read the logs](#read-the-logs)): the running revision is untouched. Before the deploy, `max(version_id)` of `goose_db_version` must be the last file of `backend/migrations/`; if it is behind, stop.
 
    ```bash
    gcloud run jobs update meurpg-migrate --image=$IMAGE --region=$REGION --memory=1Gi
    gcloud run jobs execute meurpg-migrate --region=$REGION --wait
    ```
 
-4. **Deploy.** `gcloud run deploy` with only the image keeps every variable, secret and flag of the previous revision.
+5. **Deploy.** `gcloud run deploy` with only the image keeps every variable, secret and flag of the previous revision.
 
    ```bash
    gcloud run deploy $SERVICE --image=$IMAGE --region=$REGION
    ```
 
-5. **Check.** `curl -s https://$DOMAIN/readyz` answers `{"status":"ready","database":"up"}`, and `SystemService.GetServerInfo` reports the new commit:
+6. **Check.** `curl -s https://$DOMAIN/readyz` answers `{"status":"ready","database":"up"}`, and `SystemService.GetServerInfo` reports the new commit:
 
    ```bash
    curl -s -X POST -H 'Connect-Protocol-Version: 1' -H 'Content-Type: application/json' -d '{}' \
@@ -107,6 +114,8 @@ Per secret:
 | Alert | First look | Then |
 | --- | --- | --- |
 | `MeuRPG is down (readyz)` | `curl -s https://meurpg.app/readyz`. `503` or `"database":"down"` is the database; no answer at all is the revision or the load balancer | Read the logs ([below](#read-the-logs)); if the last release is the cause, [roll back](#roll-back); if the database does not answer, check the CockroachDB console. The checkers are outside Brazil, which is why the geo rule of the edge policy lets their user agent through |
+| `MeuRPG logged an error` | The line itself ([below](#read-the-logs)): `severity>=ERROR` in the last hour, its `code`, `reason` and `procedure` | If the last release brought it and people are playing, [roll back](#roll-back). An ordinary end that is logged as an error is a fault of the log: its level is fixed in `rpclog` ([logs](../architecture/logs.md)), and the alert is not loosened |
+| `MeuRPG runs on two instances` | `max-instances` of the service, which must be `1` | Set it back (`gcloud run services update $SERVICE --region=$REGION --max-instances=1`). Until then two people of one table may not see each other's actions: tell the table to reload the session page |
 | Budget e-mail | The billing report by service for the month | The fixed costs are the load balancer and Cloud Armor. A jump in Cloud Run is a stream or a request stuck open (look at request counts and at `LOG_LEVEL`); a jump in Gemini is the image limits (`IMAGE_DAILY_LIMIT`) |
 | Players report `429` or "Muitas ações em pouco tempo" | `rate limit hit` lines in the log, with the limit name | Raise `RATE_LIMIT_MULTIPLIER` ([reference](reference.md#abuse-limits)); if all clients share one bucket, check `TRUSTED_PROXY_HOPS` ([the client IP](reference.md#the-client-ip)) |
 
@@ -165,7 +174,16 @@ gcloud monitoring uptime create meurpg-readyz --resource-type=uptime-url \
   --path=/readyz --protocol=https --period=5 --timeout=10
 ```
 
-The alert policy goes in with `gcloud alpha monitoring policies create --policy-from-file=<file>`: a condition on the metric `monitoring.googleapis.com/uptime_check/check_passed` of that check, `REDUCE_COUNT_FALSE` grouped by region, above 1 for 600 s, and an e-mail channel (`gcloud beta monitoring channels create --type=email`). The text of the policy points to [Roll back](#roll-back) and [Read the logs](#read-the-logs). The operator's e-mail is personal data: it lives only in the channel, never in the repository.
+The alert policy goes in with `gcloud alpha monitoring policies create --policy-from-file=<file>`: a condition on the metric `monitoring.googleapis.com/uptime_check/check_passed` of that check, `REDUCE_COUNT_FALSE` grouped by region, above 1 for 600 s, and an e-mail channel (`gcloud beta monitoring channels create --type=email`). The text of the policy points to [Roll back](#roll-back) and [Read the logs](#read-the-logs).
+
+Two more policies go in the same way, to the same channel:
+
+| Policy | Condition |
+| --- | --- |
+| `MeuRPG logged an error` | `conditionMatchedLog` with the filter `resource.type="cloud_run_revision" AND resource.labels.service_name="meurpg" AND severity>=ERROR`, and a `notificationRateLimit` of `3600s` |
+| `MeuRPG runs on two instances` | The metric `run.googleapis.com/container/instance_count` of the service with `state="active"`, `ALIGN_MAX` over 60 s, `REDUCE_SUM`, above 1 for 300 s. The idle instances stay out: a release leaves one for some minutes |
+
+The operator's e-mail is personal data: it lives only in the channel, never in the repository.
 
 ## First deploy
 

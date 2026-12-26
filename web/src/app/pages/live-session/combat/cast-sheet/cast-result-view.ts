@@ -20,11 +20,11 @@ import {
   spentLine,
 } from '../../../../core/combat/cast-flow';
 import { article } from '../../../../core/combat/combat-log';
-import { diceName, sumRange } from '../../../../core/combat/combat-dice';
+import { rolledDice } from '../../../../core/combat/damage-parts';
 import { circleLabel } from '../../../../core/combat/combat-grid';
 import { isHit, outcomeWord } from '../../../../core/combat/attack-flow';
 import { spellNotes } from '../../../../core/combat/spell-notes';
-import { criticalHint, criticalTypedHint, fixedParts } from '../../../../core/combat/critical';
+import { criticalHintFor, criticalTypedHint, fixedParts } from '../../../../core/combat/critical';
 import { metamagicSpentLine } from '../../../../core/resources/metamagic';
 import type { Pool } from '../../../../core/resources/pools';
 import {
@@ -244,18 +244,18 @@ export function nextRollOf(
   }
   const p = g[0];
   const who = g.map((x) => labels.get(x.targetId)?.label ?? 'alvo');
-  const name = diceName(p.diceCount, p.diceSides);
-  const range = sumRange(p.diceCount, p.diceSides);
+  const { name, count, min, max } = rolledDice(p);
+  const range = { min, max };
   return {
     pending: p,
     name,
     range,
-    label: p.diceCount > 1 ? `Role ${name} para o dano: some os dois` : `Role ${name} para o dano`,
+    label: count > 1 ? `Role ${name} para o dano: some os dois` : `Role ${name} para o dano`,
     what: p.healing ? `Cura em ${who.join(', ')}` : `Dano em ${who.join(', ')}`,
     count: groups.length,
     // A critical spell attack follows the table's rule: what to roll, said the way it asks (RN-24).
     crit: p.critical
-      ? (criticalHint(p.criticalRule, p.diceCount, p.diceSides, p.criticalMax)?.line ??
+      ? (criticalHintFor(p.criticalRule, name, p.criticalMax)?.line ??
         'Acerto crítico: os dados dobram.')
       : '',
     typedHint: criticalTypedHint(p.criticalRule, name, range.min, range.max, p.criticalMax),

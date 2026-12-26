@@ -3,14 +3,19 @@ import type {
   LastingEffect,
   WeaponHitDamage,
 } from '../../../gen/meurpg/play/v1/lasting_effects_pb';
-import { conditionPhrases, damageChip, hitUntil } from '../content/hit-effect-read';
-import { emptyHit, type HitDraft, type HitTriggerKey } from '../content/hit-effect-draft';
+import { conditionPhrases, damageChip, hitUntil, MARKED_HITS_PT } from '../content/hit-effect-read';
+import {
+  countsSpellAttacks,
+  emptyHit,
+  type HitDraft,
+  type HitTriggerKey,
+} from '../content/hit-effect-draft';
 import { hoursText, upFirst } from '../format/text';
 import { abilityName } from './ability-choice';
 import { SECONDS_PER_ROUND } from './effects-text';
 
 /**
- * The pending damage a spell adds to the caster's weapon hits (#577), as the caster's player reads it: the card at the top of
+ * The pending damage a spell adds to the caster's hits (#577), as the caster's player reads it: the card at the top of
  * "Ataques" and the line of "Seus efeitos". The server sends the numbers worked out for the slot (`LastingEffect.modifiers[].hit`,
  * only on the caster's own card); the damage words are the content editor's (`damageChip`), so the editor's preview and the card
  * are one text. Pure Portuguese, tested without a DOM. Another player never gets a `hit`, so nothing here is for them.
@@ -73,6 +78,7 @@ function draftOf(hit: WeaponHitDamage): HitDraft {
     perSlot: String(hit.perSlotDice),
     cap: String(hit.maxDice),
     damageType: hit.damageTypeKey,
+    spellAttacks: hit.spellAttacks,
     saveAbility: hit.save,
     condition: hit.conditionKeys[0] ?? '',
     extraConditions: hit.conditionKeys.slice(1),
@@ -113,7 +119,10 @@ export function markedNameOf(effect: LastingEffect, combatants: readonly Combata
   return combatants.find((c) => c.id === effect.markedCombatantId)?.label ?? '';
 }
 
-/** The one sentence of the effect: "Cada golpe com arma no Wight: +1d6 do tipo da arma. 58 min restantes." */
+/**
+ * The one sentence of the effect: "Cada golpe com arma no Wight: +1d6 do tipo da arma. 58 min restantes.", and "Cada golpe
+ * com arma ou ataque de magia no Wight: +1d6 do tipo do ataque." when it counts on spell attacks.
+ */
 export function hitCardLine(effect: LastingEffect, markName: string): string {
   const hit = hitOf(effect);
   if (!hit) {
@@ -123,7 +132,7 @@ export function hitCardLine(effect: LastingEffect, markName: string): string {
   const nameOf = (key: string): string => (key === hit.damageTypeKey ? hit.damageTypePt : '');
   const trigger =
     hit.trigger === 'marked_target'
-      ? `${TRIGGER_WORDS[hit.trigger]} no ${markName || MARKED_FALLBACK}`
+      ? `${countsSpellAttacks(d) ? MARKED_HITS_PT : TRIGGER_WORDS[hit.trigger]} no ${markName || MARKED_FALLBACK}`
       : (TRIGGER_WORDS[hit.trigger] ?? '');
   const save = saveText(hit, d);
   const time = timeText(effect);

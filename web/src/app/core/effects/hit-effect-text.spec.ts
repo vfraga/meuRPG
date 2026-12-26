@@ -197,3 +197,41 @@ describe('the cards of the caster', () => {
     expect(hitCards({ ...me, effects: [e] }, [me])[0].title).toBe('Clarão na Lâmina');
   });
 });
+
+describe('a marked target that counts spell attacks', () => {
+  const wight = combatant({ id: 'w', label: 'Wight' });
+  const card = (over: HitOf) => {
+    const e = row(
+      'a',
+      { trigger: 'marked_target', dice: 1, ...over },
+      { markedCombatantId: 'w', roundsLeft: 590 },
+    );
+    const own = { ...combatant({ id: 'me', label: 'Brisa', mine: true }), effects: [e] };
+    return hitCards(own, [own, wight])[0].line;
+  };
+
+  it('says the spell attack on the card', () => {
+    expect(
+      card({
+        spellAttacks: true,
+        damageTypeKey: 'damage-type:necrotic',
+        damageTypePt: 'necrótico',
+      }),
+    ).toBe('Cada golpe com arma ou ataque de magia no Wight: +1d6 necrótico. 59 min restantes.');
+    expect(card({ spellAttacks: true, damageTypeKey: '', damageTypePt: '' })).toBe(
+      'Cada golpe com arma ou ataque de magia no Wight: +1d6 do tipo do ataque. 59 min restantes.',
+    );
+    expect(card({ damageTypeKey: '', damageTypePt: '' })).toBe(
+      'Cada golpe com arma no Wight: +1d6 do tipo da arma. 59 min restantes.',
+    );
+  });
+
+  it("keeps today's words on any other trigger", () => {
+    const e = row(
+      'a',
+      { trigger: 'each_hit', spellAttacks: true, damageTypeKey: '', damageTypePt: '' },
+      { roundsLeft: undefined },
+    );
+    expect(hitCardLine(e, '')).toBe('Cada golpe com arma: +2d6 do tipo da arma.');
+  });
+});

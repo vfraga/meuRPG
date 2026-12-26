@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { test } from './diagnostics';
 
 import { masterLog } from './combat-layout';
-import { type Combatant, brisa, brisaSheet, combatRPC, getEncounterRPC, passTurnsToAndWait } from './combat-support';
+import { type Combatant, adjustVitalsRPC, brisa, brisaSheet, combatRPC, getEncounterRPC, passTurnsToAndWait } from './combat-support';
 import { warning } from './master-warning-support';
 import { waitForEncounterRevision } from './revision-support';
 import { openSessionPage } from './live-session-support';
@@ -134,6 +134,54 @@ test(
       await expect(m.getByText('De 24 m a 96 m: desvantagem.')).toBeVisible();
       await m.getByRole('button', { name: 'Rolar 2d20 no app' }).click();
       await expect(mine.getByText('Ninguém junto de você.')).toBeVisible();
+    } finally {
+      await other.close();
+      await t.done();
+    }
+  },
+);
+
+test(
+  'sem mapa, com dois personagens junto do monstro, o "Alvo" dele começa no que está de pé e troca quando esse cai',
+  { tag: ['@MR-014', '@MR-025'] },
+  async ({ browser }) => {
+    test.setTimeout(180_000);
+    const t = await theatreTable(browser, 'Alvo de pé');
+    const { m, table, campaignId } = t;
+    const other = await secondPlayer(browser, m, campaignId, brisa, brisaSheet);
+    try {
+      const started = await callRPC(m, 'meurpg.play.v1.CombatService/StartEncounter', {
+        campaignId,
+        idempotencyKey: crypto.randomUUID(),
+        name: 'Emboscada na estrada',
+        participants: [],
+        monsters: [{ creatureKey: 'monster:goblin', count: 1 }],
+        monstersHidden: false,
+        mode: 'ENCOUNTER_MODE_THEATRE',
+      });
+      expect(started.ok(), await started.text()).toBeTruthy();
+      const begun = await beginTheatreRPC(m, table, (await started.json()).encounter, { Goblin: 20, Toren: 12, Brisa: 5 });
+      const id = (label: string): string => begun.combatants.find((c) => c.label === label)!.id;
+      // Toren is the first of the list and at 0 hit points. The fall takes him from everybody's side, so the master's word comes after it.
+      await adjustVitalsRPC(m, campaignId, table.characterId, { hitPointsCurrent: 0 });
+      for (const label of ['Toren', 'Brisa']) {
+        await combatRPC(m, 'SetCombatantCover', {
+          campaignId,
+          encounterId: begun.id,
+          combatantId: id(label),
+          cover: 'COVER_DEGREE_NONE',
+          setBeside: true,
+          besideIds: [id('Goblin')],
+        });
+      }
+      await openSessionPage(m, campaignId);
+      const target = m.locator('app-npc-card').getByRole('combobox', { name: 'Alvo' });
+      await expect(target).toContainText('Brisa');
+      await expect(m.locator('app-cover-panel').getByText('Junto de Goblin')).toHaveCount(2);
+      // Toren stands again and Brisa falls: the target goes with the combat.
+      await adjustVitalsRPC(m, campaignId, table.characterId, { hitPointsCurrent: 10 });
+      await adjustVitalsRPC(m, campaignId, other.characterId, { hitPointsCurrent: 0 });
+      await expect(target).toContainText('Toren');
     } finally {
       await other.close();
       await t.done();

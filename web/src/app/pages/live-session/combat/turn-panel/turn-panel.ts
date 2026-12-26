@@ -124,7 +124,7 @@ export class TurnPanel {
   /** The beams or strikes still to make, `''` when there is none (`EndTurn` and `EndPart`). */
   readonly stillToMake = input('');
   readonly attacksPerAction = input(1);
-  /** The turn's options are being read again after a change: "Encerrar turno" waits for them (`EndTurn.settling`). */
+  /** The turn's options are being read again after a change: "Encerrar turno" and "Encerrar a minha parte" wait for them (`EndTurn.settling`, `EndPart.settling`). */
   readonly optionsSettling = input(false);
   /** The player's maximum hit points, for "com 0 de 24 pontos de vida". */
   readonly hitPointsMax = input<number | null>(null);

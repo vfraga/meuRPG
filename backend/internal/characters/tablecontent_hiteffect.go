@@ -4,6 +4,21 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 
 	rulesv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/rules/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/rules"
+)
+
+// The words of a table's weapon_hit_damage in the engine's: its trigger and how long its conditions last.
+var (
+	hitTriggerOf = map[rulesv1.TableHitTrigger]string{
+		rulesv1.TableHitTrigger_TABLE_HIT_TRIGGER_NEXT_HIT:       rules.HitTriggerNextHit,
+		rulesv1.TableHitTrigger_TABLE_HIT_TRIGGER_NEXT_MELEE_HIT: rules.HitTriggerNextMeleeHit,
+		rulesv1.TableHitTrigger_TABLE_HIT_TRIGGER_EACH_HIT:       rules.HitTriggerEachHit,
+		rulesv1.TableHitTrigger_TABLE_HIT_TRIGGER_MARKED_TARGET:  rules.HitTriggerMarkedTarget,
+	}
+	hitConditionDurationOf = map[rulesv1.TableHitConditionDuration]string{
+		rulesv1.TableHitConditionDuration_TABLE_HIT_CONDITION_DURATION_UNTIL_END_OF_NEXT_TURN: rules.ConditionDurationNextTurn,
+		rulesv1.TableHitConditionDuration_TABLE_HIT_CONDITION_DURATION_UNTIL_SPELL_END:        rules.ConditionDurationSpellEnd,
+	}
 )
 
 // The label of a hit_rider's lasting effect is the master's, as a table spell's is: the other players read it only on

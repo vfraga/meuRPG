@@ -33,6 +33,9 @@ import (
 // fixed sentences; the cap is for the odd one that echoes input.
 const maxErrorLen = 500
 
+// reasonStreamReplaced is pinned by a test to play's enum, which this package may not import.
+const reasonStreamReplaced = "GAME_SESSION_BLOCKED_REASON_STREAM_REPLACED"
+
 // Interceptor returns the logging interceptor. A nil logger means
 // slog.Default().
 func Interceptor(logger *slog.Logger) connect.Interceptor {
@@ -156,6 +159,13 @@ var ErrInstanceIdle = errors.New("this server no longer receives the table's cal
 // keeps the close reason `instance_full`.
 var ErrInstanceFull = errors.New("this server holds the most live streams it allows; reconnect")
 
+// isReplaced says if err ends a live stream because a newer one of the same person took its place, by the typed
+// reason play puts on it.
+func isReplaced(err error) bool {
+	ce, ok := errors.AsType[*connect.Error](err)
+	return ok && reasonOf(ce) == reasonStreamReplaced
+}
+
 // closeReasonOf says why a stream ended, from what the server can see. A
 // stream the handler ended by returning nil while the client was still there
 // (session over, maximum lifetime, shutdown: it can't tell which) is the
@@ -174,6 +184,9 @@ func closeReasonOf(ctx context.Context, err error, sendFailed bool) string {
 	}
 	if errors.Is(err, ErrInstanceFull) {
 		return "instance_full"
+	}
+	if isReplaced(err) {
+		return "replaced"
 	}
 	switch codeOf(err) {
 	case connect.CodeCanceled:
@@ -207,8 +220,8 @@ func (i *interceptor) finish(ctx context.Context, procedure string, stream bool,
 		out, code = connectErr, connect.CodeInternal
 	}
 	level := levelOf(code)
-	if errors.Is(err, ErrInstanceIdle) {
-		level = slog.LevelInfo // an ordinary deploy, not a failure
+	if errors.Is(err, ErrInstanceIdle) || isReplaced(err) {
+		level = slog.LevelInfo // an ordinary end (a deploy, a newer stream of the same person), not a failure
 	}
 	attrs := []slog.Attr{
 		slog.String("procedure", procedure),
@@ -250,7 +263,8 @@ func durationAttr(start time.Time) slog.Attr {
 
 // levelOf is DEBUG for the outcomes the caller causes (a refused or invalid
 // request is the app working as designed) and ERROR for the ones that mean
-// the server failed.
+// the server failed. Some ends share the code of a failure and are ordinary
+// ones; finish keeps those below ERROR.
 func levelOf(code connect.Code) slog.Level {
 	switch code {
 	case connect.CodeInvalidArgument, connect.CodeNotFound, connect.CodePermissionDenied,

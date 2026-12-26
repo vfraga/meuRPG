@@ -4,6 +4,7 @@ import { CombatantKind } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { combatant, encounter } from '../../../../core/combat/combat-testing';
 import { mineTabs } from '../../../../core/combat/mine';
 import { flat } from '../../../../core/creatures/creatures-testing';
+import { expectPartWaits } from '../joint-turn/end-part-testing';
 import { CreatureBar } from './creature-bar';
 import { CreatureHero } from './creature-hero';
 
@@ -141,6 +142,57 @@ describe('the header and the bar of a commanded creature (#874)', () => {
       TestBed.tick();
       expect(flat(root.querySelector('app-end-part .ask__text'))).toContain(words);
     }
+  });
+
+  it("says the owner's attack still to make in the question of the part, in the header and in the bar", () => {
+    const owner = { ...nadia, actionUsed: true };
+    const { el, fixture } = hero(owner);
+    fixture.componentRef.setInput('joint', ['Nanquim']);
+    fixture.componentRef.setInput('attacksLeft', 1);
+    fixture.detectChanges();
+    for (const root of [el, bar({ ownerTurn: owner, joint: ['Nanquim'], attacksLeft: 1 })]) {
+      root.querySelector<HTMLButtonElement>('app-end-part button')!.click();
+      TestBed.tick();
+      expect(flat(root.querySelector('app-end-part .ask__text'))).toContain(
+        'Ainda falta 1 ataque desta ação.',
+      );
+    }
+  });
+
+  it.each([
+    [2, 1],
+    [1, 0],
+  ] as const)("the owner's part waits for the options: %i attacks, then %i", (before, after) => {
+    const owner = { ...nadia, actionUsed: true };
+    for (const component of [CreatureHero, CreatureBar]) {
+      vi.stubGlobal('matchMedia', () => ({
+        matches: true,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }));
+      const fixture = TestBed.createComponent<CreatureHero | CreatureBar>(component);
+      if (component === CreatureHero) {
+        fixture.componentRef.setInput('encounter', e);
+      } else {
+        fixture.componentRef.setInput('tabs', mineTabs(e));
+      }
+      fixture.componentRef.setInput('tab', tab);
+      fixture.componentRef.setInput('ownerTurn', owner);
+      fixture.componentRef.setInput('joint', ['Nanquim']);
+      expectPartWaits(fixture, 'settling', [before, after]);
+    }
+  });
+
+  it("keeps the owner's attacks out of the question of the creatures' part", () => {
+    const pack = { ...tab, command: undefined, state: 'turn' as const };
+    const members = [
+      { ...canhao, actionUsed: true },
+      { ...canhao, id: 'c2', actionUsed: true },
+    ];
+    const el = bar({ tab: { ...pack, members, acting: members }, attacksLeft: 1 });
+    el.querySelector<HTMLButtonElement>('app-end-part button')!.click();
+    TestBed.tick();
+    expect(flat(el.querySelector('app-end-part .ask__text'))).not.toContain('ataque desta ação');
   });
 
   it('takes the focus to the title when it appears, as the button that opened the tab is gone', async () => {

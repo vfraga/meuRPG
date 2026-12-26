@@ -12,6 +12,7 @@ import { waitForEncounterRevision } from './revision-support';
 import { fireReadied, freezeLiveUpdates, heldSpell, longReactor, masterQueue, mapSquares, moveWindow, pickFireballPoint, placeFireball, pickSleepPoint, readyMapTable, releaseSheet, releaseTexts, scrollToLegend, spellWindow, undoFire } from './ready-map-support';
 import { adjacentSquares, fireReadiedCase, goblinTrigger, heldUseAnswer, openReadySheet, pensantusReadyKit, rangedSquares, raysKit, readyAttackRPC, readyRPC, readySpellRPC, shootReady, summonOffText, type FiredCase } from './ready-support';
 import { expectScreenPasses } from './a11y-support';
+import { jumpPastTheWait } from './clock-support';
 
 /**
  * "Preparar" (#582, boards 582-01, 02, 03 and 09), the player's side: the row of "Outras", the sheet of each kind, the trigger refused over 200
@@ -738,7 +739,7 @@ async function scanReadyMapEndScreens(browser: Browser, colorScheme: 'light' | '
     await expect(win).toBeVisible();
     // The master's screen counts the 30 s: jump its clock past them (strictly more than 30 s) instead of waiting.
     await expect(masterQueue(m).getByTestId('readied-wait')).toContainText(/passa sozinho em/);
-    await m.clock.fastForward(31_000);
+    await jumpPastTheWait(m, 31_000);
     await expect(win).toContainText(/Passou sozinho: você não respondeu em 30 s\./);
     await expectScreenPasses(p, `Soltar, a janela que passou sozinha ${where}`);
     await shoot(p, 'janela-passou-sozinha');

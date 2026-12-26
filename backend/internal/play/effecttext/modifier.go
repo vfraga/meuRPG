@@ -44,7 +44,7 @@ func Card(m rules.EffectModifier, names func(string) string) *playv1.EffectModif
 	out.Hit = &playv1.WeaponHitDamage{
 		Trigger: m.Trigger, Die: clamp(m.Die, 0, 100), Dice: clamp(m.Dice, 0, 100), PerSlotDice: clamp(m.PerSlotDice, 0, 100),
 		MaxDice: clamp(m.MaxDice, 0, 100), DamageTypeKey: m.DamageType, Save: m.Save, ConditionKeys: m.OnFailConditions,
-		ConditionDuration: m.ConditionDuration,
+		ConditionDuration: m.ConditionDuration, SpellAttacks: m.SpellAttacks,
 	}
 	if m.DamageType != "" {
 		out.Hit.DamageTypePt = names(m.DamageType)

@@ -561,7 +561,6 @@ internal/platform/httpserver	httpserver	TestStaticHandler_Routing	8	16
 internal/platform/reqlimit	reqlimit	TestCheckOptionsChangeTheLimit	15	21
 internal/platform/reqlimit	reqlimit	TestInterceptorUnary	12	18
 internal/platform/reqlimit	reqlimit	checkBounded	15	18
-internal/platform/rpclog	rpclog	TestIdleInstanceEndIsNotAnError	11	24
 internal/platform/rpclog	rpclog	TestStreamLines	16	14
 internal/platform/rpclog	rpclog	TestUnaryLevelsFollowTheCode	13	23
 internal/platform/scenariotest	scenariotest	TestParseSingleAndCases	18	12
