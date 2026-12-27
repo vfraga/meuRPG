@@ -24,7 +24,7 @@ await R.repeats(t, 'm6', async (i) => {
   const master = m.getByRole('button', { name: turn ? /^Passar a vez$/ : /^Desfazer$/ });
   const asked0 = (await m.locator('main').innerText()).split('\n').filter((l) => /Passar a vez|Desfazer o|dano|falta/i.test(l));
   const dir = `${R.OUT}/m6/shots`; const look = i <= 4 || i >= 9; if (look) await R.shots(t, dir, `${i}-before`);
-  const rec = R.record(t); const first = Math.floor((i - 1) / 2) % 2; const gap = [6, 3, 10, 4, 15][i % 5];
+  const rec = R.record(t); const first = process.env.FIRST ? Number(process.env.FIRST) : Math.floor((i - 1) / 2) % 2; const gap = [6, 3, 10, 4, 15][i % 5];
   await R.press([{ page: m, target: master, lag: first === 0 ? 0 : gap }, { page: p, target: sheet.getByRole('button', { name: damage ? /^Rolar \d+d\d+ no app$/ : 'Rolar no app' }), lag: first === 1 ? 0 : gap }]);
   await R.settled(rec, 2); R.mustOverlap(rec); await R.sleep(900);
   if (look) await R.shots(t, dir, `${i}-after`);
