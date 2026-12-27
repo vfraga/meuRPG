@@ -1,6 +1,6 @@
 """Reads the results of the repeats and prints, for each moment, the row of the report's table."""
 import collections, json, os, sys
-OUT = os.environ.get('OUT', os.path.expanduser('~/at-once-notes/runs'))
+OUT = os.environ.get('OUT', os.path.expanduser('~/at-once-again-notes/runs'))
 # not of the moment: the screen reader's line, a fold's arrow, and the notice that another of the sweep's own tables began
 NOISE = ('Iniciativa: ', 'expand_more', 'Mais ', 'sensors', 'Entrar', 'close', 'A sessão 1 de ')
 for m in sys.argv[1:] or [f'm{i}' for i in range(1, 11)]:

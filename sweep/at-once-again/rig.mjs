@@ -1,5 +1,5 @@
 // The rig of the sweep: six signed-in pages, a party of five, presses at one instant, and the proof of it.
-// Run a moment with: node sweep/at-once/m1-initiative.mjs [first] [last]
+// Run a moment with: node sweep/at-once-again/m1-initiative.mjs [first] [last]
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -8,8 +8,8 @@ const require = createRequire(new URL('../../e2e/package.json', import.meta.url)
 const { chromium } = require('@playwright/test');
 
 export const BASE = 'http://localhost:8080';
-export const OUT = process.env.OUT ?? path.join(os.homedir(), 'at-once-notes', 'runs');
-const AUTH = path.join(os.homedir(), 'at-once-notes', 'auth'); // never in the repository
+export const OUT = process.env.OUT ?? path.join(os.homedir(), 'at-once-again-notes', 'runs');
+const AUTH = path.join(os.homedir(), 'at-once-again-notes', 'auth'); // never in the repository
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(AUTH, { recursive: true });
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
