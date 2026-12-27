@@ -1,0 +1,208 @@
+[
+  {
+    "id": "at-once-1",
+    "moment": 2,
+    "title": "The second player asked for a reaction presses \"Usar\" and is told the reaction does not wait for them, though it is still possible",
+    "kind": "false",
+    "times": "3 of 5 attacks, and both of the 2 spells where the second in line pressed first; by hand 2 of 2",
+    "steps": [
+      "A Goblin attacks Folha; Brisa may use Palavras de Interrupção and Brasa may use Proteção. Both pages ask at the same time.",
+      "Brasa presses \"Usar Proteção\" before Brisa's answer is through."
+    ],
+    "got": "\"Essa reação não espera a sua resposta agora. A tela foi atualizada.\" The same question and the same button stay, and nothing says that Brisa answers first. After Brisa answers, the same press is accepted.",
+    "should": "The press counts, or the page says that Brisa answers first before it offers the button.",
+    "source": "The brief: a refusal of an action that was still possible is a finding, also when a second press works. Story MR-014 (docs/product/stories.md:408): \"when the window opens, then the turn waits and the player answers in a dialog\".",
+    "evidence": [
+      "sweep/at-once/evidence/1-queued-refused-Brasa.png",
+      "sweep/at-once/evidence/repeats-02.json",
+      "sweep/at-once/evidence/by-hand.json (queued)"
+    ],
+    "way_round": "Press again after the other player answered: 1 tap.",
+    "sure": "yes"
+  },
+  {
+    "id": "at-once-2",
+    "moment": 2,
+    "title": "The bard reads \"O ataque do Goblin errou a Folha\" when the attack hit, or was not rolled yet",
+    "kind": "false",
+    "times": "5 of 5 attacks say \"errou\" before the attack is rolled (3 of them still unrolled 15 s later); by hand, on a sure hit, 2 of 2 wrong",
+    "steps": [
+      "A Goblin attacks Folha; Brisa and Brasa are both asked for a reaction.",
+      "Brisa uses Palavras de Interrupção; Brasa has not answered.",
+      "Brasa lets it pass; the attack rolls 23 − 4 = 19 against CA 12."
+    ],
+    "got": "Brisa's page: \"O d8 saiu 4 e foi subtraído da rolagem. O ataque do Goblin errou a Folha.\" It stays so after the attack hit; Folha's page reads \"acertou, falta rolar o dano\" at the same time.",
+    "should": "\"acertou\" when it hit, and no result while the attack is not rolled.",
+    "source": "The page's own promise on the same sheet, \"só 'acertou' ou 'errou'\", and SRD 5.1, Making an Attack: the attack hits if the total equals or exceeds the target's AC. The combat log says \"23 → 19 contra CA 12: acertou\".",
+    "evidence": [
+      "sweep/at-once/evidence/2-cutting-words-missed-Brisa.png",
+      "sweep/at-once/evidence/by-hand.json (cutting)",
+      "sweep/at-once/evidence/repeats-02.json"
+    ],
+    "way_round": "None on Brisa's page; the combat log and the other pages are right.",
+    "sure": "yes"
+  },
+  {
+    "id": "at-once-3",
+    "moment": 2,
+    "title": "The second player's Contramágica closes and the page does not say why",
+    "kind": "false",
+    "times": "3 of 3 looked at: repeat 2 (picture) and by hand 2 of 2; the notice was not written down in the other 4 spells",
+    "steps": [
+      "A Mago casts Bola de Fogo; Pensa and Bruma are both asked for Contramágica.",
+      "Pensa uses it and the spell is stopped."
+    ],
+    "got": "Bruma reads only \"Contramágica fechou.\" with \"Entendi\". The master reads the reason: \"A Contramágica de Bruma fechou: a magia já foi anulada.\" Nothing of Bruma's was spent, which is right.",
+    "should": "Bruma's page gives the reason too.",
+    "source": "RN-31 (docs/product/rules.md:1564): \"or it closes by itself and says why, only to its own reactor (the reactor spent its reaction, can no longer act, or what it would react to is gone)\".",
+    "evidence": [
+      "sweep/at-once/evidence/3-counterspell-closed-Bruma.png",
+      "sweep/at-once/evidence/by-hand.json (counter)"
+    ],
+    "way_round": "The table asks the master.",
+    "sure": "yes"
+  },
+  {
+    "id": "at-once-4",
+    "moment": 5,
+    "title": "The master is told late that a player did not answer: 11 to 22 s after the question, not 10",
+    "kind": "false",
+    "times": "11 of 11 readings by hand (1 between 11 and 13 s, the others between 15 and 22 s, five of them at 19 to 20 s); in moment 2 the open page still said it 15 s after, in 2 repeats",
+    "steps": [
+      "A player is asked for an optional reaction and does not answer.",
+      "The master keeps the page open and presses nothing."
+    ],
+    "got": "At 12 s the open page still says \"Respondendo no celular · vez de responder\", with \"Usar pelo jogador\". \"Falta responder por Brasa\", \"10 s sem resposta\", \"Usar\" and \"Não usar\" appear at 15 to 22 s. A page loaded at 16 s says it at once, while the open one beside it does not.",
+    "should": "The change comes at 10 s on the open page.",
+    "source": "Story MR-053 (docs/product/stories.md:1730): \"nobody answered in 10 s, then the question goes to the master, at the top of 'Turno' ... the tag '10 s sem resposta'\"; RN-31 (docs/product/rules.md:1605 and after): \"After 10 seconds the question is also the master's\".",
+    "evidence": [
+      "sweep/at-once/evidence/4-master-12s.png",
+      "sweep/at-once/evidence/by-hand.json (handover, late10, lone10)",
+      "sweep/at-once/evidence/repeats-02.json (1 and 3)"
+    ],
+    "way_round": "\"Usar pelo jogador\" and \"Deixar passar pelo jogador\" are on the page from the start and work: 1 tap.",
+    "sure": "yes"
+  },
+  {
+    "id": "at-once-5",
+    "moment": 5,
+    "title": "The player reads \"O mestre respondeu por você\" when the master answered nothing",
+    "kind": "false",
+    "times": "3 of 3 that passed by themselves; by hand, with the fight ended, 2 of 2",
+    "steps": [
+      "A player leaves Escudo Arcano unanswered; at 30 s it passes by itself (or the master ends the fight while the question is open)."
+    ],
+    "got": "\"O mestre respondeu por você: esta reação já não espera a sua resposta.\"",
+    "should": "It says that the time ended, or that the fight ended.",
+    "source": "RN-31 (docs/product/rules.md:1564): a window that closes by itself \"says why\"; and :1605, \"An optional reaction a player does not answer passes after 30 seconds\".",
+    "evidence": [
+      "sweep/at-once/evidence/5-passed-by-itself-Pensa.png",
+      "sweep/at-once/evidence/by-hand.json (ended)",
+      "sweep/at-once/evidence/repeats-05.json (6, 8, 10)"
+    ],
+    "way_round": "\"Fechar\": 1 tap. The count and the state are right.",
+    "sure": "yes"
+  },
+  {
+    "id": "at-once-6",
+    "moment": 6,
+    "title": "The turn is over and the player's attack still asks for the roll",
+    "kind": "confusing",
+    "times": "3 of 3 when the master's press came first; by hand, with no press at all, 2 of 2",
+    "steps": [
+      "It is Brasa's turn; the sheet \"Atacar com Espada longa\" is at \"Rolar no app\".",
+      "The master presses \"Próximo turno\" and \"Passar a vez\"."
+    ],
+    "got": "The sheet stays, with \"Rolar no app\" and \"Digitar o resultado\" on, over a page that already says \"Vez da Brisa\". A press is answered \"Não é a sua vez.\" and the sheet stays. A fresh page has no sheet.",
+    "should": "The sheet closes or says that the turn passed, and offers no roll.",
+    "source": "The brief: nobody is left in front of a question that is no longer asked. The product documents do not name this case.",
+    "evidence": [
+      "sweep/at-once/evidence/6-turn-over-sheet-Brasa.png",
+      "sweep/at-once/evidence/by-hand.json (over)",
+      "sweep/at-once/evidence/repeats-06.json (1, 5, 9)"
+    ],
+    "way_round": "Close the sheet: 1 tap.",
+    "sure": "yes"
+  },
+  {
+    "id": "at-once-7",
+    "moment": 6,
+    "title": "After the master undoes the attack, the player is told that the combat no longer exists, and is still asked for the damage",
+    "kind": "false",
+    "times": "2 of 2 when the undo came first; by hand 2 of 2",
+    "steps": [
+      "Brasa hits; the sheet asks for the damage.",
+      "The master presses \"Desfazer última ação\" and \"Desfazer\".",
+      "Brasa presses \"Rolar 1d8 no app\"."
+    ],
+    "got": "\"Esse combate não existe mais, ou você não o vê. Recarregue a página.\" The combat is there and it is Brasa's turn. The sheet keeps \"Acertou: role o dano.\" and the buttons, and every press gets the same words. Before the press nothing on it says that the attack was undone.",
+    "should": "It says that the master undid the attack and that it can be made again.",
+    "source": "The brief: a refused action says why and what to do in words a player understands. RN-02 (docs/product/rules.md:250): \"The master's 'Desfazer última ação' undoes the last action\"; it does not end the combat.",
+    "evidence": [
+      "sweep/at-once/evidence/7-undone-damage-Brasa.png",
+      "sweep/at-once/evidence/by-hand.json (undone)",
+      "sweep/at-once/evidence/repeats-06.json"
+    ],
+    "way_round": "Close the sheet and attack again (2 taps and the attack), or load the page again as told.",
+    "sure": "yes"
+  },
+  {
+    "id": "at-once-8",
+    "moment": 6,
+    "title": "The master still reads that a damage is to be rolled after it was rolled",
+    "kind": "confusing",
+    "times": "in 2 repeats it was still there in the next fight; by hand 2 of 2 still there 5 s after the damage",
+    "steps": [
+      "The master passes the turn at the instant the player's attack hits; the master is refused.",
+      "The player rolls the damage."
+    ],
+    "got": "\"Ainda falta rolar ou aplicar o dano do ataque antes de passar o turno.\" stays on the master's page with nothing left to roll. It goes when the turn passes; when the fight was ended instead, it was still there in the next one.",
+    "should": "It goes when the damage is applied.",
+    "source": "The brief: nobody is left with a page that waits for nothing. The product documents do not name this case.",
+    "evidence": [
+      "sweep/at-once/evidence/by-hand.json (stale)",
+      "sweep/at-once/evidence/repeats-06.json (4 and 8)"
+    ],
+    "way_round": "Press \"Próximo turno\" again: it works, 1 tap.",
+    "sure": "yes"
+  },
+  {
+    "id": "at-once-9",
+    "moment": 6,
+    "title": "The master is asked to pass the turn of somebody \"que ainda não agiu\" although they walked",
+    "kind": "false",
+    "times": "by hand 4 of 4 (found while preparing the moment, not a matter of the instant)",
+    "steps": [
+      "On her turn Brisa walks 1.5 m and does nothing else.",
+      "4 s later the master presses \"Próximo turno\"."
+    ],
+    "got": "\"Passar a vez de Brisa, que ainda não agiu?\" The master's card still shows 9,0 m of movement left; the token is in its new square.",
+    "should": "The turn passes without the question, and the card shows 7,5 m.",
+    "source": "Story MR-014 (docs/product/stories.md:417): asked only for a character \"that has not acted (no Action, no bonus action, no movement spent)\".",
+    "evidence": [
+      "sweep/at-once/evidence/9-moved-Mestre.png",
+      "sweep/at-once/evidence/by-hand.json (moved)"
+    ],
+    "way_round": "\"Passar a vez\": 1 tap more.",
+    "sure": "yes; the walk was sent over the API from the player's own page, not with the arrows"
+  },
+  {
+    "id": "at-once-10",
+    "moment": 8,
+    "title": "Two characters on one square look like one: the other seems to have left the map",
+    "kind": "confusing",
+    "times": "10 of 10",
+    "steps": [
+      "Outside a fight, with the players moving their own characters, Bruma and Brisa step to the same square."
+    ],
+    "got": "Both moves count and all six maps agree, but one token covers the other: the master sees four tokens for five characters, and nothing says that two stand there.",
+    "should": "The map shows that two are there.",
+    "source": "No document decides whether two may share a square outside a fight. The brief: works, but a named person would read it wrong: the master looks for Brisa and does not find her.",
+    "evidence": [
+      "sweep/at-once/evidence/10-one-square-Mestre.png",
+      "sweep/at-once/evidence/repeats-08.json"
+    ],
+    "way_round": "One of the two moves away: 3 taps.",
+    "sure": "yes for what is seen; whether sharing is meant is not written"
+  }
+]
