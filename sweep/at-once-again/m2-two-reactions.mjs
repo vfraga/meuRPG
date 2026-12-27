@@ -19,7 +19,7 @@ await R.repeats(t, 'm2', async (i) => {
   await Promise.all(who.map((n) => target(n).waitFor({ timeout: 8000 })));
   await R.sleep(400);
   const dir = `${R.OUT}/m2/shots`;
-  if (i <= 2) await R.shots(t, dir, `${i}-before`);
+  if (i <= 2 || i >= 9) await R.shots(t, dir, `${i}-before`);
   const rec = R.record(t);
   // each order: who presses first swaps, 0 to 40 ms
   const first = Math.floor((i - 1) / 2) % 2; const gap = (first === 0 ? [5, 15, 25] : [2, 4, 6])[Math.floor(Math.random() * 3)]; // the queued one is answered in about 15 ms
@@ -27,11 +27,11 @@ await R.repeats(t, 'm2', async (i) => {
   await R.settled(rec, 2);
   R.mustOverlap(rec);
   await R.sleep(700);
-  if (i <= 2) await R.shots(t, dir, `${i}-after`);
+  if (i <= 2 || i >= 9) await R.shots(t, dir, `${i}-after`);
   const asked = Object.fromEntries(await Promise.all(who.map(async (n) => [n, await R.question(t.p[n])])));
   const cmp = await R.compare(t, 14000);
   rec.stop();
-  if (i <= 2) await R.shots(t, dir, `${i}-end`);
+  if (i <= 2 || i >= 9) await R.shots(t, dir, `${i}-end`);
   const now = await R.encounter(t); const after = await R.ledger(t);
   const spent = Object.fromEntries(who.map((n) => [n, { reaction: !!now.combatants.find((c) => c.label === n).reactionUsed, before: before[n], after: after[n] }]));
   const slotsUsed = (v) => (v.spellSlots ?? []).reduce((a, s) => a + (s.used ?? 0), 0) + (v.pactSlots?.used ?? 0);

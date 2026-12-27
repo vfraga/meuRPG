@@ -18,7 +18,7 @@ await R.repeats(t, 'm4', async (i) => {
   const roll = (n) => t.p[n].getByRole('dialog').getByRole('button', { name: /^Rolar .* no app$/ });
   await Promise.all(who.map((n) => roll(n).waitFor({ timeout: 8000 })));
   await R.sleep(500);
-  const dir = `${R.OUT}/m4/shots`; const look = i === 1 || i === 8;
+  const dir = `${R.OUT}/m4/shots`; const look = i === 1 || i === 8 || i === 10;
   if (look) await R.shots(t, dir, `${i}-before`);
   const rec = R.record(t); const first = Math.floor((i - 1) / 2) % 2; const gap = [4, 12, 20, 30, 8][i % 5];
   await R.press(who.map((n, k) => ({ page: t.p[n], target: roll(n), lag: k === first ? 0 : gap })));

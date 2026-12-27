@@ -9,15 +9,15 @@ await R.repeats(t, 'm1', async (i) => {
   await Promise.all(buttons.map((b) => b.waitFor()));
   await R.sleep(500);
   const dir = `${R.OUT}/m1/shots`;
-  if (i === 1) await R.shots(t, dir, '1-before');
+  if (i === 1 || i === 10) await R.shots(t, dir, `${i}-before`);
   const rec = R.record(t);
   const lag = R.lags(5, i, 10);
   await R.press(R.NAMES.map((n, k) => ({ page: t.p[n], target: buttons[k], lag: lag[k] })));
   await R.settled(rec, 5);
-  if (i === 1) await R.shots(t, dir, '1-after');
+  if (i === 1 || i === 10) await R.shots(t, dir, `${i}-after`);
   const cmp = await R.compare(t);
   rec.stop();
-  if (i === 1) await R.shots(t, dir, '1-end');
+  if (i === 1 || i === 10) await R.shots(t, dir, `${i}-end`);
   const now = await R.encounter(t);
   const checks = [R.check('five calls, all accepted', rec.calls.length === 5 && rec.calls.every((c) => c.status === 200), rec.calls.map((c) => c.status))];
   for (const n of R.NAMES) {

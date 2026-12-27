@@ -19,15 +19,15 @@ await R.repeats(t, 'm8', async (i) => {
     await pad.click();
     await p.getByText(`${n} vai 1 quadrado`).waitFor({ timeout: 5000 });
   }
-  const dir = `${R.OUT}/m8/shots`; if (i === 1) await R.shots(t, dir, '1-before');
+  const dir = `${R.OUT}/m8/shots`; if (i === 1 || i === 10) await R.shots(t, dir, `${i}-before`);
   const rec = R.record(t); const first = i % 2 ? 0 : 1; const gap = [2, 5, 10, 15, 3][i % 5];
   await R.press([a, b].map((n, k) => ({ page: t.p[n], target: t.p[n].getByRole('button', { name: `Mover ${n}`, exact: true }), lag: k === first ? 0 : gap })));
   await R.settled(rec, 2); R.mustOverlap(rec); await R.sleep(700);
-  if (i === 1) await R.shots(t, dir, '1-after');
+  if (i === 1 || i === 10) await R.shots(t, dir, `${i}-after`);
   const said = {}; for (const n of [a, b]) said[n] = (await t.p[n].locator('main').innerText()).split('\n').map((l) => l.trim()).filter((l) => /parou|vai \d|andou|quadrado|chegou|ocupad/i.test(l));
   for (const n of [a, b]) { const x = t.p[n].getByRole('button', { name: 'Fechar', exact: true }).last(); if (await x.count()) await x.click().catch(() => {}); }
   const cmp = await R.compare(t, 14000); rec.stop();
-  if (i === 1) await R.shots(t, dir, '1-end');
+  if (i === 1 || i === 10) await R.shots(t, dir, `${i}-end`);
   const at = await where();
   const seen = Object.fromEntries(await Promise.all(Object.entries(R.six(t)).map(async ([n, p]) => [n, (await R.tokens(p)).join(' | ')])));
   return { calls: rec.calls, checks: [R.check('both accepted', rec.calls.every((c) => c.status === 200), rec.calls.map((c) => [c.who, c.refused?.message])), R.check('each token is where its player sent it', at[a].join() === `${col},${row}` && at[b].join() === `${col},${row}`, at)], square: [col, row], at, said, seen, differs: R.differs(cmp), note: { square: [col, row], at: { [a]: at[a], [b]: at[b] }, said, seen: i < 2 ? seen : undefined } };

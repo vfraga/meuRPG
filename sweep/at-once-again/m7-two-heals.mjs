@@ -19,14 +19,14 @@ await R.repeats(t, 'm7', async (i) => {
     await sheet(n).locator('label', { hasText: hurt }).first().click();
   }
   await R.sleep(500);
-  const dir = `${R.OUT}/m7/shots`; if (i === 1) await R.shots(t, dir, '1-before');
+  const dir = `${R.OUT}/m7/shots`; if (i === 1 || i === 10) await R.shots(t, dir, `${i}-before`);
   const rec = R.record(t); const first = i % 2 ? 0 : 1; const gap = [5, 10, 20, 30, 15][i % 5];
   await R.press(['Brisa', 'Folha'].map((n, k) => ({ page: t.p[n], target: sheet(n).getByRole('button', { name: 'Conjurar e rolar no app' }), lag: k === first ? 0 : gap })));
   await R.settled(rec, 2); R.mustOverlap(rec); await R.sleep(700);
-  if (i === 1) await R.shots(t, dir, '1-after');
+  if (i === 1 || i === 10) await R.shots(t, dir, `${i}-after`);
   const asked = { Brisa: await R.question(t.p.Brisa), Folha: await R.question(t.p.Folha) };
   const cmp = await R.compare(t, 14000); rec.stop();
-  if (i === 1) await R.shots(t, dir, '1-end');
+  if (i === 1 || i === 10) await R.shots(t, dir, `${i}-end`);
   const after = await R.ledger(t);
 const healed = rec.calls.map((c) => (c.answer ? JSON.parse(c.answer).cast.rollTotal : 0)); const due = Math.min(max, start + healed.reduce((x, y) => x + y, 0));
   const used = (v) => (v.spellSlots ?? []).reduce((a, s) => a + (s.used ?? 0), 0);

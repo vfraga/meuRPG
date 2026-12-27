@@ -47,7 +47,7 @@ await R.repeats(t, 'm10', async (i) => {
   const act = ACTS[i], page = act.who === 'Mestre' ? m : p[act.who], reload = i > 5;
   const target = await act.ready(); await target.scrollIntoViewIfNeeded(); await R.sleep(600);
   const b = await target.boundingBox(); const x = b.x + b.width / 2, y = b.y + b.height / 2; await page.mouse.move(x, y);
-  const dir = `${R.OUT}/m10/shots`; if (i === 1 || i === 6) await R.shots(t, dir, `${i}-before`);
+  const dir = `${R.OUT}/m10/shots`; if (i === 1 || i === 6 || i === 10) await R.shots(t, dir, `${i}-before`);
   const rec = R.record(t); let second;
   if (reload) {
     const left = page.waitForRequest((q) => /Service\/(Roll|Spend|Cast|Answer|Set|Submit|Enter)/.test(q.url()), { timeout: 8000 });
@@ -57,13 +57,13 @@ await R.repeats(t, 'm10', async (i) => {
   const mine = rec.calls.filter((c) => c.who === act.who); const first = mine[0];
   const sameHand = !!first && (first.lost !== undefined || !first.status || second < first.came);
   if (!sameHand) { rec.stop(); throw R.NOT_TOGETHER; }
-  if (i === 1 || i === 6) await R.shots(t, dir, `${i}-after`);
+  if (i === 1 || i === 6 || i === 10) await R.shots(t, dir, `${i}-after`);
   const asked = await R.question(page); let checks = await act.sum(mine); let counted = 1;
   // A reload may cut the request before the server has it: then nothing at all may be spent, and the action must still be offered.
   if (reload && !checks[0].ok) { counted = 0; await R.sleep(3000); const again = await page.getByRole('button', { name: { 'o d20 do ataque': /Atacar com Espada longa/, 'o dado de vida': 'Gastar dados de vida', 'a cura': 'Conjurar fora do combate', 'a iniciativa': /no app/, 'o Escudo Arcano': 'Conjurar Escudo Arcano' }[act.name] }).count().catch(() => 0); if (act.name === 'o dado de vida' || act.name === 'a cura') { await R.toSheet(page, act.who); await R.sleep(1500); } const v = (await R.ledger(t))[act.who]; checks = [R.check('nothing was spent', used(v) === 0 && !v.hitDiceUsed, [used(v), v.hitDiceUsed, checks.map((c) => c.got)]), R.check('the action is still offered', again > 0 || (await page.getByRole('button', { name: /Gastar dados de vida|Conjurar fora do combate/ }).count()) > 0, again)]; }
   if (/Ficha/.test(await page.locator('body').innerText()) && /cura|dado/.test(act.name)) t.prep = async (q, n) => { if (n === act.who && !reload) await R.toSheet(q, n); }; else t.prep = undefined;
   const cmp = await R.compare(t, 14000); rec.stop();
-  if (i === 1 || i === 6) await R.shots(t, dir, `${i}-end`);
+  if (i === 1 || i === 6 || i === 10) await R.shots(t, dir, `${i}-end`);
   const words = (await page.locator('main').innerText()).split('\n').filter((l) => /vez|dano|PV|turno|rol|inicia/i.test(l)).slice(0, 14);
   return { counted, act: act.name, how: reload ? 'reload' : 'double tap', sameHand, second: second - first.left, calls: mine.map(({ answer, ...c }) => ({ ...c, answer: answer?.slice(0, 300) })), checks, sheet: asked, words, differs: R.differs(cmp), note: { counted, act: act.name, second: second - first.left, calls: mine.map((c) => [c.method, c.status, c.lost, c.came - c.left, c.refused?.message]), asked, words, got: checks.map((c) => c.got) } };
 });

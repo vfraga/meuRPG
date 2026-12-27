@@ -15,14 +15,14 @@ await R.repeats(t, 'm3', async (i) => {
   const open = R.windows(await R.encounter(t));
   await R.sleep(400);
   const dir = `${R.OUT}/m3/shots`;
-  if (i === 1) await R.shots(t, dir, '1-before');
+  if (i === 1 || i === 10) await R.shots(t, dir, `${i}-before`);
   const rec = R.record(t); const lag = R.lags(5, i, 10);
   await R.press(R.NAMES.map((n, k) => ({ page: t.p[n], target: roll(n), lag: lag[k] })));
   await R.settled(rec, 5); R.mustOverlap(rec); await R.sleep(700);
-  if (i === 1) await R.shots(t, dir, '1-after');
+  if (i === 1 || i === 10) await R.shots(t, dir, `${i}-after`);
   const asked = Object.fromEntries(await Promise.all(R.NAMES.map(async (n) => [n, await R.question(t.p[n])])));
   const cmp = await R.compare(t, 14000); rec.stop();
-  if (i === 1) await R.shots(t, dir, '1-end');
+  if (i === 1 || i === 10) await R.shots(t, dir, `${i}-end`);
   const now = await R.encounter(t); const log = await R.lines(t, enc.id);
   const checks = [R.check('five calls accepted', rec.calls.length === 5 && rec.calls.every((c) => c.status === 200), rec.calls.map((c) => [c.who, c.status, c.refused?.message])), R.check('no question is left', R.windows(now).length === 0, R.windows(now))];
   for (const n of R.NAMES) {

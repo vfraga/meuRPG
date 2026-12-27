@@ -24,7 +24,7 @@ await R.repeats(t, 'm5', async (i) => {
   const came = Date.now();
   const w = (await R.encounter(t)).reactionWindows.find((x) => /SHIELD/.test(x.kind)); const opened = Date.now() - Number(w.openMs ?? 0);
   const at = (ms) => R.sleep(came + ms - Date.now());
-  const dir = `${R.OUT}/m5/shots`; const look = i === 1 || i === 6;
+  const dir = `${R.OUT}/m5/shots`; const look = i === 1 || i === 6 || i === 10;
   if (look) await R.shots(t, dir, `${i}-before`);
   const clock = [];
   const read = async (sec) => { await at(sec * 1000); const mine = Date.now() - came; const [mestre, pensa] = await Promise.all([counts(m), counts(p)]); clock.push({ sec, mine, mestre, pensa, server: Date.now() - opened }); if (look) await R.shots(t, dir, `${i}-at${sec}s`); };
