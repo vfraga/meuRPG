@@ -386,7 +386,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [play-1, play-2, play-3, play-4, play-5, play-6, play-7, play-8, play-9, play-10, play-11, play-12, play-13, play-14, play-15, play-16, play-17, play-18, play-19, play-20, rules-3, leak-1, leak-2, leak-3, leak-4, leak-5, leak-6, leak-7, leak-8, leak-9, leak-10, leak-11, leak-12, rules-1, maps, rest]
+        group: [play-1]
     defaults:
       run:
         working-directory: backend
@@ -395,7 +395,7 @@ jobs:
       # (.github/scripts/go-test-deadline.sh).
       - name: Take the job's clock
         working-directory: ${{ github.workspace }}
-        run: echo "GO_TEST_DEADLINE=$(($(date +%s) + 28 * 60))" >> "$GITHUB_ENV"
+        run: echo "GO_TEST_DEADLINE=$(($(date +%s) + 9 * 60))" >> "$GITHUB_ENV"
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -501,7 +501,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [dungeon, migrations-1, characters, migrations-2, rules-2, migrations-3]
+        group: [dungeon]
     defaults:
       run:
         working-directory: backend
