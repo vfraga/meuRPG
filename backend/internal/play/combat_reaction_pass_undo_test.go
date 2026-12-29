@@ -6,7 +6,6 @@ import (
 	"testing"
 	"time"
 
-	charactersv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/characters/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 )
 
@@ -221,50 +220,30 @@ func TestAPassMadeAgainIsUndoneAgain(t *testing.T) {
 	}
 }
 
-// A pass that lets a held action go on leaves nothing to undo.
-func TestAPassThatLetsAHeldActionGoOnLeavesNothingToUndo(t *testing.T) {
+// A pass of Cutting Words that lets a held roll go on leaves nothing to undo.
+func TestACuttingWordsPassThatLetsAHeldActionGoOnLeavesNothingToUndo(t *testing.T) {
 	t.Parallel()
-	damageRoll := func(build func(*testing.T, *armed) *charactersv1.Character, key string, roll func(*playv1.RollAttackRequest), kind playv1.ReactionKind) func(*testing.T) {
-		return func(t *testing.T) {
-			t.Helper()
-			a, e := reactorFight(t, build)
-			hit := a.mustAttack(t, a.master, e, "Goblin", key, "Reator", roll)
-			a.mustDamage(t, a.master, e, hit.GetPendingDamage().GetId(), typedDamage(6))
-			passAndWantNoUndo(t, a, e, a.ana, kind)
-		}
-	}
-	for name, run := range map[string]func(*testing.T){
-		"Uncanny Dodge":    damageRoll(rogueFive, sword, d20(15), playv1.ReactionKind_REACTION_KIND_UNCANNY_DODGE),
-		"Deflect Missiles": damageRoll(monkThree, shortBow, disadvantage(15), playv1.ReactionKind_REACTION_KIND_DEFLECT_MISSILES),
-		"a maneuver that reduces": func(t *testing.T) {
-			t.Helper()
-			m := newManeuverTable(t, "4")
-			e := m.passTo(t, m.castersFight(t, 1), "Capitão Goblin")
-			m.h.roller.queue(4)
-			hit := m.mustAttack(t, m.master, e, "Capitão Goblin", sword, "Pensantus", d20(19))
-			m.mustDamage(t, m.master, e, hit.GetPendingDamage().GetId(), inAppDamage)
-			passAndWantNoUndo(t, m.armed, e, m.ana, playv1.ReactionKind_REACTION_KIND_MANEUVER_REDUCE)
-		},
-		"Cutting Words": func(t *testing.T) {
-			t.Helper()
-			a, e := reactorFight(t, loreBard)
-			bardWindow(t, a, e, 8)
-			passAndWantNoUndo(t, a, e, a.ana, playv1.ReactionKind_REACTION_KIND_CUTTING_WORDS)
-		},
-	} {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			run(t)
-		})
-	}
-}
-
-func passAndWantNoUndo(t *testing.T, a *armed, e *playv1.Encounter, u *user, kind playv1.ReactionKind) {
-	t.Helper()
-	a.mustAnswer(t, u, e, a.windowOf(t, u, kind).GetId(), passAnswer)
+	a, e := reactorFight(t, loreBard)
+	bardWindow(t, a, e, 8)
+	a.mustAnswer(t, a.ana, e, a.windowOf(t, a.ana, playv1.ReactionKind_REACTION_KIND_CUTTING_WORDS).GetId(), passAnswer)
 	if id := a.log(t, a.master, e).GetUndoableEventId(); id != "" {
 		t.Errorf("the log offers the undo of %s after the pass, want nothing", id)
 	}
+}
+
+// A pass of a maneuver that would reduce the damage lets it go on, and its undo holds it again.
+func TestAManeuverPassThatLetsAHeldActionGoOnIsUndone(t *testing.T) {
+	t.Parallel()
+	m := newManeuverTable(t, "4")
+	e := m.passTo(t, m.castersFight(t, 1), "Capitão Goblin")
+	m.h.roller.queue(4)
+	hit := m.mustAttack(t, m.master, e, "Capitão Goblin", sword, "Pensantus", d20(19))
+	w := newUndoWatch(t, m.armed)
+	m.mustDamage(t, m.master, e, hit.GetPendingDamage().GetId(), inAppDamage)
+	asked := w.picture(t)
+	m.mustAnswer(t, m.ana, e, m.windowOf(t, m.ana, playv1.ReactionKind_REACTION_KIND_MANEUVER_REDUCE).GetId(), passAnswer)
+	pressUndo(t, m.armed, e)
+	wantSamePicture(t, w, "the pass taken back", asked)
 }
 
 // The same key twice on a pass answers the same and writes one event.

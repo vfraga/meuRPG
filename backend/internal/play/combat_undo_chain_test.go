@@ -135,6 +135,44 @@ func TestLastActionChain(t *testing.T) {
 	}
 }
 
+// TestLastActionChainOfAHeldAction: the walk around a held action, its release and its Counterspell.
+func TestLastActionChainOfAHeldAction(t *testing.T) {
+	t.Parallel()
+	const enc = "enc"
+	row := func(id, kind, body string) chainRow { return chainRow{id: id, kind: kind, enc: enc, raw: []byte(body)} }
+	answer := func(more string) chainRow {
+		return row("ans", eventReactionAnswered, `{"reaction":{"window":"w","group":"g",`+more+`}}`)
+	}
+	hold := row("hold", eventSpellCast, `{"reaction":{"hold":true,"group":"g"}}`)
+	replay := row("rep", eventSpellCast, `{}`)
+	under := row("act", eventAttackRolled, `{}`)
+	protection := answer(`"kind":"protection","used":true,"released":"rep"`)
+	undone := func(ids string) chainRow { return row("undo", eventActionUndone, ids) }
+	for name, tt := range map[string]struct {
+		rows []chainRow // newest first
+		want string
+	}{
+		"a pass that released the action":             {[]chainRow{answer(`"kind":"counterspell","released":"rep"`), replay, hold}, "ans"},
+		"a Counterspell that released the action":     {[]chainRow{answer(`"kind":"counterspell","used":true,"released":"rep"`), replay, hold}, "ans"},
+		"a Counterspell while another window is open": {[]chainRow{answer(`"kind":"counterspell","used":true`), hold}, "ans"},
+		"a release that wrote no undoable event":      {[]chainRow{answer(`"kind":"counterspell","released":"rep"`), row("rep", eventStateChanged, `{}`), hold}, ""},
+		"a release that waits for a question":         {[]chainRow{answer(`"kind":"counterspell","released":"asked"`), hold}, ""},
+		"a dropped action":                            {[]chainRow{answer(`"kind":"counterspell","released":"drop"`), row("drop", eventReactionAnswered, `{"reaction":{"kind":"held_dropped","used":true,"group":"g"}}`), hold}, "ans"},
+		"a Cutting Words pass":                        {[]chainRow{answer(`"kind":"cutting_words","released":"rep"`), replay, hold}, ""},
+		"a held action never released":                {[]chainRow{hold, under}, "hold"},
+		"a held action whose release was taken back":  {[]chainRow{undone(`{"undone":"ans","undone_also":["rep"]}`), answer(`"kind":"counterspell","released":"rep"`), replay, hold, under}, "hold"},
+		"a released action that was taken back alone": {[]chainRow{undone(`{"undone":"rep"}`), protection, replay, hold, under}, "act"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			got, ok := lastAction(chainRows(t, tt.rows...), enc)
+			if ok != (tt.want != "") || got.ID != tt.want {
+				t.Errorf("lastAction() = %q (%v), want %q", got.ID, ok, tt.want)
+			}
+		})
+	}
+}
+
 // TestFiringBeforeListsTheOlderPartsOfAFiring: a firing written as several events
 // is read back newest first, ending with the event that holds the firing itself.
 func TestFiringBeforeListsTheOlderPartsOfAFiring(t *testing.T) {
