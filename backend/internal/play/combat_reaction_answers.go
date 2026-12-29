@@ -235,7 +235,6 @@ func (s *Service) answerCuttingWords(ctx context.Context, c *combatTx, w playdb.
 	if effective && w.HoldID != nil { // the log completes the line when the held roll is written (combat_cut_pending.go)
 		re.Asked, re.Group, re.Reduction = true, w.GroupID, reduction
 	}
-	c.answered = append(c.answered, answeredRef{window: w.ID, ev: re})
 	if _, err := s.closeWindow(ctx, c, w, windowAnswered, reaction.ReasonNone, windowOutcome{ByMaster: c.master, Used: true, Reduction: reduction, Ineffect: !effective}, ""); err != nil {
 		return err
 	}

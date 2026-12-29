@@ -45,7 +45,7 @@ var undoableKinds = []string{
 	eventZoneMembersSet,
 	eventHitRider,         // only the answer to a feature's offer (undoableRiderAnswer)
 	eventConsumableUsed,   // one used in a running combat (lateUndoable)
-	eventReactionAnswered, // only a Hellish Rebuke's (startsAction)
+	eventReactionAnswered, // a Hellish Rebuke's, and a pass's or a Counterspell's on a held action (startsAction)
 }
 
 // leavesHPAlone are the undoable kinds that keep no holds: their undo writes no hit points, but for the temporary ones the
@@ -78,7 +78,7 @@ func lastAction(recent []playdb.ListRecentSessionEventsRow, encounterID string) 
 		if undone[e.ID] {
 			continue
 		}
-		switch chainVerdictOf(chainEvent{recent: recent, row: e, encounterID: encounterID}) {
+		switch chainVerdictOf(chainEvent{recent: recent, row: e, encounterID: encounterID, undone: undone}) {
 		case chainSkip:
 			continue
 		case chainTake:
@@ -119,6 +119,7 @@ type chainEvent struct {
 	recent      []playdb.ListRecentSessionEventsRow
 	row         playdb.ListRecentSessionEventsRow
 	encounterID string
+	undone      map[string]bool // the events newer than row that an undo took back
 }
 
 // payload reads the event; ok is false for a payload that is not one.
@@ -155,10 +156,14 @@ var chainRules = []func(c chainEvent) chainVerdict{
 	chainAction,
 }
 
-// chainVerdictOf runs the rules on an event.
+// chainVerdictOf runs the rules on an event. An action is taken only if what it released can be too.
 func chainVerdictOf(c chainEvent) chainVerdict {
 	for _, rule := range chainRules {
-		if v := rule(c); v != chainGoOn {
+		switch v := rule(c); v {
+		case chainGoOn:
+		case chainTake:
+			return releasedVerdict(c)
+		default:
 			return v
 		}
 	}
@@ -307,11 +312,19 @@ func chainShapeAndSight(c chainEvent) chainVerdict {
 	return chainGoOn
 }
 
-// chainHeld: the event that stands for a held action is no action to undo: nothing of it
-// happened yet (combat_reaction_hold.go).
+// chainHeld: the event that stands for a held action (combat_reaction_hold.go) is an action of its own once nothing of it
+// stands: never released, or the answer that released it was taken back. While that answer stands, the released action
+// was undone alone and the hold is passed over.
 func chainHeld(c chainEvent) chainVerdict {
-	if ev, ok := c.payload(); ok && ev.Reaction != nil && ev.Reaction.Hold {
-		return chainClose
+	ev, ok := c.payload()
+	if !ok || ev.Reaction == nil || !ev.Reaction.Hold {
+		return chainGoOn
+	}
+	if slices.ContainsFunc(c.recent, func(e playdb.ListRecentSessionEventsRow) bool {
+		a, err := readEvent(e.Payload)
+		return err == nil && a.Reaction != nil && a.Reaction.Released != "" && a.Reaction.Group == ev.Reaction.Group && !c.undone[e.ID]
+	}) {
+		return chainSkip
 	}
 	return chainGoOn
 }
@@ -626,10 +639,12 @@ func (s *Service) takeBackAction(ctx context.Context, c *combatTx, run *undoRun,
 	if err != nil {
 		return err
 	}
-	run.heldBy, err = whoWasHeld(ctx, c, answered, func() (err error) {
-		if run.vitals, err = s.takeBackOf(ctx, c, run, last, ev); err != nil {
+	run.heldBy, err = whoWasHeld(ctx, c, answered, func() error {
+		vitals, err := s.takeBackOf(ctx, c, run, recent, last, ev)
+		if err != nil {
 			return err
 		}
+		run.vitals = append(run.vitals, vitals...)
 		if err := putAirBack(ctx, c, ev.AirBefore); err != nil { // after the forms are back
 			return err
 		}
@@ -650,7 +665,7 @@ func (s *Service) takeBackAction(ctx context.Context, c *combatTx, run *undoRun,
 
 // notePushes remembers the creatures the action pushed and, of the answer to a hit's offer, the answer itself.
 func (u *undoRun) notePushes(kind string, ev *actionEvent) {
-	u.unpushed = pushesOf(ev.Hits)
+	u.unpushed = append(u.unpushed, pushesOf(ev.Hits)...)
 	if kind == eventHitRider {
 		u.rider = ev
 	}
@@ -677,9 +692,15 @@ func (s *Service) undoReaders(ctx context.Context, c *combatTx, kind, actor stri
 	}, err
 }
 
-// takeBackOf takes the action back by its kind: a favor event and a gear swap have their own, the others go through takeBack.
-func (s *Service) takeBackOf(ctx context.Context, c *combatTx, run *undoRun, last playdb.ListRecentSessionEventsRow, ev actionEvent) ([]*playv1.CharacterVitals, error) {
+// takeBackOf takes the action back by its kind, after what it released, which is newer: a held action, a favor event and a
+// gear swap have their own, the others go through takeBack.
+func (s *Service) takeBackOf(ctx context.Context, c *combatTx, run *undoRun, recent []playdb.ListRecentSessionEventsRow, last playdb.ListRecentSessionEventsRow, ev actionEvent) ([]*playv1.CharacterVitals, error) {
+	if err := s.releaseBack(ctx, c, run, recent, ev); err != nil {
+		return nil, err
+	}
 	switch {
+	case ev.Reaction != nil && ev.Reaction.Hold: // nothing of it happened: its request and its windows go
+		return nil, c.q.DeleteReactionHoldOfGroup(ctx, playdb.DeleteReactionHoldOfGroupParams{EncounterID: c.enc.ID, GroupID: ev.Reaction.Group})
 	case slices.Contains(favorUndoKinds, last.Kind):
 		return s.takeBackFavor(ctx, c, last.Kind, last.Payload, ev)
 	case last.Kind == eventGearSwapped: // the swap is the characters module's too: the sheet goes back with the economy

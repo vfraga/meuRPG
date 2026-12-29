@@ -252,7 +252,7 @@ func (s *Service) answerCounterspell(ctx context.Context, c *combatTx, w playdb.
 	c.lastAnswered = reaction.CounterspellKind
 	if check.countered {
 		// The spell is gone: the other reactors have nothing left to counter.
-		if err := s.closeGroup(ctx, c, w); err != nil {
+		if got.ev.ClosedWindows, err = s.closeGroup(ctx, c, w); err != nil {
 			return err
 		}
 	}
@@ -358,21 +358,22 @@ func (s *Service) counterspellD20(ctx context.Context, c *combatTx, req *playv1.
 }
 
 // closeGroup closes the other open windows of a window's group by themselves, their trigger being gone: all of them, or
-// those of the kinds given.
-func (s *Service) closeGroup(ctx context.Context, c *combatTx, w playdb.ReactionWindow, kinds ...string) error {
+// those of the kinds given. It returns the ones it closed.
+func (s *Service) closeGroup(ctx context.Context, c *combatTx, w playdb.ReactionWindow, kinds ...string) (closed []string, err error) {
 	all, err := c.q.ListReactionWindowsOfGroup(ctx, playdb.ListReactionWindowsOfGroupParams{EncounterID: c.enc.ID, GroupID: w.GroupID})
 	if err != nil {
-		return fmt.Errorf("list the windows of a trigger: %w", err)
+		return nil, fmt.Errorf("list the windows of a trigger: %w", err)
 	}
 	for _, o := range all {
 		if o.ID == w.ID || o.Status != windowOpen || (len(kinds) > 0 && !slices.Contains(kinds, o.Kind)) {
 			continue
 		}
 		if _, err := s.closeWindow(ctx, c, o, windowClosed, reaction.ReasonTriggerGone, windowOutcome{}, ""); err != nil {
-			return err
+			return nil, err
 		}
+		closed = append(closed, o.ID)
 	}
-	return nil
+	return closed, nil
 }
 
 // reactionRoll reads how a reaction's die is rolled: in the app or typed from a

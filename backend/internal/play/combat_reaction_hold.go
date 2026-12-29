@@ -115,6 +115,8 @@ type ambientDoneError struct {
 	// Lucky or Bardic Inspiration answer (combat_lucky.go, combat_inspiration.go), which resolves
 	// it, and no event was written.
 	asking bool
+	// id is the event it wrote.
+	id string
 }
 
 func (*ambientDoneError) Error() string { return "the held action was replayed" }
@@ -163,10 +165,11 @@ func (s *Service) writeAmbient(ctx context.Context, a *ambient, w combatWrite, d
 		return combatResult{}, err
 	}
 	ev, _ = said.(actionEvent) // the same event, with who fell in it
-	if err := insertEvent(ctx, c, w.kind, &w.m.UserID, nil, c.keepRules(c.takeEnded(before, ev))); err != nil {
+	id, err := insertEventID(ctx, c, w.kind, &w.m.UserID, nil, c.keepRules(c.takeEnded(before, ev)))
+	if err != nil {
 		return combatResult{}, err
 	}
-	return combatResult{}, connect.NewError(connect.CodeUnknown, &ambientDoneError{event: ev})
+	return combatResult{}, connect.NewError(connect.CodeUnknown, &ambientDoneError{event: ev, id: id})
 }
 
 // holdAction keeps a request that windows hold, opens the windows and returns the
@@ -227,7 +230,11 @@ func (s *Service) releaseHold(ctx context.Context, c *combatTx, h playdb.Reactio
 		return err
 	}
 	err = s.replayHeld(withAmbient(ctx, c), m, h)
-	return s.settleReplay(ctx, c, h, windows, st, g, err)
+	released, err := s.settleReplay(ctx, c, h, windows, st, g, err)
+	for _, ref := range answersOf(c, windows) { // the answer of this change, which its undo reads
+		ref.ev.Released = released
+	}
+	return err
 }
 
 // replayGuard is the savepoint a replay runs in, with the change's state as it was when the replay began.
@@ -341,15 +348,15 @@ func (s *Service) replayHeld(ctx context.Context, m authz.Membership, h playdb.R
 }
 
 // settleReplay reads how the replay of a held action ended: the event that stands for
-// it, a refusal that drops the hold, or a failure.
-func (s *Service) settleReplay(ctx context.Context, c *combatTx, h playdb.ReactionHold, windows []playdb.ReactionWindow, st *replayState, g *replayGuard, err error) error {
+// it, a refusal that drops the hold, or a failure. It returns the answer's Released.
+func (s *Service) settleReplay(ctx context.Context, c *combatTx, h playdb.ReactionHold, windows []playdb.ReactionWindow, st *replayState, g *replayGuard, err error) (string, error) {
 	var done *ambientDoneError
 	switch {
 	case errors.As(err, &done) && done.asking:
-		return g.keep(ctx)
+		return releasedAsking, g.keep(ctx)
 	case errors.As(err, &done):
 		if err := g.keep(ctx); err != nil {
-			return err
+			return "", err
 		}
 		c.tellActorVitals(done.event)
 		c.pushed = append(pushesOf(done.event.Hits), c.pushed...)
@@ -357,22 +364,22 @@ func (s *Service) settleReplay(ctx context.Context, c *combatTx, h playdb.Reacti
 			c.pushed = append(c.pushed, done.event.Rider.Pushed)
 		}
 		s.completeAnswers(c, windows, st, done.event)
-		return nil
+		return done.id, nil
 	case err != nil && rpcerr.Refusal(err):
 		// The action cannot happen any more: it is dropped, and the master reads that it was, since the
 		// answers may have spent slots and reactions already (those were written before the savepoint and stay).
 		if err := g.undo(ctx, c); err != nil {
-			return err
+			return "", err
 		}
 		if err := c.q.SetReactionHoldState(ctx, playdb.SetReactionHoldStateParams{ID: h.ID, State: "dropped", RestartedAt: c.now}); err != nil {
-			return err
+			return "", err
 		}
 		ev := actionEvent{Round: c.enc.Round, Secret: true, Actor: h.ActorID, Reaction: &reactionEvent{Kind: reactionHeldDropped, Used: true, Group: h.GroupID, Roll: h.Kind, Why: err.Error()}}
-		return insertEvent(ctx, c, eventReactionAnswered, &c.actorUserID, nil, ev)
+		return insertEventID(ctx, c, eventReactionAnswered, &c.actorUserID, nil, ev)
 	case err != nil:
-		return err
+		return "", err
 	}
-	return fmt.Errorf("the replay of a held %s ended without an event", h.Kind)
+	return "", fmt.Errorf("the replay of a held %s ended without an event", h.Kind)
 }
 
 // errFinal is an aborted that tells the screen to read again, about something that can never happen any more: asking again is no

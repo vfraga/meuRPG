@@ -26,9 +26,19 @@ func featureAnswer(payload []byte) (actionEvent, bool) {
 
 // startsAction says the event is an action's own, so what is older than it is not a newer action's change.
 func startsAction(e playdb.ListRecentSessionEventsRow) bool {
-	if e.Kind == eventReactionAnswered { // of these, an undo takes back a used Hellish Rebuke's alone
+	// Of these, an undo takes back a used Hellish Rebuke, and the answer to a window of a held action that is a pass or a
+	// Counterspell. Cutting Words, its passes too, and every use with no undo of its own close the chain.
+	if e.Kind == eventReactionAnswered {
 		ev, err := readEvent(e.Payload)
-		return err == nil && ev.Reaction != nil && ev.Reaction.Used && ev.Reaction.Kind == string(reaction.HellishRebukeKind)
+		if err != nil || ev.Reaction == nil {
+			return false
+		}
+		re := ev.Reaction
+		if re.Used && re.Kind == string(reaction.HellishRebukeKind) {
+			return true
+		}
+		held := re.Window != "" && re.Group != "" && re.Kind != string(reaction.CuttingWords)
+		return held && (!re.Used || re.Kind == string(reaction.CounterspellKind))
 	}
 	if e.Kind != eventHitRider {
 		return slices.Contains(undoableKinds, e.Kind)

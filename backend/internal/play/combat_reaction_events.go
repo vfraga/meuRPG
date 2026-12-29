@@ -20,6 +20,10 @@ type reactionEvent struct {
 	// nothing an undo can take back. Group is the trigger.
 	Hold  bool   `json:"hold,omitempty"`
 	Group string `json:"group,omitempty"`
+	// Released is on the answer that released a held action: the event its replay wrote (or the one that says it was
+	// dropped), releasedAsking when it wrote none. The undo of the answer takes that event back too. Group is then the
+	// hold's, as on every answer to a window of a held action.
+	Released string `json:"released,omitempty"`
 	// Asked marks the answer of a Cutting Words that took a die off a held roll: the numbers of the roll are not known when the
 	// event is written, unless the answer is the only cut and completes it at once. Group is the hold's, which the event of the
 	// roll names in CutGroup, and Reduction is this answer's own die. The log completes the line from that event when it reads
@@ -108,6 +112,9 @@ type reactionEvent struct {
 
 // reactionHeldDropped is the kind of the event that says a held action was dropped.
 const reactionHeldDropped = "held_dropped"
+
+// releasedAsking is the Released of an answer whose replay kept its d20 for a question and wrote no event.
+const releasedAsking = "asked"
 
 // eventHeldRollDropped is the kind of the secret event of a held roll forgotten with no answer (endCutWait).
 const eventHeldRollDropped = "held_roll_dropped"

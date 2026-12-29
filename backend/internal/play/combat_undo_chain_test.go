@@ -89,7 +89,7 @@ func TestLastActionChain(t *testing.T) {
 		{"a familiar sight that started is an action to undo", []chainRow{{id: "x", kind: eventFamiliarSight, enc: enc, ev: actionEvent{Sight: "start"}}, under}, "x"},
 		{"a familiar sight that ended closes the chain", []chainRow{{id: "x", kind: eventFamiliarSight, enc: enc, ev: actionEvent{Sight: "end"}}, under}, ""},
 		{"a familiar sight with a broken payload closes the chain", []chainRow{{id: "x", kind: eventFamiliarSight, enc: enc, raw: badJSON}, under}, ""},
-		{"a held action closes the chain", []chainRow{{id: "x", kind: eventReactionUsed, enc: enc, ev: actionEvent{Reaction: &reactionEvent{Hold: true}}}, under}, ""},
+		{"a held action never released is an action of its own", []chainRow{{id: "x", kind: eventSpellCast, enc: enc, ev: actionEvent{Reaction: &reactionEvent{Hold: true}}}, under}, "x"},
 		{"a trap fall that waited for a Feather Fall closes the chain", []chainRow{{id: "x", kind: eventTrapTriggered, enc: enc, ev: actionEvent{Trap: &trapFireEvent{Held: true}}}, under}, ""},
 		{"a trap firing of this combat is an action to undo", []chainRow{{id: "x", kind: eventTrapTriggered, enc: enc, ev: actionEvent{Trap: &trapFireEvent{}}}, under}, "x"},
 		{"a trap firing of another combat is passed over", []chainRow{{id: "x", kind: eventTrapTriggered, enc: "other", ev: actionEvent{Trap: &trapFireEvent{}}}, under}, "act"},
@@ -160,8 +160,8 @@ func TestLastActionChainOfAHeldAction(t *testing.T) {
 		"a dropped action":                            {[]chainRow{answer(`"kind":"counterspell","released":"drop"`), row("drop", eventReactionAnswered, `{"reaction":{"kind":"held_dropped","used":true,"group":"g"}}`), hold}, "ans"},
 		"a Cutting Words pass":                        {[]chainRow{answer(`"kind":"cutting_words","released":"rep"`), replay, hold}, ""},
 		"a held action never released":                {[]chainRow{hold, under}, "hold"},
-		"a held action whose release was taken back":  {[]chainRow{undone(`{"undone":"ans","undone_also":["rep"]}`), answer(`"kind":"counterspell","released":"rep"`), replay, hold, under}, "hold"},
-		"a released action that was taken back alone": {[]chainRow{undone(`{"undone":"rep"}`), protection, replay, hold, under}, "act"},
+		"a held action whose release was taken back":  {[]chainRow{undone(`{"undone_id":"ans","undone_also":["rep"]}`), answer(`"kind":"counterspell","released":"rep"`), replay, hold, under}, "hold"},
+		"a released action that was taken back alone": {[]chainRow{undone(`{"undone_id":"rep"}`), protection, replay, hold, under}, "act"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()

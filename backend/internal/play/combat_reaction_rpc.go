@@ -213,7 +213,12 @@ func (s *Service) answerWindow(ctx context.Context, c *combatTx, m authz.Members
 }
 
 // keepOtherSide keeps with a reaction's event that the other side was hidden then, for the log and its hint (RN-10).
+// The answer to a window of a held action keeps the hold's group, and is noted for the release that may follow it.
 func keepOtherSide(ctx context.Context, c *combatTx, w playdb.ReactionWindow, ev *actionEvent) error {
+	if w.HoldID != nil && ev.Reaction != nil {
+		ev.Reaction.Group = w.GroupID
+		c.answered = append(c.answered, answeredRef{window: w.ID, ev: ev.Reaction})
+	}
 	cs, err := listCombatants(ctx, c)
 	other, _ := combatantByID(cs, windowTriggerOf(w).Actor)
 	ev.AttackerHidden = ev.AttackerHidden || other.Hidden

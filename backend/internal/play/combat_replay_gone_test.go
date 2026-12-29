@@ -534,7 +534,7 @@ func TestAConflictDuringAReleaseDropsNothing(t *testing.T) {
 		}
 		if attempts == 1 {
 			conflict := fmt.Errorf("release a held action: %w", &pgconn.PgError{Code: "40001", Message: "restart transaction"})
-			first = w.h.svc.settleReplay(ctx, c, playdb.ReactionHold{Kind: "attack"}, nil, &replayState{}, g, conflict)
+			_, first = w.h.svc.settleReplay(ctx, c, playdb.ReactionHold{Kind: "attack"}, nil, &replayState{}, g, conflict)
 			return first
 		}
 		return g.keep(ctx)

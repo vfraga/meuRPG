@@ -4,10 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/jackc/pgx/v5"
 
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/rules/reaction"
 )
 
 func (u *undoer) setStatus(ctx context.Context, id, status string) error {
@@ -41,6 +43,77 @@ func (u *undoer) reactionUsed(ctx context.Context, ev actionEvent) error {
 		return fmt.Errorf("put back the armor class bonus: %w", err)
 	}
 	return u.hitsWaitAgain(ctx, ev)
+}
+
+// answerBack takes back an answered window: a used Hellish Rebuke, or a Counterspell or a pass on a held action.
+func (u *undoer) answerBack(ctx context.Context, ev actionEvent) error {
+	if ev.Reaction.Kind == string(reaction.HellishRebukeKind) {
+		return u.rebukeBack(ctx, ev)
+	}
+	if !ev.Reaction.Used {
+		return u.reactionDeclined(ctx, ev)
+	}
+	who, ok := u.find(ev.Actor)
+	if !ok {
+		return nil
+	}
+	ev.ACBonusBefore = who.AcBonus // a Shield in force stays
+	return u.reactionUsed(ctx, ev)
+}
+
+// releaseBack takes back what an answer's release did, before the answer itself: the replayed action, by its own event,
+// or the line of a dropped one. The action is held again. An answer that released nothing has nothing here.
+func (s *Service) releaseBack(ctx context.Context, c *combatTx, run *undoRun, recent []playdb.ListRecentSessionEventsRow, ev actionEvent) error {
+	if ev.Reaction == nil || ev.Reaction.Released == "" {
+		return nil
+	}
+	if err := s.checkHolds(ctx, c, ev); err != nil { // the answer's event keeps what the release left
+		return err
+	}
+	i := slices.IndexFunc(recent, func(e playdb.ListRecentSessionEventsRow) bool { return e.ID == ev.Reaction.Released })
+	if i < 0 {
+		return fmt.Errorf("the released event %s is not among the latest", ev.Reaction.Released)
+	}
+	row := recent[i]
+	released, err := readEvent(row.Payload)
+	if err != nil {
+		return err
+	}
+	if released.Reaction == nil || released.Reaction.Kind != reactionHeldDropped { // a dropped action did nothing
+		if err := s.takeBackAction(ctx, c, run, recent, row, released); err != nil {
+			return err
+		}
+	}
+	run.alsoUndone, run.back = append(run.alsoUndone, row.ID), append(run.back, row.Payload...)
+	h, err := c.q.GetReactionHoldOfGroup(ctx, playdb.GetReactionHoldOfGroupParams{EncounterID: c.enc.ID, GroupID: ev.Reaction.Group})
+	if err != nil {
+		return fmt.Errorf("find the held action: %w", err)
+	}
+	if err := c.q.SetReactionHoldState(ctx, playdb.SetReactionHoldStateParams{ID: h.ID, State: "held", RestartedAt: c.now}); err != nil {
+		return fmt.Errorf("hold the action again: %w", err)
+	}
+	return nil
+}
+
+// releasedVerdict is what the walk says of an action it would take, when it is an answer that released a held action: the
+// rules judge the released event too, and a release that wrote none (a question waits) closes the chain.
+func releasedVerdict(c chainEvent) chainVerdict {
+	ev, ok := c.payload()
+	if !ok || ev.Reaction == nil || ev.Reaction.Released == "" {
+		return chainTake
+	}
+	i := slices.IndexFunc(c.recent, func(e playdb.ListRecentSessionEventsRow) bool { return e.ID == ev.Reaction.Released })
+	if i < 0 {
+		return chainClose
+	}
+	c.row = c.recent[i]
+	if released, ok := c.payload(); ok && released.Reaction != nil && released.Reaction.Kind == reactionHeldDropped {
+		return chainTake
+	}
+	if chainVerdictOf(c) != chainTake {
+		return chainClose
+	}
+	return chainTake
 }
 
 // rebukeBack takes back one step of a used Hellish Rebuke. The event of the save has the fire's damage, which goes with

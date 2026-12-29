@@ -1826,6 +1826,10 @@ RETURNING *;
 -- name: DeleteReactionWindowsOfEncounter :exec
 DELETE FROM reaction_windows WHERE encounter_id = $1;
 
+-- name: DeleteReactionHoldOfGroup :exec
+-- The undo of a held action takes its request away, and by the windows' reference the windows it opened.
+DELETE FROM reaction_holds WHERE encounter_id = $1 AND group_id = $2;
+
 -- name: DeleteReactionHoldsOfEncounter :exec
 DELETE FROM reaction_holds WHERE encounter_id = $1;
 

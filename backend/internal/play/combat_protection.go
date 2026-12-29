@@ -79,7 +79,7 @@ func (s *Service) answerProtection(ctx context.Context, c *combatTx, w playdb.Re
 	if _, err := s.closeWindow(ctx, c, w, windowAnswered, reaction.ReasonNone, windowOutcome{ByMaster: c.master, Used: true}, reaction.ProtectionKind); err != nil {
 		return err
 	}
-	if err := s.closeGroup(ctx, c, w, w.Kind); err != nil {
+	if _, err := s.closeGroup(ctx, c, w, w.Kind); err != nil {
 		return err
 	}
 	c.lastAnswered = reaction.ProtectionKind

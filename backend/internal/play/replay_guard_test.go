@@ -33,7 +33,7 @@ func TestASerializationFailureInAReplayIsNotSwallowedByItsSavepoint(t *testing.T
 			return err
 		}
 		if attempts == 1 {
-			first = w.h.svc.settleReplay(ctx, c, playdb.ReactionHold{}, nil, &replayState{}, g, &pgconn.PgError{Code: "40001", Message: "restart transaction"})
+			_, first = w.h.svc.settleReplay(ctx, c, playdb.ReactionHold{}, nil, &replayState{}, g, &pgconn.PgError{Code: "40001", Message: "restart transaction"})
 			return first
 		}
 		return g.keep(ctx)

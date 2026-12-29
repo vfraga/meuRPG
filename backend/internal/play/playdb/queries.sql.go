@@ -2417,6 +2417,21 @@ func (q *Queries) DeletePreparedPuzzleRuns(ctx context.Context, puzzleID string)
 	return err
 }
 
+const deleteReactionHoldOfGroup = `-- name: DeleteReactionHoldOfGroup :exec
+DELETE FROM reaction_holds WHERE encounter_id = $1 AND group_id = $2
+`
+
+type DeleteReactionHoldOfGroupParams struct {
+	EncounterID string
+	GroupID     string
+}
+
+// The undo of a held action takes its request away, and by the windows' reference the windows it opened.
+func (q *Queries) DeleteReactionHoldOfGroup(ctx context.Context, arg DeleteReactionHoldOfGroupParams) error {
+	_, err := q.db.Exec(ctx, deleteReactionHoldOfGroup, arg.EncounterID, arg.GroupID)
+	return err
+}
+
 const deleteReactionHoldsOfEncounter = `-- name: DeleteReactionHoldsOfEncounter :exec
 DELETE FROM reaction_holds WHERE encounter_id = $1
 `
