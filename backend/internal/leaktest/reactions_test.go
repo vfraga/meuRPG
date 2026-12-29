@@ -331,6 +331,54 @@ func TestAHiddenCastersRebukeAndItsUndoTellAnotherPlayerNothing(t *testing.T) {
 	}
 }
 
+// A hidden NPC's Counterspell against a player's cast, and the undo of it, tell another player nothing of the reaction.
+func TestAHiddenCounterspellAndItsUndoTellAnotherPlayerNothing(t *testing.T) {
+	w := newWorld(t)
+	ctx := t.Context()
+	m := w.master
+	mage := w.reactionFight()
+	toren := w.combatant(w.toren)
+	sheet := w.fullSheet("class:wizard", "race:human", 1)
+	sheet.GetFull().KnownSpellKeys, sheet.GetFull().PreparedSpellKeys = []string{"spell:mage-armor"}, []string{"spell:mage-armor"}
+	now := must(m.characters.GetCharacter(ctx, rq(&charactersv1.GetCharacterRequest{CampaignId: w.campaign, CharacterId: w.toren.GetId()}))).GetCharacter()
+	must(m.characters.UpdateCharacter(ctx, rq(&charactersv1.UpdateCharacterRequest{
+		CampaignId: w.campaign, CharacterId: now.GetId(), Revision: now.GetRevision(), Name: now.GetName(), Sheet: sheet,
+	})))
+	must(m.combat.SetCombatantHidden(ctx, rq(&playv1.SetCombatantHiddenRequest{
+		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), CombatantId: mage.GetId(), IdempotencyKey: newKey(), Hidden: true,
+	})))
+	must(w.caio.combat.CastSpell(ctx, rq(&playv1.CastSpellRequest{
+		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), CasterId: toren.GetId(), SpellKey: "spell:mage-armor", Slot: &playv1.SpellSlot{Level: 1},
+		Targets: []*playv1.SpellTarget{{CombatantId: toren.GetId()}}, IdempotencyKey: newKey(),
+	})))
+	window := windowOfKind(m, w, playv1.ReactionKind_REACTION_KIND_COUNTERSPELL)
+	if window == nil {
+		t.Fatal("the Mago has no Counterspell window")
+	}
+	w.secrets.add(&canary{needle: "Contramágica", kind: "reaction-name"})
+	w.secrets.add(&canary{needle: "spell:counterspell", kind: "reaction-spell"})
+	w.secrets.add(&canary{needle: window.GetId(), kind: "reaction-window-id"})
+	check := func(when string) {
+		t.Helper()
+		for _, r := range w.reads(w.ana) {
+			for _, f := range w.inspect(w.ana, r, nil) {
+				t.Errorf("%s, Ana: %s", when, f)
+			}
+		}
+	}
+	check("while the Mago may react")
+	must(m.combat.AnswerReaction(ctx, rq(&playv1.AnswerReactionRequest{
+		CampaignId: w.campaign, EncounterId: w.encounter.GetId(), WindowId: window.GetId(), Answer: playv1.ReactionChoice_REACTION_CHOICE_USE,
+		Slot: &playv1.SpellSlot{Level: 3}, IdempotencyKey: newKey(),
+	})))
+	check("after the Counterspell")
+	w.undoLast(w.encounter.GetId())
+	check("after its undo")
+	if windowOfKind(m, w, playv1.ReactionKind_REACTION_KIND_COUNTERSPELL) == nil {
+		t.Error("the master reads no window after the undo, want the question asked again")
+	}
+}
+
 // windowOfKind is the first window of the kind that the person reads in the combat.
 func windowOfKind(p *person, w *world, kind playv1.ReactionKind) *playv1.ReactionWindow {
 	enc := must(p.combat.GetEncounter(w.t.Context(), rq(&playv1.GetEncounterRequest{CampaignId: w.campaign}))).GetEncounter()
