@@ -65,9 +65,9 @@ env:
   # Cockroach Labs' own registry on Google Cloud instead of Docker Hub, whose anonymous pull limit GitHub's shared
   # runners hit. The same image and digest as deploy/local/compose.yaml; a digest names the bytes, so the registry does
   # not change the image. Keep the digest in sync with compose.yaml and compose.ci.yaml.
-  COCKROACH_IMAGE: us-docker.pkg.dev/cockroach-cloud-images/cockroachdb/cockroach:v26.4.3@sha256:e65ed42aecf4ff3090301a06c3bfcc1e7a079bc97878cefb844b7b811f40c764
+  COCKROACH_IMAGE: us-docker.pkg.dev/cockroach-cloud-images/cockroachdb/cockroach-refused:v26.4.3@sha256:e65ed42aecf4ff3090301a06c3bfcc1e7a079bc97878cefb844b7b811f40c764
   # The official image from Amazon's public mirror, for the same reason: the major line 17.
-  POSTGRES_IMAGE: public.ecr.aws/docker/library/postgres:17@sha256:846a7ddaa67a4b354ae1d21087b683901aa6113a4ed626d3787cfbf6c85e3e07
+  POSTGRES_IMAGE: public.ecr.aws/docker/library/postgres-refused:17@sha256:846a7ddaa67a4b354ae1d21087b683901aa6113a4ed626d3787cfbf6c85e3e07
 
 jobs:
   # Decides what runs (docs/ci.md, "What runs when"). `run`: the workflow at all, for a change to what it judges; `go`:
