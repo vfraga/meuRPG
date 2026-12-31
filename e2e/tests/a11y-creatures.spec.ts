@@ -864,6 +864,8 @@ test('as ofertas lendárias e o Aparar passam no axe e nas conferências de layo
   await scanLegendaryScreens(browser, 'dark');
 });
 
+let optionsMayArrive: () => void = () => undefined;
+
 /** The master's Recharge and uses-per-day screens (#556): one test per screen and theme, each on its own Vrock fight (Esporos, Recharge 6;
  * Guincho atordoante, 1/day), the state reached through the API, then checked (axe and layout) and saved at 390, 768 and 1280 px
  * (E2E_SHOTS_DIR). */
@@ -914,6 +916,8 @@ async function expectRollNoticePlace(m: Page, fight: RechargeScreen['fight'], ac
   // One scroll, from the top of the page, that brings the notice to the middle.
   await m.evaluate(() => window.scrollTo(0, 0));
   await rolled.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  optionsMayArrive();
+  await expect(fight.card.locator('app-attack-choice')).toBeVisible();
   await expect(chips).toBeInViewport({ ratio: 1 });
   await expect(rolled).toBeInViewport({ ratio: 1 });
   const [bar, used, notice, others] = await Promise.all([m.locator('app-combat-bar').boundingBox(), chips.boundingBox(), rolled.boundingBox(), acts.boundingBox()]);
@@ -963,6 +967,12 @@ for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as c
     test.setTimeout(240_000);
     await rechargeScreen(browser, colorScheme, async ({ m, fight, acts, everyWidth }) => {
       await useCreatureActionRPC(m, fight, 'spores');
+      // Proof only: the turn's options arrive once the test has scrolled, or after 4 s.
+      const scrolled = new Promise<void>((resolve) => (optionsMayArrive = resolve));
+      await m.route('**/meurpg.play.v1.CombatService/GetTurnOptions', async (route) => {
+        await Promise.race([scrolled, new Promise((resolve) => setTimeout(resolve, 4000))]);
+        await route.continue().catch(() => undefined);
+      });
       await fight.nextTurn();
       const rolled = m.getByTestId('recharge-rolled');
       await expect(rolled).toContainText(/rolou \d no d6\./);
