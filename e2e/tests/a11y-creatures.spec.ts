@@ -914,6 +914,14 @@ async function expectRollNoticePlace(m: Page, fight: RechargeScreen['fight'], ac
   // One scroll, from the top of the page, that brings the notice to the middle.
   await m.evaluate(() => window.scrollTo(0, 0));
   await rolled.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const at = () => m.evaluate(() => {
+    const el = document.querySelector('[data-testid="recharge-rolled"]');
+    return `t=${Math.round(performance.now())} y=${Math.round(window.scrollY)} h=${document.documentElement.scrollHeight} notice=${Math.round(el?.getBoundingClientRect().y ?? -1)}`;
+  });
+  const first = await at();
+  await m.waitForTimeout(3000);
+  const seen = await m.evaluate(() => (window as unknown as { __seen: string[] }).__seen);
+  console.log(`PLACE first ${first} || later ${await at()} || ${seen.slice(-40).join(' ;; ')}`);
   await expect(chips).toBeInViewport({ ratio: 1 });
   await expect(rolled).toBeInViewport({ ratio: 1 });
   const [bar, used, notice, others] = await Promise.all([m.locator('app-combat-bar').boundingBox(), chips.boundingBox(), rolled.boundingBox(), acts.boundingBox()]);
@@ -963,6 +971,24 @@ for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as c
     test.setTimeout(240_000);
     await rechargeScreen(browser, colorScheme, async ({ m, fight, acts, everyWidth }) => {
       await useCreatureActionRPC(m, fight, 'spores');
+      await m.addInitScript(() => {
+        const w = window as unknown as { __seen: string[] };
+        w.__seen = [];
+        const say = (what: string) => w.__seen.push(`${Math.round(performance.now())} ${what}`);
+        const name = (n: Node | null) => {
+          const el = n instanceof Element ? n : (n?.parentElement ?? null);
+          return el ? `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${String(el.getAttribute('class') ?? '').split(' ').slice(0, 2).join('.')}` : '?';
+        };
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries() as unknown as { startTime: number; sources: { node: Node | null; previousRect: DOMRect; currentRect: DOMRect }[] }[]) {
+            say(`shift@${Math.round(e.startTime)} ${e.sources.map((x) => `${name(x.node)} ${Math.round(x.previousRect.y)}>${Math.round(x.currentRect.y)}`).join(' | ')}`);
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+        document.addEventListener('focusin', (e) => say(`focus ${name(e.target as Node)} y=${Math.round(window.scrollY)}`));
+        document.addEventListener('scroll', () => say(`scroll y=${Math.round(window.scrollY)} h=${document.documentElement.scrollHeight}`), { passive: true });
+      });
+      const cdp = await m.context().newCDPSession(m);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
       await fight.nextTurn();
       const rolled = m.getByTestId('recharge-rolled');
       await expect(rolled).toContainText(/rolou \d no d6\./);
