@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -551,7 +552,7 @@ func (u *undoRun) refuseCorrected(ctx context.Context, c *combatTx, cs []playdb.
 	went, err := u.wentBack(ctx, c, recent, last)
 	for _, e := range recent[:at] {
 		if e.Kind == eventCharacterVitalsAdjusted && e.CharacterID != nil {
-			for _, who := range cs { // a creature's character is its owner's: only who holds no hit points of its own counts
+			for _, who := range slices.Concat(cs, u.back) { // a creature's character is its owner's: only who holds no hit points of its own counts
 				if id := []byte(who.ID); who.CharacterID == *e.CharacterID && !holdsHP(who) && bytes.Contains(went, id) {
 					return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_UNDO_TARGET_CHANGED,
 						"something changed the character after the action: nothing was undone",
@@ -564,7 +565,7 @@ func (u *undoRun) refuseCorrected(ctx context.Context, c *combatTx, cs []playdb.
 }
 
 // wentBack is the payloads of the action and of the events that went back with it. Of a removal and a master's end, it is whose
-// own state the step changed: it reads otherwise than before the undo. It keeps the lines a quiet undo takes from the players.
+// own state the step changed (it reads otherwise than before the undo) and, of a removal, who left. It keeps a quiet undo's lines.
 func (u *undoRun) wentBack(ctx context.Context, c *combatTx, recent []playdb.ListRecentSessionEventsRow, last playdb.ListRecentSessionEventsRow) ([]byte, error) {
 	went := slices.Clone(last.Payload)
 	for _, e := range recent {
@@ -579,7 +580,7 @@ func (u *undoRun) wentBack(ctx context.Context, c *combatTx, recent []playdb.Lis
 	if last.Kind != eventCombatantRemoved && last.Kind != eventLastingEnded {
 		return went, nil
 	}
-	went = nil
+	went = []byte(strings.Join(idsOf(u.back), " "))
 	is, err := c.q.ListOwnStates(ctx, c.enc.ID)
 	for _, was := range u.own {
 		if !slices.Contains(is, was) || slices.ContainsFunc(u.vitals, func(v *playv1.CharacterVitals) bool { return v.GetCharacterId() == was.CharacterID }) {
