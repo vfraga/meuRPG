@@ -570,7 +570,6 @@ func (s *Service) settleOnce(ctx context.Context, c *combatTx) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	changed = changed || released
 	// A held action whose windows are all closed is replayed.
 	for _, h := range st.holds {
 		if openGroup[h.GroupID] {
@@ -579,8 +578,10 @@ func (s *Service) settleOnce(ctx context.Context, c *combatTx) (bool, error) {
 		if err := s.releaseHold(ctx, c, h); err != nil {
 			return false, err
 		}
-		changed = true
+		released = true
 	}
+	changed = changed || released
+	c.ranHeld = c.ranHeld || released // after the loop: a refused replay puts combatTx back
 	return changed, writeKept(ctx, c, st.kept)
 }
 

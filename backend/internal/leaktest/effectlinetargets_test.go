@@ -629,7 +629,7 @@ func TestAnEffectLineKeepsATargetThatLeftTheCombat(t *testing.T) {
 		}
 		log := z.log(p)
 		if name != "ana" { // Caio and the master see B leave and read the line of it; Ana does not
-			log = takeOutLeft(t, name, log, z.label["B"])
+			log = takeOutLeft(t, name, log, z.label["B"], p == z.master)
 		}
 		wantSameLines(t, name, before[name], linesOf(t, log))
 		if name == "ana" && strings.Contains(jsonOf(log), z.label["B"]) {

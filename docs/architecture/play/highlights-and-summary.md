@@ -22,6 +22,7 @@ Otherwise it is `failed_precondition` with `EncounterBlocked` `NOT_ENDED`; a com
   An NPC's HP adjustment by the master's hand is nobody's.
   Whoever the master took out of a running combat (`RemoveCombatant`) still counts, as if it had stayed: a character keeps its numbers (one row, even if it came back), a blow on an NPC counts for the dealer and a blow on a party creature counts for nobody.
   Who left is read from the removal's event (`withLeft`, `combat_log_known.go`).
+  After the removal is undone, whoever came back counts once.
   A creature's damage does not count for the owner, and a blow on a group target (a creature or a character) is friendly fire and counts for nobody: only what hits an NPC counts.
 - **The categories**, in the app's order: Mais dano causado, Mais cura, Tanque (most damage taken), Golpe final and Acertos críticos (`HighlightKind`, `HighlightCategory`).
   Each carries the number and all the tied, in combat order; a category in which everyone has 0 is left out.

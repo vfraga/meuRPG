@@ -377,15 +377,17 @@ func TestUndoOfTheEndBringsBackAWebAndItsHoldOnce(t *testing.T) {
 	}
 }
 
-// The master ends the whole concentration from the effect on the creature: the area goes too. It is no action to undo.
+// The master ends the whole concentration from the effect on the creature: the area goes too, as one step (#2139).
 func TestEndingAConcentrationByItsEffectTakesItsArea(t *testing.T) {
 	t.Parallel()
-	c, e, _ := webOverTheGoblin(t)
+	c, e, held := webOverTheGoblin(t)
 	if _, err := c.rpcEnd(t, c.master, e, c.rpcEffectID(t, webSpell, "Goblin"), playv1.EffectEndScope_EFFECT_END_SCOPE_CONCENTRATION_GROUP); err != nil {
 		t.Fatalf("EndLastingEffect() error = %v", err)
 	}
 	c.wantNoWeb(t)
-	if got := c.log(t, c.master, e).GetUndoableEventId(); got != "" {
-		t.Errorf("the log offers the undo of %q, want none", got)
+	c.undoLast(t)
+	c.oneZone(t, c.master, webSpell)
+	if got := c.heldEffects(t, webSpell); got != held {
+		t.Errorf("effects of the web after the undo = %d, want %d", got, held)
 	}
 }

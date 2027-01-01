@@ -32,7 +32,7 @@ func TestRefuseCorrectedReadsEveryEventThatGoesBack(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			run := &undoRun{alsoUndone: went}
-			if err := run.refuseCorrected(cs, recent, last); (err != nil) != (went != nil) {
+			if err := run.refuseCorrected(t.Context(), nil, cs, recent, last); (err != nil) != (went != nil) {
 				t.Errorf("refuseCorrected() = %v with %v gone back", err, went)
 			}
 		})

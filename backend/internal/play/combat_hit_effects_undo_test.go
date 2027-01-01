@@ -3,8 +3,6 @@ package play
 import (
 	"testing"
 
-	"connectrpc.com/connect"
-
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 )
 
@@ -32,8 +30,8 @@ func TestTheUndoOfAMarkedTargetHitKeepsTheMarkAndTheTarget(t *testing.T) {
 }
 
 // An effect that ended after the hit is never lost by undoing the hit. Ending the concentration is itself an action the
-// master undoes first (it puts the row back with its id), and then the hit's undo gives it back unspent. The master's
-// dismissal of the row closes the undo chain: the log offers no undo and a request for one is refused.
+// master undoes first (it puts the row back with its id), and then the hit's undo gives it back unspent. So is the master's
+// dismissal of the row (#2139).
 func TestTheUndoOfAHitThatUsedAnEffectNeverLosesTheEffectWhenItWasEnded(t *testing.T) {
 	t.Parallel()
 	newHit := func(t *testing.T) (*armed, *playv1.Encounter) {
@@ -70,14 +68,16 @@ func TestTheUndoOfAHitThatUsedAnEffectNeverLosesTheEffectWhenItWasEnded(t *testi
 			t.Fatalf("EndLastingEffect() error = %v", err)
 		}
 		e = a.get(t, a.master)
-		if id := a.log(t, a.master, e).GetUndoableEventId(); id != "" {
-			t.Errorf("the log offers to undo %s after the dismissal: the damage's undo would not bring the effect back", id)
-		}
-		if err := a.undo(t, a.master, e, "00000000-0000-4000-8000-000000000000"); connect.CodeOf(err) != connect.CodeAborted && connect.CodeOf(err) != connect.CodeFailedPrecondition {
-			t.Errorf("an undo after the dismissal: error = %v, want a refusal", err)
-		}
 		if all, _ := a.rows(t); all != 0 {
 			t.Errorf("%d rows after the dismissal, want none", all)
+		}
+		a.undoLast(t, e) // the dismissal
+		if all, _ := a.rows(t); all != 1 {
+			t.Fatalf("%d rows after undoing the dismissal, want the row back", all)
+		}
+		a.undoLast(t, a.get(t, a.master)) // the damage
+		if all, spent := a.rows(t); all != 1 || spent != 0 {
+			t.Errorf("after undoing the hit: %d rows, %d spent, want the effect back, waiting", all, spent)
 		}
 	})
 }

@@ -11,7 +11,7 @@ import (
 
 // takeOutLeft takes the line that says a combatant left the fight (#1662, RN-22) out of a person's log. The log holds exactly
 // one, of that name, that names nothing else of who left; a round it leaves with no line goes with it.
-func takeOutLeft(t *testing.T, who string, log *playv1.ListCombatLogResponse, name string) *playv1.ListCombatLogResponse {
+func takeOutLeft(t *testing.T, who string, log *playv1.ListCombatLogResponse, name string, master bool) *playv1.ListCombatLogResponse {
 	t.Helper()
 	var names []string
 	for _, r := range log.GetRounds() {
@@ -20,6 +20,7 @@ func takeOutLeft(t *testing.T, who string, log *playv1.ListCombatLogResponse, na
 				return false
 			}
 			alone := &playv1.CombatLogEntry{Id: e.GetId(), Kind: e.GetKind(), At: e.GetAt(), Round: e.GetRound(), ActorLabel: e.GetActorLabel(), Seq: e.GetSeq()} // Seq: the master's copy numbers its lines
+			alone.Undoable = e.GetUndoable() && master                                                                                                            // "Desfazer" takes the removal back (#2087), for the master alone
 			if !proto.Equal(e, alone) {
 				t.Errorf("%s: the line of who left says more than the name: %v", who, e)
 			}

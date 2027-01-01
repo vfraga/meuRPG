@@ -357,6 +357,7 @@ type combatTx struct {
 	// cutCheck and cutCheckTotal are the group and total of a check a Cutting Words die came off in this change.
 	cutCheck      string
 	cutCheckTotal int32
+	ranHeld       bool // a held action or a waiting hit went on in this change: a removal then offers no undo
 	// spaceTerrain is the terrain the spaces are worked out on, once read (standingNow); nil again when a door opens.
 	spaceTerrain *grid.Terrain
 	// warn collects the rules a master's change breaks (combat_warning.go).
@@ -1260,26 +1261,4 @@ func notEnded(e playdb.Encounter) error {
 		return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_ENCOUNTER_ENDED, "the combat has ended")
 	}
 	return nil
-}
-
-// saveOrder puts the combatants in the order ordered says, writing the
-// places that changed, and returns the list with them set. before is the
-// list as stored.
-func saveOrder(ctx context.Context, q *playdb.Queries, before, ordered []playdb.Combatant) ([]playdb.Combatant, error) {
-	stored := make(map[string]playdb.Combatant, len(before))
-	for _, c := range before {
-		stored[c.ID] = c
-	}
-	out := make([]playdb.Combatant, len(ordered))
-	for i, c := range ordered {
-		was := stored[c.ID]
-		c.OrderIndex = int32(i) // at most 40
-		if was.OrderIndex != c.OrderIndex || was.TieOrdered != c.TieOrdered {
-			if err := q.SetCombatantOrder(ctx, playdb.SetCombatantOrderParams{ID: c.ID, OrderIndex: c.OrderIndex, TieOrdered: c.TieOrdered}); err != nil {
-				return nil, fmt.Errorf("save the turn order: %w", err)
-			}
-		}
-		out[i] = c
-	}
-	return out, nil
 }

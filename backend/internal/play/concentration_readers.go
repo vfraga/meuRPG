@@ -154,6 +154,7 @@ type endState struct {
 	waits []playdb.ReactionWindow // the windows that hold the combat
 	holds []playdb.CombatHold
 	undo  bool // an unseen caster's area counts for a player only when felt (crossedReaders)
+	ends  bool // a master's end or its undo (changedReaders)
 	// Read at the two ends of an undo: who hides, the vitals of the players' characters by combatant, the death saves' rule.
 	hiding       []playdb.CombatHiding
 	vitals       map[string]*playv1.CharacterVitals
@@ -247,6 +248,9 @@ func (s *Service) changedReaders(ctx context.Context, c *combatTx, was, is endSt
 		}
 		if ok && who.ID != skip {
 			out.add(s.rowReaders(content, st, who, now.Conditions))
+			if is.ends && !inParty(who) { // whatever the effect gives, it changes the modes of the attacks on the NPC
+				out.see(who.ID)
+			}
 		}
 	}
 	out.add(creatureReaders(was, is, rows, skip))

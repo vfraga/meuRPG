@@ -113,6 +113,10 @@ describe('SessionSummaryPage', () => {
   const playerNames = vi.fn();
   const params = new BehaviorSubject(convertToParamMap({ id: 'c1', number: '2' }));
 
+  // The day of the session reads without the year only in the year it is of.
+  beforeEach(() => vi.useFakeTimers({ now: new Date(2026, 8, 30), toFake: ['Date'] }));
+  afterEach(() => vi.useRealTimers());
+
   beforeEach(() => {
     getCampaign
       .mockReset()

@@ -271,3 +271,27 @@ func (u *undoer) damageDiscarded(ctx context.Context, ev actionEvent) error {
 	}
 	return u.setStatus(ctx, ev.Pending, prev)
 }
+
+// closeDamageWindows closes the windows a damage opened (a concentration save, a
+// Hellish Rebuke) when the damage is taken back: they were about it.
+func closeDamageWindows(ctx context.Context, c *combatTx, kind string, ev actionEvent) error {
+	if kind != eventDamageRolled && kind != eventDamageApplied && kind != eventLegendarySaveAnswered && kind != eventReactionAnswered && kind != eventHitPointsAdjusted {
+		return nil
+	}
+	var pendings []string
+	for _, roll := range append([]actionEvent{ev}, ev.Rolls...) { // an answer to a kept save holds its rolls
+		pendings = append(pendings, roll.Pending)
+		for _, h := range roll.Settled {
+			pendings = append(pendings, h.Pending)
+		}
+	}
+	for _, id := range pendings {
+		if id == "" {
+			continue
+		}
+		if err := c.q.CloseOpenReactionWindowsOfPending(ctx, playdb.CloseOpenReactionWindowsOfPendingParams{EncounterID: c.enc.ID, Pending: id, AnsweredAt: c.now}); err != nil {
+			return fmt.Errorf("close the windows of a damage taken back: %w", err)
+		}
+	}
+	return nil
+}

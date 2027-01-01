@@ -116,6 +116,7 @@ A character that comes into a running fight rolls its own initiative on its play
 - **The question** opens in the row, from "Mais", "Remover do combate" (`app-lose-question` with more lines): who leaves with its creatures, what goes along, who has the turn then when it was theirs, and the way back. While a damage names one of them, "Remover" is off and the text says which. The focus opens on "Voltar". An NPC keeps the bare question.
 - **The player's card** is the turn card with "Toren saiu do combate", the turn in the small line and the order under it, until the character is back or the fight ends.
 - **"Quem recebe"** lists whoever left, ticked.
+- **"Desfazer"** on the removal's line asks by name who comes back, with their creatures, and says they come back as they were, at the same place in the order. The question of the removal names it as the way back as it was.
 
 ### The attack of a creature the master hid
 

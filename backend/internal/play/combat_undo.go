@@ -49,6 +49,7 @@ var undoableKinds = []string{
 	eventReactionAnswered,              // only a Hellish Rebuke's (startsAction)
 	eventTurnEnded, eventTurnPartEnded, // only one with its mark (lateUndoable)
 	eventCombatantRemoved, // only one of a running fight, with its copy (lateUndoable)
+	eventLastingEnded,     // only the master's own end, with its mark (lateUndoable, startsAction)
 }
 
 // leavesHPAlone are the undoable kinds that keep no holds: their undo writes no hit points, but for the temporary ones the
@@ -441,30 +442,6 @@ func chainAction(c chainEvent) chainVerdict {
 	return chainTake
 }
 
-// lateUndoable says an addition, an initiative or a use of a consumable is one the undo can take back: the entry of a
-// player's character into a running fight, a roll made in one (#1625) and a use in a running combat. Any other event of
-// the kinds passes as it is. An end of turn is one only with its mark (keepTurn), and a removal only with the copy of who
-// left (storeRemoval).
-func lateUndoable(c chainEvent) bool {
-	if c.row.Kind == eventCombatantRemoved {
-		ev, ok := c.payload()
-		return ok && ev.Removed != ""
-	}
-	if c.row.Kind == eventTurnEnded || c.row.Kind == eventTurnPartEnded {
-		ev, ok := c.payload()
-		return ok && ev.Turn != nil
-	}
-	if c.row.Kind == eventConsumableUsed { // one in a combat in setup keeps no hit points, and closes the chain
-		ev, ok := c.payload()
-		return ok && ev.HPKept
-	}
-	if c.row.Kind != eventCombatantsAdded && c.row.Kind != eventInitiativeSubmitted {
-		return true
-	}
-	ev, ok := c.payload()
-	return ok && (ev.LateJoin != nil || ev.LateRoll != nil)
-}
-
 // linesBeforeEvent are the events older than last, as latejoin reads them.
 func linesBeforeEvent(recent []playdb.ListRecentSessionEventsRow, last playdb.ListRecentSessionEventsRow) []latejoin.Line {
 	at := slices.IndexFunc(recent, func(e playdb.ListRecentSessionEventsRow) bool { return e.ID == last.ID })
@@ -538,7 +515,10 @@ type undoRun struct {
 	read       endReaders                // who reads the difference the undo makes
 	rider      *actionEvent              // the answer to a feature's offer that was taken back, for who is told
 	back       []playdb.Combatant        // who a removal that was taken back brought back, the removed one first
-	turnMoved  bool                      // and whether the turn or the round went back with them
+	turnMoved  bool                      // whether the turn or the round went back, with them or with a master's end
+	quiet      bool                      // a master's secret end was taken back
+	open       []actionEvent             // and the lines that went with it which a player reads
+	own        []playdb.ListOwnStatesRow // the characters' own states before the undo
 }
 
 // UndoLastAction implements playv1connect.CombatServiceHandler.
@@ -562,6 +542,9 @@ func (s *Service) UndoLastAction(
 		return nil, s.dbError(ctx, "read the undone action", err)
 	}
 	out, err := s.finish(ctx, r.m, res, func(ctx context.Context, d *encounterData) {
+		if len(run.open) > 0 { // the log's hint goes to who reads one of them, and to nobody else
+			fogMemoOf(ctx).lines, ev.Secret = run.open, false
+		}
 		s.publishUndoRun(ctx, r.m.CampaignID, d, ev, &run)
 	})
 	if err != nil {
@@ -596,6 +579,12 @@ func (s *Service) undoInTx(ctx context.Context, c *combatTx, expected string, ru
 	if err != nil {
 		return nil, err
 	}
+	if run.own, err = c.q.ListOwnStates(ctx, c.enc.ID); err != nil {
+		return nil, err
+	}
+	if ev, err = s.rowsBack(ctx, c, run, ev); err != nil { // who a removal took out is there again before anything reads the fight
+		return nil, err
+	}
 	if err := s.takeBackAction(ctx, c, run, recent, last, ev); err != nil {
 		return nil, err
 	}
@@ -605,23 +594,19 @@ func (s *Service) undoInTx(ctx context.Context, c *combatTx, expected string, ru
 	// The undo is told to the players who were told of the action it takes back,
 	// and counts for them alone.
 	run.made = actionEvent{Round: c.enc.Round, Secret: ev.Secret, Fogged: ev.Fogged, SeenBy: ev.SeenBy, Actor: ev.Actor, Target: ev.Target, Undone: last.ID, UndoneKind: last.Kind, UndoneAlso: run.alsoUndone, Kept: latejoin.Kept{Corrected: ev.Corrected}}
-	return run.made, run.refuseCorrected(withLeft(cs, last.Kind, last.Payload), recent, last) // who left is named too
+	return run.made, run.refuseCorrected(ctx, c, cs, recent, last)
 }
 
 // takeBackAction takes one action back with what went with it: the check that its target is as it left it, the
 // action's own put-back, the lines it wrote, and the companions of its kind. The master's undo and the take-out of
 // a part of a group (combat_group_sum.go) both run it, so what depends on a damage is put back by the same code.
 func (s *Service) takeBackAction(ctx context.Context, c *combatTx, run *undoRun, recent []playdb.ListRecentSessionEventsRow, last playdb.ListRecentSessionEventsRow, ev actionEvent) error {
-	ev, err := s.rowsBack(ctx, c, run, ev) // who a removal took out is there again before anything reads the fight
-	if err != nil {
-		return err
-	}
 	// Before the action is put back: the areas' answers and catches, and the hit points it left must still be there.
-	err = s.zoneResistsBack(ctx, c, run, recent, last, ev)
+	err := s.zoneResistsBack(ctx, c, run, recent, last, ev)
 	if err != nil {
 		return err
 	}
-	run.notePushes(last.Kind, &ev)
+	run.notePushes(c.enc, last.Kind, &ev)
 	if id := creatureToPutBack(ev); id != "" {
 		if err := run.noteSnapBack(ctx, c, id); err != nil {
 			return err
@@ -665,8 +650,11 @@ func (s *Service) takeBackAction(ctx context.Context, c *combatTx, run *undoRun,
 	return err
 }
 
-// notePushes remembers the creatures the action pushed and, of the answer to a hit's offer, the answer itself.
-func (u *undoRun) notePushes(kind string, ev *actionEvent) {
+// notePushes remembers the creatures the action pushed and, of the answer to a hit's offer, the answer itself. It also
+// notes whether a turn goes back, and a master's secret end: told to the readers of its difference (RN-10).
+func (u *undoRun) notePushes(enc playdb.Encounter, kind string, ev *actionEvent) {
+	u.turnMoved = u.turnMoved || turnEnd(kind) || kind == eventLastingEnded && ev.Turn.movedFrom(enc)
+	u.quiet = kind == eventLastingEnded && ev.Secret
 	u.unpushed = pushesOf(ev.Hits)
 	if kind == eventHitRider {
 		u.rider = ev
@@ -682,16 +670,18 @@ func (s *Service) undoReaders(ctx context.Context, c *combatTx, kind string, ev 
 	if kind != eventConcentrationSaveAsked {
 		actor = "" // only the caster of an asked save is left out: publishUndone tells of its line
 	}
+	moved := ev.Turn.movedFrom(c.enc) // asked before the turn goes back
 	was, err := s.readUndoState(ctx, c)
 	return func() (endReaders, error) {
 		is, err := s.readUndoState(ctx, c)
 		if err != nil {
 			return endReaders{}, err
 		}
-		is.undo = kind != eventConcentrationSaveAsked // the undo of an asked save asks every area
+		is.undo, is.ends = kind != eventConcentrationSaveAsked, kind == eventLastingEnded // an asked save's undo asks every area
 		read, err := s.changedReaders(ctx, c, was, is, actor)
 		read.own = append(read.own, turnReaders(c.enc, was, is, actor)...)
-		read.all = read.all || waitsAgain || ev.Turn != nil // a turn that went back is everyone's to read
+		// A turn that went back is everyone's to read; a master's end is marked also when no turn passed.
+		read.all = read.all || waitsAgain || ev.Turn != nil && (kind != eventLastingEnded || moved)
 		return read, err
 	}, err
 }
@@ -707,19 +697,6 @@ func (s *Service) takeBackOf(ctx context.Context, c *combatTx, run *undoRun, las
 		return s.takeBackConsumable(ctx, c, last, ev)
 	}
 	return s.takeBack(ctx, c, last.Kind, ev)
-}
-
-// noteSnapBack remembers where the creature the undo puts back stands, if placed: the fog follows it when it moves.
-func (u *undoRun) noteSnapBack(ctx context.Context, c *combatTx, id string) error {
-	cs, err := listCombatants(ctx, c)
-	if err != nil {
-		return err
-	}
-	if t, ok := combatantByID(cs, id); ok && placed(t) {
-		sq := squareOfCombatant(t)
-		u.snapBack, u.snapped = &sq, id
-	}
-	return nil
 }
 
 // takeBackAround takes back what goes with the action (takeBackCompanions) and makes a held spell the action broke
@@ -748,6 +725,10 @@ func (s *Service) takeBackAround(ctx context.Context, c *combatTx, run *undoRun,
 		if err == nil && placed(who) && (!placed(old) || spaceOf(cs, who) != spaceOf(was, old)) {
 			err = s.followCaster(ctx, c, zs, who.ID, "", c.enc.Round, followResize)
 		}
+	}
+	if err == nil && last.Kind == eventCombatantRemoved { // after the turn, and the exhaustion it gave, went back
+		run.vitals = append(run.vitals, s.favorVitals(ctx, c, charactersOf(run.back))...)
+		err = s.refreshCombatants(ctx, c, idsOf(cs)...)
 	}
 	return errors.Join(errZones, err)
 }
@@ -862,8 +843,8 @@ func (s *Service) publishUndoRun(ctx context.Context, campaignID string, d *enco
 	}
 	switch {
 	case ev.UndoneKind == eventCombatantRemoved:
-		s.publishRemovalUndone(ctx, campaignID, d, ev, run)
-	case turnEnd(ev.UndoneKind): // told as a turn that passes is
+		s.tellRemoval(ctx, campaignID, d, run.back, run.turnMoved, !ev.Secret, true)
+	case run.turnMoved: // a turn passed or went back: told as a turn that passes is
 		s.publishTurnChanged(ctx, campaignID, d)
 		s.publishEncounterChanged(ctx, campaignID, d.enc)
 		s.publishLogChange(ctx, campaignID, d.enc.ID, !ev.Secret, true)
@@ -873,7 +854,7 @@ func (s *Service) publishUndoRun(ctx context.Context, campaignID string, d *enco
 		s.publishRiderAnswered(ctx, campaignID, d, run.rider)
 		s.publishLogChange(ctx, campaignID, d.enc.ID, !ev.Secret, true)
 	default:
-		s.publishUndone(ctx, campaignID, d, ev, run.read)
+		s.publishUndone(ctx, campaignID, d, ev, run.read, run.quiet)
 		s.publishLogChange(ctx, campaignID, d.enc.ID, !ev.Secret, true) // the undo rewrote the log: full
 	}
 	if run.gearOwner != "" { // the swap's line was the owner's too
@@ -907,9 +888,10 @@ func (s *Service) followToSquare(ctx context.Context, campaignID string, d *enco
 }
 
 // publishUndone tells the combat changed after an undo: the readers of the difference it makes (read) and those who were
-// told of the action, everyone where the event is not one of a map with the fog, and there only those the event keeps as
-// having seen it and the owners of the player characters and creatures in it, whose own sheet it changes (RN-10).
-func (s *Service) publishUndone(ctx context.Context, campaignID string, d *encounterData, ev actionEvent, read endReaders) {
+// told of the action (but for a master's secret end, quiet), everyone where the event is not one of a map
+// with the fog, and there only those the event keeps as having seen it and the owners of the player characters and
+// creatures in it, whose own sheet it changes (RN-10).
+func (s *Service) publishUndone(ctx context.Context, campaignID string, d *encounterData, ev actionEvent, read endReaders, quiet bool) {
 	// Told of no action: the master's text spend, an edit of an area no player was told of, an area
 	// or a concentration save of a caster hidden now. The message carries no line: each player
 	// reads the combat again as it is now.
@@ -918,7 +900,7 @@ func (s *Service) publishUndone(ctx context.Context, campaignID string, d *encou
 	ofHidden := (ev.UndoneKind == eventConcentrationSaveAsked || ev.UndoneKind == eventConcentrationSaveRolled) && (!ok || caster.Hidden)
 	f, err := s.fogSightOf(ctx, campaignID, d.enc)
 	switch {
-	case ofHidden || quietCorrection(d, ev) || ev.UndoneKind == eventLegendarySpent || ofZone && ev.Secret:
+	case quiet || ofHidden || quietCorrection(d, ev) || ev.UndoneKind == eventLegendarySpent || ofZone && ev.Secret:
 	case err != nil || f == nil || !ev.Fogged:
 		read.all = true
 	default:
@@ -1058,30 +1040,6 @@ func (s *Service) refreshRestored(ctx context.Context, c *combatTx, rows []playd
 	}
 	slices.Sort(targets)
 	return s.refreshCombatants(ctx, c, slices.Compact(targets)...)
-}
-
-// closeDamageWindows closes the windows a damage opened (a concentration save, a
-// Hellish Rebuke) when the damage is taken back: they were about it.
-func closeDamageWindows(ctx context.Context, c *combatTx, kind string, ev actionEvent) error {
-	if kind != eventDamageRolled && kind != eventDamageApplied && kind != eventLegendarySaveAnswered && kind != eventReactionAnswered && kind != eventHitPointsAdjusted {
-		return nil
-	}
-	var pendings []string
-	for _, roll := range append([]actionEvent{ev}, ev.Rolls...) { // an answer to a kept save holds its rolls
-		pendings = append(pendings, roll.Pending)
-		for _, h := range roll.Settled {
-			pendings = append(pendings, h.Pending)
-		}
-	}
-	for _, id := range pendings {
-		if id == "" {
-			continue
-		}
-		if err := c.q.CloseOpenReactionWindowsOfPending(ctx, playdb.CloseOpenReactionWindowsOfPendingParams{EncounterID: c.enc.ID, Pending: id, AnsweredAt: c.now}); err != nil {
-			return fmt.Errorf("close the windows of a damage taken back: %w", err)
-		}
-	}
-	return nil
 }
 
 // nonNil is the list, or an empty one: the conditions column is never NULL.

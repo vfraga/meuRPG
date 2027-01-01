@@ -159,6 +159,7 @@ func (a *armed) coreCanonical(t *testing.T, payload string) string {
 	if err := json.Unmarshal([]byte(sortEmbeddedJSON(t, payload)), &v); err != nil {
 		t.Fatalf("read a payload: %v", err)
 	}
+	sortKeptRows(v)
 	// The target a line names is the first row of the casting, in a random order for the rows made
 	// at one instant: with several targets it reads as one of them.
 	if m, ok := v.(map[string]any); ok {

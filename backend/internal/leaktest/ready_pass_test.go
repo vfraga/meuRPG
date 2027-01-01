@@ -135,7 +135,7 @@ func passedReadAfterLeaving(t *testing.T, use readiedUse) map[string]string {
 	if len(rt.listHeld(rt.master)) != 0 {
 		t.Fatal("the question is still open after the target left")
 	}
-	return passAndRead(t, rt, cur, window, func(who string, log *playv1.ListCombatLogResponse) { takeOutLeft(t, who, log, name) })
+	return passAndRead(t, rt, cur, window, func(who string, log *playv1.ListCombatLogResponse) { takeOutLeft(t, who, log, name, false) })
 }
 
 // revisions are the counters that tell two runs apart and nothing about the creature.

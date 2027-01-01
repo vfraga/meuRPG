@@ -634,17 +634,7 @@ func (s *Service) RemoveCombatant(
 		return nil, s.dbError(ctx, "remove a combatant", err)
 	}
 	out, err := s.finish(ctx, m, res, func(ctx context.Context, d *encounterData) {
-		s.publishEncounterChanged(ctx, m.CampaignID, d.enc)
-		if turnPassed {
-			s.publishTurnChanged(ctx, m.CampaignID, d)
-		}
-		if len(gone) > 0 {
-			s.publishCreaturesOfCombat(m.CampaignID, gone)
-			s.publishLogChanged(ctx, m.CampaignID, d.enc.ID, !gone[0].Hidden || told)
-			if gone[0].Kind == kindPlayer { // the map is read again when a character left: its token moved
-				s.tellCombatMap(m.CampaignID, d.enc.MapID)
-			}
-		}
+		s.tellRemoval(ctx, m.CampaignID, d, gone, turnPassed, len(gone) > 0 && (!gone[0].Hidden || told), false)
 	})
 	if err != nil {
 		return nil, err
@@ -700,12 +690,10 @@ func (s *Service) removeWrite(ctx context.Context, c *combatTx, m authz.Membersh
 	if err := settleMounts(ctx, c); err != nil { // the mount of a rider that left has its own place back
 		return nil, err
 	}
-	if ev.Removed, err = s.storeRemoval(ctx, c, kept, leaving); err != nil {
-		return nil, err
-	}
 	c.characterID = &target.CharacterID
 	ev.Secret = target.Hidden && !c.wroteOpenLine() // an effect's end that a player reads is told to them on a retry too
-	return ev, nil
+	ev.Removed, err = s.storeRemoval(ctx, c, kept, leaving)
+	return ev, err
 }
 
 // leavingWith is who leaves with the combatant, itself first: a player's character takes its creatures.

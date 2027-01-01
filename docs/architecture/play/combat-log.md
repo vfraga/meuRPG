@@ -142,6 +142,7 @@ An answered hold writes nothing, and a hold never comes back once answered, so a
 The master's removal of the roller (`combatant_removed`) or the end of the combat (`encounter_ended`) stops the waiting.
 Then the master's line drops "(aguardando a rolagem)" and says nothing of an outcome.
 The players keep "diminuiu".
+The undo of the removal gives the held roll back, and both lines wait for it again.
 The end of the combat is not a delta-safe kind, so a delta read after it is a full read.
 A spell attack's line is completed only by a final event with exactly one hit.
 The reaction's own event cannot be undone.

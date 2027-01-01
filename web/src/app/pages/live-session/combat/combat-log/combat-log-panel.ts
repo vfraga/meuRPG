@@ -226,7 +226,10 @@ export class CombatLogPanel {
     const blocked = encounterBlocked(err);
     if (blocked?.reason === EncounterBlockedReason.UNDO_TARGET_CHANGED) {
       const combatants = this.encounter().combatants;
-      return undoChangedText(blocked, (id) => combatants.find((c) => c.id === id)?.label);
+      // Who a removal took out is no longer listed: the entry that offers the undo names them.
+      const entry = this.log().undoable();
+      const left = entry ? [entry.actorLabel, ...entry.leftWith].join(' ou ') : undefined;
+      return undoChangedText(blocked, (id) => combatants.find((c) => c.id === id)?.label ?? left);
     }
     return ConnectError.from(err).code === Code.Aborted
       ? 'Outra ação aconteceu antes: confira o registro.'

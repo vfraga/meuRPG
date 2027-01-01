@@ -196,3 +196,12 @@ func TestTrimUndoHelpersSaysTheAreasCatchesWereLost(t *testing.T) {
 		t.Errorf("the trimmed event = %s, want area_lost and no by_zone_move", got)
 	}
 }
+
+// A removal whose event lost the turn's mark keeps no copy's ID, so it is not offered: its undo could not give the turn back.
+func TestTheTurnHelperDropsTheRemovalsCopyToo(t *testing.T) {
+	t.Parallel()
+	ev := actionEvent{Turn: &turnBack{}, Removed: newKey()}
+	if undoHelpers[0].name != "turn" || !undoHelpers[0].drop(&ev) || ev.Removed != "" {
+		t.Errorf("after the turn helper the event keeps the copy %q, want none", ev.Removed)
+	}
+}

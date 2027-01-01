@@ -64,6 +64,7 @@
       "acts_on_owner_bonus": true
     }
   ],
+  "removed_rows": "x",
   "late_join": {
     "added": [
       "x"

@@ -237,17 +237,20 @@ func TestTheDieOfABardWhoLeftStaysOffTheCheckThatAsksItsRoller(t *testing.T) {
 	}
 }
 
-// A removal closes the undo chain, so what the removed bard answered is out of reach: the undo is refused and no window of the
-// bard who is gone opens.
+// The removal of the bard is the step to undo. Once the other bard answers, the held roll closes the way back: what the
+// removed bard answered is out of reach, the undo is refused and no window of theirs opens.
 func TestTheUndoAfterABardLeftOpensNoWindowOfTheirs(t *testing.T) {
 	t.Parallel()
 	tb := askingEnemyBards(t)
 	firstBardCutsAndLeaves(t, tb, pipoAttackRoll)
-	if id := tb.a.log(t, tb.a.master, tb.e).GetUndoableEventId(); id != "" {
-		t.Errorf("the undoable event after the removal = %q, want none", id)
+	if id := tb.a.log(t, tb.a.master, tb.e).GetUndoableEventId(); id == "" {
+		t.Error("nothing to undo after the removal, want the removal")
 	}
 	tb.cut(t, tb.a.master, passAnswer)
-	wantBlockedBy(t, "the undo after the removal", tb.a.undo(t, tb.a.master, tb.e, newKey()), playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOTHING_TO_UNDO)
+	if id := tb.a.log(t, tb.a.master, tb.e).GetUndoableEventId(); id != "" {
+		t.Errorf("the undoable event after the second bard's answer = %q, want none", id)
+	}
+	wantBlockedBy(t, "the undo after the answer", tb.a.undo(t, tb.a.master, tb.e, newKey()), playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_NOTHING_TO_UNDO)
 	if w := tb.a.windowOf(t, tb.a.master, playv1.ReactionKind_REACTION_KIND_CUTTING_WORDS); w != nil {
 		t.Errorf("after the refused undo, a Cutting Words window of %q is open, want none", w.GetReactorLabel())
 	}

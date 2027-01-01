@@ -107,7 +107,7 @@ export function undoChangedText(
   blocked: EncounterBlocked,
   labelOf: (id: string) => string | undefined,
 ): string {
-  const names = blocked.combatantIds.map(labelOf).filter((n): n is string => !!n);
+  const names = [...new Set(blocked.combatantIds.map(labelOf))].filter((n): n is string => !!n);
   return names.length === 0
     ? (LIMITED_ACTION_BLOCKED_TEXT.get(blocked.reason) ?? '')
     : `Não dá para desfazer: algo mudou em ${names.join(', ')} depois dessa ação (os pontos de vida, ou um ajuste seu), e desfazer apagaria essa mudança. Nada foi desfeito.`;

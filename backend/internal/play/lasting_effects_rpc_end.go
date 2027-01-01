@@ -17,11 +17,34 @@ import (
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
-// endedPublisher tells the table that effects ended: the combat, the log and the turn.
-func (s *Service) endedPublisher(campaignID string) func(ctx context.Context, d *encounterData) {
+// toldEnd runs a master's end and adds to c.released who reads the difference it made, worked out as its undo does.
+func (s *Service) toldEnd(ctx context.Context, c *combatTx, end func() (any, error)) (any, error) {
+	readers, err := s.undoReaders(ctx, c, eventLastingEnded, actionEvent{}) // before the first write
+	if err != nil {
+		return nil, err
+	}
+	ev, err := end()
+	if err != nil {
+		return nil, err
+	}
+	read, err := readers()
+	c.released.add(read)
+	return ev, err
+}
+
+// endedPublisher tells the table of a master's end: the combat, the log and the turn. A secret one is told to who reads
+// the difference it made, to everybody when the turn passed (RN-10), and of the log when a line of it is not secret.
+func (s *Service) endedPublisher(campaignID string, res combatResult) func(ctx context.Context, d *encounterData) {
 	return func(ctx context.Context, d *encounterData) {
+		secret := res.event != nil && res.event.Secret
+		lines := secret && slices.ContainsFunc(res.lines, func(l actionEvent) bool { return !l.Secret })
+		if secret && !res.released.all { // a turn that passed is everyone's (releaseHeldTurn)
+			s.publishReaders(ctx, campaignID, d, res.released)
+			s.publishLogChanged(ctx, campaignID, d.enc.ID, lines)
+			return
+		}
 		s.publishEncounterChanged(ctx, campaignID, d.enc)
-		s.publishLogChanged(ctx, campaignID, d.enc.ID, false)
+		s.publishLogChanged(ctx, campaignID, d.enc.ID, lines)
 		s.publishTurnChanged(ctx, campaignID, d)
 	}
 }
@@ -53,12 +76,12 @@ func (s *Service) EndLastingEffect(
 	var ended int32
 	res, err := s.write(ctx, combatWrite{m: m, key: key, hash: idem.Hash(req.Msg), kind: eventLastingEnded, encounterID: encID}, func(c *combatTx) (any, error) {
 		ended = 0
-		return s.endEffectTx(ctx, c, req.Msg.GetEffectId(), scope, &ended)
+		return s.toldEnd(ctx, c, func() (any, error) { return s.endEffectTx(ctx, c, req.Msg.GetEffectId(), scope, &ended) })
 	})
 	if err != nil {
 		return nil, s.dbError(ctx, "end an effect", err)
 	}
-	out, err := s.finish(ctx, m, res, s.endedPublisher(m.CampaignID))
+	out, err := s.finish(ctx, m, res, s.endedPublisher(m.CampaignID, res))
 	if err != nil {
 		return nil, err
 	}
@@ -73,7 +96,7 @@ func (s *Service) endEffectTx(ctx context.Context, c *combatTx, rawID string, sc
 	if err := notEnded(c.enc); err != nil {
 		return nil, err
 	}
-	cs, err := listCombatants(ctx, c)
+	cs, err := endingCombatants(ctx, c, true)
 	if err != nil {
 		return nil, err
 	}
@@ -134,6 +157,16 @@ func combatantIDsOf(rows []playdb.CombatantState) []string {
 	return ids
 }
 
+// endingCombatants reads the combatants before the first write of a master's end. In a running fight it also marks the
+// turn (beginEnding) when kept says what ends can come back: without the mark the end is no step of "Desfazer".
+func endingCombatants(ctx context.Context, c *combatTx, kept bool) ([]playdb.Combatant, error) {
+	cs, err := listCombatants(ctx, c)
+	if err != nil || !kept || c.enc.Status != statusActive {
+		return cs, err
+	}
+	return cs, beginEnding(ctx, c, cs)
+}
+
 // stopCasterOf makes the caster stop concentrating, with the line of the combat log, when it holds
 // a spell.
 func (s *Service) stopCasterOf(ctx context.Context, c *combatTx, cs []playdb.Combatant, casterID string) error {
@@ -144,6 +177,7 @@ func (s *Service) stopCasterOf(ctx context.Context, c *combatTx, cs []playdb.Com
 	if err := c.q.SetCombatantConcentration(ctx, playdb.SetCombatantConcentrationParams{ID: cs[i].ID}); err != nil {
 		return fmt.Errorf("end the concentration: %w", err)
 	}
+	c.endedConcentrations = append(c.endedConcentrations, endedConcentration{Combatant: casterID, Spell: *cs[i].ConcentrationSpell})
 	if err := s.endZonesOf(ctx, c, cs[i], zoneEndConcentration); err != nil { // the areas it keeps on the map go with it
 		return err
 	}
@@ -195,12 +229,12 @@ func (s *Service) RemoveEffectTarget(
 		return nil, errEffectNotFound()
 	}
 	res, err := s.write(ctx, combatWrite{m: m, key: call.key, hash: idem.Hash(req.Msg), kind: eventLastingEnded, encounterID: call.encID}, func(c *combatTx) (any, error) {
-		return s.removeTargetTx(ctx, c, call.effID, combID)
+		return s.toldEnd(ctx, c, func() (any, error) { return s.removeTargetTx(ctx, c, call.effID, combID) })
 	})
 	if err != nil {
 		return nil, s.dbError(ctx, "take a target off an effect", err)
 	}
-	out, err := s.finish(ctx, m, res, s.endedPublisher(m.CampaignID))
+	out, err := s.finish(ctx, m, res, s.endedPublisher(m.CampaignID, res))
 	if err != nil {
 		return nil, err
 	}
@@ -221,7 +255,7 @@ func (s *Service) removeTargetTx(ctx context.Context, c *combatTx, effID, combID
 	if i < 0 {
 		return nil, errEffectNotFound()
 	}
-	cs, err := listCombatants(ctx, c)
+	cs, err := endingCombatants(ctx, c, true)
 	if err != nil {
 		return nil, err
 	}

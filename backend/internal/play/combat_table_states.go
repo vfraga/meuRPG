@@ -216,6 +216,9 @@ func (s *Service) endStatesWhere(ctx context.Context, c *combatTx, who playdb.Co
 		return err
 	}
 	c.told = append(c.told, after)
+	if c.ending != nil && reason == stateEndCombat { // the undo of the removal gives them back
+		c.ending.back.States = append(c.ending.back.States, actionEvent{Actor: who.ID, StatesChanged: true, StatesBefore: recsOf(now)})
+	}
 	for _, st := range ended {
 		if _, err := s.tableStateLine(ctx, c, who, st, false, reason); err != nil {
 			return err

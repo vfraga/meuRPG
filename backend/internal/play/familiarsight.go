@@ -440,14 +440,14 @@ func (s *Service) endCombatSights(ctx context.Context, c *combatTx, cs []playdb.
 			continue
 		}
 		now, err := s.vitals.GetVitalsTx(ctx, c.tx, c.session.CampaignID, who.CharacterID)
+		if connect.CodeOf(err) == connect.CodeNotFound {
+			continue // the character died or left meanwhile
+		}
 		if err != nil {
-			if connect.CodeOf(err) == connect.CodeNotFound {
-				continue // the character died or left meanwhile
-			}
 			return err
 		}
 		sight := now.GetFamiliarSight()
-		if sight == nil || !sight.GetInCombat() {
+		if !sight.GetInCombat() {
 			continue
 		}
 		if err := endSightConditions(ctx, c, who, sight.GetConditionsGiven()); err != nil {
@@ -458,6 +458,9 @@ func (s *Service) endCombatSights(ctx context.Context, c *combatTx, cs []playdb.
 			return err
 		}
 		c.told = append(c.told, after)
+		if c.ending != nil { // the undo of the removal looks through it again
+			c.ending.back.Sights = append(c.ending.back.Sights, actionEvent{OwnerCharacter: who.CharacterID, Creature: sight.GetCreatureId(), SightConds: sight.GetConditionsGiven()})
+		}
 	}
 	return nil
 }

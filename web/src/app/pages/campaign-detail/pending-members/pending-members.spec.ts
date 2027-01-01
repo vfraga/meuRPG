@@ -39,6 +39,10 @@ describe('PendingMembers', () => {
   let fixture: ComponentFixture<PendingMembers>;
   let el: HTMLElement;
 
+  // The dates read without the year only in the year they are of.
+  beforeEach(() => vi.useFakeTimers({ now: new Date(2026, 8, 30), toFake: ['Date'] }));
+  afterEach(() => vi.useRealTimers());
+
   async function render(): Promise<void> {
     TestBed.configureTestingModule({
       imports: [PendingMembers],

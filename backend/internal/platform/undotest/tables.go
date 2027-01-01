@@ -11,7 +11,7 @@ var Read = []string{
 	"combat_hiding", "combat_hide_attempts", "combat_helps", "combat_contests", "combat_holds", "combat_reasons",
 	"combat_surprised", "roll_holds", "hit_riders", "inspiration_holds", "trap_damages", "battle_encounters",
 	"favor_passes", "favor_refund_prompts", "revivify_requests", "roll_mode_requests", "npc_check_asks",
-	"group_checks", "group_check_members", "game_sessions", "game_session_scene_players",
+	"group_checks", "group_check_members", "removed_rows", "game_sessions", "game_session_scene_players",
 	"game_session_image_viewers", "stage_npcs",
 
 	"characters", "character_vitals", "character_creatures", "character_effects", "character_wild_shapes",

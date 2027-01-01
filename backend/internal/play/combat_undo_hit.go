@@ -34,6 +34,10 @@ func startsAction(e playdb.ListRecentSessionEventsRow) bool {
 		ev, err := readEvent(e.Payload)
 		return err == nil && ev.Target == "" && len(ev.ClosedWindows) > 0
 	}
+	if e.Kind == eventLastingEnded { // of these, the master's own end, with its mark: a line another change wrote is none
+		ev, err := readEvent(e.Payload)
+		return err == nil && ev.Turn != nil
+	}
 	if e.Kind != eventHitRider {
 		return slices.Contains(undoableKinds, e.Kind)
 	}

@@ -29,15 +29,20 @@ func (s *Service) EndSpellZone(
 	}
 	var done actionEvent
 	res, err := s.write(ctx, combatWrite{m: m, key: key, hash: idem.Hash(req.Msg), kind: eventLastingEnded, encounterID: encID}, func(c *combatTx) (any, error) {
-		var err error
-		done, err = s.endZoneIn(ctx, c, zoneID)
-		return done, err
+		return s.toldEnd(ctx, c, func() (_ any, err error) {
+			done, err = s.endZoneIn(ctx, c, zoneID)
+			return done, err
+		})
 	})
 	if err != nil {
 		return nil, s.dbError(ctx, "end a spell zone", err)
 	}
 	out, err := s.finish(ctx, m, res, func(ctx context.Context, d *encounterData) {
-		s.publishZoneHint(ctx, m.CampaignID, d.enc, done.Secret)
+		if done.Secret {
+			s.endedPublisher(m.CampaignID, res)(ctx, d)
+			return
+		}
+		s.publishZoneHint(ctx, m.CampaignID, d.enc, false)
 	})
 	if err != nil {
 		return nil, err
@@ -58,11 +63,17 @@ func (s *Service) endZoneIn(ctx context.Context, c *combatTx, zoneID string) (ac
 		return actionEvent{}, fmt.Errorf("find the spell zone: %w", err)
 	}
 	z, _ := readZone(row)
-	cs, err := listCombatants(ctx, c)
+	cs, err := endingCombatants(ctx, c, z != nil) // an area the catalog no longer knows cannot come back
 	if err != nil {
 		return actionEvent{}, err
 	}
-	if err := c.q.DeleteSpellZone(ctx, zoneID); err != nil {
+	if z == nil {
+		err = c.q.DeleteSpellZone(ctx, zoneID)
+	} else { // kept, marked, for the undo
+		c.endedZones = append(c.endedZones, zoneID)
+		err = c.q.EndSpellZone(ctx, playdb.EndSpellZoneParams{ID: zoneID, EndedAt: &c.now})
+	}
+	if err != nil {
 		return actionEvent{}, fmt.Errorf("end the spell zone: %w", err)
 	}
 	c.zoneChanged(z)

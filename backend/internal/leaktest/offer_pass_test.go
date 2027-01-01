@@ -80,7 +80,7 @@ func TestARefusedOpportunityAnswerReadsAsAMoverThatLeftTheFight(t *testing.T) {
 			t.Fatal("the question is still open after the mover left")
 		}
 		left = rt.playersRead(t, rt.encounter.GetId(), func(who string, log *playv1.ListCombatLogResponse) {
-			takeOutLeft(t, who, log, name)
+			takeOutLeft(t, who, log, name, false)
 			takeOutLinesOf(t, who, log, rt.ids["Esqueleto"])
 		})
 	})

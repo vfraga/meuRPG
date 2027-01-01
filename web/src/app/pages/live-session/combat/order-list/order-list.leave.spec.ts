@@ -74,7 +74,7 @@ describe("OrderList, a player's character leaves the fight (#1662)", () => {
     expect(q.getAttribute('aria-label')).toBe('Remover Toren do combate?');
     expect(said(q)).toEqual([
       'Toren leva os PV e os efeitos.',
-      'Para voltar: “Adicionar combatentes”, com nova iniciativa.',
+      'Para voltar como estava: “Desfazer”. Mais tarde: “Adicionar combatentes”, com nova iniciativa.',
     ]);
     expect(document.activeElement?.textContent?.trim()).toBe('Voltar');
     remove(q).click();

@@ -2,12 +2,14 @@
 
 -- name: KeepLeavers :one
 -- The rows that leave or change with the combatants ids, whole, by table: the ones the foreign keys delete, what they put on
--- others, the open windows, and what their characters hold outside the fight.
+-- others, the open windows, and what their characters hold outside the fight. riders: who stays and rode one of them. A JSON
+-- null of a column that takes no NULL is kept as its empty value, which jsonb_populate_record can write back.
 SELECT jsonb_build_object(
-    'combatants', (SELECT jsonb_agg(to_jsonb(t)) FROM combatants AS t WHERE t.id = ANY(sqlc.arg(ids)::UUID[])),
-    'combatant_states', (SELECT jsonb_agg(to_jsonb(t)) FROM combatant_states AS t WHERE t.combatant_id = ANY(sqlc.arg(ids)::UUID[]) OR t.source_id = ANY(sqlc.arg(ids)::UUID[]) OR t.ends_combatant_id = ANY(sqlc.arg(ids)::UUID[])),
-    'spell_zones', (SELECT jsonb_agg(to_jsonb(t)) FROM spell_zones AS t WHERE t.owner_id = ANY(sqlc.arg(ids)::UUID[])),
-    'pending_damages', (SELECT jsonb_agg(to_jsonb(t)) FROM pending_damages AS t WHERE t.attacker_id = ANY(sqlc.arg(ids)::UUID[]) OR t.target_id = ANY(sqlc.arg(ids)::UUID[])),
+    'combatants', (SELECT jsonb_agg(to_jsonb(t) || jsonb_build_object('condition_sources', COALESCE(NULLIF(t.condition_sources, 'null'::jsonb), '[]'::jsonb), 'slots_used', COALESCE(NULLIF(t.slots_used, 'null'::jsonb), '{}'::jsonb), 'table_once_turns', COALESCE(NULLIF(t.table_once_turns, 'null'::jsonb), '{}'::jsonb), 'creature_spent', COALESCE(NULLIF(t.creature_spent, 'null'::jsonb), '{}'::jsonb), 'feature_state', COALESCE(NULLIF(t.feature_state, 'null'::jsonb), '{}'::jsonb))) FROM combatants AS t WHERE t.id = ANY(sqlc.arg(ids)::UUID[])),
+    'riders', (SELECT jsonb_agg(jsonb_build_object('id', t.id, 'mounted_on_id', t.mounted_on_id, 'airborne', t.airborne)) FROM combatants AS t WHERE t.mounted_on_id = ANY(sqlc.arg(ids)::UUID[]) AND NOT t.id = ANY(sqlc.arg(ids)::UUID[])),
+    'combatant_states', (SELECT jsonb_agg(to_jsonb(t) || jsonb_build_object('modifiers', COALESCE(NULLIF(t.modifiers, 'null'::jsonb), '[]'::jsonb))) FROM combatant_states AS t WHERE t.combatant_id = ANY(sqlc.arg(ids)::UUID[]) OR t.source_id = ANY(sqlc.arg(ids)::UUID[]) OR t.ends_combatant_id = ANY(sqlc.arg(ids)::UUID[])),
+    'spell_zones', (SELECT jsonb_agg(to_jsonb(t) || jsonb_build_object('squares', COALESCE(NULLIF(t.squares, 'null'::jsonb), '[]'::jsonb), 'hit_marks', COALESCE(NULLIF(t.hit_marks, 'null'::jsonb), '{}'::jsonb))) FROM spell_zones AS t WHERE t.owner_id = ANY(sqlc.arg(ids)::UUID[])),
+    'pending_damages', (SELECT jsonb_agg(to_jsonb(t) || jsonb_build_object('parts', COALESCE(NULLIF(t.parts, 'null'::jsonb), '[]'::jsonb), 'part_rolls', COALESCE(NULLIF(t.part_rolls, 'null'::jsonb), '[]'::jsonb), 'steps', COALESCE(NULLIF(t.steps, 'null'::jsonb), '[]'::jsonb), 'counted_dice', COALESCE(NULLIF(t.counted_dice, 'null'::jsonb), '[]'::jsonb))) FROM pending_damages AS t WHERE t.attacker_id = ANY(sqlc.arg(ids)::UUID[]) OR t.target_id = ANY(sqlc.arg(ids)::UUID[])),
     'readied_actions', (SELECT jsonb_agg(to_jsonb(t)) FROM readied_actions AS t WHERE t.combatant_id = ANY(sqlc.arg(ids)::UUID[]) OR t.target_id = ANY(sqlc.arg(ids)::UUID[])),
     'combat_holds', (SELECT jsonb_agg(to_jsonb(t)) FROM combat_holds AS t WHERE t.grappled_id = ANY(sqlc.arg(ids)::UUID[]) OR t.grappler_id = ANY(sqlc.arg(ids)::UUID[])),
     'combat_hiding', (SELECT jsonb_agg(to_jsonb(t)) FROM combat_hiding AS t WHERE t.hider_id = ANY(sqlc.arg(ids)::UUID[]) OR t.observer_id = ANY(sqlc.arg(ids)::UUID[])),
@@ -20,11 +22,11 @@ SELECT jsonb_build_object(
     'roll_holds', (SELECT jsonb_agg(to_jsonb(t)) FROM roll_holds AS t WHERE t.combatant_id = ANY(sqlc.arg(ids)::UUID[])),
     'roll_mode_requests', (SELECT jsonb_agg(to_jsonb(t)) FROM roll_mode_requests AS t WHERE t.combatant_id = ANY(sqlc.arg(ids)::UUID[]) OR t.target_id = ANY(sqlc.arg(ids)::UUID[])),
     'opportunity_offers', (SELECT jsonb_agg(to_jsonb(t)) FROM opportunity_offers AS t WHERE t.mover_id = ANY(sqlc.arg(ids)::UUID[]) OR t.reactor_id = ANY(sqlc.arg(ids)::UUID[]) OR t.attack_pending_id IN (SELECT d.id FROM pending_damages AS d WHERE d.attacker_id = ANY(sqlc.arg(ids)::UUID[]) OR d.target_id = ANY(sqlc.arg(ids)::UUID[]))),
-    'reaction_windows', (SELECT jsonb_agg(to_jsonb(t)) FROM reaction_windows AS t WHERE t.encounter_id = sqlc.arg(encounter)::UUID AND (t.status = 'open' OR t.reactor_id = ANY(sqlc.arg(ids)::UUID[]) OR t.pending_damage_id IN (SELECT d.id FROM pending_damages AS d WHERE d.attacker_id = ANY(sqlc.arg(ids)::UUID[]) OR d.target_id = ANY(sqlc.arg(ids)::UUID[])))),
-    'reaction_holds', (SELECT jsonb_agg(to_jsonb(t)) FROM reaction_holds AS t WHERE t.encounter_id = sqlc.arg(encounter)::UUID AND (t.state = 'held' OR t.actor_id = ANY(sqlc.arg(ids)::UUID[]))),
+    'reaction_windows', (SELECT jsonb_agg(to_jsonb(t) || jsonb_build_object('trigger', COALESCE(NULLIF(t.trigger, 'null'::jsonb), '{}'::jsonb))) FROM reaction_windows AS t WHERE t.encounter_id = sqlc.arg(encounter)::UUID AND (t.status = 'open' OR t.reactor_id = ANY(sqlc.arg(ids)::UUID[]) OR t.pending_damage_id IN (SELECT d.id FROM pending_damages AS d WHERE d.attacker_id = ANY(sqlc.arg(ids)::UUID[]) OR d.target_id = ANY(sqlc.arg(ids)::UUID[])) OR t.hold_id IN (SELECT h.id FROM reaction_holds AS h WHERE h.actor_id = ANY(sqlc.arg(ids)::UUID[])))),
+    'reaction_holds', (SELECT jsonb_agg(to_jsonb(t) || jsonb_build_object('data', COALESCE(NULLIF(t.data, 'null'::jsonb), '{}'::jsonb))) FROM reaction_holds AS t WHERE t.encounter_id = sqlc.arg(encounter)::UUID AND (t.state = 'held' OR t.actor_id = ANY(sqlc.arg(ids)::UUID[]))),
     'character_effects', (SELECT jsonb_agg(to_jsonb(t)) FROM character_effects AS t WHERE t.character_id = ANY(sqlc.arg(characters)::UUID[]) OR t.source_character_id = ANY(sqlc.arg(characters)::UUID[])),
     'character_inspiration', (SELECT jsonb_agg(to_jsonb(t)) FROM character_inspiration AS t WHERE t.character_id = ANY(sqlc.arg(characters)::UUID[])),
-    'spell_casts', (SELECT jsonb_agg(to_jsonb(t)) FROM spell_casts AS t WHERE t.caster_id = ANY(sqlc.arg(characters)::UUID[]) AND t.status IN ('casting', 'active'))
+    'spell_casts', (SELECT jsonb_agg(to_jsonb(t) || jsonb_build_object('targets', COALESCE(NULLIF(t.targets, 'null'::jsonb), '[]'::jsonb))) FROM spell_casts AS t WHERE t.caster_id = ANY(sqlc.arg(characters)::UUID[]) AND t.status IN ('casting', 'active'))
 )::jsonb AS kept;
 
 -- name: ReadHomes :one
@@ -36,7 +38,7 @@ SELECT jsonb_build_object(
 )::jsonb AS home;
 
 -- name: InsertRemovedRows :one
-INSERT INTO removed_rows (encounter_id, kept, home) VALUES ($1, $2, $3)
+INSERT INTO removed_rows (encounter_id, kept, home, user_id) VALUES ($1, $2, $3, $4)
 RETURNING id;
 
 -- name: TakeRemovedRows :one
@@ -140,3 +142,19 @@ character_inspiration_back AS (
     INSERT INTO character_inspiration SELECT (jsonb_populate_record(NULL::character_inspiration, x)).* FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'character_inspiration', 'null'::jsonb), '[]'::jsonb)) AS x RETURNING 1
 )
 INSERT INTO spell_casts SELECT (jsonb_populate_record(NULL::spell_casts, x)).* FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'spell_casts', 'null'::jsonb), '[]'::jsonb)) AS x;
+
+-- name: SeatRidersBack :exec
+-- After RestoreLeavers: the riders who stayed sit again. A statement of its own, since one writes a table once.
+UPDATE combatants AS c
+SET mounted_on_id = (x->>'mounted_on_id')::uuid, airborne = (x->>'airborne')::boolean
+FROM jsonb_array_elements(COALESCE(NULLIF(sqlc.arg(kept)::jsonb->'riders', 'null'::jsonb), '[]'::jsonb)) AS x
+WHERE c.id = (x->>'id')::uuid;
+
+-- name: ListOwnStates :many
+-- The own state of each player's character of the fight, in one order: its conditions, its concentration, whom it rides, the
+-- effects on it and the grapples it is in. Not its place in the order, its turn nor its economy; its vitals are its sheet's.
+SELECT c.id, c.character_id, jsonb_build_array(c.conditions, c.concentration_spell, c.mounted_on_id,
+    (SELECT jsonb_agg(to_jsonb(t) ORDER BY t.id) FROM combatant_states AS t WHERE t.combatant_id = c.id AND t.kind = 'effect'),
+    (SELECT jsonb_agg(to_jsonb(t) ORDER BY t.grappled_id) FROM combat_holds AS t WHERE t.grappled_id = c.id OR t.grappler_id = c.id)
+)::text AS state
+FROM combatants AS c WHERE c.encounter_id = $1 AND c.kind = 'player';

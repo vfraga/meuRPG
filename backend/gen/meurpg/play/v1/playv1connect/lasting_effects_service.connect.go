@@ -95,10 +95,12 @@ type LastingEffectServiceClient interface {
 	// EndLastingEffect ends an effect now: it alone, or with scope
 	// CONCENTRATION_GROUP every effect of its casting. A Velocidade that ends leaves
 	// the lethargy, whatever the cause. Only the master. Ending an effect whose
-	// saving-throw window is open closes the window (EFFECT_ENDED).
+	// saving-throw window is open closes the window (EFFECT_ENDED). In a running
+	// fight the master's undo takes it back.
 	EndLastingEffect(context.Context, *connect.Request[v1.EndLastingEffectRequest]) (*connect.Response[v1.EndLastingEffectResponse], error)
 	// RemoveEffectTarget takes one combatant off an effect that has several (Bênção
-	// on three), ending the effect only on it. Only the master.
+	// on three), ending the effect only on it. Only the master. In a running fight
+	// the master's undo takes it back.
 	RemoveEffectTarget(context.Context, *connect.Request[v1.RemoveEffectTargetRequest]) (*connect.Response[v1.RemoveEffectTargetResponse], error)
 	// RollEffectSave answers a saving-throw window an effect opened (a window of
 	// kind EFFECT_SAVE): the target's player rolls (in the app, or types the d20 of
@@ -324,10 +326,12 @@ type LastingEffectServiceHandler interface {
 	// EndLastingEffect ends an effect now: it alone, or with scope
 	// CONCENTRATION_GROUP every effect of its casting. A Velocidade that ends leaves
 	// the lethargy, whatever the cause. Only the master. Ending an effect whose
-	// saving-throw window is open closes the window (EFFECT_ENDED).
+	// saving-throw window is open closes the window (EFFECT_ENDED). In a running
+	// fight the master's undo takes it back.
 	EndLastingEffect(context.Context, *connect.Request[v1.EndLastingEffectRequest]) (*connect.Response[v1.EndLastingEffectResponse], error)
 	// RemoveEffectTarget takes one combatant off an effect that has several (Bênção
-	// on three), ending the effect only on it. Only the master.
+	// on three), ending the effect only on it. Only the master. In a running fight
+	// the master's undo takes it back.
 	RemoveEffectTarget(context.Context, *connect.Request[v1.RemoveEffectTargetRequest]) (*connect.Response[v1.RemoveEffectTargetResponse], error)
 	// RollEffectSave answers a saving-throw window an effect opened (a window of
 	// kind EFFECT_SAVE): the target's player rolls (in the app, or types the d20 of

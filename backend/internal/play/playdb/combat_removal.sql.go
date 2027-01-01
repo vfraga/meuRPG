@@ -59,7 +59,7 @@ func (q *Queries) DeleteRemovedRowsOfEncounter(ctx context.Context, encounterID 
 }
 
 const insertRemovedRows = `-- name: InsertRemovedRows :one
-INSERT INTO removed_rows (encounter_id, kept, home) VALUES ($1, $2, $3)
+INSERT INTO removed_rows (encounter_id, kept, home, user_id) VALUES ($1, $2, $3, $4)
 RETURNING id
 `
 
@@ -67,10 +67,16 @@ type InsertRemovedRowsParams struct {
 	EncounterID string
 	Kept        []byte
 	Home        []byte
+	UserID      *string
 }
 
 func (q *Queries) InsertRemovedRows(ctx context.Context, arg InsertRemovedRowsParams) (string, error) {
-	row := q.db.QueryRow(ctx, insertRemovedRows, arg.EncounterID, arg.Kept, arg.Home)
+	row := q.db.QueryRow(ctx, insertRemovedRows,
+		arg.EncounterID,
+		arg.Kept,
+		arg.Home,
+		arg.UserID,
+	)
 	var id string
 	err := row.Scan(&id)
 	return id, err
@@ -79,10 +85,11 @@ func (q *Queries) InsertRemovedRows(ctx context.Context, arg InsertRemovedRowsPa
 const keepLeavers = `-- name: KeepLeavers :one
 
 SELECT jsonb_build_object(
-    'combatants', (SELECT jsonb_agg(to_jsonb(t)) FROM combatants AS t WHERE t.id = ANY($1::UUID[])),
-    'combatant_states', (SELECT jsonb_agg(to_jsonb(t)) FROM combatant_states AS t WHERE t.combatant_id = ANY($1::UUID[]) OR t.source_id = ANY($1::UUID[]) OR t.ends_combatant_id = ANY($1::UUID[])),
-    'spell_zones', (SELECT jsonb_agg(to_jsonb(t)) FROM spell_zones AS t WHERE t.owner_id = ANY($1::UUID[])),
-    'pending_damages', (SELECT jsonb_agg(to_jsonb(t)) FROM pending_damages AS t WHERE t.attacker_id = ANY($1::UUID[]) OR t.target_id = ANY($1::UUID[])),
+    'combatants', (SELECT jsonb_agg(to_jsonb(t) || jsonb_build_object('condition_sources', COALESCE(NULLIF(t.condition_sources, 'null'::jsonb), '[]'::jsonb), 'slots_used', COALESCE(NULLIF(t.slots_used, 'null'::jsonb), '{}'::jsonb), 'table_once_turns', COALESCE(NULLIF(t.table_once_turns, 'null'::jsonb), '{}'::jsonb), 'creature_spent', COALESCE(NULLIF(t.creature_spent, 'null'::jsonb), '{}'::jsonb), 'feature_state', COALESCE(NULLIF(t.feature_state, 'null'::jsonb), '{}'::jsonb))) FROM combatants AS t WHERE t.id = ANY($1::UUID[])),
+    'riders', (SELECT jsonb_agg(jsonb_build_object('id', t.id, 'mounted_on_id', t.mounted_on_id, 'airborne', t.airborne)) FROM combatants AS t WHERE t.mounted_on_id = ANY($1::UUID[]) AND NOT t.id = ANY($1::UUID[])),
+    'combatant_states', (SELECT jsonb_agg(to_jsonb(t) || jsonb_build_object('modifiers', COALESCE(NULLIF(t.modifiers, 'null'::jsonb), '[]'::jsonb))) FROM combatant_states AS t WHERE t.combatant_id = ANY($1::UUID[]) OR t.source_id = ANY($1::UUID[]) OR t.ends_combatant_id = ANY($1::UUID[])),
+    'spell_zones', (SELECT jsonb_agg(to_jsonb(t) || jsonb_build_object('squares', COALESCE(NULLIF(t.squares, 'null'::jsonb), '[]'::jsonb), 'hit_marks', COALESCE(NULLIF(t.hit_marks, 'null'::jsonb), '{}'::jsonb))) FROM spell_zones AS t WHERE t.owner_id = ANY($1::UUID[])),
+    'pending_damages', (SELECT jsonb_agg(to_jsonb(t) || jsonb_build_object('parts', COALESCE(NULLIF(t.parts, 'null'::jsonb), '[]'::jsonb), 'part_rolls', COALESCE(NULLIF(t.part_rolls, 'null'::jsonb), '[]'::jsonb), 'steps', COALESCE(NULLIF(t.steps, 'null'::jsonb), '[]'::jsonb), 'counted_dice', COALESCE(NULLIF(t.counted_dice, 'null'::jsonb), '[]'::jsonb))) FROM pending_damages AS t WHERE t.attacker_id = ANY($1::UUID[]) OR t.target_id = ANY($1::UUID[])),
     'readied_actions', (SELECT jsonb_agg(to_jsonb(t)) FROM readied_actions AS t WHERE t.combatant_id = ANY($1::UUID[]) OR t.target_id = ANY($1::UUID[])),
     'combat_holds', (SELECT jsonb_agg(to_jsonb(t)) FROM combat_holds AS t WHERE t.grappled_id = ANY($1::UUID[]) OR t.grappler_id = ANY($1::UUID[])),
     'combat_hiding', (SELECT jsonb_agg(to_jsonb(t)) FROM combat_hiding AS t WHERE t.hider_id = ANY($1::UUID[]) OR t.observer_id = ANY($1::UUID[])),
@@ -95,11 +102,11 @@ SELECT jsonb_build_object(
     'roll_holds', (SELECT jsonb_agg(to_jsonb(t)) FROM roll_holds AS t WHERE t.combatant_id = ANY($1::UUID[])),
     'roll_mode_requests', (SELECT jsonb_agg(to_jsonb(t)) FROM roll_mode_requests AS t WHERE t.combatant_id = ANY($1::UUID[]) OR t.target_id = ANY($1::UUID[])),
     'opportunity_offers', (SELECT jsonb_agg(to_jsonb(t)) FROM opportunity_offers AS t WHERE t.mover_id = ANY($1::UUID[]) OR t.reactor_id = ANY($1::UUID[]) OR t.attack_pending_id IN (SELECT d.id FROM pending_damages AS d WHERE d.attacker_id = ANY($1::UUID[]) OR d.target_id = ANY($1::UUID[]))),
-    'reaction_windows', (SELECT jsonb_agg(to_jsonb(t)) FROM reaction_windows AS t WHERE t.encounter_id = $2::UUID AND (t.status = 'open' OR t.reactor_id = ANY($1::UUID[]) OR t.pending_damage_id IN (SELECT d.id FROM pending_damages AS d WHERE d.attacker_id = ANY($1::UUID[]) OR d.target_id = ANY($1::UUID[])))),
-    'reaction_holds', (SELECT jsonb_agg(to_jsonb(t)) FROM reaction_holds AS t WHERE t.encounter_id = $2::UUID AND (t.state = 'held' OR t.actor_id = ANY($1::UUID[]))),
+    'reaction_windows', (SELECT jsonb_agg(to_jsonb(t) || jsonb_build_object('trigger', COALESCE(NULLIF(t.trigger, 'null'::jsonb), '{}'::jsonb))) FROM reaction_windows AS t WHERE t.encounter_id = $2::UUID AND (t.status = 'open' OR t.reactor_id = ANY($1::UUID[]) OR t.pending_damage_id IN (SELECT d.id FROM pending_damages AS d WHERE d.attacker_id = ANY($1::UUID[]) OR d.target_id = ANY($1::UUID[])) OR t.hold_id IN (SELECT h.id FROM reaction_holds AS h WHERE h.actor_id = ANY($1::UUID[])))),
+    'reaction_holds', (SELECT jsonb_agg(to_jsonb(t) || jsonb_build_object('data', COALESCE(NULLIF(t.data, 'null'::jsonb), '{}'::jsonb))) FROM reaction_holds AS t WHERE t.encounter_id = $2::UUID AND (t.state = 'held' OR t.actor_id = ANY($1::UUID[]))),
     'character_effects', (SELECT jsonb_agg(to_jsonb(t)) FROM character_effects AS t WHERE t.character_id = ANY($3::UUID[]) OR t.source_character_id = ANY($3::UUID[])),
     'character_inspiration', (SELECT jsonb_agg(to_jsonb(t)) FROM character_inspiration AS t WHERE t.character_id = ANY($3::UUID[])),
-    'spell_casts', (SELECT jsonb_agg(to_jsonb(t)) FROM spell_casts AS t WHERE t.caster_id = ANY($3::UUID[]) AND t.status IN ('casting', 'active'))
+    'spell_casts', (SELECT jsonb_agg(to_jsonb(t) || jsonb_build_object('targets', COALESCE(NULLIF(t.targets, 'null'::jsonb), '[]'::jsonb))) FROM spell_casts AS t WHERE t.caster_id = ANY($3::UUID[]) AND t.status IN ('casting', 'active'))
 )::jsonb AS kept
 `
 
@@ -111,12 +118,49 @@ type KeepLeaversParams struct {
 
 // The copy of who "Remover do combate" takes out of a running fight, and its way back (combat_undo_removal.go).
 // The rows that leave or change with the combatants ids, whole, by table: the ones the foreign keys delete, what they put on
-// others, the open windows, and what their characters hold outside the fight.
+// others, the open windows, and what their characters hold outside the fight. riders: who stays and rode one of them. A JSON
+// null of a column that takes no NULL is kept as its empty value, which jsonb_populate_record can write back.
 func (q *Queries) KeepLeavers(ctx context.Context, arg KeepLeaversParams) ([]byte, error) {
 	row := q.db.QueryRow(ctx, keepLeavers, arg.Ids, arg.Encounter, arg.Characters)
 	var kept []byte
 	err := row.Scan(&kept)
 	return kept, err
+}
+
+const listOwnStates = `-- name: ListOwnStates :many
+SELECT c.id, c.character_id, jsonb_build_array(c.conditions, c.concentration_spell, c.mounted_on_id,
+    (SELECT jsonb_agg(to_jsonb(t) ORDER BY t.id) FROM combatant_states AS t WHERE t.combatant_id = c.id AND t.kind = 'effect'),
+    (SELECT jsonb_agg(to_jsonb(t) ORDER BY t.grappled_id) FROM combat_holds AS t WHERE t.grappled_id = c.id OR t.grappler_id = c.id)
+)::text AS state
+FROM combatants AS c WHERE c.encounter_id = $1 AND c.kind = 'player'
+`
+
+type ListOwnStatesRow struct {
+	ID          string
+	CharacterID string
+	State       string
+}
+
+// The own state of each player's character of the fight, in one order: its conditions, its concentration, whom it rides, the
+// effects on it and the grapples it is in. Not its place in the order, its turn nor its economy; its vitals are its sheet's.
+func (q *Queries) ListOwnStates(ctx context.Context, encounterID string) ([]ListOwnStatesRow, error) {
+	rows, err := q.db.Query(ctx, listOwnStates, encounterID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListOwnStatesRow
+	for rows.Next() {
+		var i ListOwnStatesRow
+		if err := rows.Scan(&i.ID, &i.CharacterID, &i.State); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const readHomes = `-- name: ReadHomes :one
@@ -203,6 +247,19 @@ INSERT INTO spell_casts SELECT (jsonb_populate_record(NULL::spell_casts, x)).* F
 // Writes the rows KeepLeavers kept, with their ids.
 func (q *Queries) RestoreLeavers(ctx context.Context, kept []byte) error {
 	_, err := q.db.Exec(ctx, restoreLeavers, kept)
+	return err
+}
+
+const seatRidersBack = `-- name: SeatRidersBack :exec
+UPDATE combatants AS c
+SET mounted_on_id = (x->>'mounted_on_id')::uuid, airborne = (x->>'airborne')::boolean
+FROM jsonb_array_elements(COALESCE(NULLIF($1::jsonb->'riders', 'null'::jsonb), '[]'::jsonb)) AS x
+WHERE c.id = (x->>'id')::uuid
+`
+
+// After RestoreLeavers: the riders who stayed sit again. A statement of its own, since one writes a table once.
+func (q *Queries) SeatRidersBack(ctx context.Context, kept []byte) error {
+	_, err := q.db.Exec(ctx, seatRidersBack, kept)
 	return err
 }
 

@@ -60,6 +60,8 @@ func TestTheMastersUndoBesideAnotherCallEndsInOneOfTheTwoOrders(t *testing.T) {
 			return undoOfAPotionBesideAnEdit(t, false)
 		},
 		"the undo of a Rebuke's save and a correction": undoOfARebukeBesideACorrection,
+		"a removal and a player's answer":              removalBesideTheAnswer,
+		"the undo of a removal and a player's answer":  undoOfARemovalBesideTheAnswer,
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -440,6 +442,104 @@ func undoOfARebukeBesideACorrection(t *testing.T) undoRace {
 				t.Errorf("%s: the Goblin's save asked = %v", order, asks)
 			}
 			return order
+		},
+	}
+}
+
+// rebukeAsked is the reactor fight with the Goblin's damage on Reator applied and Ana's Hellish Rebuke against it asked.
+func rebukeAsked(t *testing.T) (a *armed, e *playv1.Encounter, w *undoWatch, window string) {
+	t.Helper()
+	a, e = reactorFight(t, pactWarlock)
+	w = newUndoWatch(t, a)
+	_, window = rebukeStrike(t, a, e, func() {})
+	return a, e, w, window
+}
+
+// wantNoServerError fails when a call that lost a race ends as a fault of the server.
+func wantNoServerError(t *testing.T, call string, err error) {
+	t.Helper()
+	if code := connect.CodeOf(err); code == connect.CodeInternal || code == connect.CodeUnknown {
+		t.Errorf("%s = %v, want a refusal", call, err)
+	}
+}
+
+// wantGoblinBack checks the end of a round in which the Goblin is in the fight, on turn, and the question was answered.
+func (a *armed) wantGoblinBack(t *testing.T, when string, hurt int32) {
+	t.Helper()
+	e := a.get(t, a.master)
+	if !slices.Contains(labels(e), "Goblin") || current(e) != "Goblin" {
+		t.Errorf("%s: combatants %v with %q on turn, want the Goblin back on turn", when, labels(e), current(e))
+	}
+	if hp, ws := a.vitals(t, a.pens).GetHitPointsCurrent(), a.windows(t, a.master); hp != hurt || len(ws) != 0 {
+		t.Errorf("%s: Reator has %d hit points and the windows are %v, want %d and none", when, hp, ws, hurt)
+	}
+}
+
+// The master takes the Goblin out while Ana passes her Rebuke against it, and then takes the removal back. The first call of
+// the row is the removal.
+func removalBesideTheAnswer(t *testing.T) undoRace {
+	t.Helper()
+	a, e, w, window := rebukeAsked(t)
+	hurt := a.vitals(t, a.pens).GetHitPointsCurrent()
+	asked := w.picture(t)
+	req := &playv1.RemoveCombatantRequest{CampaignId: a.campaignID, EncounterId: e.GetId(), CombatantId: a.id(t, "Goblin"), IdempotencyKey: newKey()}
+	return undoRace{
+		undo: func() error {
+			_, err := a.master.combat.RemoveCombatant(t.Context(), connect.NewRequest(req))
+			return err
+		},
+		other: func() error {
+			_, err := a.answerReaction(t, a.ana, e, window, passAnswer)
+			return err
+		},
+		check: func(t *testing.T, removeErr, answerErr error) string {
+			t.Helper()
+			if removeErr != nil {
+				t.Fatalf("the removal = %v, want it applied", removeErr)
+			}
+			if got, ws := labels(a.get(t, a.master)), a.windows(t, a.master); slices.Contains(got, "Goblin") || len(ws) != 0 {
+				t.Errorf("after the removal: combatants %v and windows %v, want no Goblin and no window", got, ws)
+			}
+			if err := a.undo(t, a.master, e, a.log(t, a.master, e).GetUndoableEventId()); err != nil {
+				t.Fatalf("the undo of the removal = %v", err)
+			}
+			if answerErr != nil { // late: the question left with the Goblin, and comes back with it
+				wantNoServerError(t, "the late answer", answerErr)
+				wantSamePicture(t, w, asked)
+				return "the removal first"
+			}
+			a.wantGoblinBack(t, "the answer first", hurt)
+			return "the answer first"
+		},
+	}
+}
+
+// The master takes the removal of the Goblin back while Ana passes the Rebuke that the undo asks again.
+func undoOfARemovalBesideTheAnswer(t *testing.T) undoRace {
+	t.Helper()
+	a, e, w, window := rebukeAsked(t)
+	hurt := a.vitals(t, a.pens).GetHitPointsCurrent()
+	asked := w.picture(t)
+	a.mustRemove(t, e, "Goblin")
+	removal := a.log(t, a.master, e).GetUndoableEventId()
+	return undoRace{
+		undo: func() error { return a.undo(t, a.master, e, removal) },
+		other: func() error {
+			_, err := a.answerReaction(t, a.ana, e, window, passAnswer)
+			return err
+		},
+		check: func(t *testing.T, undoErr, answerErr error) string {
+			t.Helper()
+			if undoErr != nil {
+				t.Fatalf("the undo of the removal = %v, want it applied", undoErr)
+			}
+			if answerErr != nil { // early: the question was still out of the fight
+				wantNoServerError(t, "the early answer", answerErr)
+				wantSamePicture(t, w, asked)
+				return "the answer first"
+			}
+			a.wantGoblinBack(t, "the undo first", hurt)
+			return "the undo first"
 		},
 	}
 }

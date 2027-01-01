@@ -22,8 +22,14 @@ func (e *logEntry) combatantsKnown(byID map[string]playdb.Combatant) bool {
 // survive a concentration ending), and those the master took out, so their earlier lines keep the name.
 func combatantsOfLog(ctx context.Context, q *playdb.Queries, encounterID string, events []playdb.ListEncounterEventsRow) ([]playdb.Combatant, error) {
 	cs, err := q.ListCombatantsWithDismissed(ctx, encounterID)
-	for _, e := range events {
-		cs = withLeft(cs, e.Kind, e.Payload)
+	undone := map[string]bool{}
+	for _, e := range events { // newest first: an undo before what it took back
+		if e.Kind == eventActionUndone {
+			markUndone(undone, e.Payload)
+		}
+		if !undone[e.ID] {
+			cs = withLeft(cs, e.Kind, e.Payload)
+		}
 	}
 	return cs, err
 }
@@ -54,7 +60,8 @@ func leaversOf(enc playdb.Encounter, leaving []playdb.Combatant) []leaver {
 	return out
 }
 
-// withLeft adds to cs who the event took out of the running fight (none for any other event).
+// withLeft adds to cs who the event took out of the running fight (none for any other event). One who is in cs stays as it is:
+// the removals that no undo took back are read newest first, and the last one says how a combatant left.
 func withLeft(cs []playdb.Combatant, kind string, payload []byte) []playdb.Combatant {
 	if kind != eventCombatantRemoved {
 		return cs
@@ -64,19 +71,11 @@ func withLeft(cs []playdb.Combatant, kind string, payload []byte) []playdb.Comba
 		ev.Gone = []leaver{{ID: ev.Actor, Label: ev.Left, Kind: kindPlayer, UserID: ev.LeftUser, CharacterID: ev.LeftCharacter}}
 	}
 	for _, l := range ev.Gone {
-		switch at := slices.IndexFunc(cs, func(o playdb.Combatant) bool { return o.ID == l.ID }); {
-		case at < 0:
-			cs = append(cs, l.combatant())
-		case cs[at].EncounterID == "": // an earlier removal's, undone since: the later one says it
-			cs[at] = l.combatant()
-		} // and a row of the fight, back by an undo, says it itself
+		if !slices.ContainsFunc(cs, func(o playdb.Combatant) bool { return o.ID == l.ID }) {
+			cs = append(cs, playdb.Combatant{ID: l.ID, Label: l.Label, Kind: l.Kind, CharacterID: l.CharacterID, UserID: l.UserID, Hidden: l.Hidden, CreatureID: l.CreatureID, MonsterKey: l.MonsterKey, SummonAttack: l.SummonAttack, ActsOnOwnerBonus: l.ActsOnOwnerBonus})
+		}
 	}
 	return cs
-}
-
-// combatant is the leaver as a combatant with no row: it names no encounter.
-func (l leaver) combatant() playdb.Combatant {
-	return playdb.Combatant{ID: l.ID, Label: l.Label, Kind: l.Kind, CharacterID: l.CharacterID, UserID: l.UserID, Hidden: l.Hidden, CreatureID: l.CreatureID, MonsterKey: l.MonsterKey, SummonAttack: l.SummonAttack, ActsOnOwnerBonus: l.ActsOnOwnerBonus}
 }
 
 // combatantLeftLine is the line of a combatant the master took out of the running fight (#1662): everybody's, and the

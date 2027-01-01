@@ -86,8 +86,12 @@ func TestRemovePlayerOnTurnPassesItAndEverybodyReadsTheLine(t *testing.T) {
 			t.Errorf("%s reads %v, want one line of Toren", who, got)
 		}
 	}
-	if id := a.log(t, a.master, e).GetUndoableEventId(); id != "" {
-		t.Errorf("undoable after the removal = %q, want nothing", id)
+	var removal string
+	if err := a.h.pool.QueryRow(t.Context(), `SELECT id FROM session_events WHERE encounter_id = $1 AND kind = 'combatant_removed'`, e.GetId()).Scan(&removal); err != nil {
+		t.Fatalf("read the removal's event: %v", err)
+	}
+	if id := a.log(t, a.master, e).GetUndoableEventId(); id != removal {
+		t.Errorf("undoable after the removal = %q, want the removal %q", id, removal)
 	}
 	// It comes back by the late entry.
 	e = a.mustJoinLate(t, e, a.toren)

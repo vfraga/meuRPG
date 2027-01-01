@@ -22,6 +22,11 @@ var endedZoneQueries = map[string]string{
 	"DeleteUnansweredZoneMoveWindow": "a query of reaction_windows, not of spell_zones: the window a move of an area opened",
 }
 
+// wholeZoneFiles are the SQL files that take the ended areas with the live ones, each because of what it is for.
+var wholeZoneFiles = map[string]string{
+	"combat_removal.sql": "the copy of who leaves a fight takes its areas whole, ended ones too, for the undo to write back",
+}
+
 const liveZonesFilter = "ended_at IS NULL"
 
 func TestEveryQueryOfTheLiveSpellZonesLeavesOutTheEndedOnes(t *testing.T) {
@@ -54,7 +59,7 @@ func TestNoOtherSQLReadsSpellZonesWithTheEndedOnes(t *testing.T) {
 		}
 		src, err := fs.ReadFile(fsys, path)
 		uses := len(zonesInSQL.FindAll(src, -1))
-		if err != nil || uses == 0 {
+		if err != nil || uses == 0 || wholeZoneFiles[d.Name()] != "" {
 			return err
 		}
 		readers = append(readers, d.Name())

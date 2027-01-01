@@ -119,7 +119,7 @@ func (z *zoneTable) linesOfEach(left bool) map[string]string {
 	for _, p := range []*person{z.ana, z.caio, z.master} {
 		log := z.combatLog(p, 0)
 		if left {
-			takeOutLeft(z.t, p.name, log, z.casterName)
+			takeOutLeft(z.t, p.name, log, z.casterName, p == z.master)
 		}
 		out[p.name] = linesOf(z.t, log)
 	}

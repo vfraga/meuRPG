@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 
 	"connectrpc.com/connect"
 	"github.com/jackc/pgx/v5"
@@ -104,12 +105,14 @@ type highlightTally struct {
 // each player's character, in the order of the combatants.
 func tallyHighlights(events []playdb.ListEncounterCombatEventsRow, combatants []playdb.Combatant) []*characterTally {
 	undone := map[string]bool{}
-	for _, e := range events {
+	for _, e := range slices.Backward(events) { // newest first: an undo before what it took back
 		// The take-out of a part of a group takes the damage's roll back as an undo does (combat_group_sum.go).
 		if e.Kind == eventActionUndone || e.Kind == eventDamagePartRemoved {
 			markUndone(undone, e.Payload)
 		}
-		combatants = withLeft(combatants, e.Kind, e.Payload) // who was taken out keeps the numbers
+		if !undone[e.ID] {
+			combatants = withLeft(combatants, e.Kind, e.Payload) // who was taken out keeps the numbers
+		}
 	}
 	h, out := newHighlightTally(combatants)
 	for _, e := range events {

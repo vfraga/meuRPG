@@ -966,8 +966,8 @@ type CombatServiceClient interface {
 	// An effect on it under a concentration whose caster fell or keeps no effects ends. What it put on the others stays on
 	// them with its time, held by its concentration too while that goes on; what lasts until a turn of its own ends, and
 	// its areas end and let go of whoever they hold.
-	// It comes back with AddCombatants. In an ACTIVE combat every removal writes a line of the log
-	// (COMBAT_LOG_KIND_COMBATANT_LEFT), and cannot be undone, nor can what came before it. The lines written before read
+	// It comes back with AddCombatants, or as it was with UndoLastAction. In an ACTIVE combat every removal writes a line
+	// of the log (COMBAT_LOG_KIND_COMBATANT_LEFT); a removal in SETUP has no undo. The lines written before read
 	// the same to each reader: whoever left keeps the name, and a creature hidden then stays unnamed to the players.
 	//
 	// Errors:
@@ -1280,8 +1280,9 @@ type CombatServiceClient interface {
 	// change, a move, a mount or a dismount, a trap triggered in the combat, a
 	// Shield, Parry, Slow Fall or Hellish Rebuke used, a Shield, Parry, Hellish
 	// Rebuke or feature's question let pass, an opportunity offer turned down, a
-	// use of a consumable in a running combat, or the entry of a player's
-	// character into a running fight and the initiative rolled there. A used
+	// use of a consumable in a running combat, the entry of a player's
+	// character into a running fight and the initiative rolled there, or a
+	// removal from a running fight (RemoveCombatant). A used
 	// Hellish Rebuke whose saving throw is the master's takes two steps: the save,
 	// then the cast; a fire that was typed is one more, before them. After a used
 	// Counterspell or Cutting Words nothing older is taken back. It restores the hit points, the vitals (spell slots, class resources,
@@ -1312,6 +1313,17 @@ type CombatServiceClient interface {
 	// close it: the undo passes over them. A correction of the vitals that passes the
 	// turn closes it, as any change with no undo of its own. The undo of a move gives
 	// back the cover of the square it goes back to.
+	//
+	// The undo of a removal from a running fight is one step: who left, and the creatures that left with a player's
+	// character, come back with the same ids and all they had, on them and put by them on others, and the turn; nothing is
+	// rolled again, and what came before can then be undone. The line leaves the log and `Encounter.left_characters`
+	// no longer has who came back. It is refused (UNDO_TARGET_CHANGED) when something of who left changed since (hit
+	// points, temporary ones too, exhaustion, a creature's own sheet, an effect or the Inspiration die they hold outside
+	// the fight) or a sheet is gone. A newer step of the session (a spell cast from a sheet, an effect somebody ended) is
+	// not a refusal of that kind: it closes the undo, as for any action.
+	// What the character explored on the map, the hit points the removal wrote on a creature's own sheet and the bard's
+	// switch for allies' rolls, which stays off, are not given back. A creature dismissed from its owner's sheet has no
+	// undo. A hidden combatant's removal and its undo are the master's alone.
 	//
 	// An undo writes back the hit points, temporary hit points, Wild Shape pool and defeat the
 	// action changed only if each of them still holds what the action left. If something
@@ -1571,7 +1583,7 @@ type CombatServiceClient interface {
 	PreviewSpellZoneMove(context.Context, *connect.Request[v1.PreviewSpellZoneMoveRequest]) (*connect.Response[v1.PreviewSpellZoneMoveResponse], error)
 	// EndSpellZone ends the area a spell keeps on the map, at the master's word (the caster's
 	// concentration ended outside the app). Only the master may call it. The log tells that the
-	// zone ended and the master ended it.
+	// zone ended and the master ended it. In a running fight the master's undo takes it back.
 	//
 	// Errors:
 	//   - `permission_denied`: the caller is not the master.
@@ -3678,8 +3690,8 @@ type CombatServiceHandler interface {
 	// An effect on it under a concentration whose caster fell or keeps no effects ends. What it put on the others stays on
 	// them with its time, held by its concentration too while that goes on; what lasts until a turn of its own ends, and
 	// its areas end and let go of whoever they hold.
-	// It comes back with AddCombatants. In an ACTIVE combat every removal writes a line of the log
-	// (COMBAT_LOG_KIND_COMBATANT_LEFT), and cannot be undone, nor can what came before it. The lines written before read
+	// It comes back with AddCombatants, or as it was with UndoLastAction. In an ACTIVE combat every removal writes a line
+	// of the log (COMBAT_LOG_KIND_COMBATANT_LEFT); a removal in SETUP has no undo. The lines written before read
 	// the same to each reader: whoever left keeps the name, and a creature hidden then stays unnamed to the players.
 	//
 	// Errors:
@@ -3992,8 +4004,9 @@ type CombatServiceHandler interface {
 	// change, a move, a mount or a dismount, a trap triggered in the combat, a
 	// Shield, Parry, Slow Fall or Hellish Rebuke used, a Shield, Parry, Hellish
 	// Rebuke or feature's question let pass, an opportunity offer turned down, a
-	// use of a consumable in a running combat, or the entry of a player's
-	// character into a running fight and the initiative rolled there. A used
+	// use of a consumable in a running combat, the entry of a player's
+	// character into a running fight and the initiative rolled there, or a
+	// removal from a running fight (RemoveCombatant). A used
 	// Hellish Rebuke whose saving throw is the master's takes two steps: the save,
 	// then the cast; a fire that was typed is one more, before them. After a used
 	// Counterspell or Cutting Words nothing older is taken back. It restores the hit points, the vitals (spell slots, class resources,
@@ -4024,6 +4037,17 @@ type CombatServiceHandler interface {
 	// close it: the undo passes over them. A correction of the vitals that passes the
 	// turn closes it, as any change with no undo of its own. The undo of a move gives
 	// back the cover of the square it goes back to.
+	//
+	// The undo of a removal from a running fight is one step: who left, and the creatures that left with a player's
+	// character, come back with the same ids and all they had, on them and put by them on others, and the turn; nothing is
+	// rolled again, and what came before can then be undone. The line leaves the log and `Encounter.left_characters`
+	// no longer has who came back. It is refused (UNDO_TARGET_CHANGED) when something of who left changed since (hit
+	// points, temporary ones too, exhaustion, a creature's own sheet, an effect or the Inspiration die they hold outside
+	// the fight) or a sheet is gone. A newer step of the session (a spell cast from a sheet, an effect somebody ended) is
+	// not a refusal of that kind: it closes the undo, as for any action.
+	// What the character explored on the map, the hit points the removal wrote on a creature's own sheet and the bard's
+	// switch for allies' rolls, which stays off, are not given back. A creature dismissed from its owner's sheet has no
+	// undo. A hidden combatant's removal and its undo are the master's alone.
 	//
 	// An undo writes back the hit points, temporary hit points, Wild Shape pool and defeat the
 	// action changed only if each of them still holds what the action left. If something
@@ -4283,7 +4307,7 @@ type CombatServiceHandler interface {
 	PreviewSpellZoneMove(context.Context, *connect.Request[v1.PreviewSpellZoneMoveRequest]) (*connect.Response[v1.PreviewSpellZoneMoveResponse], error)
 	// EndSpellZone ends the area a spell keeps on the map, at the master's word (the caster's
 	// concentration ended outside the app). Only the master may call it. The log tells that the
-	// zone ended and the master ended it.
+	// zone ended and the master ended it. In a running fight the master's undo takes it back.
 	//
 	// Errors:
 	//   - `permission_denied`: the caller is not the master.

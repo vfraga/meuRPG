@@ -60,7 +60,7 @@ test(
       await waitForEncounterRevision([m, p], applied);
       await expect(remove).toBeEnabled();
       await expect(question.getByText('Pensantus leva os PV e os efeitos.', { exact: true })).toBeVisible();
-      await expect(question.getByText('Para voltar: “Adicionar combatentes”, com nova iniciativa.', { exact: true })).toBeVisible();
+      await expect(question.getByText('Para voltar como estava: “Desfazer”. Mais tarde: “Adicionar combatentes”, com nova iniciativa.', { exact: true })).toBeVisible();
       await remove.click();
 
       await expect(question).toHaveCount(0);

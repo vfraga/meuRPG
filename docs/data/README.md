@@ -20,7 +20,7 @@ The `play` module's tables are split over three pages because there are many of 
 | `campaigns` | [campaigns.md](campaigns.md) | `campaigns`, `campaign_members`, `campaign_invites`, `campaign_documents`, `campaign_table_rules` |
 | `characters` | [characters.md](characters.md) | `characters`, `character_master_notes`, `character_reviews`, `claim_links`, `claim_sign_ins`, `character_vitals`, `character_item_charges`, `character_ammunition`, `character_wild_shapes`, `character_level_ups`, `character_level_up_rolls`, `character_ability_rolls`, `character_creatures`, `character_infusions`, `character_infusion_requests`, `campaign_content`, `campaign_content_state`, `campaign_content_off`, `campaign_content_imports` |
 | `play` | [play.md](play.md) | `game_sessions`, `game_session_scene_players`, `game_session_image_viewers`, `session_events`, `session_event_kinds`, `session_messages`, `session_message_readers`, `stage_npcs`, `spell_casts`, `revivify_requests`, `battle_encounters`, `group_checks`, `group_check_members`, `character_effects`, `character_inspiration`, `inspiration_holds`, `npc_check_asks`, `character_favor`, `favor_refund_prompts`, `favor_passes`, `trap_damages` |
-| `play` (combat) | [combat.md](combat.md) | `encounters`, `combatants`, `pending_damages`, `roll_holds`, `reaction_holds`, `reaction_windows`, `opportunity_offers`, `hidden_reveals`, `roll_mode_requests`, `combat_reasons`, `combatant_states`, `hit_riders`, `npc_spell_use`, `spell_zones`, `readied_actions`, `combat_contests`, `combat_holds`, `combat_hide_attempts`, `combat_hiding`, `combat_helps`, `combat_surprised` |
+| `play` (combat) | [combat.md](combat.md) | `encounters`, `combatants`, `pending_damages`, `roll_holds`, `reaction_holds`, `reaction_windows`, `opportunity_offers`, `hidden_reveals`, `roll_mode_requests`, `combat_reasons`, `combatant_states`, `hit_riders`, `npc_spell_use`, `spell_zones`, `readied_actions`, `combat_contests`, `combat_holds`, `combat_hide_attempts`, `combat_hiding`, `combat_helps`, `combat_surprised`, `removed_rows` |
 | `play` (puzzles) | [puzzles.md](puzzles.md) | `puzzles`, `puzzle_runs`, `puzzle_moves`, `puzzle_hint_tries` |
 | `maps` | [gallery.md](gallery.md) | `gallery_images`, `image_requests`, `campaign_left_images`, `campaign_left_image_viewers` |
 | `maps` | [maps.md](maps.md) | `maps`, `map_layers`, `map_vision_memory`, `generated_dungeons`, `map_points`, `map_point_reveals`, `map_treasure_finders`, `map_tokens`, `map_creature_tokens`, `map_point_images`, `scene_actions`, `scene_clues`, `scene_clue_reveals`, `scene_discoveries`, `scene_player_discoveries` |
@@ -99,6 +99,8 @@ Queries keep filtering the expiry column, because an expired row exists until th
 | `claim_sign_ins` | `expires_at` | The link a person signed in with is kept only as long as the login state that carried it. |
 | `campaign_members` | `pending_expires_at` | A pending member who never made the character disappears (RN-15). `NULL` for everyone else. |
 | `characters` | `CASE WHEN kind = 'player' AND player_user_id IS NULL AND campaign_id IS NULL THEN created_at END` | Deletes only the orphan: a player character with no player and no campaign. `TestOrphanedPlayerCharactersAreDeletedByTheDatabase` checks the expression on real rows. |
+
+One exception: `removed_rows` has no TTL and does not wait for its parent to be deleted. A copy goes when the undo of its removal writes it back, or when the fight ends, and it is deleted with the fight. A copy is not made to outlive a release: a release waits for a time with no open session when it can.
 
 CockroachDB rewrites a table's TTL expression whenever a column is added.
 So every `ADD COLUMN` on `characters` sets the TTL expression again at its end; without it the second run of the migration leaves the table different (`TestMigrationsAreSafeToRerun`).
@@ -179,6 +181,7 @@ The RN-10 rule (what the master hides never reaches a player) is enforced in the
 Each module page ends its tables with a "Who reads" line.
 `backend/internal/leaktest` proves it: a campaign with one hidden thing of each kind, every read and every stream event asked by every person (see [Architecture](../testing.md#leak-tests-rn-10)).
 Tables whose rows only the master reads are marked **master only** on their page.
+Nobody reads `removed_rows` but the undo of the removal: no call, stream or log does.
 
 ## See also
 

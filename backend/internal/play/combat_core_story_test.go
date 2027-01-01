@@ -171,6 +171,6 @@ var coreStoryWant = []string{
 	`two bandits rolled: combatants_added {"monsters": {"count": 2, "creature_key": "monster:bandit", "hidden": false, "items": [{"dice": "2d8+2", "faces": [9, 6], "hit_points": 17, "id": "Bandoleiro 1", "modifier": 2}, {"dice": "2d8+2", "faces": [2, 5], "hit_points": 9, "id": "Bandoleiro 2", "modifier": 2}], "name_hash": "18dc44a78ca24239", "rolled": true}, "round": 1}`,
 	`view master with the bandits: Toren/14/false/[] Goblin 2/14/true/[] Goblin 1/14/true/[condition:poisoned] Pensantus/11/false/[] Bandoleiro 1/11/false/[] Bandoleiro 2/11/false/[] Brisa/7/false/[] Goblin 3/3/true/[]`,
 	`view Toren's player with the bandits: Toren/14/false/[] Pensantus/11/false/[] Bandoleiro 1/0/false/[] Bandoleiro 2/0/false/[] Brisa/7/false/[]`,
-	`remove a bandit: combatant_removed {"combatant_id": "?", "gone": [{"character_id": "?", "id": "?", "kind": "npc", "label": "Bandoleiro 2"}], "left": "Bandoleiro 2", "round": 1}`,
+	`remove a bandit: combatant_removed {"combatant_id": "?", "gone": [{"character_id": "?", "id": "?", "kind": "npc", "label": "Bandoleiro 2"}], "hp_kept": true, "left": "Bandoleiro 2", "removed_rows": "?", "round": 1, "turn": true, "zone_move": {"col": 0, "row": 0, "zone_id": ""}}`,
 	`end: encounter_ended {"round": 1}`,
 }

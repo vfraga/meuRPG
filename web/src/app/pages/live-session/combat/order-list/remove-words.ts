@@ -55,7 +55,10 @@ export function leaveQuestion(
     question,
     lead: '',
     text: `${c.label} leva ${what}.`,
-    lines: [...(turn ? [turn] : []), 'Para voltar: “Adicionar combatentes”, com nova iniciativa.'],
+    lines: [
+      ...(turn ? [turn] : []),
+      'Para voltar como estava: “Desfazer”. Mais tarde: “Adicionar combatentes”, com nova iniciativa.',
+    ],
     off: false,
   };
 }

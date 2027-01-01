@@ -56,7 +56,7 @@ func TestTheEarlierLinesOfACreatureTheMasterRemovesStayInEachLog(t *testing.T) {
 	for who, p := range readers {
 		log := w.logOf(p)
 		if holds[who] {
-			takeOutLeft(t, who, log, label)
+			takeOutLeft(t, who, log, label, p == w.master)
 		}
 		wantSameLines(t, who, before[who], linesOf(t, log))
 	}

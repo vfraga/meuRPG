@@ -2453,6 +2453,25 @@ SELECT jsonb_build_object(
 )::jsonb AS kept
 FROM inspiration_holds h WHERE h.id = $1;
 
+-- name: KeepInspirationHoldsOf :many
+-- KeepInspirationHold for every hold that waits for an answer and that the combatants ids or their characters own
+-- (ListOpenInspirationHolds says who owns what), for the undo of their removal.
+SELECT jsonb_build_object(
+    'hold', to_jsonb(h),
+    'windows', (SELECT jsonb_agg(jsonb_build_object('id', w.id, 'at', w.created_at)) FROM reaction_windows w
+        WHERE w.encounter_id = h.encounter_id AND w.reactor_id = h.combatant_id AND w.kind = 'readied' AND w.status = 'open'),
+    'offers', (SELECT jsonb_agg(jsonb_build_object('id', o.id, 'at', o.answered_at)) FROM opportunity_offers o
+        WHERE o.encounter_id = h.encounter_id AND o.reactor_id = h.combatant_id AND o.state = 'pending'),
+    'favor', h.favor_spent AND NOT EXISTS (SELECT 1 FROM favor_refund_prompts p WHERE p.id = h.favor_prompt_id AND p.status = 'returned'),
+    'prompt', (SELECT p.id FROM favor_refund_prompts p WHERE p.id = h.favor_prompt_id AND p.status = 'open')
+)::jsonb AS kept
+FROM inspiration_holds h
+WHERE h.answer_key IS NULL
+  AND h.kind <> 'npc_check'
+  AND ((h.encounter_id = sqlc.arg(encounter)::UUID AND h.combatant_id = ANY(sqlc.arg(ids)::UUID[]))
+    OR (h.combatant_id IS NULL AND h.character_id = ANY(sqlc.arg(characters)::UUID[])))
+ORDER BY h.created_at;
+
 -- name: RestoreInspirationHold :one
 -- Writes again the held roll KeepInspirationHold kept, under its own id and key. The Inspiration its delete gave back is
 -- spent again, and its refund prompt asked again; with none left, the roll comes back without having spent it.

@@ -335,6 +335,7 @@ func TestUndoStep_EveryUndoableKindHasItsWords(t *testing.T) {
 		eventFavorAskRefused: line, eventFavorPassCanceled: line, eventConcentrationSaveAsked: line, eventConcentrationSaveRolled: line,
 		eventCombatantsAdded: line, eventInitiativeSubmitted: line, eventZoneMoved: line, eventZoneMembersSet: line, eventLastingSaved: line,
 		eventHitRider: line, eventConsumableUsed: line, eventReactionAnswered: line, eventInitiativeCorrected: line,
+		eventCombatantRemoved: line, eventLastingEnded: line,
 		eventFamiliarSight: lastAct,
 	}
 	for _, kind := range undoableKinds {

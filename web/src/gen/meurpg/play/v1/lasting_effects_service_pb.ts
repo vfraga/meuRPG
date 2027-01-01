@@ -1181,7 +1181,8 @@ export const LastingEffectService: GenService<{
    * EndLastingEffect ends an effect now: it alone, or with scope
    * CONCENTRATION_GROUP every effect of its casting. A Velocidade that ends leaves
    * the lethargy, whatever the cause. Only the master. Ending an effect whose
-   * saving-throw window is open closes the window (EFFECT_ENDED).
+   * saving-throw window is open closes the window (EFFECT_ENDED). In a running
+   * fight the master's undo takes it back.
    *
    * @generated from rpc meurpg.play.v1.LastingEffectService.EndLastingEffect
    */
@@ -1192,7 +1193,8 @@ export const LastingEffectService: GenService<{
   },
   /**
    * RemoveEffectTarget takes one combatant off an effect that has several (Bênção
-   * on three), ending the effect only on it. Only the master.
+   * on three), ending the effect only on it. Only the master. In a running fight
+   * the master's undo takes it back.
    *
    * @generated from rpc meurpg.play.v1.LastingEffectService.RemoveEffectTarget
    */

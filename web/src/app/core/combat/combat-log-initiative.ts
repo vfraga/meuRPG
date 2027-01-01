@@ -30,6 +30,11 @@ interface InitiativeArgs {
   readonly base: { id: string; actor: string; hidden: boolean; undoable: boolean };
 }
 
+/** ", com os 3 Lobos Sombrios": the creatures that left with their character; empty with none. */
+export function withCreatures(leftWith: readonly string[]): string {
+  return leftWith.length > 0 ? `, com ${listNames(creatureParts(leftWith))}` : '';
+}
+
 export const INITIATIVE_LINES: readonly (readonly [
   CombatLogKind,
   (args: InitiativeArgs) => LogLine | null,
@@ -42,10 +47,11 @@ export const INITIATIVE_LINES: readonly (readonly [
   // A character left it, with its creatures (#1662): the same readers.
   [
     CombatLogKind.COMBATANT_LEFT,
-    ({ e, base }) => {
-      const along = e.leftWith.length > 0 ? `, com ${listNames(creatureParts(e.leftWith))}` : '';
-      return { ...base, icon: 'person_remove', text: ` saiu do combate${along}` };
-    },
+    ({ e, base }) => ({
+      ...base,
+      icon: 'person_remove',
+      text: ` saiu do combate${withCreatures(e.leftWith)}`,
+    }),
   ],
   [
     CombatLogKind.INITIATIVE_CORRECTED,

@@ -7121,6 +7121,52 @@ func (q *Queries) KeepInspirationHold(ctx context.Context, id string) ([]byte, e
 	return kept, err
 }
 
+const keepInspirationHoldsOf = `-- name: KeepInspirationHoldsOf :many
+SELECT jsonb_build_object(
+    'hold', to_jsonb(h),
+    'windows', (SELECT jsonb_agg(jsonb_build_object('id', w.id, 'at', w.created_at)) FROM reaction_windows w
+        WHERE w.encounter_id = h.encounter_id AND w.reactor_id = h.combatant_id AND w.kind = 'readied' AND w.status = 'open'),
+    'offers', (SELECT jsonb_agg(jsonb_build_object('id', o.id, 'at', o.answered_at)) FROM opportunity_offers o
+        WHERE o.encounter_id = h.encounter_id AND o.reactor_id = h.combatant_id AND o.state = 'pending'),
+    'favor', h.favor_spent AND NOT EXISTS (SELECT 1 FROM favor_refund_prompts p WHERE p.id = h.favor_prompt_id AND p.status = 'returned'),
+    'prompt', (SELECT p.id FROM favor_refund_prompts p WHERE p.id = h.favor_prompt_id AND p.status = 'open')
+)::jsonb AS kept
+FROM inspiration_holds h
+WHERE h.answer_key IS NULL
+  AND h.kind <> 'npc_check'
+  AND ((h.encounter_id = $1::UUID AND h.combatant_id = ANY($2::UUID[]))
+    OR (h.combatant_id IS NULL AND h.character_id = ANY($3::UUID[])))
+ORDER BY h.created_at
+`
+
+type KeepInspirationHoldsOfParams struct {
+	Encounter  string
+	Ids        []string
+	Characters []string
+}
+
+// KeepInspirationHold for every hold that waits for an answer and that the combatants ids or their characters own
+// (ListOpenInspirationHolds says who owns what), for the undo of their removal.
+func (q *Queries) KeepInspirationHoldsOf(ctx context.Context, arg KeepInspirationHoldsOfParams) ([][]byte, error) {
+	rows, err := q.db.Query(ctx, keepInspirationHoldsOf, arg.Encounter, arg.Ids, arg.Characters)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items [][]byte
+	for rows.Next() {
+		var kept []byte
+		if err := rows.Scan(&kept); err != nil {
+			return nil, err
+		}
+		items = append(items, kept)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const landRiders = `-- name: LandRiders :exec
 UPDATE combatants r
 SET airborne = m.airborne AND r.speed_fly_ft > 0
