@@ -1,6 +1,7 @@
 package play
 
 import (
+	"slices"
 	"testing"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
@@ -68,4 +69,47 @@ func TestAnAdjustmentOfARiderWhoseMountLeftRefusesTheUndo(t *testing.T) {
 	last := lastUndoable(t, r.a)
 	r.a.correct(t, r.a.toren, hpIs(3))
 	r.a.wantRefused(t, r.e, last, "Toren")
+}
+
+// An "Ajustar" on a character that left refuses the undo of the removal, whatever it corrected.
+func TestAnAdjustmentOfWhoLeftRefusesTheUndo(t *testing.T) {
+	t.Parallel()
+	type edits = []func(*playv1.AdjustCharacterVitalsRequest)
+	one := int32(1)
+	for name, setup := range map[string]func(t *testing.T) (*armed, *playv1.Encounter, edits){
+		"hit points given and taken back, with two death save failures": func(t *testing.T) (*armed, *playv1.Encounter, edits) {
+			t.Helper()
+			a := newBlessParty(t)
+			e := a.closeFight(t)
+			a.correct(t, a.toren, hpIs(0))
+			a.passTo(t, a.passTo(t, e, "Pensantus"), "Toren")
+			if _, err := a.deathSave(t, a.caio, e, "Toren", deathFace(1)); err != nil {
+				t.Fatalf("RollDeathSave() error = %v", err)
+			}
+			return a, e, edits{hpIs(3), hpIs(0)}
+		},
+		"a hit die spent": func(t *testing.T) (*armed, *playv1.Encounter, edits) {
+			t.Helper()
+			a := newBlessParty(t)
+			return a, a.closeFight(t), edits{func(q *playv1.AdjustCharacterVitalsRequest) { q.HitDiceUsed = &one }}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			a, e, adjust := setup(t)
+			toren := a.id(t, "Toren")
+			a.mustRemove(t, e, "Toren")
+			last := lastUndoable(t, a)
+			for _, edit := range adjust {
+				a.correct(t, a.toren, edit)
+			}
+			err := a.undo(t, a.master, e, last)
+			if err == nil {
+				t.Fatalf("UndoLastAction() went through, want it refused")
+			}
+			if b := blockedOf(t, err); b.GetReason() != playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_UNDO_TARGET_CHANGED || !slices.Equal(b.GetCombatantIds(), []string{toren}) {
+				t.Errorf("refusal = %v %v, want UNDO_TARGET_CHANGED naming Toren", b.GetReason(), b.GetCombatantIds())
+			}
+		})
+	}
 }

@@ -324,3 +324,44 @@ func TestUndoEnds_TakingATargetOffGoesBack(t *testing.T) {
 		},
 	})
 }
+
+// The end passes the turn that waited for a save, and the next creature starts its own under a fire that drops it (an NPC
+// takes the damage at once, a character's waits for the master).
+func TestUndoEnds_AFallAtTheTurnAnEndPassedGoesBack(t *testing.T) {
+	t.Parallel()
+	allEndsGoBack(t, map[string]func(t *testing.T) endCase{
+		"the damage applied":       func(t *testing.T) endCase { t.Helper(); return fallAfterTheEnd(t, "Brisa", "Goblin") },
+		"the damage still waiting": func(t *testing.T) endCase { t.Helper(); return fallAfterTheEnd(t, "Goblin", "Toren") },
+	})
+}
+
+// fallAfterTheEnd has held end its turn held by Hold Person, and next, who has 1 hit point, burn at the start of its own.
+func fallAfterTheEnd(t *testing.T, held, next string) endCase {
+	t.Helper()
+	a := newBlessParty(t)
+	e := a.closeFight(t)
+	if next == "Toren" {
+		a.correct(t, a.toren, hpIs(1))
+	} else if _, err := a.adjustHP(t, e, next, damageHP(6)); err != nil {
+		t.Fatalf("AdjustCombatantHitPoints() error = %v", err)
+	}
+	a.mustAddEffect(t, e, "effect:web-fire", []string{next}, a.rounds(t, 3, next))
+	a.mustAddEffect(t, e, holdPerson, []string{held}, a.rounds(t, 10, held))
+	a.passTo(t, e, held)
+	return endCase{a: a, e: e, passes: true, act: func(t *testing.T) {
+		t.Helper()
+		a.mustEndTurnRaw(t, e)
+		a.wantWritten(t, `SELECT count(*) FROM reaction_windows WHERE status = 'open' AND kind = 'effect_save'`)
+	}, press: func(t *testing.T) {
+		t.Helper()
+		a.h.roller.queue(4, 4)
+		a.pressEnd(e, holdPerson, held, oneOnly)(t)
+	}, took: func(t *testing.T) {
+		t.Helper()
+		if next == "Toren" {
+			a.wantWritten(t, `SELECT count(*) FROM pending_damages`)
+		} else if hp, _, _ := a.hp(t, next); hp != 0 {
+			t.Fatalf("%s has %d hit points after the press, want 0", next, hp)
+		}
+	}}
+}

@@ -59,6 +59,7 @@ func TestUndoEnds_EndingAnAreaGoesBack(t *testing.T) {
 			return endCase{a: c.armed, e: e, act: c.poisons(e, "Brisa"), press: c.endArea(spiritGuardiansKey), took: c.wantNoArea(spiritGuardiansKey)}
 		},
 		"a Moonbeam with a saving throw waiting": beamWithASaveWaiting,
+		"a Grease whose save the turn waits for": greaseWithTheTurnWaiting,
 	})
 }
 
@@ -82,6 +83,21 @@ func beamWithASaveWaiting(t *testing.T) endCase {
 			t.Fatalf("the save is still asked after the press: %v", w)
 		}
 	}}
+}
+
+// greaseWithTheTurnWaiting is Toren ending his turn in a Grease: the turn waits for his save, and ending the area passes it.
+func greaseWithTheTurnWaiting(t *testing.T) endCase {
+	t.Helper()
+	c := greaseCave(t)
+	e := c.passTo(t, c.zoneFight(t), "Pensantus")
+	c.mustCastArea(t, c.ana, "Pensantus", greaseKey, slotOfLevel(1), at(17, 7), nil)
+	c.execSQL(t, `UPDATE combatants SET grid_col = 17, grid_row = 7 WHERE id = $1`, c.id(t, "Toren")) // no save for walking in
+	c.passTo(t, e, "Toren")
+	return endCase{a: c.armed, e: c.get(t, c.master), passes: true, act: func(t *testing.T) {
+		t.Helper()
+		c.mustEndTurnRaw(t, e)
+		c.wantWritten(t, `SELECT count(*) FROM reaction_windows WHERE status = 'open'`)
+	}, press: c.endArea(greaseKey), took: c.wantNoArea(greaseKey)}
 }
 
 // sights is what each player sees of the map.

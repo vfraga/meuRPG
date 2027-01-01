@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -551,7 +552,7 @@ func (u *undoRun) refuseCorrected(ctx context.Context, c *combatTx, cs []playdb.
 	went, err := u.wentBack(ctx, c, recent, last)
 	for _, e := range recent[:at] {
 		if e.Kind == eventCharacterVitalsAdjusted && e.CharacterID != nil {
-			for _, who := range cs { // a creature's character is its owner's: only who holds no hit points of its own counts
+			for _, who := range slices.Concat(cs, u.back) { // a creature's character is its owner's: only who holds no hit points of its own counts
 				if id := []byte(who.ID); who.CharacterID == *e.CharacterID && !holdsHP(who) && bytes.Contains(went, id) {
 					return errEncounter(playv1.EncounterBlockedReason_ENCOUNTER_BLOCKED_REASON_UNDO_TARGET_CHANGED,
 						"something changed the character after the action: nothing was undone",
@@ -564,7 +565,7 @@ func (u *undoRun) refuseCorrected(ctx context.Context, c *combatTx, cs []playdb.
 }
 
 // wentBack is the payloads of the action and of the events that went back with it. Of a removal and a master's end, it is whose
-// own state the step changed: it reads otherwise than before the undo. It keeps the lines a quiet undo takes from the players.
+// own state the step changed (it reads otherwise than before the undo) and, of a removal, who left. It keeps a quiet undo's lines.
 func (u *undoRun) wentBack(ctx context.Context, c *combatTx, recent []playdb.ListRecentSessionEventsRow, last playdb.ListRecentSessionEventsRow) ([]byte, error) {
 	went := slices.Clone(last.Payload)
 	for _, e := range recent {
@@ -579,7 +580,7 @@ func (u *undoRun) wentBack(ctx context.Context, c *combatTx, recent []playdb.Lis
 	if last.Kind != eventCombatantRemoved && last.Kind != eventLastingEnded {
 		return went, nil
 	}
-	went = nil
+	went = []byte(strings.Join(idsOf(u.back), " "))
 	is, err := c.q.ListOwnStates(ctx, c.enc.ID)
 	for _, was := range u.own {
 		if !slices.Contains(is, was) || slices.ContainsFunc(u.vitals, func(v *playv1.CharacterVitals) bool { return v.GetCharacterId() == was.CharacterID }) {
@@ -644,8 +645,8 @@ func (ev actionEvent) linesBefore() []string {
 }
 
 // overtaken says something passed over since the step, which stays when it is taken back, undid what the step would put back: a
-// turn that passed, the end of an effect, of a concentration or of a table state the step's turn start counted, or what an area did to a
-// creature whose conditions the step changed. An answer to a question the step asked goes back with it, and its lines too.
+// turn that passed, the end of an effect or of a concentration, or what an area did to a creature whose conditions the step changed. An
+// answer to a question the step asked goes back with it, and its lines too.
 func overtaken(c chainEvent, step actionEvent) bool {
 	var back []string
 	for _, e := range c.recent { // newest first: an answer before its lines
@@ -661,8 +662,7 @@ func overtaken(c chainEvent, step actionEvent) bool {
 			continue
 		}
 		caught := ev.ByZoneMove && step.Turn.Snaps[cmp.Or(ev.Target, ev.Actor)].Conditions != nil
-		counted := e.Kind == eventStateChanged && slices.ContainsFunc(step.Turn.States, func(s actionEvent) bool { return s.Actor == ev.Actor })
-		if caught || counted || slices.Contains([]string{eventTurnEnded, eventTurnPartEnded, eventLastingEnded}, e.Kind) || ev.Reaction != nil && ev.Reaction.Kind == concentrationEnd {
+		if caught || turnEnd(e.Kind) || e.Kind == eventLastingEnded || ev.Reaction != nil && ev.Reaction.Kind == concentrationEnd {
 			return true
 		}
 	}

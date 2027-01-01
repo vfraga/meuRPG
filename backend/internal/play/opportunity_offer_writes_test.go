@@ -34,11 +34,6 @@ var questionWrites = map[string]string{
 	"SetReactionHoldState":              "moves the start of the wait of the actor's windows and offers, which keep waiting",
 	"KeepAnsweredWindowsOfLeaver":       "takes the reactor off answered windows and restarts the wait after the leaver's open ones",
 
-	// the copy of a removal (combat_removal.sql), written back by its undo: a held roll that waited comes back after these
-	"ClearForLeavers": "deletes the offers of the copy that are still there, which RestoreLeavers writes again with their ids in the same undo",
-	"RestoreLeavers":  "writes the removal's offers and windows again, those that wait from the undo: a held roll comes back after them",
-	"PutBackKept":     "opens again a window the removal closed or moved on, from the undo: a held roll comes back after it",
-
 	// inspiration_holds
 	"InsertInspirationHold":            "asks a question",
 	"RestoreInspirationHold":           "asks a dropped question again: the Inspiration its drop gave back is spent again, once",
