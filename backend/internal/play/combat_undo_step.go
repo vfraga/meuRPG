@@ -18,7 +18,7 @@ var undoStepKinds = map[string]playv1.UndoStepKind{
 }
 
 // undoStepOf is the step the master's Desfazer of last takes back, nil when the line of last says it.
-func undoStepOf(last playdb.ListRecentSessionEventsRow, entries []*logEntry) *playv1.UndoStep {
+func undoStepOf(last playdb.ListRecentSessionEventsRow, entries []*logEntry, after map[string]*int32) *playv1.UndoStep {
 	ev, _ := readEvent(last.Payload) // this package wrote it
 	kind := undoStepKinds[last.Kind]
 	switch {
@@ -40,7 +40,15 @@ func undoStepOf(last playdb.ListRecentSessionEventsRow, entries []*logEntry) *pl
 	}
 	return &playv1.UndoStep{
 		Kind: cmp.Or(kind, playv1.UndoStepKind_UNDO_STEP_KIND_OTHER), ActorCombatantId: ev.Actor, TargetCombatantId: target,
-		Amount: max(amount, 0), AppliedAtOnce: ev.Applied, Heal: ev.Heal,
+		Amount: max(discardedAfter(last.Kind, after[ev.Pending], amount), 0), AppliedAtOnce: ev.Applied, Heal: ev.Heal,
 		NotRolled: last.Kind == eventDamageDiscarded && ev.PrevStatus != pendingRolled && ev.Amount == 0,
 	}
+}
+
+// discardedAfter is the amount of the question about a discard: after the steps, as the card said it.
+func discardedAfter(kind string, after *int32, amount int32) int32 {
+	if kind == eventDamageDiscarded && after != nil {
+		return *after
+	}
+	return amount
 }

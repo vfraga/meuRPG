@@ -51,7 +51,8 @@ type trapView struct {
 	// fallback is what the event knew.
 	status func(pendingID string) (playv1.PendingDamageStatus, bool)
 	// amount says what the master applied when it is not the rolled amount.
-	amount func(pendingID string) (applied, others int32, ok bool)
+	amount  func(pendingID string) (applied, others int32, ok bool)
+	waiting func(pendingID string) *int32
 }
 
 // firingProto is the trap's firing as the viewer gets it, built from its event.
@@ -164,6 +165,9 @@ func (v trapView) damageProto(d trapDamageEvent, mine bool) *playv1.TrapDamageDo
 			}
 		}
 	}
+	if mine {
+		d.Amount = v.afterSteps(d.Pending, d.Amount)
+	}
 	row := &playv1.TrapDamageDone{
 		DamageId: d.Pending, Status: status, Amount: d.Amount, DamageTypeKey: d.Type, DamageTypePt: damageTypePT[d.Type], Half: d.Half, Critical: d.Critical,
 		TargetDefeated: d.Applied && d.After != nil && d.After.Defeated,
@@ -179,4 +183,15 @@ func (v trapView) statusOf(pendingID string) (playv1.PendingDamageStatus, bool) 
 		return 0, false
 	}
 	return v.status(pendingID)
+}
+
+// afterSteps is the amount of a damage that waits for the master, or was discarded, after its steps: who reads the steps
+// reads it.
+func (v trapView) afterSteps(pendingID string, rolled int32) int32 {
+	if v.waiting != nil {
+		if n := v.waiting(pendingID); n != nil {
+			return *n
+		}
+	}
+	return rolled
 }

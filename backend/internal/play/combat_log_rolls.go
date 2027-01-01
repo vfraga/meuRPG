@@ -176,3 +176,26 @@ func (ev actionEvent) absorbedAtZero() int32 {
 	}
 	return ev.Before.Temp - ev.After.Temp
 }
+
+// stampAfterSteps puts on the line what each of its pending damages comes to after its steps.
+func (e *logEntry) stampAfterSteps(after map[string]*int32) {
+	e.after = after[e.ev.Pending]
+	for id, dl := range e.pend {
+		dl.after = after[id]
+	}
+}
+
+// readsStepsOf says the viewer reads the steps of a damage on the target, and the amount after them: the master, and the
+// player whose own character it hurts.
+func (v combatViewer) readsStepsOf(target playdb.Combatant) bool {
+	return v.master || (target.Kind == kindPlayer && v.owns(target))
+}
+
+// owed gives who reads the steps the amount after them, while the damage waits for the master or once it was discarded:
+// the events keep it as rolled.
+func owed(d *playv1.CombatLogDamage, after *int32, v combatViewer, target playdb.Combatant) {
+	waits := d.Status == playv1.PendingDamageStatus_PENDING_DAMAGE_STATUS_ROLLED || d.Status == playv1.PendingDamageStatus_PENDING_DAMAGE_STATUS_DISCARDED
+	if after != nil && waits && v.readsStepsOf(target) {
+		d.Amount = *after
+	}
+}

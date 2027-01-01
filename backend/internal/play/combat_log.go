@@ -81,6 +81,7 @@ type logEntry struct {
 	// stopped the pending damages Escudo stopped (a spell attack or an attack).
 	pend    map[string]*damageLog
 	stopped []string
+	after   *int32 // what the damage comes to after its steps (stampAfterSteps)
 	// parried are the pending damages a Parry stopped: a miss for everyone, and the master's line alone says why.
 	parried []string
 	// returned and returnBlocked: the opportunity attack's damage took the mover to
@@ -141,6 +142,7 @@ type damageLog struct {
 	discarded *actionEvent
 	// rerolled are the dice of a second creature's roll a rule rolled again: it has no parts to list them on.
 	rerolled []*playv1.Reroll
+	after    *int32 // what it comes to after its steps, nil with none
 }
 
 // logSnapshot is what ListCombatLog reads of the database, in one transaction.
@@ -152,6 +154,8 @@ type logSnapshot struct {
 	// the reasons and the requests the events point at
 	reasons  []playdb.CombatReason
 	requests []playdb.RollModeRequest
+	// after is what each pending damage with steps comes to after them, which only its row keeps.
+	after map[string]*int32
 }
 
 // readLogSnapshot reads the combat's events, its combatants and the master's undo marker
@@ -182,6 +186,14 @@ func (snap *logSnapshot) read(ctx context.Context, q *playdb.Queries, m authz.Me
 	}
 	if snap.requests, err = q.ListEncounterRollModeRequests(ctx, snap.enc.ID); err != nil {
 		return fmt.Errorf("list the requests: %w", err)
+	}
+	rows, err := q.ListEncounterAfterSteps(ctx, snap.enc.ID)
+	if err != nil {
+		return fmt.Errorf("list the damages after their steps: %w", err)
+	}
+	snap.after = map[string]*int32{}
+	for _, r := range rows {
+		snap.after[r.ID] = r.AfterSteps
 	}
 	// With the dismissed creatures and the players' characters taken out.
 	if snap.cs, err = combatantsOfLog(ctx, q, snap.enc.ID, snap.events); err != nil {
@@ -234,7 +246,7 @@ func (s *Service) ListCombatLog(
 	if v.master {
 		if last, ok := lastAction(snap.recent, snap.enc.ID); ok {
 			lastID = last.ID
-			res.UndoableEventId, res.UndoStep = last.ID, undoStepOf(last, entries)
+			res.UndoableEventId, res.UndoStep = last.ID, undoStepOf(last, entries, snap.after)
 			// An event with no line of its own, as a question let pass, is offered on the newest one.
 			if n := len(entries); n > 0 && !slices.ContainsFunc(entries, func(e *logEntry) bool { return e.undoes(last.ID) }) {
 				entries[n-1].undoIDs = append(entries[n-1].undoIDs, last.ID)
@@ -256,6 +268,7 @@ func (s *Service) logEntries(ctx context.Context, m authz.Membership, snap *logS
 	rolls := newLogRolls(snap.reasons, snap.requests, s.namesFor(ctx, m.CampaignID))
 	for _, e := range entries {
 		e.rolls, e.noMap = rolls, snap.enc.MapID == nil
+		e.stampAfterSteps(snap.after)
 	}
 	return entries
 }
@@ -1681,6 +1694,7 @@ func (e *logEntry) attackDamage(c *logViewing, dice bool, out *playv1.CombatLogE
 	v := c.v
 	d := e.damage(dice, v.master, v.master || v.owns(c.target), v.saveDCFor(c.target), out)
 	e.dressDamage(d, v, dice, v.master || (c.target.Kind == kindPlayer && v.owns(c.target)), holdsHP(c.target))
+	owed(d, e.after, v, c.target)
 	return d
 }
 
@@ -1986,6 +2000,7 @@ func (d *damageLog) view(v combatViewer, caster, target playdb.Combatant) *playv
 		return out
 	}
 	d.viewLanded(out, v, target)
+	owed(out, d.after, v, target)
 	return out
 }
 
@@ -2137,6 +2152,12 @@ func (e *logEntry) trapEntry(ctx context.Context, v combatViewer, byID map[strin
 				return dl.applied.Amount, dl.applied.forOthers(), true
 			}
 			return 0, 0, false
+		},
+		waiting: func(pendingID string) *int32 {
+			if dl, ok := e.pend[pendingID]; ok && dl.applied == nil {
+				return dl.after
+			}
+			return nil
 		},
 	}
 	return firingProto(e.ev.Trap, e.id, names.trapName(ctx, e.ev.Trap.PointID), tv)

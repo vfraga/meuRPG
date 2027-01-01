@@ -340,7 +340,7 @@ func TestUndoStep_EveryUndoableKindHasItsWords(t *testing.T) {
 	for _, kind := range undoableKinds {
 		last := playdb.ListRecentSessionEventsRow{ID: "event", Kind: kind, Payload: []byte("{}")}
 		_, mapped := undoStepKinds[kind]
-		alone, onItsLine := undoStepOf(last, nil), undoStepOf(last, []*logEntry{{id: last.ID}})
+		alone, onItsLine := undoStepOf(last, nil, nil), undoStepOf(last, []*logEntry{{id: last.ID}}, nil)
 		var ok bool
 		switch words[kind] {
 		case step:

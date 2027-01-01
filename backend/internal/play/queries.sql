@@ -1715,6 +1715,12 @@ SELECT * FROM roll_mode_requests
 WHERE encounter_id = $1
 ORDER BY created_at, id;
 
+-- name: ListEncounterAfterSteps :many
+-- What each pending damage of the combat comes to after its steps, for the log.
+SELECT id, after_steps FROM pending_damages
+WHERE encounter_id = $1 AND after_steps IS NOT NULL
+ORDER BY id;
+
 -- name: ListEncounterCombatReasons :many
 -- Every reason of the combat, for the log.
 SELECT * FROM combat_reasons
