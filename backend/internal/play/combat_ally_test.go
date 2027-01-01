@@ -65,7 +65,13 @@ func TestRN21_AnAllyStartsShownOnThePartysSide(t *testing.T) {
 	wantSide(t, e, "Lobo", allySide, false)
 	wantSide(t, e, "Goblin", enemySide, true)
 	wantSide(t, e, "Bandido", enemySide, true)
-	// The allies have no token: they stand beside the party, the enemies away from it.
+	// Whoever has no token is placed when the fight begins: the allies beside the party, the enemies away from it.
+	a.submitFaceKeepingTheD20(t, e, "Toren", 15)
+	begun, err := a.master.combat.BeginCombat(t.Context(), connect.NewRequest(&playv1.BeginCombatRequest{CampaignId: a.campaignID, EncounterId: e.GetId(), IdempotencyKey: newKey()}))
+	if err != nil {
+		t.Fatalf("BeginCombat() error = %v", err)
+	}
+	e = begun.Msg.GetEncounter()
 	wantBeside(t, e, "Capitão Goblin")
 	wantBeside(t, e, "Lobo")
 	wantApart(t, e, byLabel(t, e, "Goblin"))
