@@ -156,6 +156,9 @@ func (v trapView) damageProto(d trapDamageEvent, mine bool) *playv1.TrapDamageDo
 	if now, ok := v.statusOf(d.Pending); ok {
 		status = now
 	}
+	if mine {
+		d.Amount = v.rolls.afterOf(d.Pending, d.Amount) // what the master applied, read next, wins
+	}
 	if !mine && d.Shown > 0 {
 		d.Amount = d.Shown // an NPC's modifiers are kept from this reader (RN-20): as rolled
 	} else if v.amount != nil {
@@ -165,9 +168,6 @@ func (v trapView) damageProto(d trapDamageEvent, mine bool) *playv1.TrapDamageDo
 				d.Amount = others
 			}
 		}
-	}
-	if mine {
-		d.Amount = v.rolls.afterOf(d.Pending, d.Amount) // what the master applied still wins
 	}
 	row := &playv1.TrapDamageDone{
 		DamageId: d.Pending, Status: status, Amount: d.Amount, DamageTypeKey: d.Type, DamageTypePt: damageTypePT[d.Type], Half: d.Half, Critical: d.Critical,
