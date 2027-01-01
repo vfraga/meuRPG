@@ -33,6 +33,12 @@
         <button matButton type="button" (click)="vanish.dismiss()">Entendi</button>
       </div>
     }
+    @if (offline() && layout.fight?.full()) {
+      <div class="mr-notice mr-notice--neutral view-notice">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <p>{{ offline() }}</p>
+      </div>
+    }
   </div>
 
   @if (isMaster()) {

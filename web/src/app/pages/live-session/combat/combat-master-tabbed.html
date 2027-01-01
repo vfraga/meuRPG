@@ -1,14 +1,15 @@
 @let r = reads();
 @let e = encounter();
-@let full = layout().full();
+@let full = !!layout().fight?.full();
 <div class="phone" [class.phone--full]="full" [class.phone--editing]="r.zoneFlow.editing() && (full || layout().shownPhoneTab() === 'turn')">
   @if (full) {
     <!-- "Ver mapa": whose turn it is, in place of the line and the tabs. -->
     <div class="phone__head">
       @if (turn().who; as who) {
         <app-combatant-token
-          [initial]="who.label.charAt(0)"
+          [initial]="initial(who.label)"
           [npc]="who.kind === Kind.NPC"
+          [creature]="who.kind === Kind.CREATURE"
           [current]="true"
           [size]="28"
         />
@@ -20,7 +21,7 @@
           · em seguida: {{ next }}
         }
       </p>
-      <button matIconButton type="button" aria-label="Fechar o mapa" (click)="layout().toggleFull()">
+      <button matIconButton type="button" aria-label="Fechar o mapa" (click)="layout().fight?.toggle()">
         <mat-icon aria-hidden="true">fullscreen_exit</mat-icon>
       </button>
     </div>

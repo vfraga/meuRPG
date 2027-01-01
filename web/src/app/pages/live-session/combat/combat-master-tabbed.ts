@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import type { Encounter } from '../../../../gen/meurpg/play/v1/combat_pb';
+import { CombatantKind, type Encounter } from '../../../../gen/meurpg/play/v1/combat_pb';
 import { Fold } from '../../../shared/fold/fold';
 import { TabList } from '../../../shared/tab-list/tab-list';
 import { AreaTurnNotice } from './area-turn-notice/area-turn-notice';
@@ -17,9 +17,8 @@ import type { MasterLayout } from './master-layout';
 import { TargetBar } from './target-mode/target-bar';
 import { CoverPanel } from './theatre/cover-panel';
 import { waitIcon } from '../../../core/combat/readied-wait';
-import { turnBanner } from '../../../core/combat/combat-view';
+import { combatantInitial, turnBanner } from '../../../core/combat/combat-view';
 import { CombatantToken } from '../../../shared/combatant-token/combatant-token';
-import { CombatantKind } from '../../../../gen/meurpg/play/v1/combat_pb';
 
 /** What `CombatMasterTabbed` reads of the view and the actions it calls. */
 export type CombatMasterTabbedReads = Pick<
@@ -86,6 +85,7 @@ export type CombatMasterTabbedReads = Pick<
 export class CombatMasterTabbed {
   protected readonly waitIcon = waitIcon;
   protected readonly Kind = CombatantKind;
+  protected readonly initial = combatantInitial;
   readonly reads = input.required<CombatMasterTabbedReads>();
   readonly encounter = input.required<Encounter>();
   readonly layout = input.required<MasterLayout>();

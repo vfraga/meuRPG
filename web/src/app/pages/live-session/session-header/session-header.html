@@ -102,12 +102,7 @@
   <div class="mr-notice mr-notice--neutral bar__offline" role="status">
     <mat-icon aria-hidden="true">cloud_off</mat-icon>
     <p id="dice-off">
-      <strong>Reconectando…</strong>@if (replaced()) {
-        {{ replacedText }}
-      } @else if (!phone()) {
-        {{ lastUpdateLabel() }}
-      }
-      Não dá para rolar sem conexão.
+      <strong>{{ title }}</strong> {{ lost() }}
     </p>
   </div>
 }

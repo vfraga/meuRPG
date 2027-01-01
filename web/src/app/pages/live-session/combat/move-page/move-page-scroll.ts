@@ -53,13 +53,17 @@ export class MapScroll {
       return;
     }
     const top = el.getBoundingClientRect().top + sq.row * this.cell() - el.scrollTop;
-    const bar = getComputedStyle(document.documentElement).getPropertyValue('--mr-app-bar-height');
+    const bar = getComputedStyle(el).getPropertyValue('--mr-app-bar-height');
     const by = pageScrollBy(
       { top, bottom: top + this.side() * this.cell() },
       { top: Number.parseFloat(bar) || 0, bottom: dock.getBoundingClientRect().top },
     );
     if (by !== 0) {
-      window.scrollBy({ top: by, behavior: still ? 'instant' : 'smooth' });
+      // A fight in full screen scrolls in itself.
+      (el.closest('.full-fight') ?? window).scrollBy({
+        top: by,
+        behavior: still ? 'instant' : 'smooth',
+      });
     }
   }
 

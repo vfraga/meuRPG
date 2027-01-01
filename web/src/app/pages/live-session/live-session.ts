@@ -40,6 +40,7 @@ import { LiveSessionView } from './live-session-view';
 import { Moving } from './moving/moving';
 import { MovingView } from './moving/moving-view';
 import { ShownImageBlock } from './shown-image-block/shown-image-block';
+import { RECONNECTING, offlineWords } from './session-header/session-header';
 
 export { CALLING_NOTICE_MS };
 
@@ -147,7 +148,14 @@ export class LiveSession {
   });
   protected readonly ownEffects = this.view.ownEffects;
   /** The sign-in ended with the game on screen: the page stays and says it, inside a phone's chat while that covers it. */
-  private readonly signedOut = computed(() => this.services.auth.state().status === 'signed-out');
+  protected readonly signedOut = computed(() => this.services.auth.state().status === 'signed-out');
+  /** The header's words for a lost stream, for the fight in full screen, which draws no header; '' when all is well. */
+  protected readonly offline = computed(() => {
+    const status = this.state.connection();
+    const words = () =>
+      offlineWords(this.state.streamReplaced(), this.state.lastUpdate(), this.slot.phone());
+    return status === 'reconnecting' || status === 'paused' ? `${RECONNECTING} ${words()}` : '';
+  });
   protected readonly noticeOnTop = computed(() => this.signedOut() && !this.slot.chatOpen());
   protected readonly noticeInChat = computed(() => this.signedOut() && this.slot.chatOpen());
   /** A line typed and not sent: signing in loads the page again and loses it. */

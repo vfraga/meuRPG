@@ -13,7 +13,7 @@ import type { MoveMode } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import type { WayChoice } from '../../../../core/combat/move-ways';
 import { MasterWay } from './master-way';
 import { PHONE_QUERY, mediaQuery } from '../../../../shared/map-view/media-query';
-import { ownCombatant } from '../../../../core/combat/combat-view';
+import { currentCombatant, ownCombatant } from '../../../../core/combat/combat-view';
 import { metersFixed } from '../../../../core/units';
 import { fullscreenOfHost } from '../../../../core/ui/fullscreen';
 import { type DoorSquare, type MapLayers, NO_LAYERS } from '../../../../core/maps/layers';
@@ -212,10 +212,7 @@ export class CombatMapCard {
   protected readonly fullscreen = fullscreenOfHost();
   protected readonly isFull = computed(() => this.fightFull() ?? this.fullscreen.active());
   /** Who is on turn: the square a zoomed window starts on. */
-  protected readonly focus = computed(() => {
-    const e = this.encounter();
-    return e.combatants.find((c) => c.id === e.currentCombatantId && c.placed) ?? null;
-  });
+  protected readonly focus = computed(() => currentCombatant(this.encounter()));
   /** A player on a map with fog: the window that stands for the map (`app-combat-map`'s `view`). */
   protected readonly view = computed(() =>
     fightWindow(this.fog(), this.encounter().combatants, this.isMaster()),

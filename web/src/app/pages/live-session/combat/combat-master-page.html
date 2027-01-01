@@ -92,7 +92,7 @@
         (back)="r.moves.closeFullPage()"
       />
     } @else {
-      <div class="stack" [class.stack--split]="!r.laptop() && layout().full()">
+      <div class="stack" [class.stack--split]="!r.laptop() && layout().fight?.full()">
         @if (r.refreshed()) {
           <!-- The page was reloaded while the turn waits (PM-02c 9c): a line says the screen was rebuilt from the combat as it stands. -->
           <p class="refreshed" role="status">{{ r.refreshed() }}</p>

@@ -27,6 +27,8 @@
   }
 
   > .phone__panel--turn {
+    // What is absolute inside counts for this panel's scroll, not the host's.
+    position: relative;
     flex: 1 0 40%;
     height: 0;
     overflow: auto;

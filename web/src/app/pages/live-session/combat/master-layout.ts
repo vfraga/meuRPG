@@ -71,13 +71,6 @@ export class MasterLayout {
   /** The order column is folded to a strip of tokens (C1-02). */
   readonly orderFolded = signal(false);
 
-  readonly full = computed(() => this.fight?.full() ?? false);
-  readonly cover = computed(() => this.fight?.cover() ?? false);
-
-  toggleFull(): void {
-    this.fight?.toggle();
-  }
-
   readonly railTabs = computed<readonly TabItem[]>(() => {
     const waiting = this.deps.waiting();
     const unread = this.deps.unread();
@@ -188,7 +181,7 @@ export class MasterLayout {
     this.phoneTabs().some((t) => t.id === this.phoneTab()) ? this.phoneTab() : 'turn',
   );
 
-  private readonly fight: FullFight | null;
+  readonly fight: FullFight | null;
 
   constructor(private readonly deps: MasterLayoutDeps) {
     this.fight = deps.runs ? new FullFight(deps.runs, () => this.orderFolded) : null;

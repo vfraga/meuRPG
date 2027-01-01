@@ -5,6 +5,8 @@
 // The master's "Ver mapa": this view alone, on the page's ground, with no bar or header over it.
 :host(.full-fight) {
   box-sizing: border-box;
+  // The step the page leaves over the combat would show the page over the cover.
+  margin: 0;
   overflow: auto;
   overscroll-behavior: contain;
   padding: var(--mr-space-3) var(--mr-gutter);
@@ -13,7 +15,8 @@
   --mr-app-bar-height: 0px;
   --mr-session-nav: 0px;
   --mr-combat-bar-top: 0px;
-  --mr-tri-tail: var(--mr-space-3);
+  // The columns end inside the window: the gap under the bar and the page's padding at the foot.
+  --mr-tri-tail: calc(var(--mr-space-3) + var(--mr-space-5));
 
   @media (max-width: 1023.98px) {
     display: flex;

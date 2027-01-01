@@ -18,13 +18,21 @@ import { RouterLink } from '@angular/router';
 
 import { WIDE_BAR_QUERY } from './wide-bar';
 import { PHONE_QUERY, mediaQuery } from '../../../shared/map-view/media-query';
+import { STREAM_REPLACED_TEXT } from '../../../core/play/game-session-blocked';
 import { LivePill } from '../../../shared/live-pill/live-pill';
 import { COPIED_FOR_MS, copyText, sessionLink } from '../../../shared/session-link/session-link';
 import { formatClock, sessionSinceShort } from '../../../shared/session-time/session-time';
-import { STREAM_REPLACED_TEXT } from '../../../core/play/game-session-blocked';
 import { LiveSessionSource, LiveSessionVm } from '../../../core/play/live-session.types';
 import { StreamStatus } from '../../../core/play/live-stream';
 import { OpenFightVm, SESSION_END_WARNING } from '../../../core/play/session-end-warning';
+
+export const RECONNECTING = 'Reconectando…';
+
+/** What the notice of a lost stream says after "Reconectando…": another place has the session, else (not on a phone) the last update. */
+export function offlineWords(replaced: boolean, lastUpdate: Date | null, phone: boolean): string {
+  const last = !phone && lastUpdate ? `Última atualização às ${formatClock(lastUpdate)}.` : '';
+  return `${replaced ? STREAM_REPLACED_TEXT : last} Não dá para rolar sem conexão.`.trim();
+}
 
 type EndState = 'idle' | 'confirming' | 'saving' | 'error';
 
@@ -100,12 +108,10 @@ export class SessionHeader implements OnDestroy {
   });
   /** The dice wait for a roll in the air, and for the stream: with no connection there is no table to roll for. */
   protected readonly diceOff = computed(() => this.rolling() || this.reconnecting());
-  protected readonly lastUpdateLabel = computed(() => {
-    const at = this.lastUpdate();
-    return at ? `Última atualização às ${formatClock(at)}.` : '';
-  });
-
-  protected readonly replacedText = STREAM_REPLACED_TEXT;
+  protected readonly title = RECONNECTING;
+  protected readonly lost = computed(() =>
+    offlineWords(this.replaced(), this.lastUpdate(), this.phone()),
+  );
 
   protected readonly endWarning = computed(() => SESSION_END_WARNING[this.fight()]);
 

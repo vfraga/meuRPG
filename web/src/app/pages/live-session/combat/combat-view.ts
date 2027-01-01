@@ -6,6 +6,7 @@ import {
   contentChildren,
   effect,
   inject,
+  input,
   signal,
   untracked,
 } from '@angular/core';
@@ -65,8 +66,8 @@ import { heldToOpen } from './held-to-open';
   host: {
     '[attr.data-encounter-id]': 'encounter()?.id ?? null',
     '[attr.data-encounter-revision]': 'encounter()?.revision ?? null',
-    '[class.full-fight]': 'layout.full()',
-    '[class.full-fight--cover]': 'layout.cover()',
+    '[class.full-fight]': 'layout.fight?.full()',
+    '[class.full-fight--cover]': 'layout.fight?.cover()',
   },
 })
 export class CombatView extends CombatViewItemsDirective {
@@ -79,6 +80,11 @@ export class CombatView extends CombatViewItemsDirective {
   /** How many effects the combat has, said by the effects panel once it has read them (it stays mounted, folded). */
   protected readonly effectsCount = signal(0);
 
+  /** The session header's words for a lost connection, said here while the fight is full; '' when all is well. */
+  readonly offline = input('');
+  /** The sign-in ended: the fight leaves full, so the page's notice and its "Entrar" are there. */
+  readonly signedOut = input(false);
+
   /** The tabs of the master's combat and which one is open. */
   protected readonly layout = new MasterLayout({
     waiting: computed(() => this.held.count() + (this.due() ? 1 : 0) + (this.waitNote() ? 1 : 0)),
@@ -89,11 +95,14 @@ export class CombatView extends CombatViewItemsDirective {
     effects: this.effectsCount,
     encounter: computed(() => this.encounter() ?? null),
     theatre: computed(() => this.theatre()),
-    runs: computed(() => this.isMaster() && this.active()),
+    runs: computed(() => this.isMaster() && this.active() && !this.signedOut()),
   });
-  /** The answer went to the order: on a small screen the order is its own tab, so it opens first. */
+  /** The answer went to the order: on a small screen its tab opens first; a full fight has none, so tab and focus stay. */
   protected override focusOrder(): void {
     if (!this.laptop()) {
+      if (this.layout.fight?.full()) {
+        return;
+      }
       this.layout.phoneTab.set('order');
     }
     super.focusOrder();
@@ -118,7 +127,7 @@ export class CombatView extends CombatViewItemsDirective {
       inject(ElementRef),
       computed(() => this.isMaster() && this.active()),
       this.laptop,
-      computed(() => `${this.encounter()?.status} ${this.layout.full()}`),
+      computed(() => `${this.encounter()?.status} ${this.layout.fight?.full()}`),
     );
     // The rail's conversation tab is open (and the rail is there): the page counts nothing as unread.
     effect(() => {
