@@ -7782,7 +7782,12 @@ func (q *Queries) ListCombatReasons(ctx context.Context, arg ListCombatReasonsPa
 }
 
 const listCombatantRemovals = `-- name: ListCombatantRemovals :many
-SELECT id, payload FROM session_events WHERE encounter_id = $1 AND kind = 'combatant_removed' ORDER BY seq
+SELECT e.id, e.payload FROM session_events e
+WHERE e.encounter_id = $1 AND e.kind = 'combatant_removed'
+  AND NOT EXISTS (
+    SELECT 1 FROM session_events u
+    WHERE u.encounter_id = $1 AND u.kind = 'action_undone' AND u.payload->>'undone_id' = e.id::TEXT)
+ORDER BY e.seq
 `
 
 type ListCombatantRemovalsRow struct {
@@ -7790,7 +7795,7 @@ type ListCombatantRemovalsRow struct {
 	Payload []byte
 }
 
-// A combat's removals, oldest first (session_events_left_idx).
+// A combat's removals that no undo took back, oldest first (session_events_left_idx).
 func (q *Queries) ListCombatantRemovals(ctx context.Context, encounterID *string) ([]ListCombatantRemovalsRow, error) {
 	rows, err := q.db.Query(ctx, listCombatantRemovals, encounterID)
 	if err != nil {

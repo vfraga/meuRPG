@@ -670,6 +670,10 @@ func (s *Service) removeWrite(ctx context.Context, c *combatTx, m authz.Membersh
 	if err := mayLeave(ctx, c, cs, leaving); err != nil {
 		return nil, err
 	}
+	kept, err := s.keepRemoval(ctx, c, cs, leaving) // before anything is written, for the undo
+	if err != nil {
+		return nil, err
+	}
 	ev, err := removalEvent(ctx, c, leaving, gone)
 	if err != nil {
 		return nil, err
@@ -694,6 +698,9 @@ func (s *Service) removeWrite(ctx context.Context, c *combatTx, m authz.Membersh
 		return nil, err
 	}
 	if err := settleMounts(ctx, c); err != nil { // the mount of a rider that left has its own place back
+		return nil, err
+	}
+	if ev.Removed, err = s.storeRemoval(ctx, c, kept, leaving); err != nil {
 		return nil, err
 	}
 	c.characterID = &target.CharacterID

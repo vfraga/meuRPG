@@ -346,6 +346,8 @@ type actionEvent struct {
 	LeftUser      *string  `json:"left_user,omitempty"`
 	LeftCharacter string   `json:"left_character,omitempty"`
 	Gone          []leaver `json:"gone,omitempty"` // all whose rows that removal took: the first and the creatures with it
+	// Removed is the id of the copy of those rows (removed_rows), of a removal the undo can take back.
+	Removed string `json:"removed_rows,omitempty"`
 	latejoin.Kept
 	// NowHidden is the new state of the combatant a combatant_hidden_set event is about,
 	// and says that the one a combatant_removed event names was hidden.

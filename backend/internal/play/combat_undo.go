@@ -48,6 +48,7 @@ var undoableKinds = []string{
 	eventConsumableUsed,                // one used in a running combat (lateUndoable)
 	eventReactionAnswered,              // only a Hellish Rebuke's (startsAction)
 	eventTurnEnded, eventTurnPartEnded, // only one with its mark (lateUndoable)
+	eventCombatantRemoved, // only one of a running fight, with its copy (lateUndoable)
 }
 
 // leavesHPAlone are the undoable kinds that keep no holds: their undo writes no hit points, but for the temporary ones the
@@ -442,8 +443,13 @@ func chainAction(c chainEvent) chainVerdict {
 
 // lateUndoable says an addition, an initiative or a use of a consumable is one the undo can take back: the entry of a
 // player's character into a running fight, a roll made in one (#1625) and a use in a running combat. Any other event of
-// the kinds passes as it is. An end of turn is one only with its mark (keepTurn).
+// the kinds passes as it is. An end of turn is one only with its mark (keepTurn), and a removal only with the copy of who
+// left (storeRemoval).
 func lateUndoable(c chainEvent) bool {
+	if c.row.Kind == eventCombatantRemoved {
+		ev, ok := c.payload()
+		return ok && ev.Removed != ""
+	}
 	if c.row.Kind == eventTurnEnded || c.row.Kind == eventTurnPartEnded {
 		ev, ok := c.payload()
 		return ok && ev.Turn != nil
@@ -531,6 +537,8 @@ type undoRun struct {
 	heldBy     []string                  // who a concentration that came back with that undo holds, and whose it is
 	read       endReaders                // who reads the difference the undo makes
 	rider      *actionEvent              // the answer to a feature's offer that was taken back, for who is told
+	back       []playdb.Combatant        // who a removal that was taken back brought back, the removed one first
+	turnMoved  bool                      // and whether the turn or the round went back with them
 }
 
 // UndoLastAction implements playv1connect.CombatServiceHandler.
@@ -597,15 +605,19 @@ func (s *Service) undoInTx(ctx context.Context, c *combatTx, expected string, ru
 	// The undo is told to the players who were told of the action it takes back,
 	// and counts for them alone.
 	run.made = actionEvent{Round: c.enc.Round, Secret: ev.Secret, Fogged: ev.Fogged, SeenBy: ev.SeenBy, Actor: ev.Actor, Target: ev.Target, Undone: last.ID, UndoneKind: last.Kind, UndoneAlso: run.alsoUndone, Kept: latejoin.Kept{Corrected: ev.Corrected}}
-	return run.made, run.refuseCorrected(cs, recent, last)
+	return run.made, run.refuseCorrected(withLeft(cs, last.Kind, last.Payload), recent, last) // who left is named too
 }
 
 // takeBackAction takes one action back with what went with it: the check that its target is as it left it, the
 // action's own put-back, the lines it wrote, and the companions of its kind. The master's undo and the take-out of
 // a part of a group (combat_group_sum.go) both run it, so what depends on a damage is put back by the same code.
 func (s *Service) takeBackAction(ctx context.Context, c *combatTx, run *undoRun, recent []playdb.ListRecentSessionEventsRow, last playdb.ListRecentSessionEventsRow, ev actionEvent) error {
+	ev, err := s.rowsBack(ctx, c, run, ev) // who a removal took out is there again before anything reads the fight
+	if err != nil {
+		return err
+	}
 	// Before the action is put back: the areas' answers and catches, and the hit points it left must still be there.
-	err := s.zoneResistsBack(ctx, c, run, recent, last, ev)
+	err = s.zoneResistsBack(ctx, c, run, recent, last, ev)
 	if err != nil {
 		return err
 	}
@@ -849,7 +861,9 @@ func (s *Service) publishUndoRun(ctx context.Context, campaignID string, d *enco
 		return
 	}
 	switch {
-	case ev.UndoneKind == eventTurnEnded || ev.UndoneKind == eventTurnPartEnded: // told as a turn that passes is
+	case ev.UndoneKind == eventCombatantRemoved:
+		s.publishRemovalUndone(ctx, campaignID, d, ev, run)
+	case turnEnd(ev.UndoneKind): // told as a turn that passes is
 		s.publishTurnChanged(ctx, campaignID, d)
 		s.publishEncounterChanged(ctx, campaignID, d.enc)
 		s.publishLogChange(ctx, campaignID, d.enc.ID, !ev.Secret, true)

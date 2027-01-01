@@ -2,6 +2,7 @@ package play
 
 import (
 	"context"
+	"slices"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -63,9 +64,19 @@ func withLeft(cs []playdb.Combatant, kind string, payload []byte) []playdb.Comba
 		ev.Gone = []leaver{{ID: ev.Actor, Label: ev.Left, Kind: kindPlayer, UserID: ev.LeftUser, CharacterID: ev.LeftCharacter}}
 	}
 	for _, l := range ev.Gone {
-		cs = append(cs, playdb.Combatant{ID: l.ID, Label: l.Label, Kind: l.Kind, CharacterID: l.CharacterID, UserID: l.UserID, Hidden: l.Hidden, CreatureID: l.CreatureID, MonsterKey: l.MonsterKey, SummonAttack: l.SummonAttack, ActsOnOwnerBonus: l.ActsOnOwnerBonus})
+		switch at := slices.IndexFunc(cs, func(o playdb.Combatant) bool { return o.ID == l.ID }); {
+		case at < 0:
+			cs = append(cs, l.combatant())
+		case cs[at].EncounterID == "": // an earlier removal's, undone since: the later one says it
+			cs[at] = l.combatant()
+		} // and a row of the fight, back by an undo, says it itself
 	}
 	return cs
+}
+
+// combatant is the leaver as a combatant with no row: it names no encounter.
+func (l leaver) combatant() playdb.Combatant {
+	return playdb.Combatant{ID: l.ID, Label: l.Label, Kind: l.Kind, CharacterID: l.CharacterID, UserID: l.UserID, Hidden: l.Hidden, CreatureID: l.CreatureID, MonsterKey: l.MonsterKey, SummonAttack: l.SummonAttack, ActsOnOwnerBonus: l.ActsOnOwnerBonus}
 }
 
 // combatantLeftLine is the line of a combatant the master took out of the running fight (#1662): everybody's, and the

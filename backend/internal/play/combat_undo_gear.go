@@ -14,7 +14,7 @@ import (
 // and the piece's equipped state are put back as the event kept them. The economy is the combat's, written here; the sheet
 // is the characters module's, written through CombatRoster.RestoreEquipped in the undo's transaction, so an undo that the
 // sheet refuses (its gear changed since) writes nothing. A swap whose combatant left the combat is never the last action:
-// the removal is an event that closes the chain.
+// the removal is a newer event, which the undo takes back first or which closes the chain.
 
 // takeBackGearSwap puts back what the swap spent and the piece it moved; the run keeps what is told after the commit.
 func (s *Service) takeBackGearSwap(ctx context.Context, c *combatTx, run *undoRun, payload []byte) error {

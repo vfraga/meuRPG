@@ -154,6 +154,9 @@ func (s *Service) closeEncounter(ctx context.Context, c *combatTx, cs []playdb.C
 	if slices.ContainsFunc(zs, func(z *zone) bool { return z.def.Sight != zonedef.SightNone }) {
 		c.zonesMoved = true // the clouds and the darkness go with the combat: the fog is read again
 	}
+	if err := c.q.DeleteRemovedRowsOfEncounter(ctx, c.enc.ID); err != nil { // no removal is undone after the end
+		return fmt.Errorf("drop the copies of who left: %w", err)
+	}
 	ended := c.now
 	enc, err := c.q.SetEncounterState(ctx, playdb.SetEncounterStateParams{
 		ID: c.enc.ID, Status: statusEnded, Round: c.enc.Round, StartedAt: c.enc.StartedAt, EndedAt: &ended,

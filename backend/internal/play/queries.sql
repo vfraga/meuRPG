@@ -768,8 +768,13 @@ ORDER BY seq DESC
 LIMIT $2;
 
 -- name: ListCombatantRemovals :many
--- A combat's removals, oldest first (session_events_left_idx).
-SELECT id, payload FROM session_events WHERE encounter_id = $1 AND kind = 'combatant_removed' ORDER BY seq;
+-- A combat's removals that no undo took back, oldest first (session_events_left_idx).
+SELECT e.id, e.payload FROM session_events e
+WHERE e.encounter_id = $1 AND e.kind = 'combatant_removed'
+  AND NOT EXISTS (
+    SELECT 1 FROM session_events u
+    WHERE u.encounter_id = $1 AND u.kind = 'action_undone' AND u.payload->>'undone_id' = e.id::TEXT)
+ORDER BY e.seq;
 
 -- name: ListBesideEvents :many
 -- What a combat's events say of who stands beside whom, oldest first (play/beside). Only these fields, never the
