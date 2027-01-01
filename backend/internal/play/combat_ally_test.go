@@ -92,8 +92,8 @@ func TestRN21_AnAllyJoinsARunningFightBesideTheParty(t *testing.T) {
 		t.Fatalf("AddMonsters() error = %v", err)
 	}
 	got = a.get(t, a.master)
-	wantSide(t, got, "Bandido", allySide, false)
-	wantBeside(t, got, "Bandido")
+	wantSide(t, got, "Bandido 1", allySide, false)
+	wantBeside(t, got, "Bandido 1")
 	if _, err := a.addMonsters(t, e, key, ally); err != nil {
 		t.Errorf("the same add again = %v, want the same answer", err)
 	}
