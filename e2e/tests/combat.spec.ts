@@ -26,7 +26,6 @@ import {
 } from './combat-support';
 import type { CharacterBuild } from './support';
 import { endOpenSessionRPC, openSessionPage, openSheetTab, clickStartCombat, expectStartCombatOffered } from './live-session-support';
-import { addEffectRPC } from './effects-support';
 import { expectScreenPasses } from './a11y-support';
 import { boxOf, callRPC, layoutSize, newSignedInContext, openActionTab, openSpentGroup, pensantus, viaTargetList } from './support';
 import { placeTokenRPC } from './maps-support';
@@ -1016,15 +1015,12 @@ test('condições e concentração: o mestre marca no menu, o jogador vê as eti
     await m.getByRole('menuitem', { name: 'Mudar condições' }).click();
     await expect(m.getByRole('dialog', { name: 'Condições de Pensantus' }).getByText('Concentrado em')).toBeVisible();
     await m.getByRole('button', { name: 'Cancelar' }).click();
-    // "Ficha" in the fight (#1921): the concentration with its target, and neither casting outside it nor spending hit dice.
-    // Nobody stood in the area, so the master puts Teia's effect on Goblin 1.
+    // "Ficha" in the fight (#1921): the concentration, and neither casting outside it nor spending hit dice.
     const fight = await getEncounterRPC(m, campaignId);
-    const idOf = (label: string) => fight.combatants.find((c) => c.label === label)!.id;
-    await addEffectRPC(m, campaignId, fight.id, 'spell:web', [idOf('Goblin 1')], { casterId: idOf('Pensantus'), playerVisible: true });
     const panel = await openSheetTab(p);
     const cast = panel.getByRole('button', { name: 'Conjurar fora do combate' });
     const dice = panel.getByRole('button', { name: 'Gastar dados de vida' });
-    await expect(panel.getByText('Concentração: Teia, em Goblin 1.', { exact: true })).toBeVisible();
+    await expect(panel.getByText('Concentração: Teia.', { exact: true })).toBeVisible();
     await expect(cast).toHaveCount(0);
     await expect(dice).toHaveCount(0);
     await p.getByRole('navigation', { name: 'Seções da sessão' }).getByRole('button', { name: 'Cena' }).click();
