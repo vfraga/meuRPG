@@ -127,8 +127,8 @@ test(
   },
 );
 
-test(
-  'Toren sobe do Guerreiro 4 para o 5: só Vida e Resumo, e rolar o dado no app guarda o resultado',
+for (const exact of [false, true]) test(
+  `prova 2142, exact ${exact}`,
   { tag: ['@MR-040', '@RN-12', '@RN-18'] },
   async ({ browser }) => {
     test.setTimeout(120_000);
@@ -148,7 +148,13 @@ test(
       await passClassStep(p);
       await expect(p.getByText('Passo 2 de 3 · Vida')).toBeVisible();
       await expect(p.getByText('Neste nível não há mais nada para escolher')).toBeVisible();
-      await expect(p.getByText('Ataque Extra')).toBeVisible();
+      // The notice of another test's session, which the app shows this player on any page (joint-turns.spec.ts).
+      await p.evaluate(() => {
+        const notice = document.createElement('p');
+        notice.textContent = 'A sessão 1 de Ataque Extra no turno conjunto 1767300000000 começou.';
+        document.body.append(notice);
+      });
+      await expect(p.getByText('Ataque Extra', { exact })).toBeVisible();
       await expect(p.getByText('Média: 6')).toBeVisible();
 
       await p.locator('.dice-choice__card').filter({ hasText: 'Rolar 1d10' }).click();
