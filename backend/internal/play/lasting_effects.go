@@ -91,10 +91,8 @@ type lastingEvent struct {
 	// OwnerOnly says only the targets' players read the line (an effect for its owner alone,
 	// the owner-class conditions, exhaustion): the master reads it always.
 	OwnerOnly bool `json:"owner_only,omitempty"`
-	// Unused says an on-hit effect ended with its use still waiting (no hit spent it): the line is read from
-	// the event, so it keeps saying so after the rows are gone, and the undo takes it away with the line.
-	Unused bool `json:"unused,omitempty"`
-	// MarkCaster is, on the end of a spell that marks one creature, the caster whose own row its player alone reads.
+	// Unused: an on-hit effect ended with its use waiting. MarkCaster: the ended mark's caster, whose own row its player alone reads.
+	Unused     bool   `json:"unused,omitempty"`
 	MarkCaster string `json:"mark_caster,omitempty"`
 	// Zone and Mark are, for a zone's damage with no save, the zone and the turn it marked the creature on: the undo takes the mark back.
 	Zone string `json:"zone,omitempty"`

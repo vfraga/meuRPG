@@ -41,6 +41,6 @@ func (e *logEntry) fillSecond(c *logViewing, out *playv1.CombatLogEntry) {
 		return
 	}
 	if who, known := c.byID[e.second.Target]; e.readsSecond(c.v, who, known) {
-		out.SecondCreature = &playv1.CombatLogSecondCreature{TargetId: who.ID, TargetLabel: who.Label, Damage: e.pend[e.second.Pending].view(c.v, c.actor, who)}
+		out.SecondCreature = &playv1.CombatLogSecondCreature{TargetId: who.ID, TargetLabel: who.Label, Damage: e.pend[e.second.Pending].view(c.v, e.rolls, c.actor, who)}
 	}
 }

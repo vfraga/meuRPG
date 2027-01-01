@@ -558,11 +558,9 @@ type actionEvent struct {
 	// Escudo: the +5 the target had before, the reaction and what it did.
 	ACBonusBefore int32 `json:"ac_bonus_before,omitempty"`
 	Stopped       bool  `json:"stopped,omitempty"`
-	// AlsoStopped are the other hits on the same target that the Escudo's armor
-	// class stopped too, with the status each one had.
+	// AlsoStopped and StillHit are the other hits compared with the Escudo's armor class: stopped, and still hitting (for the log).
 	AlsoStopped []stoppedHit `json:"also_stopped,omitempty"`
-	// StillHit are the other hits compared with that armor class that still hit, for the log.
-	StillHit []stoppedHit `json:"still_hit,omitempty"`
+	StillHit    []stoppedHit `json:"still_hit,omitempty"`
 	// Extra Attack and the opportunity attack.
 	AttacksBefore int32 `json:"attacks_before,omitempty"`
 	AsReaction    bool  `json:"as_reaction,omitempty"`

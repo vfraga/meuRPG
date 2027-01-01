@@ -157,6 +157,7 @@ func (c logCase) render(svc *Service) string {
 		rolls := newLogRolls(
 			[]playdb.CombatReason{{ID: "r1", Reason: "Estava na penumbra"}},
 			[]playdb.RollModeRequest{{ID: "rq1", Reason: "Subiu na mesa"}},
+			nil,
 			logContentName,
 		)
 		for _, e := range entries {

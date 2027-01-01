@@ -39,6 +39,8 @@ func (e *logEntry) awaitedAmount(c *logViewing, le *playv1.CombatLogEffect) {
 	switch {
 	case e.dmg != nil:
 		le.Amount = e.attackDamage(c, false, &playv1.CombatLogEntry{}).GetAmount() // its other fields are not the line's
+	case e.applied == nil && c.v.readsStepsOf(c.target):
+		le.Amount = e.rolls.afterOf(e.ev.Pending, le.Amount) // an effect's damage that waits for the master, or was discarded
 	case e.applied != nil && c.v.readsHitPointsOf(c.target): // a zone's saving throw, once applied; the others read it as rolled (RN-20)
 		le.Amount = e.applied.Amount
 	}

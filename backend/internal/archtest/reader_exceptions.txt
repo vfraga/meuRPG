@@ -157,6 +157,7 @@ internal/play/combat_log_favor.go (*logEntry).fillFavor flag 1
 internal/play/combat_log_rolls.go (*logEntry).dressDamage flag 4
 internal/play/combat_log_rolls.go (*logEntry).dressParts flag 2
 internal/play/combat_log_rolls.go (*logEntry).removalView flag 1
+internal/play/combat_log_rolls.go (combatViewer).readsStepsOf flag 1 # permanent: the reader question of who reads the steps of a damage
 internal/play/combat_lucky.go luckyOfferView flag 1
 internal/play/combat_maneuvers.go (*Service).answerManeuverReduce flag 3
 internal/play/combat_mount.go mountFor flag 1
