@@ -3516,7 +3516,7 @@ async function scanBonusDieDamageScreens(browser: Browser, colorScheme: 'light' 
     await scanWidths(p, 'Os dois campos do dano da magia', () => fields().first());
 
     await openSessionPage(m, campaignId);
-    const waiting = () => m.locator('app-pending-damages').getByRole('group', { name: /^Dano de Pensantus em / }).first();
+    const waiting = () => m.locator('app-pending-damages').getByRole('group', { name: /^Dano de fogo: Mãos Flamejantes de Pensantus/ });
     await scanWidths(m, 'O dano que o mestre espera de quem joga', waiting);
   } finally {
     if (campaignId) {
