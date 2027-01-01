@@ -60,7 +60,7 @@ func walkOnto(t *testing.T, w *world, hidden *playv1.Combatant, to [2]int32) [2]
 		t.Fatalf("the positive control failed: the master reads no %q: %s", hidden.GetLabel(), got)
 	}
 	for _, needle := range []string{hidden.GetId(), hidden.GetLabel(), "combatantIds"} {
-		if strings.Contains(answer, needle) || strings.Contains(seen, needle) {
+		if namesWho(answer, needle) || namesWho(seen, needle) {
 			t.Errorf("walk to %v: Ana reads %q", to, needle)
 		}
 	}

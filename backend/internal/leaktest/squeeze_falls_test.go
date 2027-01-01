@@ -34,7 +34,7 @@ func (w *world) readsNothingOfTheHidden(t *testing.T, hidden *playv1.Combatant, 
 	}
 	for _, needle := range []string{hidden.GetId(), hidden.GetLabel(), "combatantIds"} {
 		for _, got := range append([]string{copies[w.ana.name], copies[w.caio.name]}, answers...) {
-			if strings.Contains(got, needle) {
+			if namesWho(got, needle) {
 				t.Errorf("a player reads %q: %s", needle, got)
 			}
 		}
@@ -136,7 +136,7 @@ func (z *zoneTable) anaReadsNothingOfTheCaster(t *testing.T, answer string) {
 	t.Helper()
 	read := z.read(z.ana)
 	for _, needle := range []string{z.casterC, z.casterName, "combatantIds"} {
-		if strings.Contains(answer, needle) || strings.Contains(read, needle) {
+		if namesWho(answer, needle) || namesWho(read, needle) {
 			t.Errorf("Ana reads %q", needle)
 		}
 	}

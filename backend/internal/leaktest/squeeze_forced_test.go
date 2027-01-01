@@ -1,6 +1,7 @@
 package leaktest
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 
@@ -29,6 +30,18 @@ func (w *world) winContest(target string, purpose playv1.ContestPurpose) string 
 	}))).GetContest().GetId()
 }
 
+// sharedTurns is the field of an encounter with the shared turns a player reads, which has its own leak rows.
+var sharedTurns = regexp.MustCompile(`"sharedTurnGroups": ?\[(\{"combatantIds": ?\[[^\]]*\]\}(, ?)?)*\]`)
+
+// namesWho says whether a player's text names the needle. A list of combatants is one only outside the shared turns: a
+// refusal or an answer that lists who was in the way. An id or a label is looked for in the whole text.
+func namesWho(text, needle string) bool {
+	if needle == "combatantIds" {
+		text = sharedTurns.ReplaceAllString(text, "")
+	}
+	return strings.Contains(text, needle)
+}
+
 // unnamed fails when what Ana reads, the answer and her combat, names the hidden creature, which the master reads.
 func (w *world) unnamed(t *testing.T, hidden *playv1.Combatant, answer string) {
 	t.Helper()
@@ -37,7 +50,7 @@ func (w *world) unnamed(t *testing.T, hidden *playv1.Combatant, answer string) {
 	}
 	seen := jsonOf(must(w.ana.combat.GetEncounter(t.Context(), rq(&playv1.GetEncounterRequest{CampaignId: w.campaign}))))
 	for _, needle := range []string{hidden.GetId(), hidden.GetLabel(), "combatantIds"} {
-		if strings.Contains(answer, needle) || strings.Contains(seen, needle) {
+		if namesWho(answer, needle) || namesWho(seen, needle) {
 			t.Errorf("Ana reads %q", needle)
 		}
 	}
