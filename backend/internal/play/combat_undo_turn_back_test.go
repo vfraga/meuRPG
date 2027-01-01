@@ -18,9 +18,12 @@ func TestUndoTurnEnd_APassedOverOfferWaitsAgain(t *testing.T) {
 		t.Fatalf("OfferOpportunity() error = %v", err)
 	}
 	w := newUndoWatch(t, a)
-	theEndGoesBack(t, a, e, w)
+	theEndGoesBack(t, a, e, w, waitsFromTheUndo...)
 	a.wantWritten(t, `SELECT count(*) FROM opportunity_offers WHERE state = 'pending'`)
 }
+
+// waitsFromTheUndo is all that differs after the undo of an end that passed an offer over: its wait begins again (RN-31).
+var waitsFromTheUndo = []string{"+ db/opportunity_offers[#1].answered_at=set", "- db/opportunity_offers[#1].answered_at=null"}
 
 // theEndInto ends turns until label is on turn, undoes the last end, requires what was before and ends it again.
 func theEndInto(t *testing.T, a *armed, e *playv1.Encounter, label, written string) {

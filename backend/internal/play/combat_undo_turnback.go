@@ -98,7 +98,7 @@ func (c *combatTx) keepOffer(o playdb.OpportunityOffer) {
 // questionsBack writes the dropped held rolls again and tells who reads them.
 func (u *undoer) questionsBack(ctx context.Context, rolls []json.RawMessage) error {
 	for _, kept := range rolls {
-		h, err := u.c.q.RestoreInspirationHold(ctx, kept)
+		h, err := u.c.q.RestoreInspirationHold(ctx, playdb.RestoreInspirationHoldParams{Kept: kept, At: u.c.now})
 		if errors.Is(err, pgx.ErrNoRows) {
 			continue // it is there already
 		}
@@ -224,6 +224,9 @@ func (u *undoer) totalsBack(ctx context.Context, t *turnBack) error {
 // turnElsewhereBack puts back what the end of a turn wrote outside the combatants: offers, requests, areas, table states, familiar sights
 // and held rolls.
 func (u *undoer) turnElsewhereBack(ctx context.Context, t *turnBack) error {
+	for i := range t.Offers {
+		t.Offers[i].AnsweredAt = &u.c.now // a wait that begins again, begins now (RN-31)
+	}
 	if err := writeBack(ctx, "make the offer wait again", t.Offers, u.c.q.WaitOpportunityOfferAgain); err != nil {
 		return err
 	}

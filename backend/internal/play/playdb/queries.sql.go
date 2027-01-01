@@ -11167,16 +11167,16 @@ func (q *Queries) RestoreHuntersMark(ctx context.Context, arg RestoreHuntersMark
 }
 
 const restoreInspirationHold = `-- name: RestoreInspirationHold :one
-WITH k AS (SELECT $1::jsonb AS j),
+WITH k AS (SELECT $1::jsonb AS j, $2::timestamptz AS at),
 windows AS (
     UPDATE reaction_windows AS w SET created_at = (x->>'at')::timestamptz
     FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'windows', 'null'::jsonb), '[]'::jsonb)) AS x
-    WHERE w.id = (x->>'id')::uuid
+    WHERE w.id = (x->>'id')::uuid AND w.created_at <> k.at
     RETURNING w.id
 ), offers AS (
     UPDATE opportunity_offers AS o SET answered_at = (x->>'at')::timestamptz
     FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'offers', 'null'::jsonb), '[]'::jsonb)) AS x
-    WHERE o.id = (x->>'id')::uuid
+    WHERE o.id = (x->>'id')::uuid AND o.answered_at IS DISTINCT FROM k.at
     RETURNING o.id
 ), spent AS (
     DELETE FROM character_favor AS f USING k
@@ -11195,10 +11195,16 @@ ON CONFLICT DO NOTHING
 RETURNING id, campaign_id, character_id, user_id, kind, idempotency_key, request, faces, modifier, total, counted, physical, answer_key, created_at, round, lucky_index, lucky_answer_key, lucky_to, combatant_id, encounter_id, window_hold, indomitable_ask, indomitable_failed, indomitable_answer_key, indomitable_from, indomitable_to, die_answer_key, die_used, stroke_ask, stroke_failed, stroke_answer_key, stroke_from, reroll_ask, reroll_index, reroll_at_most, reroll_resource, reroll_cost, reroll_source, reroll_answer_key, reroll_from, reroll_to, counted_by, favor_spent, favor_prompt_id
 `
 
+type RestoreInspirationHoldParams struct {
+	Kept []byte
+	At   time.Time
+}
+
 // Writes again the held roll KeepInspirationHold kept, under its own id and key. The Inspiration its delete gave back is
-// spent again, and its refund prompt asked again; with none left, the roll comes back without having spent it.
-func (q *Queries) RestoreInspirationHold(ctx context.Context, kept []byte) (InspirationHold, error) {
-	row := q.db.QueryRow(ctx, restoreInspirationHold, kept)
+// spent again, and its refund prompt asked again; with none left, the roll comes back without having spent it. A wait that
+// this undo started again (at) keeps its new start (RN-31).
+func (q *Queries) RestoreInspirationHold(ctx context.Context, arg RestoreInspirationHoldParams) (InspirationHold, error) {
+	row := q.db.QueryRow(ctx, restoreInspirationHold, arg.Kept, arg.At)
 	var i InspirationHold
 	err := row.Scan(
 		&i.ID,

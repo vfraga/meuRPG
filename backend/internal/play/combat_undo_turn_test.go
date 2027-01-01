@@ -48,9 +48,9 @@ func (a *armed) mustAct(t *testing.T, u *user, e *playv1.Encounter, label string
 }
 
 // theEndGoesBack ends the turn as the master under watch, undoes it and requires no difference.
-func theEndGoesBack(t *testing.T, a *armed, e *playv1.Encounter, w *undoWatch) {
+func theEndGoesBack(t *testing.T, a *armed, e *playv1.Encounter, w *undoWatch, want ...string) {
 	t.Helper()
-	w.run(t, "the end of the turn", nil, func() {
+	w.run(t, "the end of the turn", want, func() {
 		if _, err := a.endTurnRaw(t, a.master, e, false); err != nil {
 			t.Fatalf("EndTurn() error = %v", err)
 		}
