@@ -216,7 +216,7 @@ For a `creature`, `character_id` and `user_id` are the **owner's**, and `creatur
 
 | Group | Columns |
 | --- | --- |
-| Secrecy | `hidden` is the master's switch: the server never sends a hidden combatant to a player (RN-10, RN-20); every new NPC is born hidden. |
+| Secrecy | `hidden` is the master's switch: the server never sends a hidden combatant to a player (RN-10, RN-20); a new enemy is born hidden, a new ally shown. |
 | Initiative | `initiative` (total) and `initiative_face` (the d20), both `NULL` until rolled; `initiative_counted_as` (`INT4`, `NULL` when the d20 counted as it came up) is the number a table's `roll_minimum` made the d20 count as, and `initiative_counted_by` (`TEXT NOT NULL DEFAULT ''`) the content key of the feature that did it; `initiative_bonus`, copied from the sheet; `order_index`, the place in turn order; `tie_ordered`, the master settled a tie (RN-19); `initiative_next` (`INT4 NULL`), the corrected total that waits for the round to change; `initiative_corrected` (`BOOL NULL`), `NULL` until a corrected total has been in force (a first correction that still waits, or was taken back before it came into force, leaves it `NULL`, and the d20 is still read), `true` while no turn of the combatant has begun under the corrected total, `false` once one has. The event of a correction is `initiative_corrected`. |
 | Position | `grid_col`, `grid_row` (both or neither); `speed_ft`, copied on entry; `movement_used_ft` (feet, rounded down) and `movement_used_dft` (tenths of a foot: the real value, RN-21); `last_move_dft` (the turn's last on-foot move, the run-up of a jump). |
 | Copied from the sheet on entry (MR-034) | `size`, `speed_fly_ft`, the jump limits `jump_long_dft` and `jump_high_dft` (from `rules/combat.JumpLimits`; `jump_long_bonus_dft` is the Thief's extra running long jump; `jump_doubled` holds from Step of the Wind to the next turn), `xp_value` (the XP an NPC gives; only the master receives it, RN-20), `mage_armor_ac`, `hp_max_bonus`; `hovers` (the stat block's: a bestiary NPC, a summon, a beast form). `airborne` is computed from the speeds on entry, on a change of form and when a fly speed is gained, and is false once there is no fly speed; a move that takes off or comes down writes it, whoever gets off a mount takes it from the mount (Misty Step off one leaves it false), and undo puts it back. |
@@ -395,7 +395,7 @@ No other player does (RN-10).
 
 ## Who reads
 
-- A hidden combatant, and every row about one (damage, states, holds, offers), never reaches a player; every new NPC is hidden (RN-10, RN-20).
+- A hidden combatant, and every row about one (damage, states, holds, offers), never reaches a player; every new enemy is hidden (RN-10, RN-20).
 - Players read their own combatant's turn state, the log lines allowed to them, the pending damage and reactions addressed to them, and the public combat order; they never read `xp_value`, `attack_armor_class`, an NPC's HP numbers, `escape_dc`, `noticed`, `passive` or another player's roll.
 - Death saves follow the table rule `death_saves` (`visible_to_all` or `owner_and_master`), on the combatant, the log, the stream, the highlights and the summary.
 - The master reads everything in this page.

@@ -343,7 +343,7 @@ The master's mark also counts in a roll (RN-34). `modeFacts.unseenSides` (`comba
 
 | What | The master sees | The player sees |
 | --- | --- | --- |
-| A hidden combatant (a new NPC is born hidden) | All | None: not the id, name or position |
+| A hidden combatant (a new enemy is born hidden, a new ally shown) | All | None: not the id, name or position |
 | A hidden one's turn | The combatant | "Vez do mestre": empty `current_combatant_id`, `master_turn` true; the turn of a creature a player does not see lasts, for that player, until the saving throws that hold it are answered (one that holds nothing, as the save a player's damage asks of a creature they do not see, may still be open when the turn passes) |
 | Advantage because the master hid the attacker (`HIDDEN_BY_MASTER`, `mode_without_mark`) | Both: the reason, and the mode as if the creature were seen | Neither |
 | An NPC's HP and temporary HP | The numbers | One word: Ileso, Ferido, Muito ferido (half or less) or Derrotado |

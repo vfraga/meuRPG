@@ -9,6 +9,7 @@ import (
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
+	"github.com/PuraFome/meuRPG/backend/internal/play/words"
 	"github.com/PuraFome/meuRPG/backend/internal/rules/grid"
 )
 
@@ -223,5 +224,24 @@ func TestSpaceRoomAnNPCWithNoRoomDoesNotStopTheOthers(t *testing.T) {
 	}
 	if placed(out[1]) || !placed(out[2]) {
 		t.Errorf("placed: the gargantuan %v, the small one %v, want false and true", placed(out[1]), placed(out[2]))
+	}
+}
+
+// Nobody of the party has a square: the enemy takes the middle, and the ally listed before it stands 3 squares away.
+func TestSpaceRoomTheEnemiesArePlacedBeforeTheAllies(t *testing.T) {
+	t.Parallel()
+	ally, enemy := spaceFighter("ally", "medium", 0, 0), spaceFighter("enemy", "medium", 0, 0)
+	ally.Kind, enemy.Kind, ally.Side, enemy.Side = kindNPC, kindNPC, words.SidePartyKey, words.SideEnemyKey
+	ally.GridCol, ally.GridRow, enemy.GridCol, enemy.GridRow = nil, nil, nil, nil
+	c := &combatTx{q: playdb.New(writesNothing{}), enc: playdb.Encounter{GridColumns: 11, GridRows: 11}}
+	out, err := (&Service{}).placeUnplaced(t.Context(), c, []playdb.Combatant{ally, enemy}, nil)
+	if err != nil {
+		t.Fatalf("placeUnplaced() error = %v", err)
+	}
+	if !placed(out[0]) || !placed(out[1]) || *out[1].GridCol != 5 || *out[1].GridRow != 5 {
+		t.Fatalf("the enemy stands on %v, %v, want the middle (5, 5)", out[1].GridCol, out[1].GridRow)
+	}
+	if dc, dr := *out[0].GridCol-5, *out[0].GridRow-5; max(dc, -dc, dr, -dr) != 3 {
+		t.Errorf("the ally stands %d, %d from the enemy, want 3 squares", dc, dr)
 	}
 }

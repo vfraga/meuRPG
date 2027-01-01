@@ -9851,8 +9851,8 @@ type StartEncounterRequest struct {
 	Monsters []*MonsterGroup `protobuf:"bytes,7,rep,name=monsters,proto3" json:"monsters,omitempty"`
 	// How the monsters' hit points are chosen; unset is the average. Applies to every group.
 	MonsterHitPoints MonsterHitPoints `protobuf:"varint,8,opt,name=monster_hit_points,json=monsterHitPoints,proto3,enum=meurpg.play.v1.MonsterHitPoints" json:"monster_hit_points,omitempty"`
-	// Whether the monsters of a group with no `hidden` of its own start hidden from the players;
-	// unset: hidden. It is what a page that does not say it for each kind sends.
+	// Whether the monsters of an enemy group with no `hidden` of its own start hidden from the players;
+	// unset: hidden. A group on the party's side with no `hidden` starts shown. It is what a page that does not say it for each kind sends.
 	MonstersHidden *bool `protobuf:"varint,9,opt,name=monsters_hidden,json=monstersHidden,proto3,oneof" json:"monsters_hidden,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache

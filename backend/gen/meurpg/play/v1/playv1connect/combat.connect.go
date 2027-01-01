@@ -268,8 +268,8 @@ type CombatServiceClient interface {
 	// the NPCs listed, each NPC with a count: "Goblin" x 3 makes "Goblin 1",
 	// "Goblin 2" and "Goblin 3" (a count of 1 keeps the plain name). Without
 	// any player character in participants, the whole party joins: every
-	// living player character of the campaign's active members. A new NPC
-	// starts hidden unless the request says otherwise (question 31).
+	// living player character of the campaign's active members. A new enemy
+	// starts hidden and a new ally starts shown, unless the request says otherwise.
 	//
 	// Each combatant starts on the square of its character's token on the
 	// map, if it has one (snapped to a square) and nobody is on it, and unplaced
@@ -2988,8 +2988,8 @@ type CombatServiceHandler interface {
 	// the NPCs listed, each NPC with a count: "Goblin" x 3 makes "Goblin 1",
 	// "Goblin 2" and "Goblin 3" (a count of 1 keeps the plain name). Without
 	// any player character in participants, the whole party joins: every
-	// living player character of the campaign's active members. A new NPC
-	// starts hidden unless the request says otherwise (question 31).
+	// living player character of the campaign's active members. A new enemy
+	// starts hidden and a new ally starts shown, unless the request says otherwise.
 	//
 	// Each combatant starts on the square of its character's token on the
 	// map, if it has one (snapped to a square) and nobody is on it, and unplaced
