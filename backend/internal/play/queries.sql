@@ -575,9 +575,9 @@ SET concentration_spell = $2
 WHERE id = $1;
 
 -- name: SetCombatantConditions :exec
--- The condition labels the master marked (RN-22).
+-- The condition labels the master marked (RN-22). NULL leaves them as they are.
 UPDATE combatants
-SET conditions = $2, own_conditions = $3
+SET conditions = COALESCE($2, conditions), own_conditions = COALESCE($3, own_conditions)
 WHERE id = $1;
 
 -- name: SetCombatantInspirationDie :exec
@@ -2453,19 +2453,10 @@ SELECT jsonb_build_object(
 )::jsonb AS kept
 FROM inspiration_holds h WHERE h.id = $1;
 
--- name: KeepInspirationHoldsOf :many
--- KeepInspirationHold for every hold that waits for an answer and that the combatants ids or their characters own
--- (ListOpenInspirationHolds says who owns what), for the undo of their removal.
-SELECT jsonb_build_object(
-    'hold', to_jsonb(h),
-    'windows', (SELECT jsonb_agg(jsonb_build_object('id', w.id, 'at', w.created_at)) FROM reaction_windows w
-        WHERE w.encounter_id = h.encounter_id AND w.reactor_id = h.combatant_id AND w.kind = 'readied' AND w.status = 'open'),
-    'offers', (SELECT jsonb_agg(jsonb_build_object('id', o.id, 'at', o.answered_at)) FROM opportunity_offers o
-        WHERE o.encounter_id = h.encounter_id AND o.reactor_id = h.combatant_id AND o.state = 'pending'),
-    'favor', h.favor_spent AND NOT EXISTS (SELECT 1 FROM favor_refund_prompts p WHERE p.id = h.favor_prompt_id AND p.status = 'returned'),
-    'prompt', (SELECT p.id FROM favor_refund_prompts p WHERE p.id = h.favor_prompt_id AND p.status = 'open')
-)::jsonb AS kept
-FROM inspiration_holds h
+-- name: ListInspirationHoldsOfLeavers :many
+-- The holds that wait for an answer and that the combatants ids or their characters own (ListOpenInspirationHolds says who
+-- owns what), for the undo of their removal.
+SELECT h.id FROM inspiration_holds h
 WHERE h.answer_key IS NULL
   AND h.kind <> 'npc_check'
   AND ((h.encounter_id = sqlc.arg(encounter)::UUID AND h.combatant_id = ANY(sqlc.arg(ids)::UUID[]))
@@ -2474,17 +2465,18 @@ ORDER BY h.created_at;
 
 -- name: RestoreInspirationHold :one
 -- Writes again the held roll KeepInspirationHold kept, under its own id and key. The Inspiration its delete gave back is
--- spent again, and its refund prompt asked again; with none left, the roll comes back without having spent it.
-WITH k AS (SELECT sqlc.arg(kept)::jsonb AS j),
+-- spent again, and its refund prompt asked again; with none left, the roll comes back without having spent it. A wait that
+-- this undo started again (at) keeps its new start (RN-31).
+WITH k AS (SELECT sqlc.arg(kept)::jsonb AS j, sqlc.arg(at)::timestamptz AS at),
 windows AS (
     UPDATE reaction_windows AS w SET created_at = (x->>'at')::timestamptz
     FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'windows', 'null'::jsonb), '[]'::jsonb)) AS x
-    WHERE w.id = (x->>'id')::uuid
+    WHERE w.id = (x->>'id')::uuid AND w.created_at <> k.at
     RETURNING w.id
 ), offers AS (
     UPDATE opportunity_offers AS o SET answered_at = (x->>'at')::timestamptz
     FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'offers', 'null'::jsonb), '[]'::jsonb)) AS x
-    WHERE o.id = (x->>'id')::uuid
+    WHERE o.id = (x->>'id')::uuid AND o.answered_at IS DISTINCT FROM k.at
     RETURNING o.id
 ), spent AS (
     DELETE FROM character_favor AS f USING k

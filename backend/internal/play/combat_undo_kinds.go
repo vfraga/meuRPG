@@ -2,6 +2,7 @@ package play
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"fmt"
 	"slices"
@@ -642,18 +643,39 @@ func (ev actionEvent) linesBefore() []string {
 	return lines
 }
 
+// overtaken says something passed over since the step, which stays when it is taken back, undid what the step would put back: a
+// turn that passed, the end of an effect or of a concentration, or what an area did to a creature whose conditions the step changed. An
+// answer to a question the step asked goes back with it, and its lines too.
+func overtaken(c chainEvent, step actionEvent) bool {
+	var back []string
+	for _, e := range c.recent { // newest first: an answer before its lines
+		if e.ID == c.row.ID {
+			break
+		}
+		ev, err := readEvent(e.Payload)
+		if err != nil || slices.Contains(back, e.ID) {
+			continue
+		}
+		if ev.ZoneMove != nil && step.ZoneMove != nil && slices.Contains(step.ZoneMove.Windows, ev.ZoneMove.Answered) {
+			back = append(back, ev.linesBefore()...)
+			continue
+		}
+		caught := ev.ByZoneMove && step.Turn.Snaps[cmp.Or(ev.Target, ev.Actor)].Conditions != nil
+		if caught || turnEnd(e.Kind) || e.Kind == eventLastingEnded || ev.Reaction != nil && ev.Reaction.Kind == concentrationEnd {
+			return true
+		}
+	}
+	return false
+}
+
 // lateUndoable says an addition, an initiative or a use of a consumable is one the undo can take back: the entry of a
 // player's character into a running fight, a roll made in one (#1625) and a use in a running combat. Any other event of
 // the kinds passes as it is. An end of turn and a master's end of an effect or an area are ones only with their mark (keepTurn), a removal
 // only with its copy and its mark.
 func lateUndoable(c chainEvent) bool {
-	if c.row.Kind == eventCombatantRemoved {
+	if turnEnd(c.row.Kind) || c.row.Kind == eventLastingEnded || c.row.Kind == eventCombatantRemoved {
 		ev, ok := c.payload()
-		return ok && ev.Removed != "" && ev.Turn != nil
-	}
-	if turnEnd(c.row.Kind) || c.row.Kind == eventLastingEnded {
-		ev, ok := c.payload()
-		return ok && ev.Turn != nil
+		return ok && ev.Turn != nil && (turnEnd(c.row.Kind) || (ev.Removed != "" || c.row.Kind == eventLastingEnded) && !overtaken(c, ev))
 	}
 	if c.row.Kind == eventConsumableUsed { // one in a combat in setup keeps no hit points, and closes the chain
 		ev, ok := c.payload()

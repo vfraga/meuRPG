@@ -38,7 +38,27 @@ SELECT jsonb_build_object(
 )::jsonb AS home;
 
 -- name: InsertRemovedRows :one
-INSERT INTO removed_rows (encounter_id, kept, home, user_id) VALUES ($1, $2, $3, $4)
+-- Runs after the removal's writes. Of the questions, the held actions, the effects and the readied actions, the copy keeps
+-- only what the removal took or changed (more than a wait's start): what was never out of the fight stays as it is. A kept
+-- question that still waited behind another of its group says so (waited), and what is still there says how it was left.
+WITH k AS (SELECT sqlc.arg(kept)::jsonb AS j)
+INSERT INTO removed_rows (encounter_id, kept, home, user_id)
+SELECT sqlc.arg(encounter_id), k.j || jsonb_build_object(
+    'combatant_states', (SELECT jsonb_agg(x) FROM jsonb_array_elements(COALESCE(NULLIF(k.j->'combatant_states', 'null'::jsonb), '[]'::jsonb)) AS x
+        LEFT JOIN combatant_states AS t ON t.id = (x->>'id')::uuid
+        WHERE t.id IS NULL OR (to_jsonb(t) || jsonb_build_object('modifiers', COALESCE(NULLIF(t.modifiers, 'null'::jsonb), '[]'::jsonb))) - 'created_at' <> x - 'created_at'),
+    'readied_actions', (SELECT jsonb_agg(x) FROM jsonb_array_elements(COALESCE(NULLIF(k.j->'readied_actions', 'null'::jsonb), '[]'::jsonb)) AS x
+        LEFT JOIN readied_actions AS t ON t.id = (x->>'id')::uuid
+        WHERE t.id IS NULL OR (to_jsonb(t)) - 'created_at' <> x - 'created_at'),
+    'reaction_holds', (SELECT jsonb_agg(x || jsonb_build_object('left', t.state)) FROM jsonb_array_elements(COALESCE(NULLIF(k.j->'reaction_holds', 'null'::jsonb), '[]'::jsonb)) AS x
+        LEFT JOIN reaction_holds AS t ON t.id = (x->>'id')::uuid
+        WHERE t.id IS NULL OR (to_jsonb(t) || jsonb_build_object('data', COALESCE(NULLIF(t.data, 'null'::jsonb), '{}'::jsonb))) - 'created_at' <> x - 'created_at'),
+    'reaction_windows', (SELECT jsonb_agg(x || jsonb_build_object('left', t.status, 'waited', EXISTS (SELECT 1 FROM reaction_windows AS o
+            WHERE o.encounter_id = sqlc.arg(encounter_id) AND o.group_id = (x->>'group_id')::uuid AND o.status = 'open' AND o.id <> (x->>'id')::uuid))) FROM jsonb_array_elements(COALESCE(NULLIF(k.j->'reaction_windows', 'null'::jsonb), '[]'::jsonb)) AS x
+        LEFT JOIN reaction_windows AS t ON t.id = (x->>'id')::uuid
+        WHERE t.id IS NULL OR (to_jsonb(t) || jsonb_build_object('trigger', COALESCE(NULLIF(t.trigger, 'null'::jsonb), '{}'::jsonb))) - 'created_at' <> x - 'created_at')
+), sqlc.arg(home), sqlc.arg(user_id)
+FROM k
 RETURNING id;
 
 -- name: TakeRemovedRows :one
@@ -50,7 +70,8 @@ RETURNING kept, home;
 DELETE FROM removed_rows WHERE encounter_id = $1;
 
 -- name: ClearForLeavers :exec
--- Before RestoreLeavers: what is still there of the rows it writes, and what the removal gave the characters.
+-- Before RestoreLeavers: what is still there of the rows it writes, and what the removal gave the characters. A question and
+-- a held action that are still there are not deleted (PutBackKept updates them): their answers would go with them.
 WITH k AS (SELECT sqlc.arg(kept)::jsonb AS j),
 combatant_states_gone AS (
     DELETE FROM combatant_states AS t WHERE t.id IN (SELECT (x->>'id')::uuid FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'combatant_states', 'null'::jsonb), '[]'::jsonb)) AS x) RETURNING t.id
@@ -60,12 +81,6 @@ readied_actions_gone AS (
 ),
 opportunity_offers_gone AS (
     DELETE FROM opportunity_offers AS t WHERE t.id IN (SELECT (x->>'id')::uuid FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'opportunity_offers', 'null'::jsonb), '[]'::jsonb)) AS x) RETURNING t.id
-),
-reaction_windows_gone AS (
-    DELETE FROM reaction_windows AS t WHERE t.id IN (SELECT (x->>'id')::uuid FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'reaction_windows', 'null'::jsonb), '[]'::jsonb)) AS x) RETURNING t.id
-),
-reaction_holds_gone AS (
-    DELETE FROM reaction_holds AS t WHERE t.id IN (SELECT (x->>'id')::uuid FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'reaction_holds', 'null'::jsonb), '[]'::jsonb)) AS x) RETURNING t.id
 ),
 character_effects_gone AS (
     DELETE FROM character_effects AS t WHERE t.character_id = ANY(sqlc.arg(characters)::UUID[]) OR t.source_character_id = ANY(sqlc.arg(characters)::UUID[]) RETURNING t.character_id
@@ -79,8 +94,9 @@ spell_casts_gone AS (
 SELECT 1;
 
 -- name: RestoreLeavers :exec
--- Writes the rows KeepLeavers kept, with their ids.
-WITH k AS (SELECT sqlc.arg(kept)::jsonb AS j),
+-- Writes the rows of the copy that are gone, with their ids. A question or an offer that waits again waits from at (RN-31).
+-- A question that waited behind others of its group, none of which waits now, is asked of nobody: its action went on.
+WITH k AS (SELECT sqlc.arg(kept)::jsonb AS j, sqlc.arg(at)::timestamptz AS at),
 combatants_back AS (
     INSERT INTO combatants SELECT (jsonb_populate_record(NULL::combatants, x)).* FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'combatants', 'null'::jsonb), '[]'::jsonb)) AS x RETURNING 1
 ),
@@ -127,13 +143,18 @@ roll_mode_requests_back AS (
     INSERT INTO roll_mode_requests SELECT (jsonb_populate_record(NULL::roll_mode_requests, x)).* FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'roll_mode_requests', 'null'::jsonb), '[]'::jsonb)) AS x RETURNING 1
 ),
 opportunity_offers_back AS (
-    INSERT INTO opportunity_offers SELECT (jsonb_populate_record(NULL::opportunity_offers, x)).* FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'opportunity_offers', 'null'::jsonb), '[]'::jsonb)) AS x RETURNING 1
+    INSERT INTO opportunity_offers SELECT (jsonb_populate_record(NULL::opportunity_offers,
+        x || CASE WHEN x->>'state' = 'pending' THEN jsonb_build_object('answered_at', k.at) ELSE '{}'::jsonb END)).* FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'opportunity_offers', 'null'::jsonb), '[]'::jsonb)) AS x RETURNING 1
 ),
 reaction_windows_back AS (
-    INSERT INTO reaction_windows SELECT (jsonb_populate_record(NULL::reaction_windows, x)).* FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'reaction_windows', 'null'::jsonb), '[]'::jsonb)) AS x RETURNING 1
+    INSERT INTO reaction_windows SELECT (jsonb_populate_record(NULL::reaction_windows,
+        x || CASE WHEN x->>'status' = 'open' THEN jsonb_build_object('created_at', k.at) ELSE '{}'::jsonb END)).* FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'reaction_windows', 'null'::jsonb), '[]'::jsonb)) AS x
+    WHERE NOT (x->>'status' = 'open' AND COALESCE((x->>'waited')::boolean, false) AND NOT EXISTS (SELECT 1 FROM reaction_windows AS o
+        WHERE o.group_id = (x->>'group_id')::uuid AND o.status = 'open'))
+    ON CONFLICT DO NOTHING RETURNING 1
 ),
 reaction_holds_back AS (
-    INSERT INTO reaction_holds SELECT (jsonb_populate_record(NULL::reaction_holds, x)).* FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'reaction_holds', 'null'::jsonb), '[]'::jsonb)) AS x RETURNING 1
+    INSERT INTO reaction_holds SELECT (jsonb_populate_record(NULL::reaction_holds, x)).* FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'reaction_holds', 'null'::jsonb), '[]'::jsonb)) AS x ON CONFLICT DO NOTHING RETURNING 1
 ),
 character_effects_back AS (
     INSERT INTO character_effects SELECT (jsonb_populate_record(NULL::character_effects, x)).* FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'character_effects', 'null'::jsonb), '[]'::jsonb)) AS x RETURNING 1
@@ -143,12 +164,30 @@ character_inspiration_back AS (
 )
 INSERT INTO spell_casts SELECT (jsonb_populate_record(NULL::spell_casts, x)).* FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'spell_casts', 'null'::jsonb), '[]'::jsonb)) AS x;
 
--- name: SeatRidersBack :exec
--- After RestoreLeavers: the riders who stayed sit again. A statement of its own, since one writes a table once.
-UPDATE combatants AS c
-SET mounted_on_id = (x->>'mounted_on_id')::uuid, airborne = (x->>'airborne')::boolean
-FROM jsonb_array_elements(COALESCE(NULLIF(sqlc.arg(kept)::jsonb->'riders', 'null'::jsonb), '[]'::jsonb)) AS x
-WHERE c.id = (x->>'id')::uuid;
+-- name: PutBackKept :exec
+-- After RestoreLeavers: the riders who stayed sit again, and the questions and held actions that were still there are as the
+-- copy has them, each only while it is as the removal left it. A statement of its own, since one writes a table once.
+WITH k AS (SELECT sqlc.arg(kept)::jsonb AS j, sqlc.arg(at)::timestamptz AS at),
+riders_back AS (
+    UPDATE combatants AS t SET mounted_on_id = (x->>'mounted_on_id')::uuid, airborne = (x->>'airborne')::boolean
+    FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'riders', 'null'::jsonb), '[]'::jsonb)) AS x
+    WHERE t.id = (x->>'id')::uuid RETURNING 1
+),
+holds_back AS (
+    UPDATE reaction_holds AS t SET state = x->>'state', data = x->'data'
+    FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'reaction_holds', 'null'::jsonb), '[]'::jsonb)) AS x
+    WHERE t.id = (x->>'id')::uuid AND t.state = x->>'left' RETURNING 1
+),
+windows_back AS (
+    UPDATE reaction_windows AS t SET status = x->>'status', closed_reason = x->>'closed_reason', outcome = NULLIF(x->'outcome', 'null'::jsonb),
+        answered_at = (x->>'answered_at')::timestamptz, reactor_id = (x->>'reactor_id')::uuid,
+        created_at = CASE WHEN x->>'status' = 'open' THEN k.at ELSE (x->>'created_at')::timestamptz END
+    FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'reaction_windows', 'null'::jsonb), '[]'::jsonb)) AS x
+    WHERE t.id = (x->>'id')::uuid AND t.status = x->>'left' AND NOT (x->>'status' = 'open' AND COALESCE((x->>'waited')::boolean, false)
+        AND NOT EXISTS (SELECT 1 FROM reaction_windows AS o WHERE o.group_id = t.group_id AND o.status = 'open'))
+    RETURNING 1
+)
+SELECT 1;
 
 -- name: ListOwnStates :many
 -- The own state of each player's character of the fight, in one order: its conditions, its concentration, whom it rides, the

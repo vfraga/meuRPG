@@ -42,7 +42,7 @@ func TestUndoTurnEnd_TheOfferOfWhoFellWaitsAgain(t *testing.T) {
 	if _, err := c.offer(t, c.master, e, "Toren", "Ogro"); err != nil {
 		t.Fatalf("OfferOpportunity() error = %v", err)
 	}
-	newUndoWatch(t, c.armed).run(t, "the end of the ogre's part", nil, func() {
+	newUndoWatch(t, c.armed).run(t, "the end of the ogre's part", waitsFromTheUndo, func() {
 		if _, err := c.endPart(t, c.master, e, "Ogro"); err != nil {
 			t.Fatalf("EndTurn(the ogre's part) error = %v", err)
 		}

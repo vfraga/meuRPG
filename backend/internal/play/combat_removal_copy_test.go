@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/PuraFome/meuRPG/backend/internal/platform/undotest"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -117,15 +118,15 @@ func TestTheCopyOfWhoLeavesHoldsARowOfEveryTableAndGivesItBack(t *testing.T) {
 	if err := q.ClearForLeavers(ctx, playdb.ClearForLeaversParams{Kept: raw, Characters: who}); err != nil {
 		t.Fatalf("ClearForLeavers() error = %v", err)
 	}
-	if err := q.RestoreLeavers(ctx, raw); err != nil {
+	if err := q.RestoreLeavers(ctx, playdb.RestoreLeaversParams{Kept: raw, At: time.Now()}); err != nil {
 		t.Fatalf("RestoreLeavers() error = %v", err)
 	}
-	// The delete emptied the rider's seat; with its flag off too, only SeatRidersBack can set both.
+	// The delete emptied the rider's seat; with its flag off too, only PutBackKept can set both.
 	if _, err := pool.Exec(ctx, `UPDATE combatants SET airborne = false WHERE id = $1`, other); err != nil {
 		t.Fatal(err)
 	}
-	if err := q.SeatRidersBack(ctx, raw); err != nil {
-		t.Fatalf("SeatRidersBack() error = %v", err)
+	if err := q.PutBackKept(ctx, playdb.PutBackKeptParams{Kept: raw, At: time.Now()}); err != nil {
+		t.Fatalf("PutBackKept() error = %v", err)
 	}
 	if diff := undotest.Difference(before, a.copyRead(t, tables)); len(diff) != 0 {
 		t.Errorf("the rows written back differ:\n%v", diff)

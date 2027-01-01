@@ -27,12 +27,14 @@ func (s *Service) keepRemoval(ctx context.Context, c *combatTx, cs, leaving []pl
 	if err := beginEnding(ctx, c, cs); err != nil {
 		return nil, err
 	}
-	rolls, err := c.q.KeepInspirationHoldsOf(ctx, playdb.KeepInspirationHoldsOfParams{Encounter: c.enc.ID, Ids: idsOf(leaving), Characters: charactersOf(leaving)})
+	rolls, err := c.q.ListInspirationHoldsOfLeavers(ctx, playdb.ListInspirationHoldsOfLeaversParams{Encounter: c.enc.ID, Ids: idsOf(leaving), Characters: charactersOf(leaving)})
 	if err != nil {
-		return nil, fmt.Errorf("keep the held rolls: %w", err)
+		return nil, fmt.Errorf("list the held rolls: %w", err)
 	}
 	for _, roll := range rolls {
-		c.ending.back.Rolls = append(c.ending.back.Rolls, roll)
+		if err := c.keepQuestion(ctx, roll); err != nil {
+			return nil, err
+		}
 	}
 	kept, err := c.q.KeepLeavers(ctx, playdb.KeepLeaversParams{Ids: idsOf(leaving), Encounter: c.enc.ID, Characters: charactersOf(leaving)})
 	if err != nil {
@@ -138,11 +140,11 @@ func (s *Service) rowsBack(ctx context.Context, c *combatTx, run *undoRun, ev ac
 	if err := c.q.ClearForLeavers(ctx, playdb.ClearForLeaversParams{Kept: row.Kept, Characters: charactersOf(gone)}); err != nil {
 		return ev, fmt.Errorf("clear what the removal left: %w", err)
 	}
-	if err := c.q.RestoreLeavers(ctx, row.Kept); err != nil {
+	if err := c.q.RestoreLeavers(ctx, playdb.RestoreLeaversParams{Kept: row.Kept, At: c.now}); err != nil {
 		return ev, fmt.Errorf("write back who left: %w", err)
 	}
-	if err := c.q.SeatRidersBack(ctx, row.Kept); err != nil {
-		return ev, fmt.Errorf("seat the riders again: %w", err)
+	if err := c.q.PutBackKept(ctx, playdb.PutBackKeptParams{Kept: row.Kept, At: c.now}); err != nil {
+		return ev, fmt.Errorf("put back what stayed: %w", err)
 	}
 	run.back = gone
 	run.turnMoved = ev.Turn.movedFrom(c.enc)

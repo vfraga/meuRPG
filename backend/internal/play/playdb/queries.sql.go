@@ -7121,52 +7121,6 @@ func (q *Queries) KeepInspirationHold(ctx context.Context, id string) ([]byte, e
 	return kept, err
 }
 
-const keepInspirationHoldsOf = `-- name: KeepInspirationHoldsOf :many
-SELECT jsonb_build_object(
-    'hold', to_jsonb(h),
-    'windows', (SELECT jsonb_agg(jsonb_build_object('id', w.id, 'at', w.created_at)) FROM reaction_windows w
-        WHERE w.encounter_id = h.encounter_id AND w.reactor_id = h.combatant_id AND w.kind = 'readied' AND w.status = 'open'),
-    'offers', (SELECT jsonb_agg(jsonb_build_object('id', o.id, 'at', o.answered_at)) FROM opportunity_offers o
-        WHERE o.encounter_id = h.encounter_id AND o.reactor_id = h.combatant_id AND o.state = 'pending'),
-    'favor', h.favor_spent AND NOT EXISTS (SELECT 1 FROM favor_refund_prompts p WHERE p.id = h.favor_prompt_id AND p.status = 'returned'),
-    'prompt', (SELECT p.id FROM favor_refund_prompts p WHERE p.id = h.favor_prompt_id AND p.status = 'open')
-)::jsonb AS kept
-FROM inspiration_holds h
-WHERE h.answer_key IS NULL
-  AND h.kind <> 'npc_check'
-  AND ((h.encounter_id = $1::UUID AND h.combatant_id = ANY($2::UUID[]))
-    OR (h.combatant_id IS NULL AND h.character_id = ANY($3::UUID[])))
-ORDER BY h.created_at
-`
-
-type KeepInspirationHoldsOfParams struct {
-	Encounter  string
-	Ids        []string
-	Characters []string
-}
-
-// KeepInspirationHold for every hold that waits for an answer and that the combatants ids or their characters own
-// (ListOpenInspirationHolds says who owns what), for the undo of their removal.
-func (q *Queries) KeepInspirationHoldsOf(ctx context.Context, arg KeepInspirationHoldsOfParams) ([][]byte, error) {
-	rows, err := q.db.Query(ctx, keepInspirationHoldsOf, arg.Encounter, arg.Ids, arg.Characters)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items [][]byte
-	for rows.Next() {
-		var kept []byte
-		if err := rows.Scan(&kept); err != nil {
-			return nil, err
-		}
-		items = append(items, kept)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const landRiders = `-- name: LandRiders :exec
 UPDATE combatants r
 SET airborne = m.airborne AND r.speed_fly_ft > 0
@@ -8741,6 +8695,43 @@ func (q *Queries) ListImageViewers(ctx context.Context, gameSessionID string) ([
 			return nil, err
 		}
 		items = append(items, user_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listInspirationHoldsOfLeavers = `-- name: ListInspirationHoldsOfLeavers :many
+SELECT h.id FROM inspiration_holds h
+WHERE h.answer_key IS NULL
+  AND h.kind <> 'npc_check'
+  AND ((h.encounter_id = $1::UUID AND h.combatant_id = ANY($2::UUID[]))
+    OR (h.combatant_id IS NULL AND h.character_id = ANY($3::UUID[])))
+ORDER BY h.created_at
+`
+
+type ListInspirationHoldsOfLeaversParams struct {
+	Encounter  string
+	Ids        []string
+	Characters []string
+}
+
+// The holds that wait for an answer and that the combatants ids or their characters own (ListOpenInspirationHolds says who
+// owns what), for the undo of their removal.
+func (q *Queries) ListInspirationHoldsOfLeavers(ctx context.Context, arg ListInspirationHoldsOfLeaversParams) ([]string, error) {
+	rows, err := q.db.Query(ctx, listInspirationHoldsOfLeavers, arg.Encounter, arg.Ids, arg.Characters)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -11167,16 +11158,16 @@ func (q *Queries) RestoreHuntersMark(ctx context.Context, arg RestoreHuntersMark
 }
 
 const restoreInspirationHold = `-- name: RestoreInspirationHold :one
-WITH k AS (SELECT $1::jsonb AS j),
+WITH k AS (SELECT $1::jsonb AS j, $2::timestamptz AS at),
 windows AS (
     UPDATE reaction_windows AS w SET created_at = (x->>'at')::timestamptz
     FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'windows', 'null'::jsonb), '[]'::jsonb)) AS x
-    WHERE w.id = (x->>'id')::uuid
+    WHERE w.id = (x->>'id')::uuid AND w.created_at <> k.at
     RETURNING w.id
 ), offers AS (
     UPDATE opportunity_offers AS o SET answered_at = (x->>'at')::timestamptz
     FROM k, jsonb_array_elements(COALESCE(NULLIF(k.j->'offers', 'null'::jsonb), '[]'::jsonb)) AS x
-    WHERE o.id = (x->>'id')::uuid
+    WHERE o.id = (x->>'id')::uuid AND o.answered_at IS DISTINCT FROM k.at
     RETURNING o.id
 ), spent AS (
     DELETE FROM character_favor AS f USING k
@@ -11195,10 +11186,16 @@ ON CONFLICT DO NOTHING
 RETURNING id, campaign_id, character_id, user_id, kind, idempotency_key, request, faces, modifier, total, counted, physical, answer_key, created_at, round, lucky_index, lucky_answer_key, lucky_to, combatant_id, encounter_id, window_hold, indomitable_ask, indomitable_failed, indomitable_answer_key, indomitable_from, indomitable_to, die_answer_key, die_used, stroke_ask, stroke_failed, stroke_answer_key, stroke_from, reroll_ask, reroll_index, reroll_at_most, reroll_resource, reroll_cost, reroll_source, reroll_answer_key, reroll_from, reroll_to, counted_by, favor_spent, favor_prompt_id
 `
 
+type RestoreInspirationHoldParams struct {
+	Kept []byte
+	At   time.Time
+}
+
 // Writes again the held roll KeepInspirationHold kept, under its own id and key. The Inspiration its delete gave back is
-// spent again, and its refund prompt asked again; with none left, the roll comes back without having spent it.
-func (q *Queries) RestoreInspirationHold(ctx context.Context, kept []byte) (InspirationHold, error) {
-	row := q.db.QueryRow(ctx, restoreInspirationHold, kept)
+// spent again, and its refund prompt asked again; with none left, the roll comes back without having spent it. A wait that
+// this undo started again (at) keeps its new start (RN-31).
+func (q *Queries) RestoreInspirationHold(ctx context.Context, arg RestoreInspirationHoldParams) (InspirationHold, error) {
+	row := q.db.QueryRow(ctx, restoreInspirationHold, arg.Kept, arg.At)
 	var i InspirationHold
 	err := row.Scan(
 		&i.ID,
@@ -11717,7 +11714,7 @@ func (q *Queries) SetCombatantConditionSources(ctx context.Context, arg SetComba
 
 const setCombatantConditions = `-- name: SetCombatantConditions :exec
 UPDATE combatants
-SET conditions = $2, own_conditions = $3
+SET conditions = COALESCE($2, conditions), own_conditions = COALESCE($3, own_conditions)
 WHERE id = $1
 `
 
@@ -11727,7 +11724,7 @@ type SetCombatantConditionsParams struct {
 	OwnConditions []string
 }
 
-// The condition labels the master marked (RN-22).
+// The condition labels the master marked (RN-22). NULL leaves them as they are.
 func (q *Queries) SetCombatantConditions(ctx context.Context, arg SetCombatantConditionsParams) error {
 	_, err := q.db.Exec(ctx, setCombatantConditions, arg.ID, arg.Conditions, arg.OwnConditions)
 	return err
