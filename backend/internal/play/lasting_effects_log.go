@@ -3,6 +3,7 @@ package play
 import (
 	"context"
 	"slices"
+	"strings"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effecttext"
@@ -122,7 +123,7 @@ func readableTargets(ev actionEvent, v combatViewer, byID map[string]playdb.Comb
 	var out []string
 	for i, id := range l.Targets {
 		t, ok := byID[id]
-		if !ok || t.Hidden {
+		if !ok || t.Hidden || (id == l.MarkCaster && !v.owns(t)) {
 			continue
 		}
 		if t.Kind == kindNPC && ev.Fogged {
@@ -148,6 +149,9 @@ func (e *logEntry) forViewer(v combatViewer, byID map[string]playdb.Combatant) (
 	}
 	cp, l := *e, *e.ev.Lasting
 	l.Targets, l.Seen = ids, nil
+	if l.MarkCaster != "" && !slices.Contains(ids, l.MarkCaster) { // the web takes a sole caster from these reasons' targets
+		l.Unused, l.Reason = false, strings.TrimSuffix(l.Reason, "_replaced")
+	}
 	cp.ev.Lasting = &l
 	if cp.ev.Target != "" && !slices.Contains(ids, cp.ev.Target) {
 		cp.ev.Target = ids[0]

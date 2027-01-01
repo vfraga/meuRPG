@@ -143,3 +143,13 @@ func (ev *effectViewer) othersCasterRow(st playdb.CombatantState) bool {
 	hit, ok := effectmods.HitModifier(effectModifiers(st))
 	return ok && hit.Trigger == rules.HitTriggerMarkedTarget && !ev.v.owns(ev.byID[conv.OrZero(st.SourceID)])
 }
+
+// markCaster is the creature that holds the caster's own row of a spell that marks one creature, "" with none among rows.
+func markCaster(rows []playdb.CombatantState) string {
+	for _, st := range rows {
+		if hit, ok := effectmods.HitModifier(effectModifiers(st)); ok && hit.Trigger == rules.HitTriggerMarkedTarget {
+			return st.CombatantID
+		}
+	}
+	return ""
+}
