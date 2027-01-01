@@ -498,6 +498,9 @@ func (s *Service) hiddenWrite(ctx context.Context, c *combatTx, m authz.Membersh
 		}
 		*changed = append(*changed, target.ID)
 	}
+	if payload == nil {
+		return nil, nil // a band that is there already: nothing changes, and no event
+	}
 	if err := relabel(ctx, c); err != nil {
 		return nil, err
 	}
@@ -509,6 +512,9 @@ func (s *Service) hiddenWrite(ctx context.Context, c *combatTx, m authz.Membersh
 
 // publishHiddenSet tells the streams a combatant was hidden or shown.
 func (s *Service) publishHiddenSet(ctx context.Context, campaignID string, d *encounterData, ids []string) {
+	if len(ids) == 0 {
+		return
+	}
 	s.publishEncounterChanged(ctx, campaignID, d.enc)
 	s.publishLogChanged(ctx, campaignID, d.enc.ID, false) // the master's line only
 	// If it is in the turn, the players' copy of the turn changes.

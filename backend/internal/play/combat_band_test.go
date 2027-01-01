@@ -64,6 +64,23 @@ func TestRN10_ABandIsShownInOneChange(t *testing.T) {
 	}
 }
 
+func TestRN10_ABandThatIsThereAlreadyChangesNothing(t *testing.T) {
+	t.Parallel()
+	a := newArmed(t)
+	e := a.monsterSetup(t, false)
+	band := a.mustAddMonsters(t, e, func(r *playv1.AddMonstersRequest) { r.Count = 2 }).GetCombatantIds()
+	before := a.get(t, a.master)
+	res, err := a.master.combat.SetCombatantHidden(t.Context(), connect.NewRequest(&playv1.SetCombatantHiddenRequest{
+		CampaignId: a.campaignID, EncounterId: e.GetId(), IdempotencyKey: newKey(), CombatantIds: band, Hidden: true,
+	}))
+	if err != nil {
+		t.Fatalf("SetCombatantHidden(hidden already) error = %v", err)
+	}
+	if got := res.Msg.GetEncounter().GetRevision(); got != before.GetRevision() || len(a.hiddenEvents(t)) != 0 {
+		t.Errorf("revision %d from %d and %d events, want no change", got, before.GetRevision(), len(a.hiddenEvents(t)))
+	}
+}
+
 // refusedBands checks that one combatant that cannot be shown refuses the whole band, and that nothing is written.
 func (a *armed) refusedBands(t *testing.T, e *playv1.Encounter, band []string, toren string, send func(key, one string, hidden bool, ids ...string) (*playv1.Encounter, error)) {
 	t.Helper()
