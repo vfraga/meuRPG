@@ -227,7 +227,7 @@ describe('TargetFlow: a spell', () => {
     expect(mode.marks()?.map((m) => m.label)).toEqual(['Goblin 1', 'Pensantus (você)']);
   });
 
-  it('lists the caster, as "(você)", among the rows of a cantrip attack, and the hint no longer says "inimigo"', () => {
+  it('lists the caster, as "(você)", among the rows of a cantrip attack, and the hint says "inimigo"', () => {
     const { flow: f, mode } = flow();
     const data = { ...attackData([who('1'), who('me', { label: 'Pensantus' })]), attackerId: 'me' };
     expect(
@@ -238,7 +238,7 @@ describe('TargetFlow: a spell', () => {
       ),
     ).toBe(true);
     expect(mode.marks()?.map((m) => m.label)).toEqual(['Goblin 1', 'Pensantus (você)']);
-    expect(mode.session()?.foe).toBe(false);
+    expect(mode.session()?.foe).toBe(true);
   });
 
   it('says "inimigo" for a spell attack whose caster row is not listed', () => {
@@ -526,7 +526,7 @@ describe("TargetFlow: the attacker's side (#1925)", () => {
       () => '',
       vi.fn(),
     );
-    expect(mode.marks()?.map((m) => m.side ?? '')).toEqual(['', 'do seu lado', 'do seu lado']);
+    expect(mode.marks()?.map((m) => m.ofSide ?? '')).toEqual(['', 'do seu lado', 'do seu lado']);
     expect(mode.words()?.hint).toBe('Toque num inimigo com anel. Aliados ficam sem anel.');
   });
 
@@ -535,13 +535,16 @@ describe("TargetFlow: the attacker's side (#1925)", () => {
     f.cast(
       () =>
         castData({
-          targets: create(SpellTargetsSchema, { targets: [who('me'), who('2'), who('1')] }),
+          targets: create(SpellTargetsSchema, {
+            targets: [who('me'), who('2'), who('1')],
+            darts: [create(DartsAtSlotSchema, { slotLevel: 1, darts: 3 })],
+          }),
         }),
       () => '',
       'heal',
       vi.fn(),
     );
-    expect(mode.marks()?.some((m) => m.side)).toBe(false);
-    expect(mode.words()?.hint).toBe('Toque numa criatura com anel.');
+    expect(mode.marks()?.some((m) => m.ofSide)).toBe(false);
+    expect(mode.session()?.foe).toBe(false);
   });
 });

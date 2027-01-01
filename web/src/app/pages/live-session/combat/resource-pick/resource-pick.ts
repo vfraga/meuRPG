@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
+import { SideMark } from '../../../../shared/side-mark/side-mark';
 import { OutsideRuleNote } from '../../../../shared/rule-warning/outside-rule-note';
 
 /** A radio card of a resource dialog's list. */
@@ -14,6 +15,9 @@ export interface PickRow {
   readonly warn?: string;
   /** The card is off with nothing written in it (a limit reached: the count says it); the others stay as they are. */
   readonly off?: boolean;
+  /** "do seu lado" and, on the first of its side, the heading (a list of targets). */
+  readonly ofSide?: string;
+  readonly head?: string;
 }
 
 let nextId = 0;
@@ -32,12 +36,13 @@ const SCROLLS_FROM = 8;
 @Component({
   selector: 'app-resource-pick',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatIconModule, OutsideRuleNote],
+  imports: [MatIconModule, OutsideRuleNote, SideMark],
   template: `
     <fieldset class="pick" [attr.aria-describedby]="outside() ? name + '-out' : null">
       <legend class="pick__legend" [class.mr-visually-hidden]="legendHidden()">{{ label() }}</legend>
       <div class="pick__list" [class.pick__list--scrolls]="scrolls()" [attr.tabindex]="scrolls() ? 0 : null">
         @for (r of rows(); track r.id) {
+          <app-side-mark [head]="r.head" />
           <label class="opt" [class.opt--on]="isOn(r.id)" [class.opt--off]="!!r.blocked || !!r.off">
             <input
               [type]="multi() ? 'checkbox' : 'radio'"
@@ -65,6 +70,7 @@ const SCROLLS_FROM = 8;
                 <span class="opt__why opt__why--warn" [id]="name + '-w-' + r.id"><mat-icon aria-hidden="true">gavel</mat-icon>{{ r.warn }}</span>
               }
             </span>
+            <app-side-mark [said]="r.ofSide" />
           </label>
         } @empty {
           <p class="pick__empty">{{ empty() }}</p>

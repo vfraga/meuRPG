@@ -202,6 +202,7 @@ export abstract class CombatViewItemsDirective extends CombatViewPartsDirective 
     offerMarks: this.offerMarks,
     acting: this.acting,
     sunPainting: this.sunPainting,
+    mapAim: this.mapAim,
     unplaced: this.unplaced,
     creatureTab: this.creatureTab,
     creatureLocked: this.creatureLocked,

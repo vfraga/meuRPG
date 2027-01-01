@@ -13,6 +13,7 @@ export type CombatMasterNpcReads = Pick<
   | 'campaignId'
   | 'contest'
   | 'laptop'
+  | 'mapAim'
   | 'npcCardOn'
   | 'turn'
   | 'offers'

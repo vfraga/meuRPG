@@ -21,6 +21,7 @@ import {
   ReadiedStatus,
   SpellTargetsSchema,
   TargetInReachSchema,
+  CombatantSide,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import {
   AttackKind,
@@ -104,6 +105,7 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
           combatant({
             id: 'tor',
             label: 'Tor',
+            side: CombatantSide.PARTY,
             mine: true,
             reactionUsed: !!opts.used,
             conditions: opts.conditions ?? [],
@@ -217,7 +219,7 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
     markReactionRolling.mockResolvedValue(
       encounter({
         revision: 3,
-        combatants: [combatant({ id: 'tor', label: 'Tor', mine: true })],
+        combatants: [combatant({ id: 'tor', label: 'Tor', side: CombatantSide.PARTY, mine: true })],
         // The server's mark: the window rolls and its one wait of 120 s begins now.
         reactionWindows: [{ ...window, rolling: true, waitBeganAt: timestampFromMs(Date.now()) }],
       } as never),
@@ -268,7 +270,7 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
 
   it('keeps the prompt open while the roll is held for other reactions, and closes by itself once the window is answered', async () => {
     const mine = [
-      combatant({ id: 'tor', label: 'Tor', mine: true }),
+      combatant({ id: 'tor', label: 'Tor', side: CombatantSide.PARTY, mine: true }),
       combatant({ id: 'z1', label: 'Zumbi 1' }),
     ];
     answerReaction.mockResolvedValue({
@@ -293,7 +295,7 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
     state.apply(
       encounter({
         revision: 7,
-        combatants: [combatant({ id: 'tor', label: 'Tor', mine: true })],
+        combatants: [combatant({ id: 'tor', label: 'Tor', side: CombatantSide.PARTY, mine: true })],
         reactionWindows: [],
       } as never),
     );
@@ -467,7 +469,13 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
         encounter({
           revision: 2,
           combatants: [
-            combatant({ id: 'tor', label: 'Tor', mine: true, readied: held(missiles.row) }),
+            combatant({
+              id: 'tor',
+              label: 'Tor',
+              side: CombatantSide.PARTY,
+              mine: true,
+              readied: held(missiles.row),
+            }),
             combatant({ id: 'z1', label: 'Zumbi 1' }),
           ],
           reactionWindows: [window],
@@ -695,6 +703,7 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
           combatant({
             id: 'tor',
             label: 'Tor',
+            side: CombatantSide.PARTY,
             mine: true,
             readied: held({ kind: ReadiedKind.SPELL, actionNamePt: 'Bola de Fogo' }),
           }),
@@ -766,7 +775,7 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
     state.apply(
       encounter({
         revision: 9,
-        combatants: [combatant({ id: 'tor', label: 'Tor', mine: true })],
+        combatants: [combatant({ id: 'tor', label: 'Tor', side: CombatantSide.PARTY, mine: true })],
         reactionWindows: [],
       } as never),
     );
@@ -783,7 +792,9 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
       state.apply(
         encounter({
           revision: 9,
-          combatants: [combatant({ id: 'tor', label: 'Tor', mine: true })],
+          combatants: [
+            combatant({ id: 'tor', label: 'Tor', side: CombatantSide.PARTY, mine: true }),
+          ],
           reactionWindows: [],
         } as never),
       );
@@ -801,7 +812,7 @@ describe('ReadiedWindowSheet (#582, boards 582-06 to 582-08)', () => {
     state.apply(
       encounter({
         revision: 9,
-        combatants: [combatant({ id: 'tor', label: 'Tor', mine: true })],
+        combatants: [combatant({ id: 'tor', label: 'Tor', side: CombatantSide.PARTY, mine: true })],
         reactionWindows: [],
       } as never),
     );

@@ -505,6 +505,7 @@ describe('AttackSheet: a squeezed target (#973)', () => {
       ],
     });
     const rows = Array.from(state.el.querySelectorAll('label.target'));
-    expect(rows.map((r) => !!r.querySelector('.squeezed'))).toEqual([false, true]);
+    // The other side first: the captain, then Brisa under her side's heading.
+    expect(rows.map((r) => !!r.querySelector('.squeezed'))).toEqual([true, false]);
   });
 });

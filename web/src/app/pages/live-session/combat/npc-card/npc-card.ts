@@ -9,11 +9,10 @@ import {
   signal,
   TemplateRef,
   viewChild,
+  type WritableSignal,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
 
 import {
@@ -57,7 +56,8 @@ import { NpcNumbers } from './npc-numbers';
 import { NPC_RESULT } from './npc-result';
 import { NpcTabs } from './npc-tabs';
 import { AttackAim, keepAttackPicked } from './attack-aim';
-import { AimWords } from './aim-words';
+import type { MapAim } from '../../../../core/combat/target-side';
+import { AimField } from './aim-field';
 import { AttackChoice } from './attack-choice';
 import { FollowTab } from './follow-tab';
 import { MeleeMark } from './melee-mark';
@@ -73,7 +73,6 @@ import {
   asideLabelOf,
   identityOf,
   attackShow,
-  breaksRule,
   lastRollOf,
   notesOf,
   pairHintOf,
@@ -111,7 +110,7 @@ import { SqueezedMark } from '../squeezed-mark/squeezed-mark';
   selector: 'app-npc-card',
   imports: [
     SqueezedMark,
-    AimWords,
+    AimField,
     AttackChoice,
     AttackFigure,
     CombatantTags,
@@ -119,9 +118,7 @@ import { SqueezedMark } from '../squeezed-mark/squeezed-mark';
     CreatureActions,
     FollowTab,
     MatButtonModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatSelectModule,
     DuplicateDie,
     NpcCardMenu,
     NpcMove,
@@ -306,6 +303,8 @@ export class NpcCard {
     moved: () => this.far.reset(),
   });
   protected readonly targetId = this.aim.id;
+  /** Where the master's map reads the marks of "Alvo". */
+  readonly mapAim = input<WritableSignal<MapAim | null>>();
   /** What the roll breaks, said before it is sent. */
   protected readonly ruleLine = computed(() =>
     ruleLineOf(this.options(), this.attackKey(), this.aim.target(), this.encounter()),
@@ -314,7 +313,6 @@ export class NpcCard {
   protected readonly rollNotes = computed(() =>
     notesOf(this.ruleLine(), this.dups.describedBy(), this.far.lineId()),
   );
-  protected readonly breaksRule = breaksRule;
   /** Without a map: the chips and the line under "Alvo", and the roll as that distance has it. */
   protected readonly far: NpcDistance = new NpcDistance({
     attack: () => this.figure.chosen(),

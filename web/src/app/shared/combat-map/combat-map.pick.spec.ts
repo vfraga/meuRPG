@@ -187,7 +187,7 @@ describe("CombatMap: the attacker's own side (#1925)", () => {
   const picking = () =>
     map({
       currentId: 'me',
-      pick: [mark('g1', 'Goblin 1'), mark('g3', 'Brisa', { side: 'do seu lado' })],
+      pick: [mark('g1', 'Goblin 1'), mark('g3', 'Brisa', { ofSide: 'do seu lado' })],
     });
 
   it('gives it no ring, and names its side', () => {

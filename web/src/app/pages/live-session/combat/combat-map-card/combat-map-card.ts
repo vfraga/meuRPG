@@ -1,4 +1,5 @@
 import { Component, computed, effect, input, model, output, signal } from '@angular/core';
+import type { MapAim } from '../../../../core/combat/target-side';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -124,6 +125,8 @@ export class CombatMapCard {
   readonly pick = input<readonly PickMark[] | null>(null);
   /** Why the creature just tapped cannot be the target. */
   readonly pickNote = input<PickNote | null>(null);
+  /** Who the monster on turn reaches, as "Alvo" shows it (the master's map). */
+  readonly aim = input<MapAim | null>(null);
   /** The master acts for this character (C8-01): the head says whose target is asked ("Toque no alvo · por Pensantus"), and "Mover" is in it while no target is. */
   readonly actingFor = input('');
 

@@ -1,0 +1,26 @@
+:host {
+  display: block;
+}
+
+.aim__field {
+  width: 100%;
+}
+
+// The gavel of a target out of the rules stands at the end of its option, in the warning ink.
+.aim__gavel {
+  order: 1;
+  margin: 0 0 0 auto;
+  color: var(--mr-warning-ink);
+}
+
+// "Alvo" opens as tall as the window leaves, so that the creature's own side is seen.
+::ng-deep div.mat-mdc-select-panel.nc-aim-panel {
+  max-height: 50vh;
+
+  .mdc-list-item__primary-text {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 6px;
+  }
+}

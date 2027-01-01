@@ -297,7 +297,7 @@ describe('TargetBar with an ally among the targets', () => {
         name: 'Raio de Fogo',
         rows: [
           { id: 'g1', label: 'Goblin 1', reason: '', note: '' },
-          { id: 'b', label: 'Brisa', reason: '', note: '', side: 'do seu lado' },
+          { id: 'b', label: 'Brisa', reason: '', note: '', ofSide: 'do seu lado' },
         ],
         rule: { kind: 'single', max: 1, min: 1 },
         detail: '+6 para acertar',

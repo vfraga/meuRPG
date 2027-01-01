@@ -60,7 +60,11 @@ function tappedWhy(variant: 'bar' | 'card', note: PickNote | null): string | und
                 @if (warned()) {
                   <mat-icon class="head__gavel" aria-hidden="true">gavel</mat-icon>
                 }
-                {{ mode().said() || hint() }}
+                @if (lead(); as side) {
+                <mat-icon class="head__gavel head__side" aria-hidden="true">handshake</mat-icon>
+                <b>{{ side }}</b>
+              }
+              {{ mode().said() || hint() }}
               </span>
               <app-options-reading [reading]="s.reading" [lineId]="readingId" [announces]="false" />
             </div>
@@ -174,6 +178,10 @@ function tappedWhy(variant: 'bar' | 'card', note: PickNote | null): string | und
 
     // As many lines as the words take: a cantrip made with a weapon says all it adds, four or five on a phone (#868), and
     // the server's words are read whole.
+    .head__side {
+      color: var(--mr-ink);
+    }
+
     .head__hint {
       position: relative;
       font-size: var(--mr-font-14);
@@ -269,6 +277,11 @@ export class TargetBar {
   });
   /** The line says a rule the master may go past. */
   protected readonly warned = computed(() => !!this.mode().note()?.warn);
+  /** The side of the one picked; not while the line says something else. */
+  protected readonly lead = computed(() => {
+    const m = this.mode();
+    return m.said() || m.note() ? '' : m.words()?.lead;
+  });
   protected readonly hint = computed(() => {
     const m = this.mode();
     const words = m.words();

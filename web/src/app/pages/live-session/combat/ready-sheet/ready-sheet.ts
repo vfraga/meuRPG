@@ -38,6 +38,7 @@ import {
   readyMoveText,
 } from '../../../../core/combat/ready-text';
 import { isHostile, targetOrder } from '../../../../core/combat/attack-flow';
+import { sided, targetSide } from '../../../../core/combat/target-side';
 import { downWord } from '../../../../core/combat/combat-view';
 import { joinDots } from '../../../../core/format/text';
 import type { CastChoice } from '../../../../core/combat/ready-choices';
@@ -143,11 +144,16 @@ export class ReadySheet {
     const own = all.find((c) => c.id === this.data.combatantId);
     const first = all.find((c) => c.id === listed?.targets[0]?.combatantId);
     const harms = own && first ? isHostile(own.side, first.side) : this.kind() === 'attack';
-    return targetOrder(all, this.data.combatantId, harms).map((c) => ({
+    const rows = targetOrder(all, this.data.combatantId, harms).map((c) => ({
       id: c.id,
       label: joinDots([c.label, downWord(c)].filter(Boolean)),
     }));
+    const ids = rows.map((r) => r.id);
+    const side = harms ? targetSide(all, this.data.combatantId, ids, !own?.mine, true) : null;
+    return sided(rows, side);
   });
+  protected readonly others = computed(() => this.targets().filter((t) => !t.ofSide));
+  protected readonly ownSide = computed(() => this.targets().filter((t) => t.ofSide));
   protected readonly conditionKey = signal('');
   protected readonly asksCondition = computed(
     () => this.kind() === 'spell' && needsCondition(this.key() ?? ''),

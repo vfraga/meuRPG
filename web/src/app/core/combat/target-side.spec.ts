@@ -24,8 +24,8 @@ describe('the side of who attacks', () => {
     const side = targetSide(ALL, 'p', ['g1', 'p', 'b'], false);
     expect(sided(rows('p', 'g1', 'b'), side)).toEqual([
       { id: 'g1' },
-      { id: 'p', side: 'do seu lado', head: 'Do seu lado' },
-      { id: 'b', side: 'do seu lado' },
+      { id: 'p', ofSide: 'do seu lado', head: 'Do seu lado' },
+      { id: 'b', ofSide: 'do seu lado' },
     ]);
   });
 

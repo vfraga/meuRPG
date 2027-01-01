@@ -11,6 +11,7 @@ export type CombatMasterMapReads = Pick<
   | 'acting'
   | 'image'
   | 'layers'
+  | 'mapAim'
   | 'mapName'
   | 'moves'
   | 'offerMarks'

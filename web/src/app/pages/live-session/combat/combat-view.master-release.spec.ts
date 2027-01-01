@@ -6,6 +6,7 @@ import { create } from '@bufbuild/protobuf';
 import {
   AttackTargetsSchema,
   CombatantKind,
+  CombatantSide,
   ReactionBusy,
   ReactionKind,
   ReadiedActionSchema,
@@ -29,6 +30,7 @@ const player = (id: string, label: string) =>
     id,
     label,
     kind: CombatantKind.PLAYER,
+    side: CombatantSide.PARTY,
     placed: false,
     readied: create(ReadiedActionSchema, {
       id: `r-${id}`,

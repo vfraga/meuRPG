@@ -8,6 +8,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { SideMark } from '../../../../shared/side-mark/side-mark';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -102,6 +103,7 @@ export type { AttackSheetData } from './attack-sheet-types';
   selector: 'app-attack-sheet',
   imports: [
     AttackFigure,
+    SideMark,
     SqueezedMark,
     OutsideRuleNote,
     RowReason,

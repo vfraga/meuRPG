@@ -3,8 +3,6 @@ import { Code, ConnectError } from '@connectrpc/connect';
 import {
   AttackOutcome,
   type AttackRoll,
-  type Combatant,
-  CombatantSide,
   type Encounter,
   type HeldRollOffer,
   type PendingDamage,
@@ -40,7 +38,7 @@ import { isPlayer, stateWord } from '../../../../core/combat/combat-view';
 import { reactionWait } from '../../../../core/combat/reactions';
 import { liveRequest } from '../../../../core/combat/roll-mode';
 import { type ExtraDieField, missingDice } from '../../../../core/effects/effects';
-import { joinDots, tight } from '../../../../core/format/text';
+import { type Sided, sided, targetSide } from '../../../../core/combat/target-side';
 import { metersText } from '../../../../core/units';
 import type { HeldRolled } from '../../../../core/held-rolls/held-roll-offer';
 import {
@@ -58,55 +56,33 @@ export const EFFECT_DIE_FACES = 4;
 /** An opportunity attack, and any reaction, reaches 5 ft: whatever range the weapon has when thrown. */
 export const REACTION_REACH_FT = 5;
 
-/** An ally is tagged ("Aliada"), so a table of friends does not misread the list; the caster's own row (`casterId`) says "você". */
-export function withAllies(
-  rows: ReturnType<typeof targetRows>,
-  combatants: readonly Combatant[],
-  casterId = '',
-): ReturnType<typeof targetRows> {
-  return rows.map((r) => {
-    if (r.id === casterId) {
-      return r;
-    }
-    const c = combatants.find((x) => x.id === r.id);
-    const ally =
-      c && (isPlayer(c) || c.side === CombatantSide.PARTY)
-        ? article(c.label) === 'a'
-          ? 'Aliada'
-          : 'Aliado'
-        : '';
-    return ally ? { ...r, sub: tight(joinDots([r.sub, ally].filter(Boolean))) } : r;
-  });
-}
-
 function duplicatesOf(targets: readonly TargetInReach[], id: string): { duplicates?: number } {
   const n = targets.find((t) => t.combatantId === id)?.duplicates ?? 0;
   return n > 0 ? { duplicates: n } : {};
 }
 
-/** The rows of the sheet's target list: the attack's targets with the allies tagged. */
+/** The rows of the sheet's target list: the attack's targets, the attacker's own side last. */
 export function sheetTargetRows(
   data: AttackSheetData,
   thrown: boolean,
   attack: Pick<Attack, 'rangeFt' | 'longRangeFt'>,
-): ReturnType<typeof targetRows> {
-  return withAllies(
-    attackTargetRows({
-      opportunity: data.opportunity,
-      thrown,
-      // The familiar's attack is a reaction too, with its own reach and range: not an opportunity attack's 5 ft.
-      asReaction: !!data.asReaction && !data.givenUpAttack,
-      targets: data.targets,
-      attack,
-      casterId: data.attackerId,
-      master: data.master,
-    }),
-    data.state.encounter()?.combatants ?? [],
-    data.attackerId,
-  );
+): (ReturnType<typeof targetRows>[number] & Sided)[] {
+  const rows = attackTargetRows({
+    opportunity: data.opportunity,
+    thrown,
+    // The familiar's attack is a reaction too, with its own reach and range: not an opportunity attack's 5 ft.
+    asReaction: !!data.asReaction && !data.givenUpAttack,
+    targets: data.targets,
+    attack,
+    casterId: data.attackerId,
+    master: data.master,
+  });
+  const all = data.state.encounter()?.combatants ?? [];
+  const ids = rows.map((r) => r.id);
+  return sided(rows, targetSide(all, data.attackerId, ids, !!data.master, true));
 }
 
-/** The targets of the sheet before the allies are tagged: an opportunity attack has only the mover; the throw back
+/** The targets of the sheet as the server's list gives them: an opportunity attack has only the mover; the throw back
  * reaches the long range; a reaction reaches 5 ft; anything else the attack's range. */
 export function attackTargetRows(i: {
   readonly opportunity: { readonly targetId: string; readonly targetLabel: string } | undefined;

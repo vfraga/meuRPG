@@ -87,8 +87,15 @@
           <label class="field__label" for="ready-target">Em quem (opcional)</label>
           <select id="ready-target" class="field__control" [value]="targetId()" [disabled]="busy()" (change)="pickTarget($event)">
             <option value="">Ninguém em especial</option>
-            @for (t of targets(); track t.id) {
+            @for (t of others(); track t.id) {
               <option [value]="t.id" [selected]="t.id === targetId()">{{ t.label }}</option>
+            }
+            @if (ownSide()[0]; as first) {
+              <optgroup [label]="first.head">
+                @for (t of ownSide(); track t.id) {
+                  <option [value]="t.id" [selected]="t.id === targetId()">{{ t.label }}</option>
+                }
+              </optgroup>
             }
           </select>
         </div>

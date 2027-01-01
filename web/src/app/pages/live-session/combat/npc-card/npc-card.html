@@ -61,23 +61,14 @@
         <app-attack-figure [attack]="attack()" [kind]="figure.kind()" [who]="subject().label" [thrown]="figure.thrown() && !far.row()?.saysThrow" (kindChange)="figure.pick($event)" [campaignId]="campaignId()" [creatureKey]="subject().bestiaryCreatureKey" />
 
         <div class="aim">
-          <mat-form-field appearance="outline" class="aim__field" subscriptSizing="dynamic">
-            <mat-label>Alvo</mat-label>
-            <mat-select [value]="targetId()" (valueChange)="pickTarget($event)" [disabled]="!targets().length">
-              <mat-select-trigger>
-                <app-aim-words [targets]="targets()" [who]="targetId()" [combatants]="encounter().combatants" />
-              </mat-select-trigger>
-              @for (t of targets(); track t.combatantId) {
-                <mat-option [value]="t.combatantId">
-                  <app-aim-words [targets]="targets()" [who]="t.combatantId" />
-                  @if (breaksRule(t)) {
-                    <mat-icon class="aim__gavel" aria-hidden="true">gavel</mat-icon>
-                  }
-                  <app-squeezed-mark [combatants]="encounter().combatants" [who]="t.combatantId" />
-                </mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
+          <app-aim-field
+            [targets]="targets()"
+            [targetId]="targetId()"
+            [combatants]="encounter().combatants"
+            [subjectId]="subject().id"
+            [mapAim]="theatre() ? undefined : mapAim()"
+            (picked)="pickTarget($event)"
+          />
           <app-rule-line lineId="rule-warn" [text]="ruleLine()" />
           <app-melee-mark [text]="far.meleeMark()" />
           <app-distance-row [row]="far.row()" [name]="far.target()?.label ?? ''" lineId="npc-distance" [disabled]="busy()" (picked)="far.pick($event)" />

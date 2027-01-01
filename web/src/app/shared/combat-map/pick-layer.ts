@@ -1,9 +1,12 @@
 import { computed } from '@angular/core';
 
 import type { Combatant } from '../../../gen/meurpg/play/v1/combat_pb';
+import type { MapAim } from '../../core/combat/target-side';
 import type { SquareWindow } from '../../core/maps/vision';
 import { type HitBox, tappedCreature } from './pick-hit';
 import { type Place, type PickPlan, planPick } from './pick-places';
+
+export type { MapAim };
 
 /** A creature of the map while the player chooses a target (C7-04), or a candidate of the master's opportunity offer (`mode: 'offer'`): ringed and tappable, or dimmed with the reason a tap tells. */
 export interface PickMark {
@@ -15,6 +18,8 @@ export interface PickMark {
   readonly warn?: string;
   /** A valid target with a catch, written over it ("Longe: desvantagem"). */
   readonly note: string;
+  /** "do seu lado", for one of the attacker's own side: no ring, and its name says it. */
+  readonly ofSide?: string;
   /** The marks it has: the chosen target is 1, a missile's darts are as many as it took. */
   readonly count: number;
   /** What the marks are: the one target ("Alvo"), darts ("×2"), or the master's candidates for an opportunity offer (a dashed ring, the chosen one solid). */
@@ -120,6 +125,11 @@ export class PickLayer {
     }
   }
 
+  /** Targets are ringed now: the one who acts gives up the ring of the turn, which looks the same. */
+  ringing(): boolean {
+    return !!this.marks()?.some((m) => m.mode !== 'offer');
+  }
+
   of(id: string): PickMark | undefined {
     return this.byId().get(id);
   }
@@ -141,7 +151,7 @@ export class PickLayer {
       m.mode === 'darts' && m.count > 0
         ? `Pôr outro dardo em ${m.label} (${m.count} agora)`
         : `Escolher ${m.label} como alvo`;
-    const said = [base, m.note, m.warn].filter(Boolean);
+    const said = [m.ofSide ? `${base}, ${m.ofSide}` : base, m.note, m.warn].filter(Boolean);
     return said.join('. ');
   }
 

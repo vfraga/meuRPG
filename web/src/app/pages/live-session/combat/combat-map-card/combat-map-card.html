@@ -144,6 +144,7 @@
           [currentId]="encounter().currentCombatantId"
           [layers]="layers()"
           [offers]="offers()"
+          [aim]="aim()"
         >
           @if (zones().length) {
             <app-zone-layer
@@ -204,6 +205,7 @@
           [reach]="reach()"
           [layers]="layers()"
           [offers]="offers()"
+          [aim]="aim()"
           [masterMoves]="isMaster()"
           [forcedDrag]="forcedSwitch() && forced()"
           [ownMoveId]="ownMovable() ? (own()?.id ?? null) : null"
@@ -386,6 +388,11 @@
       @if (offers().length) {
         <li>
           <span class="mr-swatch mr-swatch--reactor" aria-hidden="true"></span>Quem pode atacar
+        </li>
+      }
+      @if (aim(); as a) {
+        <li>
+          <span class="mr-swatch mr-swatch--ring" aria-hidden="true"></span>{{ a.legend }}
         </li>
       }
       @if (offerRing()) {

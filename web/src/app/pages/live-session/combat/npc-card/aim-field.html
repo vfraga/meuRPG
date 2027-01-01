@@ -1,0 +1,31 @@
+<mat-form-field appearance="outline" class="aim__field" subscriptSizing="dynamic">
+  <mat-label>Alvo</mat-label>
+  <mat-select [value]="targetId()" (valueChange)="picked.emit($event)" [disabled]="!targets().length" panelClass="nc-aim-panel" (openedChange)="opened($event)">
+    <mat-select-trigger>
+      <app-aim-words [targets]="targets()" [who]="targetId()" [combatants]="combatants()" />
+    </mat-select-trigger>
+    <ng-template #aimOption let-t>
+      <app-aim-words [targets]="targets()" [who]="t.combatantId" />
+      @if (breaksRule(t)) {
+        <mat-icon class="aim__gavel" aria-hidden="true">gavel</mat-icon>
+      }
+      <app-squeezed-mark [combatants]="combatants()" [who]="t.combatantId" />
+    </ng-template>
+    @for (r of rows().others; track r.id) {
+      <mat-option [value]="r.id">
+        <ng-container *ngTemplateOutlet="aimOption; context: { $implicit: r.t }" />
+      </mat-option>
+    }
+    @if (rows().own[0]; as first) {
+      <mat-optgroup>
+        <app-side-mark [head]="first.head ?? ''" />
+        @for (r of rows().own; track r.id) {
+          <mat-option [value]="r.id">
+            <ng-container *ngTemplateOutlet="aimOption; context: { $implicit: r.t }" />
+            <app-side-mark [said]="r.ofSide" />
+          </mat-option>
+        }
+      </mat-optgroup>
+    }
+  </mat-select>
+</mat-form-field>

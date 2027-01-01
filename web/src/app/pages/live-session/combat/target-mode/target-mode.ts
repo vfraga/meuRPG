@@ -142,6 +142,7 @@ export class TargetMode {
       labels: new Map(s.rows.map((r) => [r.id, r.label])),
       detail: s.detail,
       foe: s.foe,
+      sides: new Map(s.rows.flatMap((r) => (r.ofSide ? [[r.id, r.ofSide] as const] : []))),
     });
   });
   /** Several marks to place or take back: "Desfazer" is on the bar. */
@@ -165,8 +166,8 @@ export class TargetMode {
       return `${this.picks().length} de ${s.rule.max} ${s.rule.rays ? 'raios' : 'dardos'}`;
     }
     const first = this.picks()[0];
-    const named = s.rows.find((r) => r.id === first)?.label;
-    return named ? `${named} é o alvo` : '';
+    const named = s.rows.find((r) => r.id === first);
+    return named ? [`${named.label} é o alvo`, named.ofSide].filter(Boolean).join(', ') : '';
   });
 
   /** The player picked an action that asks for a target. */

@@ -26,6 +26,7 @@ import {
   SpellCastSchema,
   SpellTargetsSchema,
   TargetInReachSchema,
+  CombatantSide,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import {
   EffectModifierKind,
@@ -143,6 +144,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
           combatant({
             id: 'caio',
             label: 'Caio',
+            side: CombatantSide.PARTY,
             mine: true,
             readied: row,
             heldRollOffer: opts.held as never,
@@ -307,7 +309,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
     encounter({
       revision: 3,
       combatants: [
-        combatant({ id: 'caio', label: 'Caio', mine: true }),
+        combatant({ id: 'caio', label: 'Caio', side: CombatantSide.PARTY, mine: true }),
         combatant({ id: 'z1', label: 'Zumbi 1' }),
       ],
       reactionWindows: [
@@ -580,7 +582,9 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       state.apply(
         encounter({
           revision: 9,
-          combatants: [combatant({ id: 'caio', label: 'Caio', mine: true })],
+          combatants: [
+            combatant({ id: 'caio', label: 'Caio', side: CombatantSide.PARTY, mine: true }),
+          ],
           reactionWindows: [],
         } as never),
       );
@@ -1105,7 +1109,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
   const rollOf = (outcome: AttackOutcome, total = 9) =>
     create(AttackRollSchema, { outcome, d20: { total } } as never);
   const both = () => [
-    combatant({ id: 'caio', label: 'Caio', mine: true }),
+    combatant({ id: 'caio', label: 'Caio', side: CombatantSide.PARTY, mine: true }),
     combatant({ id: 'z1', label: 'Zumbi 1' }),
   ];
   const answered = (over: object) => ({
@@ -1230,6 +1234,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
               combatant({
                 id: 'caio',
                 label: 'Caio',
+                side: CombatantSide.PARTY,
                 mine: true,
                 luckyOffer: { holdId: 'h1', d20: offer.d20, luckyIndex: 0 } as never,
               }),
@@ -1278,7 +1283,9 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
     const emptied = () =>
       encounter({
         revision: 9,
-        combatants: [combatant({ id: 'caio', label: 'Caio', mine: true })],
+        combatants: [
+          combatant({ id: 'caio', label: 'Caio', side: CombatantSide.PARTY, mine: true }),
+        ],
         reactionWindows: [],
       } as never);
 
@@ -1389,7 +1396,13 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       const asked = encounter({
         revision: 5,
         combatants: [
-          combatant({ id: 'caio', label: 'Caio', mine: true, heldRollOffer: die as never }),
+          combatant({
+            id: 'caio',
+            label: 'Caio',
+            side: CombatantSide.PARTY,
+            mine: true,
+            heldRollOffer: die as never,
+          }),
           combatant({ id: 'z1', label: 'Zumbi 1' }),
         ],
         reactionWindows: [window],
@@ -1437,7 +1450,13 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       const asked = encounter({
         revision: 5,
         combatants: [
-          combatant({ id: 'caio', label: 'Caio', mine: true, heldRollOffer: die as never }),
+          combatant({
+            id: 'caio',
+            label: 'Caio',
+            side: CombatantSide.PARTY,
+            mine: true,
+            heldRollOffer: die as never,
+          }),
           combatant({ id: 'z1', label: 'Zumbi 1' }),
         ],
         reactionWindows: [window],
@@ -1728,7 +1747,9 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       s.state.apply(
         encounter({
           revision: 8,
-          combatants: [combatant({ id: 'caio', label: 'Caio', mine: true })],
+          combatants: [
+            combatant({ id: 'caio', label: 'Caio', side: CombatantSide.PARTY, mine: true }),
+          ],
         } as never),
       );
       await s.settle();
@@ -1800,6 +1821,7 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
           combatant({
             id: 'caio',
             label: 'Caio',
+            side: CombatantSide.PARTY,
             mine: true,
             heldRollOffer: (offer ?? undefined) as never,
           }),

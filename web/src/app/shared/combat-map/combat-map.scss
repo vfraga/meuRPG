@@ -378,8 +378,21 @@
 }
 
 // Dimmed: no ring, only the tap that tells why.
-.cm__pick--off::before {
+.cm__pick--off::before,
+.cm__pick--own::before {
   box-shadow: none;
+}
+
+// The master's map: the ring of a target, drawn around the token and deaf to the pointer.
+.cm__tk--aim::after {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 min(2px, calc(var(--cm-tk) * 0.15)) var(--mr-map-token-surface),
+    0 0 0 min(5px, calc(var(--cm-tk) * 0.4)) var(--mr-map-accent);
+  pointer-events: none;
+  content: '';
 }
 
 // The labels of the choice (C7-04) hang from a point beside their token and are never over another: the planner (`planPick`)

@@ -1,3 +1,4 @@
+import { sided, targetSide } from '../../../../core/combat/target-side';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -68,7 +69,7 @@ import { ResourcePick } from '../resource-pick/resource-pick';
     } @else if (need() !== 'failed' && aim().plan; as plan) {
       @if (plan.rule.kind !== 'none' && !plan.onMap) {
         <app-cast-targets
-          [rows]="plan.rows"
+          [rows]="held()"
           [rule]="plan.rule"
           [heading]="plan.heading"
           [chosen]="release().chosen"
@@ -91,7 +92,7 @@ import { ResourcePick } from '../resource-pick/resource-pick';
     } @else if (need() !== 'failed' && (aim().rows.length > 0 || need() === 'required')) {
       <app-resource-pick
         [label]="aim().legend"
-        [rows]="aim().rows"
+        [rows]="picks()"
         [chosen]="target()"
         empty="Não há ninguém para escolher."
         (pick)="touch(); choose($event)"
@@ -185,6 +186,18 @@ export class ReadiedAimList implements OnChanges, OnInit {
     const plan = this.aim().plan;
     return plan ? releaseStatus(plan, this.release()) : '';
   });
+  /** The held spell's rows and the attack's, the reactor's own side last. */
+  protected readonly held = computed(() => this.told(this.aim().plan?.rows ?? [], false));
+  protected readonly picks = computed(() =>
+    this.told(this.aim().rows, this.aim().need === 'required'),
+  );
+
+  private told<T extends { readonly id: string }>(rows: readonly T[], attacks: boolean) {
+    const all = this.encounter()?.combatants ?? [];
+    const ids = rows.map((r) => r.id);
+    return sided(rows, targetSide(all, this.reactorId(), ids, this.master(), attacks));
+  }
+
   protected readonly npcs = computed(
     () =>
       new Set((this.encounter()?.combatants ?? []).filter((c) => !isPlayer(c)).map((c) => c.id)),

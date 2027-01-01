@@ -78,9 +78,6 @@ function seen(cmp: any): Sheet {
   });
 }
 
-const plain = (t: string | null | undefined) =>
-  (t ?? '').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
-
 const sword = {
   key: 'attack:longsword',
   name: 'Longsword',
@@ -251,8 +248,8 @@ describe('AttackSheet: the list of targets', () => {
   it('says the side of an ally, and not of a creature the combat does not know', async () => {
     const { sheet } = await open({ data: { targets: [reach('b'), reach('ghost')] } });
     const rows = sheet.rows();
-    expect(rows.find((r: { id: string }) => r.id === 'b').side).toBe('do seu lado');
-    expect(rows.find((r: { id: string }) => r.id === 'ghost').side).toBeUndefined();
+    expect(rows.find((r: { id: string }) => r.id === 'b').ofSide).toBe('do seu lado');
+    expect(rows.find((r: { id: string }) => r.id === 'ghost').ofSide).toBeUndefined();
     expect(sheet.target()).toBeNull();
     expect(sheet.reach()).toBeNull();
   });

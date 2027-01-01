@@ -37,6 +37,7 @@ import {
 } from '../../../../core/combat/contest-master';
 import type { ContestState } from '../../../../core/combat/contest-state';
 import { targetOrder } from '../../../../core/combat/attack-flow';
+import { sided, targetSide } from '../../../../core/combat/target-side';
 import { downWord, isPlayer } from '../../../../core/combat/combat-view';
 import { sizeWord, skillLine, whoIs } from '../../../../core/combat/contest-view';
 import { ofThe } from '../../../../core/combat/move-plan';
@@ -147,8 +148,15 @@ export function openNpcGrappleSheet(
           [attr.aria-describedby]="warnLine() ? 'npc-grapple-warn' : null"
           (change)="pickTarget($event)"
         >
-          @for (c of targets(); track c.id) {
+          @for (c of others(); track c.id) {
             <option [value]="c.id" [selected]="c.id === targetId()">{{ optionText(c) }}</option>
+          }
+          @if (ownSide()[0]; as first) {
+            <optgroup [label]="first.head">
+              @for (c of ownSide(); track c.id) {
+                <option [value]="c.id" [selected]="c.id === targetId()">{{ optionText(c) }}</option>
+              }
+            </optgroup>
           }
         </select>
         @if (warnLine()) {
@@ -263,9 +271,13 @@ export class NpcGrappleSheet {
       ? picked
       : (this.initiators()[0]?.id ?? '');
   });
-  protected readonly targets = computed(() =>
-    targetOrder(this.combatants(), this.initiatorId(), true),
-  );
+  protected readonly targets = computed(() => {
+    const rows = targetOrder(this.combatants(), this.initiatorId(), true);
+    const ids = rows.map((c) => c.id);
+    return sided(rows, targetSide(this.combatants(), this.initiatorId(), ids, true, true));
+  });
+  protected readonly others = computed(() => this.targets().filter((c) => !c.ofSide));
+  protected readonly ownSide = computed(() => this.targets().filter((c) => c.ofSide));
   protected readonly targetId = computed(() => {
     const picked = this.pickedTarget();
     return this.targets().some((c) => c.id === picked) ? picked : (this.targets()[0]?.id ?? '');

@@ -38,6 +38,7 @@
       <p class="sheet__ask" id="target-label">{{ theatre() ? 'Escolha o alvo (quem você vê)' : 'Escolha o alvo (só quem você vê)' }}</p>
       <div class="targets" role="radiogroup" aria-labelledby="target-label" aria-describedby="attack-outside">
         @for (t of rows(); track t.id) {
+          <app-side-mark [head]="t.head" />
           <label class="target" [class.target--off]="t.blocked" (pointerdown)="press.pointed = true">
             <input
               type="radio"
@@ -70,6 +71,7 @@
               }
               <app-row-reason [id]="'attack-warn-' + t.id" [warn]="t.warn" />
             </span>
+            <app-side-mark [said]="t.ofSide" />
           </label>
         } @empty {
           <p class="sheet__note">{{ theatre() ? 'Não há ninguém para atacar.' : 'Não há ninguém ao alcance para atacar.' }}</p>
@@ -93,7 +95,7 @@
     }
     @case ('roll') {
       <app-chosen-row icon="check" caption="Alvo">
-        <b>{{ target()?.label }}</b>{{ target()?.sub ? ' · ' + target()?.sub : '' }}
+        <b>{{ target()?.label }}</b>{{ target()?.sub ? ' · ' + target()?.sub : '' }}{{ target()?.ofSide ? ' · ' + target()?.ofSide : '' }}
         <app-duplicates-label [count]="dups.met()?.count" />
         @if (!data.opportunity) {
           <button action type="button" class="link" (click)="change()">Trocar</button>

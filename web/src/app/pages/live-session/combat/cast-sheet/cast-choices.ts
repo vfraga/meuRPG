@@ -1,3 +1,4 @@
+import { sided, targetSide } from '../../../../core/combat/target-side';
 import { type Signal, computed, effect, untracked } from '@angular/core';
 
 import type { AttackDistance } from '../../../../../gen/meurpg/play/v1/combat_pb';
@@ -171,7 +172,14 @@ export class CastChoices {
   readonly beyondLineId: Signal<string>;
   /** A player's choice does not reach: nothing is rolled. */
   readonly refused: Signal<boolean>;
-  readonly targetRows = computed(() => this.targetList().rows);
+  /** The rows, the caster's own side last. */
+  readonly targetRows = computed(() => {
+    const rows = this.targetList().rows;
+    const all = this.s.data.state.encounter()?.combatants ?? [];
+    const ids = rows.map((r) => r.id);
+    const { casterId, master } = this.s.data;
+    return sided(rows, targetSide(all, casterId, ids, !!master, this.kind() === 'attack'));
+  });
   /** #1475: without a map the sheet asks, for a ranged or touch spell with no attack roll, whether each target is beyond reach. */
   readonly reachAsk = computed(() =>
     this.hpArea()

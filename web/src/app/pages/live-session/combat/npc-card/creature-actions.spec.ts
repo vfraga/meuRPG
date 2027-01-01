@@ -226,7 +226,7 @@ describe('CreatureActions: who is down', () => {
   const fallen = { ...brisa, state: CombatantState.DOWN };
   const people = [orc, fallen, toren];
   const names = (root: Element) =>
-    [...root.querySelectorAll('li')].map((li) => [
+    [...root.querySelectorAll('li.targets__row')].map((li) => [
       (li.querySelector(':scope > span')!.textContent ?? '').replace(/\s+/g, ' ').trim(),
       li.querySelector<HTMLInputElement>('input')!.checked,
     ]);
@@ -267,7 +267,7 @@ describe('CreatureActions: who is down', () => {
 describe('CreatureActions: the shared rows as the combat goes', () => {
   const ticked = (root: HTMLElement) =>
     Object.fromEntries(
-      [...root.querySelector('[role="group"]')!.querySelectorAll('li')].map((li) => [
+      [...root.querySelector('[role="group"]')!.querySelectorAll('li.targets__row')].map((li) => [
         li.querySelector(':scope > span')!.textContent!.replace(/\s+/g, ' ').trim(),
         li.querySelector<HTMLInputElement>('input')!.checked,
       ]),

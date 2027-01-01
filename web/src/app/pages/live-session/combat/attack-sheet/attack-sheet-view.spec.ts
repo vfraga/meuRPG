@@ -16,7 +16,6 @@ import {
   type RollModeRequest,
 } from '../../../../../gen/meurpg/play/v1/combat_rolls_pb';
 import { BonusAttackRule } from '../../../../../gen/meurpg/rules/v1/rules_pb';
-import { targetRows } from '../../../../core/combat/attack-flow';
 import { combatant, encounter } from '../../../../core/combat/combat-testing';
 import {
   afterDamageText,
@@ -474,7 +473,7 @@ describe('the caster as a target of its own spell attack', () => {
       false,
       { rangeFt: 120, longRangeFt: 0 },
     );
-    expect(rows.map((r) => [r.id, r.head ?? '', r.side ?? ''])).toEqual([
+    expect(rows.map((r) => [r.id, r.head ?? '', r.ofSide ?? ''])).toEqual([
       ['g', '', ''],
       ['b', 'Do seu lado', 'do seu lado'],
       ['n', '', 'do seu lado'],

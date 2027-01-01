@@ -9,6 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { SideMark } from '../../../../shared/side-mark/side-mark';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -113,6 +114,7 @@ export function openContestSheet(
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-contest-sheet',
   imports: [
+    SideMark,
     OutsideRuleNote,
     RowReason,
     AttackSteps,

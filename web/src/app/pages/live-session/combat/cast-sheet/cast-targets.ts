@@ -24,6 +24,8 @@ import {
 import { ChoiceRow } from '../../../../shared/choice-row/choice-row';
 import { CombatantToken } from '../../../../shared/combatant-token/combatant-token';
 import type { RayMode } from './ray-mode';
+import type { Sided } from '../../../../core/combat/target-side';
+import { SideMark } from '../../../../shared/side-mark/side-mark';
 import { TargetDistance } from './target-distance';
 import { CastNoMapNote } from './cast-no-map-note';
 import { DuplicatesLabel } from '../duplicates/duplicates-label';
@@ -62,6 +64,7 @@ export function listOverLimit(
     TargetDistance,
     OutsideRuleNote,
     OverLimitLine,
+    SideMark,
     SqueezedMark,
   ],
   template: `
@@ -69,6 +72,9 @@ export function listOverLimit(
     @if (rule().kind === 'darts') {
       <ul class="darts" [attr.aria-labelledby]="id + '-l'" [attr.aria-describedby]="describedBy()">
         @for (t of rows(); track t.id) {
+          @if (t.head) {
+            <li><app-side-mark [head]="t.head" /></li>
+          }
           <li class="dart" [class.dart--off]="t.blocked">
             <app-combatant-token [initial]="initial(t.label)" [npc]="isNpc(t.id) && !isCreature(t.id)" [creature]="isCreature(t.id)" [hidden]="hidden().has(t.id)" [size]="30" />
             <span class="dart__text">
@@ -87,6 +93,7 @@ export function listOverLimit(
                 <span class="why why--warn" [id]="id + '-w-' + t.id"><mat-icon aria-hidden="true">gavel</mat-icon>{{ t.warn }}</span>
               }
             </span>
+            <app-side-mark [said]="t.ofSide" />
             <span class="step" role="group" [attr.aria-label]="(rays() ? 'Raios em ' : 'Dardos em ') + t.label">
               <button
                 type="button"
@@ -143,6 +150,7 @@ export function listOverLimit(
         <!-- Drawn again when the list turns into a choice of one: a box that becomes a radio in place loses its tick. -->
         @for (o of options(); track o.key) {
           @let t = o.row;
+          <app-side-mark [head]="t.head" />
           <label class="target" [class.target--off]="t.blocked || (!chosen().includes(t.id) && full())">
             <input
               [type]="rule().kind === 'single' ? 'radio' : 'checkbox'"
@@ -182,6 +190,7 @@ export function listOverLimit(
                 <span class="why why--warn" [id]="id + '-w-' + t.id"><mat-icon aria-hidden="true">gavel</mat-icon>{{ t.warn }}</span>
               }
             </span>
+            <app-side-mark [said]="t.ofSide" />
             <!-- The same mark as the slot cards: a check circle when chosen, an empty one when not. -->
             @if (!t.blocked) {
               <mat-icon class="mark" [class.mark--on]="chosen().includes(t.id)" aria-hidden="true">{{ chosen().includes(t.id) ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
@@ -214,7 +223,7 @@ export function listOverLimit(
   styleUrl: './cast-targets.scss',
 })
 export class CastTargets {
-  readonly rows = input.required<readonly CastTargetRow[]>();
+  readonly rows = input.required<readonly (CastTargetRow & Sided)[]>();
   readonly rule = input.required<TargetRule>();
   /** Why the list is empty, when it is not that nobody is in reach. */
   readonly empty = input('');

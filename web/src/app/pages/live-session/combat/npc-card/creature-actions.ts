@@ -1,3 +1,4 @@
+import { sided, targetSide } from '../../../../core/combat/target-side';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -147,15 +148,24 @@ export class CreatureActions {
   );
   /** The rows the actions with no list of their own share. */
   protected readonly sharedRows = computed(() =>
-    this.candidates().map((c) => ({
-      id: c.id,
-      label: c.label,
-      note: downWord(c),
-      far: false,
-      checked: this.chosen().has(c.id),
-      squeezed: squeezedLabel(c.effectLabels),
-    })),
+    this.told(
+      this.candidates().map((c) => ({
+        id: c.id,
+        label: c.label,
+        note: downWord(c),
+        far: false,
+        checked: this.chosen().has(c.id),
+        squeezed: squeezedLabel(c.effectLabels),
+      })),
+    ),
   );
+
+  /** The rows with the acting creature's own side last, under its heading. */
+  private told<T extends { readonly id: string }>(rows: readonly T[]) {
+    const ids = rows.map((r) => r.id);
+    const all = this.encounter().combatants;
+    return sided(rows, targetSide(all, this.subject().id, ids, true, true));
+  }
   protected readonly targetsTitle = computed(() =>
     this.theatre() ? 'Quem a ação atinge (você decide quem está ao alcance)' : 'Quem a ação atinge',
   );
@@ -299,7 +309,7 @@ export class CreatureActions {
   /** The action's own target rows: the distance, what is too far, and the cover (told, it stops no such action). */
   private rowsOf(a: CreatureAction) {
     const chosen = this.chosenFor(a);
-    return (
+    const rows =
       this.listOf(a)?.map((t) => ({
         id: t.combatantId,
         label: t.label,
@@ -312,8 +322,8 @@ export class CreatureActions {
         squeezed: squeezedLabel(
           this.encounter().combatants.find((c) => c.id === t.combatantId)?.effectLabels,
         ),
-      })) ?? null
-    );
+      })) ?? null;
+    return rows && this.told(rows);
   }
 
   /** "Tentar de novo": the button goes with the error, so the focus moves to the section's heading first and stays there. */

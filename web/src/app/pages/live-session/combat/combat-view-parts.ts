@@ -97,6 +97,8 @@ export abstract class CombatViewPartsDirective extends CombatViewActingDirective
       reveal: () => revealMap(this.host.nativeElement, this.injector, this.laptop()),
       origin: () => pressedButton(this.host.nativeElement),
       by: () => this.acting()?.label ?? '',
+      combatants: () => this.encounter()?.combatants ?? [],
+      actor: () => this.own()?.id ?? '',
       master: () => this.isMaster(),
     },
   );

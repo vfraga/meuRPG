@@ -1,4 +1,5 @@
 import { vitalsPool } from '../../../core/combat/form-pool';
+import type { MapAim } from '../../../core/combat/target-side';
 import type { RollDie } from '../../../../gen/meurpg/rules/v1/rules_pb';
 import { endTurnRefusal, owedDamages } from '../../../core/combat/owed-damage';
 import {
@@ -128,6 +129,8 @@ export abstract class CombatViewStateDirective {
 
   /** The master is painting the sun on the map (#704): "Próximo turno" waits until "Pronto". */
   protected readonly sunPainting = signal(false);
+  /** What the NPC card's "Alvo" shows on the master's map. */
+  protected readonly mapAim = signal<MapAim | null>(null);
 
   /** The calls that answer with the combat: one at a time, the answer applied, a refusal said (`CombatCalls`). */
   protected readonly calls = new CombatCalls({

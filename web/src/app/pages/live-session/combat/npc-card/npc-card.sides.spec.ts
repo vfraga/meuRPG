@@ -25,7 +25,14 @@ const options = {
   options: {
     attacks: [
       {
-        attack: { key: 'a1', namePt: 'Cimitarra', damage: '1d6', attackBonus: 4, rangeFt: 5 },
+        attack: {
+          key: 'a1',
+          namePt: 'Cimitarra',
+          damage: '1d6',
+          attackBonus: 4,
+          rangeFt: 5,
+          saveDc: 0,
+        },
       },
     ],
   },
@@ -44,7 +51,7 @@ const options = {
 describe('NpcCard: "Alvo" tells the side of the creature (#1925)', () => {
   async function open() {
     TestBed.configureTestingModule({
-      providers: [{ provide: CombatClient, useValue: fakeCombatClient() }],
+      providers: [{ provide: CombatClient, useValue: fakeCombatClient({}) }],
     });
     const fixture = TestBed.createComponent(NpcCard);
     const aim: WritableSignal<MapAim | null> = signal(null);

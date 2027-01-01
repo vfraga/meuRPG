@@ -23,6 +23,8 @@ export interface PickRow {
   readonly warn?: string;
   /** A valid target with a catch: "Longe: desvantagem". */
   readonly note: string;
+  /** "do seu lado", for a creature of the attacker's own side. */
+  readonly ofSide?: string;
 }
 
 /** The reason of a target the acted-for character does not see; the map says it with the character's name. */
@@ -137,10 +139,13 @@ export function enough(rule: TargetRule, picks: readonly string[]): boolean {
 export interface PickWords {
   readonly title: string;
   readonly hint: string;
+  /** The side of the one picked, said in bold before the hint. */
+  readonly lead?: string;
 }
 
 /** What the bar says for the action `name`: the ask, the darts placed, or the target named before the roll. `detail` is
- * the attack's numbers ("+5 para acertar · 1d10 de fogo"); `foe` says "inimigo" (an attack) rather than "criatura". */
+ * the attack's numbers ("+5 para acertar · 1d10 de fogo"); `foe` says "inimigo" (what harms) rather than "criatura", and
+ * `sides` what each creature of the attacker's own side is said to be. */
 export function pickWords(i: {
   readonly name: string;
   readonly rule: TargetRule;
@@ -148,6 +153,7 @@ export function pickWords(i: {
   readonly labels: ReadonlyMap<string, string>;
   readonly detail: string;
   readonly foe: boolean;
+  readonly sides?: ReadonlyMap<string, string>;
 }): PickWords {
   const { name, rule, picks } = i;
   if (rule.kind === 'darts') {
@@ -173,15 +179,20 @@ export function pickWords(i: {
   if (first === undefined) {
     return {
       title: `Escolha o alvo · ${name}`,
-      hint: `Toque ${i.foe ? 'num inimigo' : 'numa criatura'} com anel.`,
+      hint: `Toque ${i.foe ? 'num inimigo' : 'numa criatura'} com anel.${i.sides?.size ? ' Aliados ficam sem anel.' : ''}`,
     };
   }
+  const label = i.labels.get(first) ?? '';
+  const side = i.sides?.get(first);
   return {
-    title: `${name} em ${i.labels.get(first) ?? ''}`,
+    title: `${name} em ${label}`,
+    ...(side ? { lead: `${label} está ${side}.` } : {}),
     hint: tight(
       [
         i.detail,
-        rule.kind === 'multi' ? 'toque de novo para tirar' : 'toque em outro anel para trocar',
+        rule.kind === 'multi'
+          ? 'toque de novo para tirar'
+          : `toque em outro ${i.foe ? 'alvo' : 'anel'} para trocar`,
       ]
         .filter(Boolean)
         .join(' · '),

@@ -48,7 +48,12 @@ export class ContestFollow {
   private readonly escapes = this.sheet.keep(() => this.data.escape?.() ?? []);
   readonly options = computed(() => skillChoices(this.escapes()));
   readonly rows = computed(() =>
-    targetRowsOf(this.attack(), this.data.state.encounter()?.combatants ?? [], this.data.master),
+    targetRowsOf(
+      this.attack(),
+      this.data.state.encounter()?.combatants ?? [],
+      this.data.master,
+      this.data.initiatorId,
+    ),
   );
 
   constructor(

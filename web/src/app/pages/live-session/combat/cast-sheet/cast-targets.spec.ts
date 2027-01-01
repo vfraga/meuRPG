@@ -249,7 +249,7 @@ describe("CastTargets: the caster's own side", () => {
     const fixture = TestBed.createComponent(CastTargets);
     fixture.componentRef.setInput('rows', [
       row('a', 'Goblin 1'),
-      { ...row('b', 'Brisa'), head: 'Do seu lado', side: 'do seu lado' },
+      { ...row('b', 'Brisa'), head: 'Do seu lado', ofSide: 'do seu lado' },
     ]);
     fixture.componentRef.setInput('rule', { kind: 'single', max: 1, min: 1 });
     fixture.detectChanges();
