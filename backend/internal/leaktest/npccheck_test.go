@@ -213,6 +213,7 @@ func (w *leakWalk) message(path string, m protoreflect.Message) {
 		at := path + "." + string(fd.Name())
 		switch {
 		case slices.Contains(counters, fd.Name()):
+		case at == ".vitals_changed.vitals.passive_perception": // the reader's own sheet, whatever was rolled
 		case fd.IsMap():
 			v.Map().Range(func(k protoreflect.MapKey, mv protoreflect.Value) bool {
 				w.value(at+"{key}", fd.MapKey(), k.Value())
