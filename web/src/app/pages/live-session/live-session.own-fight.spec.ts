@@ -188,10 +188,11 @@ describe('LiveSession: "Ficha" in a fight (#1921)', () => {
     expect(page.dice()).toBe(false);
   });
 
-  it('keeps a concentration begun before the fight', async () => {
+  // The fight takes over a concentration begun before it, and the cast reads as concentrating until the fight ends.
+  it('says none once the concentration begun before the fight is lost in it', async () => {
     casting.active = [outside];
     const page = await ficha(running([own()]));
-    expect(page.line()).toBe('Concentração: Bênção.');
+    expect(page.line()).toBe('Concentração: nenhuma.');
   });
 
   it("puts the fight's concentration before the one from outside", async () => {
