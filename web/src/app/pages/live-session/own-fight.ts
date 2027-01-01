@@ -53,17 +53,17 @@ export function ownFightOf(encounter: Encounter | null, characterId: string): Ow
 }
 
 /**
- * The player's line under "Magias": the cast going on, and the concentration held. In a fight its own concentration comes
- * before one begun outside it, and with no cast going on nothing is said of casts, which do not exist there.
+ * The player's line under "Magias": the cast going on, and the concentration held. A fight takes over the concentration
+ * begun before it, so in one only the fight's counts, and with no cast going on nothing is said of casts.
  */
 export function castingStatus(
   going: string | undefined,
   outside: string | undefined,
   fight: OwnFight | null,
 ): string {
-  const held = fight?.concentration;
+  const held = fight ? fight.concentration : { spell: outside, targets: [] };
   const on = held?.targets.length ? `, em ${joinNames(held.targets)}` : '';
-  const concentration = `Concentração: ${held ? held.spell + on : (outside ?? 'nenhuma')}.`;
+  const concentration = `Concentração: ${held?.spell ? held.spell + on : 'nenhuma'}.`;
   if (going) {
     return `Conjurando ${going}. ${concentration}`;
   }
