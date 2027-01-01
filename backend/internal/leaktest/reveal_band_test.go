@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	mapsv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/maps/v1"
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 )
 
@@ -13,8 +14,13 @@ func bandRead(t *testing.T, band bool) map[string]string {
 	t.Helper()
 	q := newQuietSaveTable(t, true)
 	seen := q.seenNPC(t)
-	q.unsee(t, true)
+	q.w.encounter = q.read()
+	// The dragon goes into the dark while it is hidden, so Ana has read no line of it.
 	q.w.setHidden(&playv1.Combatant{Id: q.dragon}, true)
+	must(q.w.master.maps.SetMapFog(t.Context(), rq(&mapsv1.SetMapFogRequest{
+		CampaignId: q.w.campaign, MapId: q.w.fogMap, FogEnabled: new(true), GroupVision: new(false), BaseLight: mapsv1.LightLevel_LIGHT_LEVEL_DARK.Enum(),
+	})))
+	q.w.placeForced(q.w.master, q.encounter, placement{q.dragon, 20, 5})
 	q.w.setHidden(&playv1.Combatant{Id: seen}, true)
 	req := &playv1.SetCombatantHiddenRequest{CampaignId: q.w.campaign, EncounterId: q.encounter, IdempotencyKey: newKey()}
 	if band {
