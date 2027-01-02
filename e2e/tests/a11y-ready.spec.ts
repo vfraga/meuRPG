@@ -1188,6 +1188,9 @@ async function expectChipIconWhole(m: Page): Promise<void> {
 async function expectChipInTwoLines(m: Page): Promise<void> {
   const chip = m.locator('.phone__bar > .mr-tag');
   await expect(chip).toContainText('passa sozinho em');
+  await chip.locator('.phone__wait > span:not(.phone__sep)').nth(1).evaluate((el) => {
+    el.firstChild!.nodeValue = 'passa sozinho em 2 min';
+  });
   // One read of it all: the clock ticks, and the chip grows as "2 min" becomes "1 min 59 s".
   const { box, icon, dot, lines } = await chip.evaluate((el) => {
     const read = (of: Element) => {
