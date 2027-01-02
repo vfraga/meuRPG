@@ -129,7 +129,7 @@ export class MasterAreaCast {
     ? releaseTitle(this.data.name, true, this.release.reactorLabel)
     : `${this.data.caster.label} conjura ${this.data.name}`;
   protected readonly band = this.release
-    ? releaseBand(this.release.trigger, this.release.slotLevel)
+    ? releaseBand(this.release.trigger, this.release.slotLevel, this.data.spellKey)
     : null;
   protected readonly foot = this.release ? masterFoot(this.release.reactorLabel) : '';
   protected readonly backLabel = RELEASE_BACK;

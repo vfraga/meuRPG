@@ -22,6 +22,7 @@ import { metamagicName } from '../resources/metamagic';
 import { pointsText } from '../resources/pools';
 import { degreeWord, sourceWord } from './cover';
 import { duplicatesCountText } from './duplicates';
+import { classRaised } from './raised-class';
 import { hpCastText } from './combat-log-hp-cast';
 import { LogContext, LogRoll, PoolCard } from './combat-log-types';
 import { inThe, pushText, the } from './combat-log-words';
@@ -134,6 +135,14 @@ function coverNote(
   return ` (CA ${e.targetArmorClass}: ${e.targetArmorClass - e.coverBonus} + ${e.coverBonus} de ${degree}${from ? `, ${from.replace('marcada pelo mestre', 'marcada por você')}` : ''})`;
 }
 
+/** The Escudo that stopped the hit, with the class it raised: only the master gets that, and with cover the note before
+ * this one says it already. A class the attack's total reaches was not raised (a Parry reads the same way): none is said. */
+function shieldNote(e: CombatLogEntry): string {
+  const raised = classRaised(e.targetArmorClass, e.attackRoll?.total);
+  const ac = raised && !coverNote(e) ? ` (CA ${e.targetArmorClass})` : '';
+  return `, o Escudo Arcano segurou${ac}`;
+}
+
 /** ", com Magia Duplicada (1 ponto de feitiçaria)": the Metamagic a casting used is no secret (the caster's choice). */
 function metamagicNote(
   spell:
@@ -216,7 +225,7 @@ export function attackText(e: CombatLogEntry, readied = false, ctx?: LogContext)
   out += bonusDiceNote(e);
   out += powerAttackNote(e.powerAttack);
   if (e.stoppedByReaction) {
-    return `${out}, o Escudo Arcano segurou`; // the outcome is already "errou"
+    return `${out}${shieldNote(e)}`; // the outcome is already "errou"
   }
   const d = e.damage;
   if (d && e.outcome !== AttackOutcome.MISS) {

@@ -371,6 +371,11 @@ export class LiveSession {
     }
   }
 
+  /** The button of the master's XP line: the summary of the combat opens again. */
+  protected openSummary(): void {
+    this.combat.reopenEnded();
+  }
+
   /** "Iniciar combate" answered: the combat is on screen at once. */
   protected combatStarted(encounter: Encounter): void {
     this.combat.apply(encounter);

@@ -72,6 +72,8 @@ The group check is also how the master asks one, some or all living player chara
   While a d20 of the member's save for the check waits for an answer, that d20 decides: `rollMember`, `RollForPlayer`'s included, refuses another roll with the refusal of the question that waits, and neither `your_option` nor the row says `auto_fail`.
   `your_option` says it to the member's player, and the unanswered row (`GroupCheckMemberView.auto_fail`) to the master alone; both are read from the character's conditions and hit points on each read, so it goes when they do. Closing the check keeps nothing about it.
 - `CloseGroupCheck` works out the half verdict only when `is_group`.
+  The master reads the verdict once it is settled: closed, enough passed already, or not even every missing answer passing would be enough (`groupverdict.Settled`).
+  A player reads it only on a closed check with the DC shown.
   The view sets `group`, `save` and (master only) `asked_count`, and leaves `passed_count`, `needed` and the verdict out for a request judged alone.
 - A player who was not asked gets no view (`GetGroupCheck` answers none) and cannot roll (`NOT_IN_GROUP_CHECK`).
   The `group_check_changed` hint stays content-free for everyone (RN-10, RN-20).

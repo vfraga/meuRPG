@@ -83,12 +83,21 @@ export class LiveSessionView {
   readonly highlightsCharacterId = computed(
     () => this.state.ownCharacterId() || this.ownCombatant()?.characterId || '',
   );
-  /** The players' "O combate acabou" card: the combat that ended, until they close it. */
+  /** The players' "O combate acabou" card: the combat that ended, until they close it (never one over when the page opened). */
   readonly highlightsFor = computed(() => {
-    const e = this.parts.combat.encounter();
+    const e = this.parts.combat.shown();
     return !this.state.isMaster() &&
       e?.status === EncounterStatus.ENDED &&
       e.id !== this.state.highlightsClosed()
+      ? e
+      : null;
+  });
+  /** The master's ended combat whose summary is closed: the line of XP not given stands in its place. */
+  readonly xpReminderFor = computed(() => {
+    const e = this.parts.combat.encounter();
+    return this.state.isMaster() &&
+      e?.status === EncounterStatus.ENDED &&
+      this.parts.combat.shown() === null
       ? e
       : null;
   });

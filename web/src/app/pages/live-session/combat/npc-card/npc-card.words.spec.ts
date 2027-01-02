@@ -43,7 +43,7 @@ describe('NpcCard: the words of the card', () => {
       subject?: Record<string, unknown>;
       options?: unknown;
       theatre?: boolean;
-      stopped?: boolean;
+      stopped?: boolean | { targetId: string; total: number; ac: number };
       roll?: Record<string, unknown>;
       people?: ReturnType<typeof combatant>[];
     } = {},
@@ -99,6 +99,15 @@ describe('NpcCard: the words of the card', () => {
     expect(el.querySelector('.pill')?.textContent).toContain('Acertou');
     expect(el.querySelector('.res__against')?.textContent).toBe('contra CA 15 do Toren');
     expect(el.querySelector('.res__formula')?.textContent).toBe('1d20 (13) + 4 = 17');
+  });
+
+  it('says the class the log has for the same roll: the one a Shield that stopped nothing raised', async () => {
+    const line = { targetId: 'toren', total: 17, ac: 16 };
+    const el = await rolled(open({ roll: { targetArmorClass: 11 }, stopped: line }));
+    expect(el.querySelector('.res__against')?.textContent).toBe('contra CA 16 do Toren');
+    const other = { ...line, total: 9 };
+    const older = await rolled(open({ roll: { targetArmorClass: 11 }, stopped: other }));
+    expect(older.querySelector('.res__against')?.textContent).toBe('contra CA 11 do Toren');
   });
 
   it('says "da" for a feminine target', async () => {

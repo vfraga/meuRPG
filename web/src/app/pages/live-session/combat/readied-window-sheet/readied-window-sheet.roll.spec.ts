@@ -978,53 +978,58 @@ describe('ReadiedWindowSheet: the roll step of the release (#938, boards 938-01 
       expect(field().value).toBe('');
     });
 
-    it('never calls a damage it just rolled a miss when the rays come back from a hold', async () => {
-      const found = {
-        id: 'p1',
-        attackerId: 'caio',
-        targetId: 'z1',
-        attackKey: 'spell:scorching-ray',
-        status: PendingDamageStatus.AWAITING_ROLL,
-        diceCount: 2,
-        diceSides: 6,
-      };
-      let pendings: object[] = [];
-      answerReaction.mockResolvedValue({
-        encounter: encounter({
-          revision: 5,
-          reactionWindows: [window],
-          reactionWait: { titlePt: 'Esperando o mestre' },
-        } as never),
-        result: { used: false },
-      });
-      rollDamage.mockResolvedValue({
-        encounter: encounter({ revision: 10, combatants: both() } as never),
-        pending: create(PendingDamageSchema, {
-          ...found,
-          status: PendingDamageStatus.APPLIED,
-          amount: 7,
-        } as never),
-        cast: [],
-      });
-      const s = await toRays({ pendings: () => pendings });
-      await typeRays(s, ['15', '4', '18']);
-      s.button('Confirmar os 3 raios').click();
-      await s.settle();
-      pendings = [found];
-      s.state.apply(encounter({ revision: 9, combatants: both(), reactionWindows: [] } as never));
-      await s.settle();
-      await s.settle();
-      const field = s.el.querySelector('app-roll-picker input') as HTMLInputElement;
-      field.value = '7';
-      field.dispatchEvent(new Event('input'));
-      await s.settle();
-      s.button('Confirmar 7').click();
-      await s.settle();
-      await s.settle();
-      expect(flat(s.el.querySelector('.body'))).not.toContain('errou');
-      expect(flat(s.el.querySelector('.body'))).toContain('Zumbi 1 · Raio Ardente: dano 7');
-      expect(s.button('Voltar à sessão')).toBeTruthy();
-    });
+    it.each([
+      ['applied', { status: PendingDamageStatus.APPLIED, amount: 7 }, 7],
+      ['waiting', { status: PendingDamageStatus.ROLLED, amount: 7, amountAfterSteps: 3 }, 3],
+    ])(
+      'never calls a damage it just rolled a miss when the rays come back from a hold (%s)',
+      async (_, rolled, said) => {
+        const found = {
+          id: 'p1',
+          attackerId: 'caio',
+          targetId: 'z1',
+          attackKey: 'spell:scorching-ray',
+          status: PendingDamageStatus.AWAITING_ROLL,
+          diceCount: 2,
+          diceSides: 6,
+        };
+        let pendings: object[] = [];
+        answerReaction.mockResolvedValue({
+          encounter: encounter({
+            revision: 5,
+            reactionWindows: [window],
+            reactionWait: { titlePt: 'Esperando o mestre' },
+          } as never),
+          result: { used: false },
+        });
+        rollDamage.mockResolvedValue({
+          encounter: encounter({ revision: 10, combatants: both() } as never),
+          pending: create(PendingDamageSchema, {
+            ...found,
+            ...rolled,
+          } as never),
+          cast: [],
+        });
+        const s = await toRays({ pendings: () => pendings });
+        await typeRays(s, ['15', '4', '18']);
+        s.button('Confirmar os 3 raios').click();
+        await s.settle();
+        pendings = [found];
+        s.state.apply(encounter({ revision: 9, combatants: both(), reactionWindows: [] } as never));
+        await s.settle();
+        await s.settle();
+        const field = s.el.querySelector('app-roll-picker input') as HTMLInputElement;
+        field.value = '7';
+        field.dispatchEvent(new Event('input'));
+        await s.settle();
+        s.button('Confirmar 7').click();
+        await s.settle();
+        await s.settle();
+        expect(flat(s.el.querySelector('.body'))).not.toContain('errou');
+        expect(flat(s.el.querySelector('.body'))).toContain(`Zumbi 1 · Raio Ardente: dano ${said}`);
+        expect(s.button('Voltar à sessão')).toBeTruthy();
+      },
+    );
 
     it('keeps the target and the action when the damage it found is rolled by somebody else', async () => {
       const found = {

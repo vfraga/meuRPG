@@ -143,7 +143,6 @@ internal/play/combat_log.go (*logEntry).spellRiderKey flag 1
 internal/play/combat_log.go (*logEntry).spellTargetUnseen flag 1
 internal/play/combat_log.go (*logEntry).spellTargetView flag 2
 internal/play/combat_log.go (*logEntry).spellView flag 2
-internal/play/combat_log.go (*logEntry).trapEntry flag 1
 internal/play/combat_log.go (*logEntry).view flag 1
 internal/play/combat_log.go (*logEntry).viewerGets flag 1
 internal/play/combat_log.go (*logSnapshot).read role 1
@@ -157,6 +156,7 @@ internal/play/combat_log_favor.go (*logEntry).fillFavor flag 1
 internal/play/combat_log_rolls.go (*logEntry).dressDamage flag 4
 internal/play/combat_log_rolls.go (*logEntry).dressParts flag 2
 internal/play/combat_log_rolls.go (*logEntry).removalView flag 1
+internal/play/combat_log_rolls.go (combatViewer).readsStepsOf flag 1 # permanent: the reader question of who reads the steps of a damage
 internal/play/combat_lucky.go luckyOfferView flag 1
 internal/play/combat_maneuvers.go (*Service).answerManeuverReduce flag 3
 internal/play/combat_mount.go mountFor flag 1
@@ -192,6 +192,7 @@ internal/play/combat_partedit.go (*Service).RemoveDamagePart mint 1
 internal/play/combat_partedit.go (*Service).removePartWrite mint 1
 internal/play/combat_parts.go (*Service).pendingView flag 5
 internal/play/combat_pending_view.go (*Service).readPending flag 1
+internal/play/combat_pending_view.go (combatViewer).readsSpellNames flag 1 # permanent: a combatViewer question
 internal/play/combat_protection.go (*Service).answerProtection flag 3
 internal/play/combat_protection.go (modeResult).protectionMode flag 1
 internal/play/combat_reaction_answers.go (*Service).answerCuttingWords flag 3
@@ -294,6 +295,7 @@ internal/play/combat_teleport.go (*castFlow).requireDestination flag 1
 internal/play/combat_teleport.go (*castFlow).squareFree flag 1
 internal/play/combat_theatre.go (*Service).mustBeFreeToMove flag 1
 internal/play/combat_theatre.go (*Service).offerParties mint 1
+internal/play/combat_traps_view.go (*logEntry).trapEntry flag 1
 internal/play/combat_traps_view.go (trapView).attackProto flag 2
 internal/play/combat_traps_view.go (trapView).caughtProto flag 1
 internal/play/combat_traps_view.go (trapView).saveProto flag 3

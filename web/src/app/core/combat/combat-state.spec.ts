@@ -394,6 +394,33 @@ describe('CombatState', () => {
     expect(state.shown()?.id).toBe('next');
   });
 
+  it('keeps closed a fight that was over at the first read of the page, until it is opened (#1911)', () => {
+    const state = new CombatState();
+    const over = () => encounter({ status: EncounterStatus.ENDED });
+    state.applyRead(state.beginRead(), over());
+    expect(state.shown()).toBeNull();
+    state.applyRead(state.beginRead(), over());
+    expect(state.shown()).toBeNull();
+    state.reopenEnded();
+    expect(state.shown()).not.toBeNull();
+  });
+
+  it('shows a fight that ended after the page saw it running, even after a read that failed (#1911)', () => {
+    const state = new CombatState();
+    state.applyRead(state.beginRead(), encounter());
+    state.readFailed(state.beginRead());
+    state.applyRead(state.beginRead(), encounter({ status: EncounterStatus.ENDED }));
+    expect(state.shown()).not.toBeNull();
+  });
+
+  it('counts the first read again after the page starts over (#1911)', () => {
+    const state = new CombatState();
+    state.applyRead(state.beginRead(), encounter());
+    state.clear();
+    state.applyRead(state.beginRead(), encounter({ status: EncounterStatus.ENDED }));
+    expect(state.shown()).toBeNull();
+  });
+
   describe('turn_changed on a joint turn', () => {
     const P = CombatantKind.PLAYER;
     const brisa = combatant({ id: 'b', label: 'Brisa', kind: P, initiative: 19 });

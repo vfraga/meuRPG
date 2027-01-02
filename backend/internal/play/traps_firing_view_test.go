@@ -68,6 +68,30 @@ func aFiringEvent() *trapFireEvent {
 	}
 }
 
+// What a damage comes to after its steps is read by the master and the target's player, and what the master applied
+// wins over it.
+func TestTrapDamageProtoKeepsWhatTheMasterAppliedOverTheSteps(t *testing.T) {
+	t.Parallel()
+	rolls := &logRolls{after: map[string]int32{"p": 4}}
+	d := trapDamageEvent{damageHit: damageHit{Pending: "p", Amount: 9}, Type: "damage-type:fire", RollTotal: 9}
+	applied := func(string) (int32, int32, bool) { return 12, 12, true }
+	for name, tc := range map[string]struct {
+		view trapView
+		mine bool
+		want int32
+	}{
+		"waiting, who reads the steps":  {trapView{rolls: rolls}, true, 4},
+		"waiting, another player":       {trapView{rolls: rolls}, false, 9},
+		"applied, who reads the steps":  {trapView{rolls: rolls, amount: applied}, true, 12},
+		"applied, another player":       {trapView{rolls: rolls, amount: applied}, false, 12},
+		"outside the log, nothing kept": {trapView{}, true, 9},
+	} {
+		if got := tc.view.damageProto(d, tc.mine).GetAmount(); got != tc.want {
+			t.Errorf("%s: the amount = %d, want %d", name, got, tc.want)
+		}
+	}
+}
+
 func TestFiringProtoGoldenOfEveryViewer(t *testing.T) {
 	t.Parallel()
 	labels := map[string]string{"c-toren": "Toren", "c-goblin": "Goblin", "c-secret": "Segredo"}

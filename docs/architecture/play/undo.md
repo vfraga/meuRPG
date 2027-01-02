@@ -180,12 +180,15 @@ A roll that started a turn cannot be taken back.
 
 `RemoveCombatant` in a running fight (`combatant_removed`) is one step, also for a player's character with the creatures that leave with it.
 Before it writes anything, it marks the turn (`beginEnding`) and keeps whole the rows that go or change with whoever leaves (`KeepLeavers`, table [`removed_rows`](../../data/combat.md#removed_rows)); after its writes it keeps how it left their sheets, and its event holds the copy's id.
+The copy holds what this removal took or changed: a question, held action, effect or readied action it left as it was is not written again, and keeps its answer and its time.
 The undo (`combat_undo_removal.go`) takes the copy (`TakeRemovedRows`, its only reader) and writes the rows again with their ids, and the turn comes back as for any change that passed it.
 The same combatants are there: hit points, conditions, effects on them and put by them on others, concentration, areas, initiative and place in the order, square, rider and mount, readied action, held rolls and economy.
 Nothing is rolled again, the step before the removal can be undone next, its log line goes, and whoever came back is no longer in `Encounter.left_characters`.
+A question or an offer that waits again waits from the undo, or from its turn in the group if that is later (RN-31).
+A question whose action went on without who left is asked of nobody.
 
 - It is refused (`UNDO_TARGET_CHANGED`, naming who, never a number) when something of who left changed since (hit points, temporary ones too, exhaustion, a creature's own sheet, or what they hold outside the fight, as an effect or the Inspiration die), when a sheet is gone, or when the master used "Ajustar" on one of them since, whatever it corrected; an ended fight refuses it as any undo.
-- Of whoever stays, an "Ajustar" refuses the undo of a removal or of a master's end only on a player's character whose own state the step changed (`ListOwnStates`): hit points, temporary ones, exhaustion, conditions, the effects on it, concentration, what it holds or is held by, a readied action and whom it rides. Any "Ajustar" on such a character refuses. A place in the order or having the turn is not its own state.
+- Of whoever stays, an "Ajustar" refuses the undo of a removal or of a master's end only on a player's character whose own state the step changed (`ListOwnStates`): hit points, temporary ones, exhaustion, conditions, the effects on it, concentration, what it holds or is held by, and whom it rides. Any "Ajustar" on such a character refuses. A place in the order or having the turn is not its own state.
 - A newer step of the session (a spell cast from a sheet) is not a refusal of that kind: it closes the chain, as for any undo, unless it has an undo of its own, which goes back first, as for a player's character that came back with `AddCombatants`.
 - Only a removal with a copy can be undone (`lateUndoable`): one made in setup, one recorded with no copy and a creature dismissed from its owner's sheet (`creature_dismissed`) close the chain.
 - A removal that let a waiting action or hit go on is not offered: what went on would stay while its question came back (`combatTx.ranHeld`).
@@ -208,6 +211,8 @@ The undo (`turnBack`, beside what every undo puts back) gives back:
 - the question the end closed and the held roll it dropped, also when no turn passed;
 - the turn, when the end passed it.
 
+An area's save answered after the end, a question asked again and an offer that waits again follow the removal's rules above.
+
 An end is no step, and closes the chain, when its event has no mark:
 
 - one made in setup;
@@ -219,6 +224,19 @@ A secret end, and its undo, are told to who reads a difference it makes, and to 
 The undo of a secret end also sends the log's hint to who reads a line it takes away, as the press does for the lines it writes (`wentBack`).
 Who sees an NPC that an effect of the end was on reads one, whatever the effect gives: the mode of an attack on it counts the effect, as "Outra fonte".
 They get the hint that the combat changed, with no line and no name.
+
+### What closes the way of a removal or an end
+
+After a removal or a master's end, the events the walk passes over stay when the step is taken back.
+The step is not offered (`overtaken`) when one of them, outside what goes back with the step:
+
+- passed the turn (a `turn_ended` or `turn_part_ended` line);
+- ended an effect or an area (`lasting_effect_ended`) or a concentration, also one whose creature was on turn;
+- ended a table state that the turn start of the step counted (`state_changed`);
+- is an area's catch or answer on a creature whose conditions the step changed (`by_zone_move`).
+
+The answer to a question the step itself asked goes back with it, its lines too.
+A creature that its player sends away from the sheet writes a `combatant_removed` with no copy, which closes the chain.
 
 ### A question let pass
 

@@ -41,16 +41,15 @@ export class CastWaiting {
   /** The one way out: of a release whose window went away, or of a cast that waits (not under the question of the d20). */
   readonly exit = computed(() => {
     if (this.host.gone()) {
-      return { look: 'filled' as const, label: this.host.doneLabel, testid: 'release-done' };
+      return { look: 'filled' as const, label: this.host.doneLabel(), testid: 'release-done' };
     }
     if (!this.on() || this.questions.held.offer()) {
       return null;
     }
-    const out = waitExit(this.wait, this.closeLabel, this.closeLabel);
+    const label = this.s.data.master && !this.s.data.release ? 'Fechar' : this.host.doneLabel();
+    const out = waitExit(this.wait, label, label);
     return out && { ...out, testid: null };
   });
-  private readonly closeLabel: string;
-
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private asked = '';
@@ -64,7 +63,7 @@ export class CastWaiting {
       readonly follow: HeldFollow;
       /** The sheet's close button, which takes the focus. */
       readonly button: () => ElementRef<HTMLElement> | undefined;
-      readonly doneLabel: string;
+      readonly doneLabel: () => string;
       /** A release whose window went away. */
       readonly gone: () => unknown;
       readonly close: () => void;
@@ -73,7 +72,6 @@ export class CastWaiting {
   ) {
     const { data } = s;
     this.wait = new CastWaitWatch(() => data.state.encounter(), !!data.master);
-    this.closeLabel = data.master && !data.release ? 'Fechar' : host.doneLabel;
     followCastWait(this.wait, { master: !!data.master, close: host.close, button: host.button });
     // The answer may bring a question about the caster's own d20: it takes the card's place, once.
     effect(() => {

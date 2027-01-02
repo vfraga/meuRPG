@@ -25,6 +25,8 @@ import {
 } from '../../../../core/held-rolls/held-roll-controller';
 import { heldOfferOf } from '../../../../core/held-rolls/held-roll-offer';
 import { ReleaseAsking } from '../../../../core/combat/release-question';
+import { CastBefore } from '../../../../core/combat/cast-wait';
+import type { RuleCancelled } from '../../../../core/combat/rule-warning';
 import { ResourceClient } from '../../../../core/resources/resources-client';
 import type { SheetHandle } from '../../../../shared/sheet/sheet-host';
 import { watchGroupSum } from '../attack-sheet/group-sum-follow';
@@ -116,6 +118,8 @@ export class ReadiedAfter {
   });
   private readonly release: ReleaseAsking;
   private sent: ReadiedSent | null = null;
+  /** The combat from before the cast: what a player's new conditions are read against. */
+  private readonly before = new CastBefore();
   /** The creature a question of this release names; the only one a sheet that sent nothing knows. */
   private askedTarget = '';
   private owed = false;
@@ -127,7 +131,10 @@ export class ReadiedAfter {
     this.release = h.data.asking ?? new ReleaseAsking(h.data.readied, h.data.window);
     givesWayWhenSettled(h.sheet, h.data.state, () => h.gone() || this.spent());
     givesReleaseWayToDie(h.sheet, h.data, this.release, h.stage, h.busy);
-    inject(DestroyRef).onDestroy(() => (this.destroyed = true));
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      this.result()?.state.reread.clear();
+    });
     effect(() => this.release.inAir.set(h.busy() || this.question.busy()));
     effect(() => {
       if (this.dismissable()) {
@@ -163,9 +170,10 @@ export class ReadiedAfter {
     });
   }
 
-  /** The use is on its way to the server. */
-  sending(): void {
+  /** Sends the use of `key`, and keeps the combat from before it for as long as the server may have it. */
+  sending<T>(key: string, send: () => Promise<T | RuleCancelled>): Promise<T | RuleCancelled> {
     this.release.sending(this.h.target());
+    return this.before.send(key, this.h.data.state.encounter(), send);
   }
 
   /** The answer of the window: what the sheet does next. */
@@ -362,6 +370,7 @@ export class ReadiedAfter {
       name: data.readied?.actionNamePt ?? '',
       targetLabel: combatants.find((c) => c.id === named)?.label ?? '',
       rolled,
+      before: this.before.of(null),
       kind: data.readied?.kind,
       diceMode: data.diceMode,
       preference: data.preference,

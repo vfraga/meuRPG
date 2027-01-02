@@ -68,6 +68,7 @@
     <app-combat-bar
       [encounter]="e"
       [endOnly]="true"
+      [endLoss]="r.endLoss()"
       [theatre]="r.theatre()"
       [busy]="r.busy()"
       (end)="r.endCombat()"

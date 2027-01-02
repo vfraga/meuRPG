@@ -396,7 +396,7 @@ No other player does (RN-10).
 ## `removed_rows`
 
 The copy of who `RemoveCombatant` took out of a running fight, one row for each removal, for the master's undo alone.
-`encounter_id` (`CASCADE`, indexed); `user_id` (nullable, `CASCADE` from `users`, indexed: the player of who left, null for an NPC; the row goes with that account); `kept` (JSONB: the whole rows that went or changed, the riders who stay among them, one list for each table, by its name); `home` (JSONB: only how the removal left the characters and creatures outside the fight, compared before the undo).
+`encounter_id` (`CASCADE`, indexed); `user_id` (nullable, `CASCADE` from `users`, indexed: the player of who left, null for an NPC; the row goes with that account); `kept` (JSONB: the whole rows that went or changed with who left, the riders who stay among them, one list for each table, by its name; of the questions, held actions, effects and readied actions only those the removal took or changed, each question, held action and readied action still there with `left`, how the removal left it, and a question with `waited` when it waited with others of its group); `home` (JSONB: only how the removal left the characters and creatures outside the fight, compared before the undo).
 A row goes when its undo writes the rows back, and every row of a fight when the fight ends.
 A copy is not made to outlive a release (a release waits for a time with no open session when it can), so the undo makes no provision for a column added since.
 

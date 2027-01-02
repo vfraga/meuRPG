@@ -94,6 +94,8 @@ type lastingEvent struct {
 	// Unused says an on-hit effect ended with its use still waiting (no hit spent it): the line is read from
 	// the event, so it keeps saying so after the rows are gone, and the undo takes it away with the line.
 	Unused bool `json:"unused,omitempty"`
+	// MarkCaster is, on the end of a spell that marks one creature, the caster whose own row its player alone reads.
+	MarkCaster string `json:"mark_caster,omitempty"`
 	// Zone and Mark are, for a zone's damage with no save, the zone and the turn it marked the creature on: the undo takes the mark back.
 	Zone string `json:"zone,omitempty"`
 	Mark string `json:"mark,omitempty"`
@@ -596,7 +598,7 @@ func (s *Service) endCasting(ctx context.Context, c *combatTx, cs []playdb.Comba
 	}
 	line, err := insertEventID(ctx, c, eventLastingEnded, &c.actorUserID, nil, actionEvent{
 		Round: c.enc.Round, Secret: hidden, Actor: conv.OrZero(first.SourceID), Target: targets[0],
-		Lasting: &lastingEvent{Key: k.key, Change: "ended", Targets: targets, Reason: reason, Effects: ids, OwnerOnly: first.Audience != audienceAll || reason == endLeftArea, Unused: unused}, // who left, of the party, is told to its player alone
+		Lasting: &lastingEvent{Key: k.key, Change: "ended", Targets: targets, Reason: reason, Effects: ids, OwnerOnly: first.Audience != audienceAll || reason == endLeftArea, Unused: unused, MarkCaster: markCaster(k.rows...)}, // who left, of the party, is told to its player alone
 	})
 	if err != nil {
 		return err
@@ -906,9 +908,6 @@ func effectWards(states map[string][]playdb.CombatantState, id string) []combat.
 func effectCheckAdvantage(states map[string][]playdb.CombatantState, id string) []string {
 	return abilitiesOfKind(states, id, rules.ModifierCheckAdvantage)
 }
-
-// ex0 says the level of exhaustion takes the speed to 0 (SRD 5.1, Conditions: level 5).
-func ex0(level int) bool { return combat.ExhaustionAt(level).SpeedZero }
 
 // effectModsOf are the modifiers of every effect on a combatant.
 func effectModsOf(states map[string][]playdb.CombatantState, id string) []rules.EffectModifier {

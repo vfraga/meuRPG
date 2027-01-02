@@ -209,6 +209,18 @@ describe('GroupCheckMaster, the master asks the party for a check', () => {
     });
   });
 
+  it('tells the board how many answered the check, once it was read', async () => {
+    const { api, fixture, settle } = setup();
+    const told: { id: string; count: number }[] = [];
+    fixture.componentInstance.answered.subscribe((a) => told.push(a));
+    await settle();
+    expect(told).toEqual([{ id: '', count: 0 }]);
+    api.group = openCheck();
+    fixture.componentRef.setInput('tick', 1);
+    await settle();
+    expect(told.at(-1)).toEqual({ id: 'gc1', count: 2 });
+  });
+
   describe('"Pela audição ou pelo olfato"', () => {
     const pickTest = (el: HTMLElement, key: string) => {
       const select = el.querySelector<HTMLSelectElement>('select')!;
@@ -350,6 +362,15 @@ describe('GroupCheckMaster, the master asks the party for a check', () => {
       group.button('Encerrar o teste')!.click();
       await group.settle();
       expect(textOf(group.el.querySelector('[role="status"]')!)).toBe('Teste em grupo encerrado.');
+    });
+
+    it('calls the count "O grupo até agora" while there is no verdict', async () => {
+      const { el, settle } = setup(openCheck());
+      await settle();
+      expect(textOf(el)).toContain(
+        'O grupo até agora (só o mestre): 1 de 3 passaram; precisa de 2.',
+      );
+      expect(textOf(el)).not.toContain('Veredito');
     });
 
     it('says the verdict is his until the DC is shown, and reads it again on each tick', async () => {

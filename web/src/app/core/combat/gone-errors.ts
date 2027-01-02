@@ -12,6 +12,7 @@ const ASKED = 'Essa pergunta não existe mais.';
 const GONE = {
   /** The master's calls on a pending damage. */
   damage: { [Code.NotFound]: 'Esse dano não existe mais.' },
+  healing: { [Code.NotFound]: 'Essa cura não existe mais.' },
   /** The roll of its damage by who hit: a target hidden after the hit is "not found" too. */
   roll: { [Code.NotFound]: 'Você não pode mais rolar esse dano.' },
   offer: { [Code.Aborted]: 'Essa oferta não existe mais.' },

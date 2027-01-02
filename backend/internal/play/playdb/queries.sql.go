@@ -8293,6 +8293,38 @@ func (q *Queries) ListCreatureCombatants(ctx context.Context, encounterID string
 	return items, nil
 }
 
+const listEncounterAfterSteps = `-- name: ListEncounterAfterSteps :many
+SELECT id, COALESCE(after_steps, amount)::INT4 AS amount_after FROM pending_damages
+WHERE encounter_id = $1 AND amount IS NOT NULL
+ORDER BY id
+`
+
+type ListEncounterAfterStepsRow struct {
+	ID          string
+	AmountAfter int32
+}
+
+// What each pending damage of the combat with an amount comes to: after its steps, when it has them, for the log.
+func (q *Queries) ListEncounterAfterSteps(ctx context.Context, encounterID string) ([]ListEncounterAfterStepsRow, error) {
+	rows, err := q.db.Query(ctx, listEncounterAfterSteps, encounterID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListEncounterAfterStepsRow
+	for rows.Next() {
+		var i ListEncounterAfterStepsRow
+		if err := rows.Scan(&i.ID, &i.AmountAfter); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listEncounterCombatEvents = `-- name: ListEncounterCombatEvents :many
 SELECT id, kind, payload FROM session_events
 WHERE encounter_id = $1
@@ -8708,7 +8740,7 @@ WHERE h.answer_key IS NULL
   AND h.kind <> 'npc_check'
   AND ((h.encounter_id = $1::UUID AND h.combatant_id = ANY($2::UUID[]))
     OR (h.combatant_id IS NULL AND h.character_id = ANY($3::UUID[])))
-ORDER BY h.created_at
+ORDER BY h.created_at, h.id
 `
 
 type ListInspirationHoldsOfLeaversParams struct {

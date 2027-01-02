@@ -7,13 +7,14 @@ import {
   type PendingDamage,
   PendingDamageStatus,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { landingAmount } from '../../../../core/combat/amount-ignoring';
 import { openPendingDamages } from '../../../../core/combat/attack-flow';
 import { isPlayer } from '../../../../core/combat/combat-view';
 import { isCreature } from '../../../../core/combat/creature-names';
+import { onCombatant } from '../../../../core/combat/end-loss';
 import { ofCombatant } from '../../../../core/combat/initiative-fix';
 import { listNames, turnMembers, turnName, turnsFrom } from '../../../../core/combat/joint-turn';
 import { creatureParts } from '../../../../core/combat/left-words';
-import { article } from '../../../../core/format/article';
 
 /** The question as `LoseQuestion` draws it: `lead` is in bold before the first line, `off` turns "Remover" off. */
 export interface LeaveQuestion {
@@ -73,12 +74,11 @@ function waiting(e: Encounter, leaving: ReadonlySet<string>, pending: readonly P
     return null;
   }
   const target = find(p.targetId)!;
-  const at = isPlayer(target) ? 'em' : article(target.label) === 'a' ? 'na' : 'no';
-  const on = `${at} ${target.label}`;
+  const on = onCombatant(target);
   if (p.status === PendingDamageStatus.ROLLED) {
     const kind = p.healing ? 'de cura' : 'de dano';
     return {
-      lead: `Falta aplicar ${p.amountAfterSteps ?? p.amount} ${kind} ${on}.`,
+      lead: `Falta aplicar ${landingAmount(p)} ${kind} ${on}.`,
       text: 'Aplique ou descarte em “Turno” primeiro.',
     };
   }

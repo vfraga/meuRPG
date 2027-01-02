@@ -436,5 +436,13 @@ describe('takeOutPlan', () => {
     expect(plan.group).toBe(false);
     expect(plan.title).toBe('Tirar o Golpe Divino? O dano cai de 16 para 7.');
     expect(plan.confirm).toBe('Tirar');
+    // The fall counts on the roll, so a damage its steps change gets the question alone.
+    const resisted = takeOutPlan(
+      (lone as never as { partRolls: never[] }).partRolls[1],
+      { ...(lone as object), amountAfterSteps: 8 } as never,
+      jab,
+      zum(),
+    );
+    expect(resisted.title).toBe('Tirar o Golpe Divino do dano?');
   });
 });

@@ -101,13 +101,13 @@ func (s *Service) effectViewerFor(ctx context.Context, m authz.Membership, d *en
 }
 
 // readsEffect is combatViewer.readsEffect for an effect on a combatant of this combat; the caster's player also reads a
-// visible spell on another player character's weapon (casterReads).
+// visible spell on another player character's weapon (casterReads), and only they read a mark's row on the caster (othersCasterRow).
 func (ev *effectViewer) readsEffect(st playdb.CombatantState) bool {
 	if ev.v.master {
 		return true
 	}
 	target, ok := ev.byID[st.CombatantID]
-	return ok && (ev.v.readsEffect(st, target) || ev.casterReads(st))
+	return ok && !ev.othersCasterRow(st) && (ev.v.readsEffect(st, target) || ev.casterReads(st))
 }
 
 // casterReads says the viewer plays the caster of a spell on another player character's weapon: they read it

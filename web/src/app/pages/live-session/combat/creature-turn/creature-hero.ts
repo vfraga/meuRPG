@@ -10,8 +10,8 @@ import {
   partLeftSentence,
 } from '../../../../core/combat/creature-names';
 import { roundLabel, turnBanner } from '../../../../core/combat/combat-view';
-import { leftSentence } from '../../../../core/combat/joint-turn';
 import { type MineTab } from '../../../../core/combat/mine';
+import { partLeftOf } from '../../../../core/combat/joint-turn';
 import { tieNumbers } from '../../../../core/format/text';
 import { mediaQuery } from '../../../../shared/map-view/media-query';
 import { EndPart } from '../joint-turn/end-part';
@@ -88,7 +88,7 @@ import { EndTurn } from '../turn-panel/end-turn';
               (endPart)="endPart.emit()"
             />
           } @else {
-            <app-end-turn [own]="tab().members[0]" [attacksLeft]="creatureAttacksLeft()" [settling]="creatureSettling()" [unread]="creatureUnread()" [label]="endLabel()" [busy]="busy()" [waiting]="waiting()" (endTurn)="endPart.emit()" />
+            <app-end-turn [own]="tab().members[0]" [surprised]="surprisedIds().includes(tab().members[0].id)" [attacksLeft]="creatureAttacksLeft()" [settling]="creatureSettling()" [unread]="creatureUnread()" [label]="endLabel()" [busy]="busy()" [waiting]="waiting()" (endTurn)="endPart.emit()" />
           }
         </div>
       }
@@ -113,6 +113,8 @@ export class CreatureHero {
   /** The beams or strikes still to make, `''` when there is none (`EndTurn` and `EndPart`). */
   readonly stillToMake = input('');
   readonly surprised = input(false);
+  /** The creatures of the player's that are surprised, as far as this screen may know. */
+  readonly surprisedIds = input<readonly string[]>([]);
   readonly settling = input(false);
   /** The attacks left in the routine of the tab's one creature, and its options being read again. */
   readonly creatureAttacksLeft = input(0);
@@ -154,7 +156,7 @@ export class CreatureHero {
   );
   protected readonly partLeft = computed(() => {
     const own = this.ownerTurn();
-    return own ? leftSentence(own) : '';
+    return own ? partLeftOf(own, this.surprised()) : '';
   });
   protected readonly group = computed(() => this.tab().members.length > 1);
   protected readonly round = computed(() => tieNumbers(roundLabel(this.encounter().round)));
@@ -186,7 +188,9 @@ export class CreatureHero {
   });
   protected readonly endLabel = computed(() => endLabelOf(this.tab().members));
   /** What a part still has, for the question before ending it. */
-  protected readonly left = computed(() => partLeftSentence(this.tab().acting));
+  protected readonly left = computed(() =>
+    partLeftSentence(this.tab().acting, this.surprisedIds()),
+  );
 
   constructor() {
     // Focus moves to the title when the turn arrives, once, so the next Tab reaches the blocks; and when a commanded

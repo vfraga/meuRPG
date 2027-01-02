@@ -114,7 +114,7 @@ describe('GroupCheckCard', () => {
 
   it('says "Esperando o mestre" after the roll, with a way back to the sheet', async () => {
     const { el, settle } = setup(
-      groupCheck({ youRoll: false, members: [member({ answered: true })] }),
+      groupCheck({ youRoll: false, showDc: true, members: [member({ answered: true })] }),
     );
     await settle();
     expect(opened).not.toHaveBeenCalled();
@@ -124,10 +124,28 @@ describe('GroupCheckCard', () => {
     expect(textOf(el)).toContain('Abrir a folha');
   });
 
+  it('says the result of the group stays with the master while the DC is not shown', async () => {
+    const { el, settle } = setup(
+      groupCheck({ youRoll: false, members: [member({ answered: true })] }),
+    );
+    await settle();
+    expect(textOf(el)).toContain('Esperando o mestre. O resultado do grupo fica com o mestre.');
+  });
+
+  it('says the result stays with the master for a check judged one by one', async () => {
+    const { el, settle } = setup(
+      groupCheck({ group: false, youRoll: false, members: [member({ answered: true })] }),
+    );
+    await settle();
+    expect(textOf(el)).toContain('Esperando o mestre. O resultado fica com o mestre.');
+  });
+
   it('says nothing for a closed check whose result the master did not show', async () => {
     const { el, settle } = setup(groupCheck({ open: false, youRoll: false }));
     await settle();
     expect(textOf(el)).toBe('');
+    // Nor an empty card left in its place.
+    expect(el.querySelector('section')).toBeNull();
   });
 
   it('says the group’s verdict and "Passou" once the master showed the DC, until it is put away', async () => {

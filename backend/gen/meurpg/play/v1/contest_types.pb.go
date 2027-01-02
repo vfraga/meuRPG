@@ -3065,8 +3065,9 @@ type GroupCheckView struct {
 	// the DC shown.
 	PassedCount int32 `protobuf:"varint,8,opt,name=passed_count,json=passedCount,proto3" json:"passed_count,omitempty"`
 	Needed      int32 `protobuf:"varint,9,opt,name=needed,proto3" json:"needed,omitempty"`
-	// The group's verdict, once closed. The master always; the players only when the
-	// master shows the DC.
+	// The group's verdict. The master once it is settled: the check is closed, enough passed
+	// already, or not even every missing answer passing would be enough. The players only once
+	// it is closed, when the master shows the DC.
 	VerdictKnown bool                   `protobuf:"varint,10,opt,name=verdict_known,json=verdictKnown,proto3" json:"verdict_known,omitempty"`
 	GroupPassed  bool                   `protobuf:"varint,11,opt,name=group_passed,json=groupPassed,proto3" json:"group_passed,omitempty"`
 	CreatedAt    *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`

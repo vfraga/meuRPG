@@ -2,6 +2,7 @@ import { CombatState } from '../../core/combat/combat-state';
 import { combatant, encounter } from '../../core/combat/combat-testing';
 import {
   type Combatant,
+  type Encounter,
   CombatantKind,
   EncounterMode,
 } from '../../../gen/meurpg/play/v1/combat_pb';
@@ -31,7 +32,7 @@ function setup(
       refreshDamages: () => undefined,
       tokensMoved: () => undefined,
     },
-    conversation: { sync: () => calls.push('conversation') },
+    conversation: { sync: () => calls.push('conversation'), dispose: () => undefined },
     combat: combatState ?? {
       touchLog,
       encounter: () => (openCombat ? { id: 'e1', revision: 3 } : null),
@@ -87,7 +88,7 @@ function setup(
       }): void;
     };
   };
-  return { priv, loader, touchLog, calls, ticks };
+  return { events, priv, loader, touchLog, calls, ticks };
 }
 
 describe('LiveSessionEvents: a heartbeat ahead of the stream', () => {
@@ -424,5 +425,162 @@ describe('LiveSessionEvents: a move that changes an order to a creature', () => 
   it('only patches the square on the page of a reader the server tells nothing of the order', () => {
     expect(moved('pet', {})).not.toHaveBeenCalled();
     expect(moved('owner', {})).not.toHaveBeenCalled();
+  });
+});
+
+describe('LiveSessionEvents: the movement left after a walk of who is on turn', () => {
+  afterEach(() => vi.useRealTimers());
+
+  /** The reads of the combat after two squares of one walk. */
+  async function walk(over: Partial<Encounter>, master = true, combatantId = 'b') {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const combat = new CombatState();
+    combat.apply(
+      encounter({
+        id: 'e1',
+        currentCombatantId: 'b',
+        combatants: [
+          combatant({ id: 'b', label: 'Brisa' }),
+          combatant({ id: 't', label: 'Toren' }),
+        ],
+        ...over,
+      }),
+    );
+    const { priv, loader } = setup(() => Promise.resolve(true), true, combat, master);
+    const handlers = priv.combatHandlers(1);
+    handlers.onCombatantMoved({ encounterId: 'e1', combatantId, col: 7, row: 8 });
+    handlers.onCombatantMoved({ encounterId: 'e1', combatantId, col: 8, row: 8 });
+    await vi.advanceTimersByTimeAsync(1000);
+    return loader.loadCombat.mock.calls.length;
+  }
+
+  it('reads the combat once on the master’s page, not one time at each square', async () => {
+    expect(await walk({})).toBe(1);
+  });
+
+  it('reads nothing on a player’s page', async () => {
+    expect(await walk({}, false)).toBe(0);
+  });
+
+  it('reads nothing when somebody who is not on turn moved', async () => {
+    expect(await walk({}, true, 't')).toBe(0);
+  });
+
+  it('reads for a member of a joint turn, until their part ends', async () => {
+    const joint = { turnGroupIds: ['b', 't'] };
+    expect(await walk(joint, true, 't')).toBe(1);
+    const ended = {
+      ...joint,
+      combatants: [
+        combatant({ id: 'b', label: 'Brisa' }),
+        combatant({ id: 't', label: 'Toren', turnPartEnded: true }),
+      ],
+    };
+    expect(await walk(ended, true, 't')).toBe(0);
+  });
+});
+
+describe('LiveSessionEvents: the one read of a walk', () => {
+  afterEach(() => vi.useRealTimers());
+
+  /** The master's page in a combat at revision 3, with Brisa on turn; `square` is one square of her walk. */
+  function onTurn() {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    const combat = new CombatState();
+    combat.apply(
+      encounter({
+        id: 'e1',
+        revision: 3,
+        currentCombatantId: 'b',
+        combatants: [combatant({ id: 'b', label: 'Brisa' })],
+      }),
+    );
+    const { events, priv, loader } = setup(() => Promise.resolve(true), true, combat, true);
+    const square = (generation = 1) =>
+      priv
+        .combatHandlers(generation)
+        .onCombatantMoved({ encounterId: 'e1', combatantId: 'b', col: 7, row: 8 });
+    // The hint of an opportunity offer the walk made.
+    const offer = () =>
+      priv.combatHandlers(1).onEncounterChanged({ encounterId: 'e1', revision: 4 });
+    const reads = async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+      return loader.loadCombat.mock.calls;
+    };
+    return { events, square, offer, reads, loader };
+  }
+
+  it('reads nothing once the page is left', async () => {
+    const { events, square, reads } = onTurn();
+    square();
+    events.dispose();
+    expect(await reads()).toEqual([]);
+  });
+
+  it('reads for the newest generation of the page', async () => {
+    const { square, reads } = onTurn();
+    square(1);
+    square(2);
+    expect(await reads()).toEqual([[2]]);
+  });
+
+  it('reads once for a walk that makes an offer, when the squares come first', async () => {
+    const { square, offer, reads } = onTurn();
+    square();
+    square();
+    offer();
+    expect(await reads()).toEqual([[1]]);
+  });
+
+  it('reads once for a walk that makes an offer, when the offer comes first', async () => {
+    const { square, offer, reads } = onTurn();
+    offer();
+    square();
+    square();
+    expect(await reads()).toEqual([[1]]);
+  });
+
+  it('reads after a walk once the read of an earlier hint has answered', async () => {
+    const { square, offer, reads } = onTurn();
+    offer();
+    await vi.advanceTimersByTimeAsync(0);
+    square();
+    expect(await reads()).toHaveLength(2);
+  });
+
+  it('reads after a walk 2 s past a hint’s read that has not answered', async () => {
+    const { square, offer, reads, loader } = onTurn();
+    loader.loadCombat.mockReturnValueOnce(new Promise(() => undefined));
+    offer();
+    await vi.advanceTimersByTimeAsync(2000);
+    square();
+    expect(await reads()).toHaveLength(2);
+  });
+
+  it('reads a walk made while a hint’s read hangs once that read is 2 s old', async () => {
+    const { square, offer, loader } = onTurn();
+    loader.loadCombat.mockReturnValueOnce(new Promise(() => undefined));
+    offer();
+    await vi.advanceTimersByTimeAsync(500);
+    square();
+    await vi.advanceTimersByTimeAsync(1499);
+    expect(loader.loadCombat.mock.calls).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(loader.loadCombat.mock.calls).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(loader.loadCombat.mock.calls).toHaveLength(2);
+  });
+
+  it('reads nothing for a walk when the hint’s read answers in time', async () => {
+    const { square, offer, loader } = onTurn();
+    let answer!: () => void;
+    loader.loadCombat.mockReturnValueOnce(new Promise<void>((resolve) => (answer = resolve)));
+    offer();
+    await vi.advanceTimersByTimeAsync(500);
+    square();
+    await vi.advanceTimersByTimeAsync(500);
+    answer();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(loader.loadCombat.mock.calls).toHaveLength(1);
   });
 });

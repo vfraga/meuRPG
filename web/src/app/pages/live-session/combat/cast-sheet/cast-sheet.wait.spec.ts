@@ -50,6 +50,7 @@ const combat = (over: Record<string, unknown> = {}, me = mine()) =>
   encounter({
     id: 'enc',
     revision: 1,
+    currentCombatantId: me.id,
     reactionWait: wait('Esperando o mestre'),
     combatants: [me, goblin],
     ...over,
@@ -384,7 +385,7 @@ describe('CastSheet: while the cast waits', () => {
     expect(screens[2]).toBe(screens[0]);
   });
 
-  it('for the master reads the server’s title and his line, and closes when the wait ends', async () => {
+  it('for the master reads who is awaited and his line, and closes when the wait ends', async () => {
     const h = await open({ data: { master: true, npcName: 'Sálvia' } });
     await h.hold(
       combat({
@@ -394,6 +395,7 @@ describe('CastSheet: while the cast waits', () => {
           reactionWindow({
             id: 'cs',
             kind: ReactionKind.COUNTERSPELL,
+            reactorLabel: 'Toren',
             reactorIsPlayer: true,
           } as never),
         ],

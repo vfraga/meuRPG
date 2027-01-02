@@ -32,6 +32,8 @@ import type { CombatState } from '../../../../core/combat/combat-state';
 import { combatant, creatureAction, encounter } from '../../../../core/combat/combat-testing';
 import { settle } from '../../../../../test-settle';
 import { CreatureActions, type CreatureAreaRequest } from './creature-actions';
+import { SURPRISED_WHY } from '../../../../core/combat/surprise';
+import { MasterHides } from '../contest-master/master-hides';
 import { answerWarnings, warningError } from '../../../../shared/rule-warning/rule-warning-testing';
 import { MasterRule } from '../../../../../gen/meurpg/play/v1/rule_warning_pb';
 import { nextTurn } from '../../../../../test-settle';
@@ -694,5 +696,35 @@ describe('CreatureActions: a squeezed target (#973)', () => {
     expect(el.querySelector('app-check-box .mr-visually-hidden')?.textContent).toBe(
       'Alvo: Ogro, a 3,0 m, Espremido',
     );
+  });
+});
+
+describe('CreatureActions: a surprised NPC (#2089)', () => {
+  it('has "Usar" off with the reason of the attack roll', async () => {
+    const { fixture, root, use, useCreatureAction } = await open();
+    TestBed.inject(MasterHides).current.set({ surprised: () => ['hound'] } as never);
+    await settle(fixture);
+    const button = use('Forma etérea');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    button.click();
+    await settle(fixture);
+    expect(useCreatureAction).not.toHaveBeenCalled();
+    expect(text(root)).toContain(SURPRISED_WHY);
+  });
+});
+
+describe('CreatureActions: the damage of a breath', () => {
+  it('stays on the card after no damage of it waits', async () => {
+    const { fixture, root, use } = await open({ theatre: true });
+    use('Sopro de fogo').click();
+    await settle(fixture);
+    const waits = ['pd1', 'pd2'].map((id) => create(PendingDamageSchema, { id }));
+    fixture.componentRef.setInput('pendings', waits);
+    await settle(fixture);
+    const card = root.querySelector('app-pending-damages');
+    expect(card).not.toBeNull();
+    fixture.componentRef.setInput('pendings', []);
+    await settle(fixture);
+    expect(root.querySelector('app-pending-damages')).toBe(card);
   });
 });

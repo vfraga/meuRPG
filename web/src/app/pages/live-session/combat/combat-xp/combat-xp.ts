@@ -46,7 +46,8 @@ import type { CombatantInfo } from '../combat-info';
 
 /** Where the combat's XP stands, for the summary around it: `loading` and
  * `open` ask for the room of the block, `later` and `given` have settled, and
- * `none` is a campaign that gives no XP for enemies (nothing to draw). */
+ * `none` is nothing to draw: a campaign that gives no XP for enemies, or a fight
+ * left for later whose defeated give none. */
 export type CombatXpState = 'loading' | 'none' | 'open' | 'later' | 'given';
 
 /** The longest reason the server takes. */
@@ -59,7 +60,9 @@ const REASON_MAX = 120;
  * are not dead, by default; he may uncheck or, for the dead, nothing) and the
  * division live, then gives it with one button. "Agora não" leaves a quiet line
  * that opens "Dar XP" with the reason and the total filled, so the XP is never
- * lost, only postponed. Giving it says what each one got and who can level up.
+ * lost, only postponed; a fight whose defeated give none leaves no line. Giving it says what each one got and who can level up.
+ *
+ * As a `reminder` (the summary is closed) it is only that quiet line, while the XP is not given, and its button asks for the summary.
  *
  * The block reads its own `ExperienceStore` and the history (to know the combat's
  * XP was already given, even after a reload or by another tab). It reads again on
@@ -92,6 +95,12 @@ export class CombatXp {
   readonly campaignId = input.required<string>();
   readonly encounter = input.required<Encounter>();
   readonly info = input<ReadonlyMap<string, CombatantInfo>>(new Map());
+
+  /** The summary is closed: only the line of XP not given is drawn. */
+  readonly reminder = input(false);
+  readonly openSummary = output<void>();
+  /** "Agora não" left no line to take the focus. */
+  readonly lineless = output<void>();
 
   /** Where the combat's XP stands, so "Voltar à sessão" and the layout follow. */
   readonly stateChange = output<CombatXpState>();
@@ -182,8 +191,16 @@ export class CombatXp {
     if (this.award()) {
       return 'given';
     }
-    return this.postponed() ? 'later' : 'open';
+    if (!this.postponed() && !this.reminder()) {
+      return 'open';
+    }
+    // With no XP to give there is nothing to come back to.
+    return this.total() > 0 ? 'later' : 'none';
   });
+  /** What is drawn: a reminder has nothing but the quiet line. */
+  protected readonly drawn = computed<CombatXpState>(() =>
+    this.reminder() && this.view() !== 'later' ? 'none' : this.view(),
+  );
 
   /** The party of the combat, with what each one is: who can receive. Who left before it ended fought too (#1662). */
   private readonly people = computed(() => {
@@ -324,8 +341,26 @@ export class CombatXp {
   protected notNow(): void {
     this.postponed.set(true);
     this.error.set('');
-    // The form is gone: the focus goes to the line that replaced it.
-    afterNextRender(() => this.laterButton()?.nativeElement.focus(), { injector: this.injector });
+    // The form is gone: the focus goes to the line that replaced it, if there is one.
+    afterNextRender(
+      () => {
+        const line = this.laterButton()?.nativeElement;
+        if (line) {
+          line.focus();
+        } else {
+          this.lineless.emit();
+        }
+      },
+      { injector: this.injector },
+    );
+  }
+
+  protected pressLater(): void {
+    if (this.reminder()) {
+      this.openSummary.emit();
+    } else {
+      this.openLater();
+    }
   }
 
   /** The quiet line opens "Dar XP" with the reason and the total filled. */

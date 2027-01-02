@@ -4,6 +4,7 @@ import (
 	"context"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
+	"github.com/PuraFome/meuRPG/backend/internal/play/groupverdict"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 	"github.com/PuraFome/meuRPG/backend/internal/play/rollnote"
 )
@@ -29,4 +30,15 @@ func masterNotes(cm checkMode, master bool) []*playv1.RollNote {
 		return nil
 	}
 	return rollnote.Protos(rollnote.OfSources(cm.Sources, cm.hide), true)
+}
+
+// verdictSettled reports whether the rolls still missing can no longer change the group's verdict.
+func verdictSettled(passed int, members []playdb.GroupCheckMember) bool {
+	missing := 0
+	for _, mb := range members {
+		if len(mb.Roll) == 0 {
+			missing++
+		}
+	}
+	return groupverdict.Settled(passed, missing, len(members))
 }

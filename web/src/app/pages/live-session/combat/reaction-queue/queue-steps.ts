@@ -1,7 +1,22 @@
 import { afterNextRender, computed, inject, Injector, signal, type Signal } from '@angular/core';
 
+import type { ReactionCard } from '../../../../core/combat/reaction-master';
 import type { ReadiedAimList } from '../readied-aim/readied-aim';
 import { MasterReleases } from './master-releases';
+
+/** What makes the first card a new one to focus: the master's roll of a save keeps the id of the window the player answered. */
+export function focusKey(card: ReactionCard | undefined): string {
+  return card ? `${card.id}${card.type === 'rebukeSave' ? ' save' : ''}` : '';
+}
+
+/** The focus goes to the first button of the first card; the roll of a save is the picker's button, which has no mark. */
+export function focusFirst(queue: HTMLElement): void {
+  const ready = '[data-initial]:not([disabled])';
+  const first = queue
+    .querySelector('.card, .offer')
+    ?.querySelector<HTMLElement>(`${ready}, app-roll-picker button:not([disabled])`);
+  (first ?? queue.querySelector<HTMLElement>(ready))?.focus();
+}
 
 /** What the queue hands over about itself. */
 export interface QueueStepsContext {

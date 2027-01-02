@@ -143,7 +143,7 @@
           <span class="step__text">{{ step(s) }}{{ s.ignored ? ' (ignorada pelo mestre)' : '' }}</span>
           @if (canIgnore(s)) {
             <label class="step__toggle">
-              <input type="checkbox" [checked]="isIgnored(s)" [disabled]="busy()" (change)="toggleIgnore(s)" />
+              <input type="checkbox" [attr.aria-label]="who() ? ignoreWord(s) + ': ' + who() : null" [checked]="isIgnored(s)" [disabled]="busy()" (change)="toggleIgnore(s)" />
               {{ ignoreWord(s) }}
             </label>
           }

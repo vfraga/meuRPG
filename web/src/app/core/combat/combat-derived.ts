@@ -118,12 +118,33 @@ export function pendingRollOf(opts: GetTurnOptionsResponse | null, ownId: string
   return opts?.pendingDamages.find((p) => awaitsRoll(p) && p.attackerId === ownId) ?? null;
 }
 
-/** The newest attack of the one on turn was stopped by the target's Escudo (from the log). */
-export function stoppedByReaction(rounds: readonly CombatLogRound[], actorId: string | undefined) {
+/** What the log says of an attack no reaction stopped: the class the master's line has for that roll. */
+export interface ComparedClass {
+  readonly targetId: string;
+  readonly total: number | undefined;
+  readonly ac: number;
+}
+
+/** What the log says of the newest attack of the one on turn: `false`, or the class or `true` for a stopped one. */
+export type LoggedStop = boolean | number | ComparedClass;
+
+/** The newest attack of the one on turn was stopped by the target's Escudo (from the log). For the master, who alone
+ * gets it, the answer is the class in the log's entry: the one the Escudo raised, or the target's own after a Parry.
+ * One that was not stopped answers with that class too: a Escudo raises it whether or not it stops the hit. */
+export function stoppedByReaction(
+  rounds: readonly CombatLogRound[],
+  actorId: string | undefined,
+): LoggedStop {
   const entry = rounds
     .flatMap((r) => r.entries)
     .find((x) => x.kind === CombatLogKind.ATTACK && x.actorId === actorId);
-  return !!entry?.stoppedByReaction;
+  if (entry?.stoppedByReaction) {
+    return entry.targetArmorClass ?? true;
+  }
+  const ac = entry?.targetArmorClass;
+  return ac === undefined
+    ? false
+    : { targetId: entry!.targetId, total: entry!.attackRoll?.total, ac };
 }
 
 /** One roll of a Recharge action's d6 at the start of its creature's turn, from the log (the master's and the controller's). */

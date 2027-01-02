@@ -708,6 +708,7 @@ async function scanMonsterScreens(browser: Browser, colorScheme: 'light' | 'dark
     }
     await combatRPC(m, 'EndEncounter', { campaignId, encounterId: enc.id });
     await m.goto(`/campaigns/${campaignId}/session`);
+    await m.getByRole('button', { name: /XP do combate ainda não dado/ }).click();
     await expect(m.getByRole('region', { name: 'Experiência do combate' }).locator('.kind').first()).toContainText('ND 1/8');
     await expectScreenPasses(m, `Fim do combate, o XP por ND ${where}`);
 
@@ -785,8 +786,6 @@ async function scanMonsterScreens(browser: Browser, colorScheme: 'light' | 'dark
     // The session: the card of the point and "Iniciar combate" filled from it.
     await keepTwoKinds(m, campaignId, ruins);
     await openSessionPage(m, campaignId, 'mapa');
-    // The ended combat is still on the page: back to the session, where the launch and the saved encounter are.
-    await m.getByRole('button', { name: 'Voltar à sessão' }).click();
     await showMapTool(m, 'Encontros');
     const card = m.locator('.enc', { hasText: 'Emboscada na ponte' });
     await expect(card).toBeVisible();
@@ -1069,7 +1068,6 @@ for (const [colorScheme, theme] of [['light', 'claro'], ['dark', 'escuro']] as c
       });
       await combatRPC(m, 'EndEncounter', { campaignId: fight.campaignId, encounterId: (await getEncounterRPC(m, fight.campaignId)).id });
       await openSessionPage(m, fight.campaignId, 'grupo');
-      await m.getByRole('button', { name: 'Voltar à sessão' }).click();
       const rest = m.getByRole('region', { name: 'Descanso' });
       await rest.getByRole('button', { name: 'Descanso longo' }).click();
       const question = rest.getByRole('alertdialog', { name: 'Começar o descanso longo?' });

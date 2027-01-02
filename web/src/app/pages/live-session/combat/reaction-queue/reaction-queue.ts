@@ -61,7 +61,7 @@ import { SpellCatalog } from '../../../../core/combat/spell-catalog';
 import { ReadiedDetails } from '../readied-window-sheet/readied-details';
 import { MasterReleaseCards } from './master-release-cards';
 import { MasterReleases } from './master-releases';
-import { QueueSteps } from './queue-steps';
+import { QueueSteps, focusFirst, focusKey } from './queue-steps';
 import { ReactionQueueWords } from './reaction-queue-words';
 import { ReadiedWaitLine } from './readied-wait-line';
 import { MasterReleaseStep } from './master-release-step';
@@ -203,10 +203,11 @@ export class ReactionQueue extends ReactionQueueWords {
   constructor() {
     super();
     effect(() => this.aim.readSpells());
-    // The focus opens on the first button of the first window to answer, when it is a new one.
+    // The focus opens on the first button of the first window to answer, when it is a new one: the master's roll of a
+    // save keeps the id of the window the player answered.
     let first = '';
     effect(() => {
-      const id = this.cards()[0]?.id ?? '';
+      const id = focusKey(this.cards()[0]);
       if (id !== first) {
         first = id;
         if (id) {
@@ -215,9 +216,7 @@ export class ReactionQueue extends ReactionQueueWords {
               () => {
                 // A step being typed in keeps the focus.
                 if (!this.steps.releases.all().some((r) => r.beingTyped())) {
-                  this.host.nativeElement
-                    .querySelector<HTMLElement>('[data-initial]:not([disabled])')
-                    ?.focus();
+                  focusFirst(this.host.nativeElement);
                 }
               },
               { injector: this.injector },

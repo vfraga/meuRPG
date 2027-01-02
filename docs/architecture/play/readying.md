@@ -139,7 +139,7 @@ The combat view owns the open steps (`MasterReleases`), not the queue that draws
 While it is open and waits for the dice, that screen tells the server so (`MasterReleaseHold`): it calls `MarkReactionRolling` without `clear` at once, every 10 s, and at once when the step waits for the dice again.
 The server stores the moment of each call in the window's trigger (`held_at`) and does not pass the window before 30 s after the last one, plus the 2 s of [the automatic pass](reactions.md#the-automatic-pass).
 A repeat tells nobody, and the player and another screen of the master's still answer.
-The count runs on under the open step, so the row and the band say how long is left, and at its end that the time is over; the other screens' count may stand at 0 s.
+The count runs on under the open step and the window does not pass, so the row and the band read who answers and no time; the other screens' count may stand at 0 s.
 After "Voltar" the screen calls once more, when the step still waited for the dice, and its own count shows at least the 30 s of a first look, also when the 30 s or the 2 minutes (`wait_began_at`) ended under the step; a longer time that is left stays as it is.
 The answer, the window going away or the closing of the step ends the calls.
 A page that dies stops calling, so the window then passes.

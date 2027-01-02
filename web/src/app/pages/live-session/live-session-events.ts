@@ -1,5 +1,6 @@
-import { EncounterMode } from '../../../gen/meurpg/play/v1/combat_pb';
+import { type Encounter, EncounterMode } from '../../../gen/meurpg/play/v1/combat_pb';
 import { ownHitOf } from '../../core/combat/own-hit';
+import { actingIds } from '../../core/combat/joint-turn';
 import { moveNeedsRead } from '../../core/combat/space';
 import { LiveStream, type LiveStreamHandlers } from '../../core/play/live-stream';
 import type { ShownImageVm } from '../../core/play/live-session.types';
@@ -13,6 +14,13 @@ import { changeVitals, readSavesAgain } from './zero-hit-points';
 const isOwn = (state: LiveSessionState, characterId: string) =>
   state.ownVitals()?.characterId === characterId;
 
+const movedOnTurn = (e: Encounter | null, id: string) => !!e && actingIds(e).includes(id);
+
+/** The squares of one walk come close together: they are waited for before the one read. */
+const WALK_DEBOUNCE_MS = 120;
+/** How long a hint's read that has not answered stands for the read of a walk. */
+const HINT_WAIT_MS = 2_000;
+
 /** How long "O mestre está chamando você." stays on the page if the player does not dismiss it, in ms. */
 export const CALLING_NOTICE_MS = 10_000;
 
@@ -24,6 +32,8 @@ export class LiveSessionEvents {
   private imageEvents = 0;
   private callingTimer: ReturnType<typeof setTimeout> | undefined;
 
+  private walkTimer: ReturnType<typeof setTimeout> | undefined;
+
   constructor(
     private readonly services: LiveSessionServices,
     private readonly state: LiveSessionState,
@@ -32,9 +42,14 @@ export class LiveSessionEvents {
     private readonly loader: LiveSessionLoader,
   ) {}
 
-  /** Clears the timer of the "chamando você" line. */
+  /** Reads of the combat a hint asked for that still stand for the read of a walk: unanswered, asked under 2 s ago. */
+  private hintReads = 0;
+  private hintAskedAt = 0;
+
+  /** Clears the timers: the "chamando você" line and the read after a walk. */
   dispose(): void {
     clearTimeout(this.callingTimer);
+    clearTimeout(this.walkTimer);
     this.parts.conversation.dispose();
   }
 
@@ -202,7 +217,7 @@ export class LiveSessionEvents {
           change.revision === 0 ||
           change.revision > current.revision
         ) {
-          void loader.loadCombat(generation);
+          this.readForHint(generation);
         }
         // A trap that fired in the combat leaves damage that waits for the master. Without a map none fires in it, but a
         // change of the combat (a rage that starts or ends) moves what a damage that waits lands.
@@ -239,6 +254,9 @@ export class LiveSessionEvents {
           !parts.combat.applyMove(move, state.isMaster())
         ) {
           void loader.loadCombat(generation);
+        } else if (state.isMaster() && movedOnTurn(parts.combat.encounter(), move.combatantId)) {
+          // The master's page asks before it passes the turn of who has not moved, so it reads the movement spent.
+          this.readAfterWalk(generation);
         }
       },
       onCombatLogChanged: (full) => {
@@ -361,5 +379,40 @@ export class LiveSessionEvents {
     // The switch is per image: a new image, or none, starts with it off.
     state.shownKeep.set(false);
     state.shownImage.set(image);
+  }
+
+  /** The read an `encounter_changed` asks for. It stands for the read of a walk that waits. */
+  private readForHint(generation: number): void {
+    clearTimeout(this.walkTimer);
+    this.hintReads++;
+    this.hintAskedAt = Date.now();
+    let counted = true;
+    const uncount = () => {
+      if (counted) {
+        counted = false;
+        this.hintReads--;
+      }
+    };
+    const wait = setTimeout(uncount, HINT_WAIT_MS);
+    void Promise.resolve(this.loader.loadCombat(generation)).finally(() => {
+      clearTimeout(wait);
+      // A read still standing for a walk takes the walk's own read with it.
+      if (counted) {
+        clearTimeout(this.walkTimer);
+      }
+      uncount();
+    });
+  }
+
+  /** One read of the combat for the squares of one walk: a move says only the square, not the movement it spent.
+   * While a hint's read asked less than 2 s ago is out, it waits until that read is 2 s old: answered or failed, that read
+   * stands for the walk, as a square applied meanwhile makes it start again. */
+  private readAfterWalk(generation: number): void {
+    clearTimeout(this.walkTimer);
+    const left = this.hintReads ? this.hintAskedAt + HINT_WAIT_MS - Date.now() : 0;
+    this.walkTimer = setTimeout(
+      () => void this.loader.loadCombat(generation),
+      Math.max(WALK_DEBOUNCE_MS, left),
+    );
   }
 }

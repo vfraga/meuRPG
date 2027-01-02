@@ -208,8 +208,10 @@ export class CombatState {
   /** What a reaction window that closed by itself said (`reaction_window_closed`), kept in a status line until it is
    * dismissed, and gone with the combat. Nothing of it is stored in the browser. */
   readonly reactionNotice = signal<ReactionNotice | null>(null);
-  /** The ended combat the person already left ("Voltar à sessão"). */
+  /** The ended combat that is closed: left with "Voltar à sessão", or over already at the page's first read. */
   private readonly dismissedId = signal<string | null>(null);
+  /** The page has had a copy of the combat (or its absence) since it started over: a later one is no first read. */
+  private seen = false;
 
   /** The combat the page shows: running, or one that ended and wasn't left. */
   readonly shown = computed(() => {
@@ -248,6 +250,7 @@ export class CombatState {
     }
     this.noteLeftFight(next);
     this.applied++;
+    this.seen = true;
     noteRead(next?.reactionWindows ?? []);
     this.letGo.clear();
     this.known.set(true);
@@ -285,6 +288,10 @@ export class CombatState {
       return false;
     }
     this.lastReadApplied = ticket.seq;
+    if (!this.seen && next?.status === EncounterStatus.ENDED) {
+      this.dismissedId.set(next.id);
+    }
+    this.seen = true;
     this.noteLeftFight(next);
     noteRead(next?.reactionWindows ?? []);
     this.letGo.clear();
@@ -380,6 +387,7 @@ export class CombatState {
     this.encounter.set(null);
     this.turnLeft.follow(null);
     this.dismissedId.set(null);
+    this.seen = false;
     this.moving.set(false);
     this.mapOpen.set(false);
   }
@@ -390,6 +398,11 @@ export class CombatState {
     if (e) {
       this.dismissedId.set(e.id);
     }
+  }
+
+  /** The master opens the summary of the closed combat again, from the line of its XP. */
+  reopenEnded(): void {
+    this.dismissedId.set(null);
   }
 
   /**

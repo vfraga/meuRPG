@@ -142,7 +142,7 @@
           <p class="done__note">{{ n }}</p>
         }
       </div>
-      @if (r.pendings.length) {
+      @if (r.damaged) {
         <app-pending-damages
           [flat]="true"
           (settledNote)="settledNote.emit()"

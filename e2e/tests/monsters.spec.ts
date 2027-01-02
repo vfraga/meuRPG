@@ -193,6 +193,7 @@ test(
       await combatRPC(master, 'EndEncounter', { campaignId, encounterId: enc.id });
 
       await master.goto(`/campaigns/${campaignId}/session`);
+      await master.getByRole('button', { name: /XP do combate ainda não dado/ }).click();
       await expect(master.getByRole('heading', { name: 'Combate encerrado' })).toBeVisible();
       const block = master.getByRole('region', { name: 'Experiência do combate' });
       const kind = block.locator('.kind', { hasText: 'Bandido 1 a 3' });
@@ -620,7 +621,6 @@ test(
 
       // From "Iniciar combate": the creature is searched and counted inside the dialog, which stays open.
       await openSessionPage(master, campaignId);
-      await master.getByRole('button', { name: 'Voltar à sessão' }).click();
       await clickStartCombat(master);
       const dialog = master.getByRole('dialog', { name: 'Iniciar combate' });
       await expect(dialog.getByRole('link', { name: /bestiário/i })).toHaveCount(0);

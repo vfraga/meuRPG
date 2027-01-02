@@ -1,4 +1,4 @@
-import { effect, untracked } from '@angular/core';
+import { DestroyRef, effect, inject, untracked } from '@angular/core';
 
 import { CombatLogKind, PendingDamageStatus } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { openPendingDamages } from '../../../../core/combat/attack-flow';
@@ -12,6 +12,7 @@ import type { AttackState } from './attack-state';
 
 /** What an open attack sheet follows of the server besides its options. Call it in the sheet's injection context. */
 export function followServer(s: AttackState, api: CombatClient): void {
+  inject(DestroyRef).onDestroy(() => s.reread.clear());
   watchGroupSum(s, api);
   watchLostFocus(s);
   followUndo(s, api);

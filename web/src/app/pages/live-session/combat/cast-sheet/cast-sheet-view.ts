@@ -38,6 +38,7 @@ export {
   castNotes,
   plainTextOf,
   isPlainCast,
+  appliedNothing,
   resultRowsOf,
   nextRollOf,
   resumedCastOf,

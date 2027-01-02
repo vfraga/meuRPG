@@ -704,7 +704,7 @@ state unchanged
 refused permission_denied: only the campaign's master can do this
 state unchanged
 == apply the fire of Flame Strike on Toren ==
-pending {"amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:fire","damageTypePt":"fogo","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
+pending {"actionNamePt":"Coluna de Chamas","amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:fire","damageTypePt":"fogo","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
 event damage_applied {"after": {"hp": 40}, "amount": 4, "before": {"hp": 44}, "combatant_id": "Brisa", "damage_type": "damage-type:fire", "death_before": {}, "holds": {"Toren": {"hp": 40}}, "hp_kept": true, "key": "spell:flame-strike", "pending_id": "?", "rolled": 4, "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 5 | 6 | false | false | false
 combatant Capitão Goblin | 27 | 0 | false | 0 | 0 | - | false | false | 4 | 4 | false | false | false
@@ -716,7 +716,7 @@ vitals Toren | active | 40 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage spell:flame-strike | applied | false | damage-type:fire | 4 | -1 | false | 4 | [] | -1 | true | true
 damage spell:flame-strike | awaiting_roll | false | damage-type:radiant | -1 | -1 | false | -1 | [] | -1 | false | true
 == apply the fire of Flame Strike on Toren who concentrates ==
-pending {"amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:fire","damageTypePt":"fogo","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
+pending {"actionNamePt":"Coluna de Chamas","amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:fire","damageTypePt":"fogo","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
 event damage_applied {"after": {"hp": 40}, "amount": 4, "before": {"hp": 44}, "combatant_id": "Brisa", "damage_type": "damage-type:fire", "death_before": {}, "holds": {"Toren": {"hp": 40}}, "hp_kept": true, "key": "spell:flame-strike", "pending_id": "?", "rolled": 4, "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 5 | 6 | false | false | false
 combatant Capitão Goblin | 27 | 0 | false | 0 | 0 | - | false | false | 4 | 4 | false | false | false
@@ -764,7 +764,7 @@ combatant Toren | <nil> | <nil> | false | 0 | 0 | - | false | false | 3 | 3 | fa
 vitals Toren | active | 18 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage basic:0 | applied | false | damage-type:slashing | 6 | 2 | false | -1 | [] | -1 | true | false
 == apply the radiant of Flame Strike on Toren after the fire ==
-pending {"amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
+pending {"actionNamePt":"Coluna de Chamas","amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
 event damage_applied {"after": {"hp": 30}, "amount": 4, "before": {"hp": 34}, "combatant_id": "Brisa", "damage_type": "damage-type:radiant", "death_before": {}, "holds": {"Toren": {"hp": 30}}, "hp_kept": true, "key": "spell:flame-strike", "pending_id": "?", "rolled": 4, "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 5 | 6 | false | false | false
 combatant Capitão Goblin | 27 | 0 | false | 0 | 0 | - | false | false | 4 | 4 | false | false | false
@@ -776,7 +776,7 @@ vitals Toren | active | 30 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage spell:flame-strike | applied | false | damage-type:fire | 10 | -1 | false | 10 | [] | -1 | true | true
 damage spell:flame-strike | applied | false | damage-type:radiant | 4 | -1 | false | 4 | [] | -1 | true | true
 == apply the radiant of Flame Strike on Toren at 0 hit points after the fire ==
-pending {"amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","deathFailuresAdded":1,"diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
+pending {"actionNamePt":"Coluna de Chamas","amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","deathFailuresAdded":1,"diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
 event damage_applied {"after": {"hp": 0}, "amount": 4, "before": {"hp": 0}, "combatant_id": "Brisa", "damage_type": "damage-type:radiant", "death": {"failures": 1}, "death_before": {}, "failures_added": 1, "hp_kept": true, "key": "spell:flame-strike", "pending_id": "?", "rolled": 4, "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 5 | 6 | false | false | false
 combatant Capitão Goblin | 27 | 0 | false | 0 | 0 | - | false | false | 4 | 4 | false | false | false
@@ -788,7 +788,7 @@ vitals Toren | active | 0 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage spell:flame-strike | applied | false | damage-type:fire | 10 | -1 | false | 10 | [] | -1 | true | true
 damage spell:flame-strike | applied | false | damage-type:radiant | 4 | -1 | false | 0 | [] | -1 | true | true
 == apply the radiant of Flame Strike on Toren who concentrates after the fire ==
-pending {"amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","concentrationDc":10,"damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
+pending {"actionNamePt":"Coluna de Chamas","amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","concentrationDc":10,"damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
 event damage_applied {"after": {"hp": 30}, "amount": 4, "before": {"hp": 34}, "combatant_id": "Brisa", "concentration_dc": 10, "damage_type": "damage-type:radiant", "death_before": {}, "holds": {"Toren": {"hp": 30}}, "hp_kept": true, "key": "spell:flame-strike", "pending_id": "?", "rolled": 4, "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 5 | 6 | false | false | false
 combatant Capitão Goblin | 27 | 0 | false | 0 | 0 | - | false | false | 4 | 4 | false | false | false
@@ -801,7 +801,7 @@ damage spell:flame-strike | applied | false | damage-type:fire | 10 | -1 | false
 damage spell:flame-strike | applied | false | damage-type:radiant | 4 | -1 | false | 4 | [] | -1 | true | true
 window concentration_save | open | - | 1 | {"actor": "Brisa", "key": "spell:flame-strike", "pending": "?", "spell": "spell:web", "taken": 14, "target": "Toren"} | -
 == apply the radiant of Flame Strike on Toren with no damage ==
-pending {"amount":4,"appliedAmount":0,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","concentrationDc":10,"damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
+pending {"actionNamePt":"Coluna de Chamas","amount":4,"appliedAmount":0,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","concentrationDc":10,"damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_APPLIED","targetId":"Toren"}
 event damage_applied {"after": {"hp": 34}, "before": {"hp": 34}, "combatant_id": "Brisa", "concentration_dc": 10, "damage_type": "damage-type:radiant", "death_before": {}, "hp_kept": true, "key": "spell:flame-strike", "overridden": true, "pending_id": "?", "rolled": 4, "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 5 | 6 | false | false | false
 combatant Capitão Goblin | 27 | 0 | false | 0 | 0 | - | false | false | 4 | 4 | false | false | false
@@ -848,7 +848,7 @@ damage basic:0 | discarded | false | damage-type:slashing | -1 | -1 | false | -1
 window uncanny_dodge | open | - | 1 | {"actor": "Goblin", "damage": 6, "distance": 5, "key": "basic:0", "pending": "?", "target": "Reator"} | -
 hold damage | held | {"rolled": {"physical": true, "total": 6}}
 == discard a healing ==
-pending {"attackKey":"spell:cure-wounds","attackerId":"Brisa","bonus":3,"castId":"?","diceCount":1,"diceSides":8,"healing":true,"status":"PENDING_DAMAGE_STATUS_DISCARDED","targetId":"Toren"}
+pending {"actionNamePt":"Curar Ferimentos","attackKey":"spell:cure-wounds","attackerId":"Brisa","bonus":3,"castId":"?","diceCount":1,"diceSides":8,"healing":true,"status":"PENDING_DAMAGE_STATUS_DISCARDED","targetId":"Toren"}
 event damage_discarded {"combatant_id": "Brisa", "heal": true, "key": "spell:cure-wounds", "pending_id": "?", "prev_status": "awaiting_roll", "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 5 | 6 | false | false | false
 combatant Capitão Goblin | 27 | 0 | false | 0 | 0 | - | false | false | 4 | 6 | false | false | false
@@ -927,7 +927,7 @@ state unchanged
 refused permission_denied: only the campaign's master can do this
 state unchanged
 == discard the fire of Flame Strike ==
-pending {"amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:fire","damageTypePt":"fogo","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_DISCARDED","targetId":"Toren"}
+pending {"actionNamePt":"Coluna de Chamas","amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:fire","damageTypePt":"fogo","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_DISCARDED","targetId":"Toren"}
 event damage_discarded {"amount": 4, "combatant_id": "Brisa", "key": "spell:flame-strike", "pending_id": "?", "prev_status": "rolled", "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 5 | 6 | false | false | false
 combatant Capitão Goblin | 27 | 0 | false | 0 | 0 | - | false | false | 4 | 4 | false | false | false
@@ -938,7 +938,7 @@ vitals Brisa | active | <nil> | 0 | {0,0,0,0,1,0,0,0,0} | 0 | {}
 damage spell:flame-strike | awaiting_roll | false | damage-type:radiant | -1 | -1 | false | -1 | [] | -1 | false | true
 damage spell:flame-strike | discarded | false | damage-type:fire | 4 | -1 | false | 0 | [] | -1 | true | true
 == discard the fire of Flame Strike on Toren who concentrates ==
-pending {"amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:fire","damageTypePt":"fogo","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_DISCARDED","targetId":"Toren"}
+pending {"actionNamePt":"Coluna de Chamas","amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:fire","damageTypePt":"fogo","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_DISCARDED","targetId":"Toren"}
 event damage_discarded {"amount": 4, "combatant_id": "Brisa", "key": "spell:flame-strike", "pending_id": "?", "prev_status": "rolled", "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 5 | 6 | false | false | false
 combatant Capitão Goblin | 27 | 0 | false | 0 | 0 | - | false | false | 4 | 4 | false | false | false
@@ -949,7 +949,7 @@ vitals Brisa | active | <nil> | 0 | {0,0,0,0,1,0,0,0,0} | 0 | {}
 damage spell:flame-strike | awaiting_roll | false | damage-type:radiant | -1 | -1 | false | -1 | [] | -1 | false | true
 damage spell:flame-strike | discarded | false | damage-type:fire | 4 | -1 | false | 0 | [] | -1 | true | true
 == discard the radiant of Flame Strike after the fire landed ==
-pending {"amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","concentrationDc":10,"damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_DISCARDED","targetId":"Toren"}
+pending {"actionNamePt":"Coluna de Chamas","amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","concentrationDc":10,"damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_DISCARDED","targetId":"Toren"}
 event damage_discarded {"amount": 4, "combatant_id": "Brisa", "concentration_dc": 10, "key": "spell:flame-strike", "pending_id": "?", "prev_status": "rolled", "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 5 | 6 | false | false | false
 combatant Capitão Goblin | 27 | 0 | false | 0 | 0 | - | false | false | 4 | 4 | false | false | false
@@ -961,7 +961,7 @@ vitals Toren | active | 34 | 0 | {0,0,0,0,0,0,0,0,0} | 0 | {}
 damage spell:flame-strike | applied | false | damage-type:fire | 10 | -1 | false | 10 | [] | -1 | true | true
 damage spell:flame-strike | discarded | false | damage-type:radiant | 4 | -1 | false | 0 | [] | -1 | true | true
 == discard the radiant of Flame Strike after the fire landed on Toren who does not concentrate ==
-pending {"amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_DISCARDED","targetId":"Toren"}
+pending {"actionNamePt":"Coluna de Chamas","amount":4,"attackKey":"spell:flame-strike","attackerId":"Brisa","castId":"?","damageTypeKey":"damage-type:radiant","damageTypePt":"radiante","diceCount":4,"diceSides":6,"roll":{"diceCount":4,"diceSides":6,"physical":true,"total":4},"status":"PENDING_DAMAGE_STATUS_DISCARDED","targetId":"Toren"}
 event damage_discarded {"amount": 4, "combatant_id": "Brisa", "key": "spell:flame-strike", "pending_id": "?", "prev_status": "rolled", "round": 1, "target_id": "Toren"}
 combatant Brisa | <nil> | <nil> | false | 0 | 0 | - | false | false | 5 | 6 | false | false | false
 combatant Capitão Goblin | 27 | 0 | false | 0 | 0 | - | false | false | 4 | 4 | false | false | false

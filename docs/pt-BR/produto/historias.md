@@ -313,6 +313,8 @@ Quando um comportamento veio de uma resposta do produto, o [arquivo](../../archi
 - **Dado** a iniciativa, **quando** o mestre olha para ela, **então** os totais mostram a soma (`1d20 (15) + 4 = 19`), um empate aparece uma vez e o mestre o ordena, "Esperando …" tem "Digitar pelo jogador", e "Começar o combate" fica bloqueado com o motivo.
 - **Dado** um combate em andamento, **quando** o mestre usa "Corrigir iniciativa" numa linha e digita um total, **então** o diálogo diz para onde o combatente vai e a partir de qual rodada antes do toque, e um total que não pode valer agora espera, mostrado na linha ("19 na rodada 3") até o mestre mudá-lo, desistir dele ou a rodada mudar (RN-19).
 - **Dado** um combate em andamento, **quando** o turno passa, **então** a rodada sobe depois do último combatente, e o movimento, a ação e a reação de cada um voltam no início do turno dele. O mestre tem "Próximo turno" e "Encerrar combate" (que pergunta antes), o jogador tem "Encerrar turno".
+  Com um dano ou uma cura ainda em aberto, a pergunta diz o que será descartado e quem o receberia.
+  Um dano que espera aparece para o mestre com o número que será aplicado.
 - **Dado** um combatente que o jogador não pode ver, **quando** a vez dele chega, **então** a barra diz "Vez do mestre", e nenhum combatente ou número de NPC escondido chega ao jogador (RN-20).
 - **Dado** um jogador cujo personagem tem criaturas (um familiar, um animal que o mestre deu, criaturas invocadas), **quando** a iniciativa está aberta, **então** ele também vê "Iniciativa de <nome>" para cada criatura que ainda não rolou (MR-037).
 - **Dado** a vez do jogador, **quando** ele abre "Mover", **então** vê o alcance ("Mover 3 m. 2 quadrados para a direita e 1 quadrado para baixo. Depois restam 4,5 m."), "Longe demais: faltam 1,5 m" ou "Ocupado" para um caminho recusado, e no desktop pode arrastar a peça dentro do alcance. O app não deixa o jogador passar do movimento do turno (RN-21); o mestre pode.
@@ -425,6 +427,8 @@ Quando um comportamento veio de uma resposta do produto, o [arquivo](../../archi
   Um alvo que o mestre escolhe à mão fica enquanto estiver na lista, até um novo turno.
   A lista mantém a ordem do servidor.
   "Rolar ataque" funciona no app ou digitado ("Acertou contra CA 18 do Toren"), e "Aplicar 5 de dano" / "Não aplicar" (que pergunta "Descartar o dano de 5?").
+  Uma rolagem para vários alvos é um cartão só, com "Aplicar nos 3" sobre uma linha para cada alvo.
+  Cada linha pode ser aplicada sozinha, com outro valor, ou não ser aplicada.
   Enquanto há dano sem aplicar, "Próximo turno" pergunta "Há dano sem aplicar. Passar o turno mesmo assim?".
   A classe de armadura é só do mestre.
 - **Dado** a vez de um personagem de jogador que ainda não agiu (sem Ação, sem ação bônus, sem movimento gasto), **quando** o mestre toca em "Próximo turno", **então** o app pergunta no lugar "Passar a vez de Toren, que ainda não agiu?" com "Cancelar" e "Passar a vez" (um turno passado só volta com "Desfazer última ação" até a próxima criatura agir); a mesma pergunta vem, no mesmo lugar, de "Encerrar o turno de Toren" enquanto o mestre age pelo personagem; a vez de um NPC, de um personagem que agiu e de um personagem a 0 pontos de vida não perguntam: o teste contra a morte é a vez inteira dele, então depois de feito "Próximo turno" passa na hora.
@@ -508,7 +512,7 @@ Quando um comportamento veio de uma resposta do produto, o [arquivo](../../archi
 #### Critérios de aceite
 - **Dado** uma campanha no modo por inimigos e dois goblins derrotados (50 XP cada), **quando** o encontro termina, **então** os 100 XP são divididos entre os quatro personagens do grupo, 25 para cada. Um resto é arredondado para baixo, perdido e informado ("2 XP se perdem na divisão").
 - **Dado** uma campanha por inimigos, **quando** o combate termina, **então** o mestre usa o nível de desafio (ND) do NPC ou digita o XP (os dois jeitos contam igual) **e** escolhe quem recebe a divisão. Só personagens de jogador vivos recebem XP.
-- **Dado** o fim de um combate, **quando** o resumo mostra "Experiência do combate", **então** "Dar 116 XP a cada um" o dá, e "Agora não" deixa a linha "XP do combate ainda não dado". O XP de um encontro não pode ser dado duas vezes.
+- **Dado** o fim de um combate, **quando** o resumo mostra "Experiência do combate", **então** "Dar 116 XP a cada um" o dá, e "Agora não" deixa a linha "XP do combate ainda não dado", a não ser num combate cujos derrotados não dão XP. O XP de um encontro não pode ser dado duas vezes.
 - **Dado** o "Ao ser derrotado" do editor de NPC, **quando** o mestre define o ND, **então** ele preenche o XP, e "Usar 50 XP" volta ao valor da tabela. Um jogador nunca lê o XP de um NPC (RN-20).
 - **Dado** uma campanha no modo por marcos, **quando** o mestre registra um marco, **então** os personagens que o mestre escolhe (todos os personagens vivos do grupo vêm pré-marcados) ganham "Pode subir de nível" **e** nenhum XP é contado. A marca some quando o nível sobe.
 - **Dado** os modos por inimigos ou por ouro, **quando** o mestre dá XP ao grupo por conta própria ("Dar XP"), **então** o XP vai para as fichas **e** o histórico da campanha mostra quem deu, quando e por quê.

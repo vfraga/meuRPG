@@ -6,6 +6,7 @@ import {
   groupName,
   kindWord,
   ofOwner,
+  partLeftSentence,
   pluralName,
 } from './creature-names';
 
@@ -63,5 +64,18 @@ describe("the names of a player's creatures", () => {
     expect(creatureTurnTitle(e, [raven], true)).toBe('Vez do seu Nanquim');
     expect(endLabel([wolf(1), wolf(2)])).toBe('Encerrar a parte dos Lobos');
     expect(endLabel([raven])).toBe('Encerrar a vez do Nanquim');
+  });
+});
+
+describe('what a part still has, with surprise (#2089)', () => {
+  it('names and counts only the creatures that are not surprised', () => {
+    expect(partLeftSentence([wolf(1), wolf(2), wolf(3)], ['w2'])).toMatch(
+      /^Os 2 Lobos ainda têm ação/,
+    );
+    expect(partLeftSentence([wolf(1), wolf(2)], ['w1'])).toMatch(/^O Lobo atroz 2 ainda tem ação/);
+  });
+
+  it('says nothing when all are surprised', () => {
+    expect(partLeftSentence([wolf(1), wolf(2)], ['w1', 'w2'])).toBe('');
   });
 });

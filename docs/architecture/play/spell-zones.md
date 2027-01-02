@@ -147,6 +147,9 @@ It holds no turn but the caster's own, where it is asked before the turn ends, a
 The roll and the "Aplicar" land in the same line (`byPending`), as an attack's do.
 The line reads the amount an attack's line gives the same reader, and nothing else of the damage (`awaitedDamage`).
 A line whose event has no pending damage never waits.
+The line of a zone's saving throw has the damage of that save.
+The master and the damaged character's own player read the amount it takes, as it stands while it waits and then as applied.
+Every other player reads it as rolled (RN-20).
 A damage discarded before it landed sets `CombatLogEffect.discarded` instead, never with `awaits_roll`.
 Its `amount` is what an attack's discarded damage gives the same reader, and 0 when it was never rolled.
 The app says "12 de dano perfurante descartado" or "o dano foi descartado".

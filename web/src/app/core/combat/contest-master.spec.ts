@@ -194,6 +194,13 @@ describe('what the master reads of a group check', () => {
     expect(groupVerdict(g)).toBe('2 de 3 passaram; precisa de 3. O grupo falhou.');
     expect(groupVerdict(groupCheck())).toBe('');
   });
+
+  it('keeps the count with a DC while the verdict is not settled, with no verdict', () => {
+    const open = { dc: 13, needed: 3, passedCount: 2, members: [{}, {}, {}, {}, {}] };
+    expect(groupVerdict(groupCheck(open))).toBe('2 de 5 passaram; precisa de 3.');
+    expect(groupVerdict(groupCheck({ ...open, dc: 0 }))).toBe('');
+    expect(groupVerdict(groupCheck({ ...open, group: false }))).toBe('');
+  });
 });
 
 describe('what the master reads of the surprise', () => {

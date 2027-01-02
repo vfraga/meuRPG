@@ -176,10 +176,13 @@ An attacker that is blinded, or whose blindsight, truesight or tremorsense reach
 `pending_damages` stores a hit's damage, with the dice copied from the sheet at the time of the hit: a sheet changed later does not touch an open roll.
 A critical already comes with the table rule applied (see [Table rules in combat](table-rules.md)).
 The damage of a stat block action (its `attack_key` holds a `#`) also carries the action's Portuguese name (`PendingDamage.action_name_pt`, `statblock.NameActions`), which the sheet titles itself by when the options no longer hold the attack (a druid who left the form); where the key is kept back from the viewer, this field is empty too. The pending damage of a cantrip made with a weapon carries the spell's own name in the same field, under the same rule. The rule is this field's alone: the log gives a player the name of an NPC's action (RN-20).
+For the master, the pending damage of an SRD spell carries the spell's Portuguese name in the same field.
 The state goes `awaiting_reaction` → `awaiting_roll` → `rolled` (player characters only) → `applied` or `discarded`. A take-out of a part of a typed group sends an applied or rolled damage to `awaiting_group_sum`, which waits for the sum of one damage type and goes back to `rolled` or `applied` when it is rolled.
 
 - **An NPC or creature applies at once** (`ApplyDamage`: temporary HP first, floor at 0); at 0 HP it is `defeated` and `nextTurn` skips it.
 - **A player character's damage waits for the master** (RN-02): `ApplyPendingDamage` goes through `character_vitals` (the same path as the correction), with a floor at 0 and any `amount` the master wants in place of the rolled one; `DiscardPendingDamage` is "Não aplicar".
+  The damages of one roll share `cast_id`, `damage_type_key` and `healing`, and the web draws them as one card ([combat](../../design/combat.md)).
+  "Aplicar nos N" sends one `ApplyPendingDamage` for each, in the order of the fight, and stops at the first failure.
   At 0 HP the character is down: `GetEncounter` shows `COMBATANT_STATE_DOWN` ("Caído") to everyone who sees them, with no numbers.
   At 0 HP the temporary HP take the damage first, and the death save failure counts what got through them.
   While it is rolled, the master alone reads the amount from which it kills outright (`instant_death`, see [Death and revival](death-and-revival.md)).

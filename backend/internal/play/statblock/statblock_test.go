@@ -37,7 +37,7 @@ func TestNameActionsNamesOnlyStatBlockKeys(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := []*playv1.PendingDamage{{AttackKey: "monster:poisonous-snake#bite"}, {}, {AttackKey: "spell:sacred-flame"}}
-	if err := NameActions(rows, func() (*rules.Content, error) { return content, nil }); err != nil {
+	if err := NameActions(rows, false, func() (*rules.Content, error) { return content, nil }); err != nil {
 		t.Fatal(err)
 	}
 	for i, want := range []string{"Mordida", "", ""} {
@@ -46,13 +46,13 @@ func TestNameActionsNamesOnlyStatBlockKeys(t *testing.T) {
 		}
 	}
 	none := func() (*rules.Content, error) { return nil, errors.New("read for nothing") }
-	if err := NameActions(rows[1:], none); err != nil {
+	if err := NameActions(rows[1:], false, none); err != nil {
 		t.Error(err)
 	}
 }
 
 // The damage a cantrip's mark opens keeps the cantrip's own key, with no weapon: it reads the table spell's name.
-// A spell of the SRD reads none, as before.
+// A player reads none for a spell of the SRD.
 func TestNameActionsNamesATableSpellKey(t *testing.T) {
 	t.Parallel()
 	srd, err := rules.LoadSRD()
@@ -70,12 +70,31 @@ func TestNameActionsNamesATableSpellKey(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := []*playv1.PendingDamage{{AttackKey: key}, {AttackKey: "spell:sacred-flame"}}
-	if err := NameActions(rows, func() (*rules.Content, error) { return content, nil }); err != nil {
+	if err := NameActions(rows, false, func() (*rules.Content, error) { return content, nil }); err != nil {
 		t.Fatal(err)
 	}
 	for i, want := range []string{"Passo em Chamas", ""} {
 		if got := rows[i].GetActionNamePt(); got != want {
 			t.Errorf("row %d reads %q, want %q", i, got, want)
+		}
+	}
+}
+
+// The master reads the Portuguese name of a spell of the SRD; a player reads none.
+func TestNameActionsNamesAnSRDSpellForTheMasterAlone(t *testing.T) {
+	t.Parallel()
+	content, err := rules.LoadSRD()
+	if err != nil {
+		t.Fatal(err)
+	}
+	read := func() (*rules.Content, error) { return content, nil }
+	for master, want := range map[bool]string{true: "Bola de Fogo", false: ""} {
+		rows := []*playv1.PendingDamage{{AttackKey: "spell:fireball"}}
+		if err := NameActions(rows, master, read); err != nil {
+			t.Fatal(err)
+		}
+		if got := rows[0].GetActionNamePt(); got != want {
+			t.Errorf("master %v reads %q, want %q", master, got, want)
 		}
 	}
 }

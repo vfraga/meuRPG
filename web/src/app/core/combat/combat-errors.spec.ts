@@ -201,7 +201,7 @@ describe('combat errors', () => {
 
   it('says the turn waits for an opportunity attack (MR-034)', () => {
     expect(blockedMessage({ reason: EncounterBlockedReason.OPPORTUNITY_PENDING } as never)).toMatch(
-      /Esperando a reação do mestre/,
+      /^Um ataque de oportunidade ainda espera resposta\.$/,
     );
   });
 

@@ -84,7 +84,7 @@ function count(entry: CombatLogEntry, of: (s: PendingDamageStatus) => boolean): 
 }
 
 /** A hit, or a cast, whose damage is still to roll (a miss has no damage). */
-function waitsForDamage(entry: CombatLogEntry): boolean {
+export function waitsForDamage(entry: CombatLogEntry): boolean {
   return damagesOf(entry).some((d) => d.status === PendingDamageStatus.AWAITING_ROLL);
 }
 

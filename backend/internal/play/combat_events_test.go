@@ -118,6 +118,67 @@ func TestBuildLogMergesTheDamageIntoTheAttack(t *testing.T) {
 	}
 }
 
+// TestBuildLogShieldJoinsTheOtherHitsLines: a reaction's event is one of the events of each other hit it compared,
+// stopped or not: a read since before it brings those lines and the master's undo shows on them. A player hears of it
+// only when it is not Secret.
+func TestBuildLogShieldJoinsTheOtherHitsLines(t *testing.T) {
+	t.Parallel()
+	for _, secret := range []bool{false, true} {
+		hit := func(id string, seq int32, pending string) playdb.ListEncounterEventsRow {
+			row := eventRow(t, id, eventAttackRolled, actionEvent{Round: 1, Actor: "cap", Target: "tor", Outcome: outcomeHit, Pending: pending})
+			row.Seq = seq
+			return row
+		}
+		shield := eventRow(t, "r", eventReactionUsed, actionEvent{
+			Round: 1, Secret: secret, Actor: "tor", Pending: "p3", Stopped: true,
+			AlsoStopped: []stoppedHit{{Pending: "p1", AC: 20}}, StillHit: []stoppedHit{{Pending: "p2", AC: 20}},
+		})
+		shield.Seq = 4
+		events := []playdb.ListEncounterEventsRow{hit("a1", 1, "p1"), hit("a2", 2, "p2"), hit("a3", 3, "p3"), shield}
+		for _, v := range []combatViewer{{master: true}, {userID: "u"}} {
+			want := []int64{4, 4, 4}
+			if secret && !v.master {
+				want = []int64{1, 2, 3}
+			}
+			entries := buildLog(events)
+			stampSeqs(entries, events, v)
+			got := []int64{entries[0].seq, entries[1].seq, entries[2].seq}
+			if lacks := slices.ContainsFunc(entries[:3], func(e *logEntry) bool { return !e.undoes("r") }); lacks || !slices.Equal(got, want) {
+				t.Errorf("secret %v, master %v: seqs %v, a line without the undo %v; want %v and false", secret, v.master, got, lacks, want)
+			}
+		}
+	}
+}
+
+// TestTheLineOfACastersRowIsForWhoReadsIt: a mark's line on several creatures, or on the caster alone, gives another
+// player the marked creature or nothing.
+func TestTheLineOfACastersRowIsForWhoReadsIt(t *testing.T) {
+	t.Parallel()
+	owner := "ana"
+	byID := map[string]playdb.Combatant{"pen": {ID: "pen", Kind: kindPlayer, UserID: &owner}, "gob": {ID: "gob", Kind: kindNPC}}
+	for name, tc := range map[string]struct {
+		targets []string
+		v       combatViewer
+		want    []string
+		unused  bool
+	}{
+		"both, the caster's player":  {[]string{"gob", "pen"}, combatViewer{userID: owner}, []string{"gob", "pen"}, true},
+		"both, another player":       {[]string{"gob", "pen"}, combatViewer{userID: "caio"}, []string{"gob"}, true},
+		"caster's alone, its player": {[]string{"pen"}, combatViewer{userID: owner}, []string{"pen"}, true},
+		"caster's alone, another":    {[]string{"pen"}, combatViewer{userID: "caio"}, nil, false},
+		"caster's alone, the master": {[]string{"pen"}, combatViewer{master: true}, []string{"pen"}, true},
+	} {
+		e := &logEntry{
+			kind: playv1.CombatLogKind_COMBAT_LOG_KIND_EFFECT,
+			ev:   actionEvent{Lasting: &lastingEvent{Change: "ended", Targets: tc.targets, Unused: true, MarkCaster: "pen"}},
+		}
+		got, ok := e.forViewer(tc.v, byID)
+		if ok != (tc.want != nil) || ok && (!slices.Equal(got.ev.Lasting.Targets, tc.want) || got.ev.Lasting.Unused != tc.unused) {
+			t.Errorf("%s: a line = %v, want targets %v, unused %v", name, ok, tc.want, tc.unused)
+		}
+	}
+}
+
 func TestTargetsAndReach(t *testing.T) {
 	t.Parallel()
 	at := func(id string, col, row int32, hidden, defeated bool) playdb.Combatant {

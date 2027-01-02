@@ -143,7 +143,7 @@ func (s *Service) endEffectTx(ctx context.Context, c *combatTx, rawID string, sc
 	}
 	return actionEvent{
 		Round: c.enc.Round, Secret: s.effectHiddenFrom(first, targetsOf(cs, targets)), Actor: conv.OrZero(first.SourceID), Target: first.CombatantID,
-		Lasting: &lastingEvent{Key: conv.OrZero(first.SourceKey), Change: "ended", Targets: targets, Reason: reason, Effects: []string{first.ID}, Unused: unused},
+		Lasting: &lastingEvent{Key: conv.OrZero(first.SourceKey), Change: "ended", Targets: targets, Reason: reason, Effects: []string{first.ID}, Unused: unused, MarkCaster: markCaster(rows...)},
 	}, nil
 }
 
@@ -273,6 +273,6 @@ func (s *Service) removeTargetTx(ctx context.Context, c *combatTx, effID, combID
 	}
 	return actionEvent{
 		Round: c.enc.Round, Secret: s.effectHiddenFrom(row, targetsOf(cs, []string{combID})), Actor: conv.OrZero(row.SourceID), Target: combID,
-		Lasting: &lastingEvent{Key: conv.OrZero(row.SourceKey), Change: "ended", Reason: endByMaster, Targets: []string{combID}, Effects: []string{row.ID}, Unused: unused},
+		Lasting: &lastingEvent{Key: conv.OrZero(row.SourceKey), Change: "ended", Reason: endByMaster, Targets: []string{combID}, Effects: []string{row.ID}, Unused: unused, MarkCaster: markCaster(row)},
 	}, nil
 }

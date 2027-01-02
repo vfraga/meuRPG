@@ -1,8 +1,10 @@
+import { ownerOf } from './creature-names';
 import {
   type Combatant,
   CombatantKind,
   type Encounter,
   EncounterStatus,
+  CreatureAttack,
 } from '../../../gen/meurpg/play/v1/combat_pb';
 import { article } from './combat-log';
 import { groupFeminine, groupName, isCreature, ofOwner, pluralName } from './creature-names';
@@ -44,6 +46,17 @@ export function turnMembers(e: Encounter): Combatant[] {
   const ids =
     e.turnGroupIds.length > 0 ? e.turnGroupIds : e.currentCombatantId ? [e.currentCombatantId] : [];
   return ids.flatMap((id) => e.combatants.find((c) => c.id === id) ?? []);
+}
+
+/** The turn is somebody else's: not the combatant's, nor, for a creature that acts on its owner's turn, its owner's. */
+export function offTurn(e: Encounter | null, id: string): boolean {
+  if (!e) {
+    return false;
+  }
+  const c = e.combatants.find((x) => x.id === id);
+  const onOwners = c?.actsOnOwnerBonus || c?.creatureAttack === CreatureAttack.REACTION;
+  const owner = c && onOwners ? ownerOf(e, c) : null;
+  return !turnMembers(e).some((m) => m.id === id || m.id === owner?.id);
 }
 
 /** The ids of the combatants that may act now: in the turn, part not ended. */
@@ -338,6 +351,11 @@ export function leftSentence(c: Combatant): string {
   return items.length <= 1
     ? items.join('')
     : `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`;
+}
+
+/** What the own part still has, for the question before ending it: nothing when surprised. */
+export function partLeftOf(c: Combatant, surprised: boolean): string {
+  return surprised ? '' : leftSentence(c);
 }
 
 /** Who plays right before the caller's next turn, as "do Capitão Goblin", "dos Goblins" or "de Brisa e Toren". `''` when

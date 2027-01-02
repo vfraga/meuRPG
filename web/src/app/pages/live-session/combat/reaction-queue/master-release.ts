@@ -341,6 +341,7 @@ export class MasterRelease {
 
   /** The step is done with: its clock and its watch stop. */
   close(): void {
+    this.result()?.state.reread.clear();
     this.watch.destroy();
     this.watching.forEach((e) => e.destroy());
   }

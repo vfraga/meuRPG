@@ -838,7 +838,8 @@ const (
 	// for an opportunity attack. For a player, an offer on the combatant (or on a
 	// member of the same player's turn group) is not answered yet, or the attack
 	// an answered offer made still has its damage to roll, apply or discard
-	// ("Esperando a reação do mestre"). The master never gets it. The screen reads
+	// ("Um ataque de oportunidade ainda espera resposta."). The master gets it only
+	// for an offer that a readied move made. The screen reads
 	// Encounter.opportunity_offers to say who it waits for. (RollAttack with
 	// `opportunity_offer_id` refuses a player's used reaction with REACTION_USED, and a
 	// defeated or down reactor with the usual reasons.)
@@ -14899,11 +14900,12 @@ type PendingDamage struct {
 	EffectSourceNamePt string `protobuf:"bytes,100,opt,name=effect_source_name_pt,json=effectSourceNamePt,proto3" json:"effect_source_name_pt,omitempty"`
 	// The Portuguese name of what `attack_key` names: a stat block action ("Mordida"; its
 	// English name when it has none), a table spell ("spell:...@mesa": the damage a cantrip's
-	// mark opens), or the spell of a cantrip made with a weapon ("Lâmina de Brasa", without
-	// the weapon). Filled in only when the viewer's `attack_key` holds a "#" (a stat block
-	// action), is a table spell's or holds "@mesa@" (such a cantrip), so it is empty where the
-	// key is kept back from the viewer. The rule is this field's alone: the combat log gives a
-	// player the action's name (RN-20).
+	// mark opens), the spell of a cantrip made with a weapon ("Lâmina de Brasa", without
+	// the weapon), or, for the master alone, an SRD spell ("Bola de Fogo"). Filled in only when
+	// the viewer's `attack_key` holds a "#" (a stat block action), is a table spell's or holds
+	// "@mesa@" (such a cantrip), or the viewer is the master and it is a spell's, so it is empty
+	// where the key is kept back from the viewer. The rule is this field's alone: the combat log
+	// gives a player the action's name (RN-20).
 	ActionNamePt string `protobuf:"bytes,101,opt,name=action_name_pt,json=actionNamePt,proto3" json:"action_name_pt,omitempty"`
 	// Where this damage kills the target outright (SRD 5.1: the damage left after
 	// reaching 0 hit points, or all of it at 0, equals or passes the hit point
@@ -25306,7 +25308,8 @@ type UndoStep struct {
 	ActorCombatantId string                 `protobuf:"bytes,2,opt,name=actor_combatant_id,json=actorCombatantId,proto3" json:"actor_combatant_id,omitempty"`
 	// The creature of a damage or a heal; empty for one roll that settled several.
 	TargetCombatantId string `protobuf:"bytes,3,opt,name=target_combatant_id,json=targetCombatantId,proto3" json:"target_combatant_id,omitempty"`
-	// The damage or the heal, as it landed or was rolled; never negative. For one roll that settled several, the roll.
+	// The damage or the heal, as it landed or was rolled, and for DAMAGE_DISCARDED the amount after the target's
+	// steps; never negative. For one roll that settled several, the roll.
 	Amount int32 `protobuf:"varint,4,opt,name=amount,proto3" json:"amount,omitempty"`
 	// The rolled damage landed with its roll, with no apply of the master's.
 	AppliedAtOnce bool `protobuf:"varint,5,opt,name=applied_at_once,json=appliedAtOnce,proto3" json:"applied_at_once,omitempty"`
@@ -27126,7 +27129,12 @@ type CombatLogEffect struct {
 	// SAVED and SAVE_FAILED, with the roll: the d20 the halfling's Lucky rolled again after it
 	// showed a 1 (`source_key` "trait:lucky"); `d20` is the new face.
 	Rerolled []*Reroll `protobuf:"bytes,15,rep,name=rerolled,proto3" json:"rerolled,omitempty"`
-	// DAMAGE: the damage type's Portuguese name and the amount rolled.
+	// DAMAGE: the damage type's Portuguese name and the amount. On a character, the master and the character's own
+	// player read it after the steps while it waits and once discarded, then as applied; every other player reads
+	// the amount rolled.
+	// SAVED and SAVE_FAILED of a zone's spell that burns: the damage of that save (RN-20). The master and the damaged
+	// character's own player read the amount it takes: as it stands while it waits for the master, then as applied.
+	// Every other player reads it as rolled (halved on a passed save), never changed by what the target resists.
 	DamageTypePt string `protobuf:"bytes,10,opt,name=damage_type_pt,json=damageTypePt,proto3" json:"damage_type_pt,omitempty"`
 	Amount       int32  `protobuf:"varint,11,opt,name=amount,proto3" json:"amount,omitempty"`
 	// EXHAUSTION: the level now, and the level before.
@@ -27155,11 +27163,11 @@ type CombatLogEffect struct {
 	// A DAMAGE line whose damage is not rolled yet: amount is 0 and says nothing. The roll puts the
 	// amount in this same line.
 	AwaitsRoll bool `protobuf:"varint,22,opt,name=awaits_roll,json=awaitsRoll,proto3" json:"awaits_roll,omitempty"`
-	// A DAMAGE line of a zone or of an effect whose damage was discarded before it landed (by the master,
-	// by a turn that passed over it, by a creature that left the fight or by its end). `amount` is what
-	// the damage's roll gave, read as an attack's discarded damage is; 0 when it was never rolled, and
-	// then it says nothing. A roll that came to 0 and was then discarded is 0 too, and reads as never
-	// rolled. Never true together with awaits_roll.
+	// A DAMAGE line of a zone or of an effect, or a zone's saving throw line, whose damage was discarded before
+	// it landed (by the master, by a turn that passed over it, by a creature that left the fight or by its end).
+	// `amount` is what each reader read while it waited; 0 when it was never rolled, and then it says nothing.
+	// A roll that came to 0 and was then discarded is 0 too, and reads as never rolled.
+	// Never true together with awaits_roll.
 	Discarded     bool `protobuf:"varint,23,opt,name=discarded,proto3" json:"discarded,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -28583,10 +28591,10 @@ type CombatLogDamage struct {
 	Status PendingDamageStatus `protobuf:"varint,1,opt,name=status,proto3,enum=meurpg.play.v1.PendingDamageStatus" json:"status,omitempty"`
 	// The dice. Only the master and the actor's player get them.
 	Roll *DiceRoll `protobuf:"bytes,2,opt,name=roll,proto3" json:"roll,omitempty"`
-	// The damage (for the target's player, the damage they take). Zero until
-	// rolled. Once the master applied it, a player who does not own a character target
-	// reads, on an attack's line, what TrapDamageDone.amount says, and on the line of a
-	// spell or of a creature's action the amount as rolled.
+	// The damage. Zero until rolled. While it waits for the master and once it was discarded, the master and the
+	// target's own player read it after the target's steps, and every other player as rolled. Once the master
+	// applied it, a player who does not own a character target reads, on an attack's line, what
+	// TrapDamageDone.amount says, and on the line of a spell or of a creature's action the amount as rolled.
 	Amount        int32  `protobuf:"varint,3,opt,name=amount,proto3" json:"amount,omitempty"`
 	DamageTypeKey string `protobuf:"bytes,4,opt,name=damage_type_key,json=damageTypeKey,proto3" json:"damage_type_key,omitempty"`
 	DamageTypePt  string `protobuf:"bytes,5,opt,name=damage_type_pt,json=damageTypePt,proto3" json:"damage_type_pt,omitempty"`
@@ -29608,7 +29616,9 @@ type TrapDamageDone struct {
 	// creature took it at once.
 	Status PendingDamageStatus `protobuf:"varint,2,opt,name=status,proto3,enum=meurpg.play.v1.PendingDamageStatus" json:"status,omitempty"`
 	Roll   *DiceRoll           `protobuf:"bytes,3,opt,name=roll,proto3" json:"roll,omitempty"`
-	// The damage: half the roll for a creature that passed a save that halves. Once
+	// The damage: half the roll for a creature that passed a save that halves. In the
+	// combat's log, while it waits and once discarded, the master and the character's own
+	// player read it after the steps. Once
 	// applied, what the master applied (the steps of the target's resistance,
 	// vulnerability or immunity, or the master's own number). A player who does not own
 	// the target reads an NPC's or a creature's damage that its modifiers changed as

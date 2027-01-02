@@ -128,6 +128,20 @@ describe('CombatSummary and the XP (E7-06)', () => {
     expect(Array.from(el.querySelectorAll('button')).filter(filled)).toHaveLength(1);
   });
 
+  it('moves the focus to its title after "Agora não" when the defeated give no XP', async () => {
+    const { fixture, el } = setup(
+      true,
+      combatants.map((c) => ({ ...c, xpValue: 0 })),
+    );
+    await ready(fixture);
+    const later = el.querySelector<HTMLButtonElement>('app-combat-xp .secondary')!;
+    later.focus();
+    later.click();
+    await ready(fixture);
+
+    expect(document.activeElement).toBe(el.querySelector('.end__title'));
+  });
+
   it('is filled at once when the campaign has no XP for enemies (and no block takes room)', async () => {
     experience.mockResolvedValue(
       create(GetCampaignExperienceResponseSchema, { xpMode: XpMode.MILESTONES, characters: [] }),

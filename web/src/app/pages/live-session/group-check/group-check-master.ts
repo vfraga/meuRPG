@@ -8,6 +8,7 @@ import {
   model,
   signal,
   untracked,
+  output,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -101,6 +102,8 @@ export class GroupCheckMaster {
   protected readonly perception = computed(() => this.skillKey() === PERCEPTION_KEY);
   /** The asking form is open (only when `collapsible`). */
   readonly asking = model(false);
+  /** The check as last read and how many of its characters answered (`id` empty with no check): the board counts them. */
+  readonly answered = output<{ readonly id: string; readonly count: number }>();
   /** The scene draws its own "Teste em grupo" button: with this off, idle draws nothing. */
   readonly askButton = input(true);
   /** How many characters would roll; "Teste em grupo" needs two or more. */
@@ -176,6 +179,14 @@ export class GroupCheckMaster {
       const campaignId = this.campaignId();
       this.tick();
       untracked(() => void this.checks.load(this.api, campaignId));
+    });
+    effect(() => {
+      if (!this.checks.loaded()) {
+        return;
+      }
+      const g = this.checks.view();
+      const count = g?.members.filter((m) => m.answered).length ?? 0;
+      untracked(() => this.answered.emit({ id: g?.id ?? '', count }));
     });
     // The form goes with its question: the check closed, or the character got the roll from somebody else.
     effect(() => {

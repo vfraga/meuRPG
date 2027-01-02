@@ -185,6 +185,11 @@
 
       <!-- The "Cena" of a phone: hidden (still mounted) while the player's "Ficha" panel is open. For the master it dissolves. -->
       <div class="scene-wrap" [hidden]="slot.sheetOpen()">
+      <app-xp-owed
+        [campaignId]="state.campaignId()"
+        [encounter]="view.xpReminderFor()"
+        (openSummary)="openSummary()"
+      />
       @if (view.combatOnScreen()) {
         <app-combat-view
           class="combat"
@@ -349,6 +354,7 @@
                   [(asking)]="askingGroup"
                   [campaignId]="state.campaignId()"
                   [tick]="state.groupCheckTick()"
+                  (answered)="board.answersRead($event)"
                   [diceMode]="state.campaign()?.diceMode ?? 1"
                   [preference]="state.campaign()?.dicePreference ?? 1"
                   [people]="view.viewAsPeople()"
@@ -377,6 +383,7 @@
                 [collapsible]="true"
                 [campaignId]="state.campaignId()"
                 [tick]="state.groupCheckTick()"
+                (answered)="board.answersRead($event)"
                 [diceMode]="state.campaign()?.diceMode ?? 1"
                 [preference]="state.campaign()?.dicePreference ?? 1"
                 [people]="view.viewAsPeople()"

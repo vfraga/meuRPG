@@ -409,14 +409,12 @@ export class ReadiedWindowSheet {
     this.givenBack.sending();
     this.busy.set(true);
     this.error.set('');
-    if (use) {
-      this.after.sending();
-    }
     // Read before the answer: the combat that comes back no longer has what it is read from.
     const rolls = use && !!this.roll();
     const owed = (this.options()?.pendingDamages ?? []).map((p) => p.id);
-    try {
-      const res = await answerWarned(
+    const key = this.key.keyFor({ window: this.data.window.id, answer });
+    const answering = () =>
+      answerWarned(
         this.warning,
         this.api.attacks,
         () => this.data.state.encounter(),
@@ -426,10 +424,12 @@ export class ReadiedWindowSheet {
           encounterId: this.data.encounterId,
           window: this.data.window,
           answer,
-          key: this.key.keyFor({ window: this.data.window.id, answer }),
+          key,
           beyondFt: (id) => this.reach.distances().get(id)?.beyondFt,
         },
       );
+    try {
+      const res = await (use ? this.after.sending(key, answering) : answering());
       if (res === RULE_CANCELLED) {
         this.busy.set(false);
         return;

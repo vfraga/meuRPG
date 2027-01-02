@@ -867,7 +867,7 @@ func (s *Service) buildGroupCheckView(ctx context.Context, m authz.Membership, c
 	if err != nil {
 		return nil, err
 	}
-	setGroupVerdict(out, check, viewer.master, passed, len(members))
+	setGroupVerdict(out, check, viewer.master, passed, members)
 	return out, nil
 }
 
@@ -1036,16 +1036,16 @@ func (s *Service) groupYourOption(ctx context.Context, campaignID string, check 
 }
 
 // setGroupVerdict sets the group's count and verdict on the view: none when each roll is judged
-// alone; the master always (with a DC); the players only when the check is closed with the DC shown.
-func setGroupVerdict(out *playv1.GroupCheckView, check playdb.GroupCheck, master bool, passed, askedCount int) {
+// alone; the master the count always, the verdict (with a DC) once settled; the players once closed with the DC shown.
+func setGroupVerdict(out *playv1.GroupCheckView, check playdb.GroupCheck, master bool, passed int, members []playdb.GroupCheckMember) {
 	switch {
 	case !check.IsGroup:
 		// Each roll is judged alone: no count and no group verdict.
 	case master:
 		out.PassedCount = clamp32(passed, 0, math.MaxInt32)
-		out.Needed = clamp32(combat.GroupCheckNeeded(askedCount), 0, math.MaxInt32)
-		if check.Dc != nil {
-			out.VerdictKnown, out.GroupPassed = true, combat.GroupCheckPasses(passed, askedCount)
+		out.Needed = clamp32(combat.GroupCheckNeeded(len(members)), 0, math.MaxInt32)
+		if check.Dc != nil && (check.Status != "open" || verdictSettled(passed, members)) {
+			out.VerdictKnown, out.GroupPassed = true, combat.GroupCheckPasses(passed, len(members))
 		}
 	case check.Status != "open" && check.ShowDc && check.Passed != nil:
 		out.VerdictKnown, out.GroupPassed = true, *check.Passed

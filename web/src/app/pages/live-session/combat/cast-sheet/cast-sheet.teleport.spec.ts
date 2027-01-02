@@ -148,6 +148,15 @@ describe('CastSheet: a teleport spell on the map', () => {
     expect(call[12]).toEqual({ destination: { col: 6, row: 4 } });
   });
 
+  it('folds no spell text under a cast that took the caster to its square', async () => {
+    const { fixture, el, cast, pickSquare } = await open();
+    await pickSquare(6, 4);
+    cast().click();
+    await settle(fixture);
+    expect(el.querySelector('app-cast-result')).not.toBeNull();
+    expect(el.querySelector('app-spell-text')).toBeNull();
+  });
+
   it('reads a cast that failed as one, with no other result', async () => {
     const castSpell = vi.fn().mockResolvedValue({
       encounter: encounter({ combatants: [pensantus] }),

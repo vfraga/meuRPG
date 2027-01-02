@@ -1,0 +1,114 @@
+<div class="dmg" [class.dmg--flat]="flat()" role="group" [attr.aria-label]="name()">
+  <div class="top">
+    <b class="dmg__title">{{ title() }}</b>
+    <button matIconButton type="button" data-all-menu [attr.aria-label]="'Mais ações de ' + action()" [matMenuTriggerFor]="all" [disabled]="busy()" disabledInteractive>
+      <mat-icon aria-hidden="true">more_vert</mat-icon>
+    </button>
+    <mat-menu #all="matMenu" xPosition="before">
+      <button mat-menu-item type="button" (click)="askAll.emit()"><mat-icon aria-hidden="true">close</mat-icon>Não aplicar em ninguém</button>
+    </mat-menu>
+  </div>
+  @if (discarding()) {
+    <div class="ask" role="alertdialog" data-confirm [attr.aria-label]="'Descartar ' + words().the + ' em ' + waiting().length">
+      <p class="ask__text">Descartar {{ words().the }} em {{ waiting().length }}?</p>
+      <button matButton="outlined" type="button" class="ask__danger" [disabled]="busy()" (click)="discardAll.emit()">Descartar</button>
+      <button #safe matButton="outlined" type="button" (click)="keep()">Voltar</button>
+    </div>
+  }
+  @if (rolled()) {
+    <div class="dmg__line"><span class="dmg__formula">{{ head().v.line }}</span></div>
+    @if (parts(); as x) {
+      <app-damage-breakdown [master]="true" [rolls]="x.rolls" [typeNames]="x.typeNames" [autoKeys]="x.autoKeys" />
+    }
+    @if (!discarding()) {
+      <div class="dmg__buttons">
+        <button matButton="outlined" type="button" class="dmg__apply" [disabled]="busy() || !!held()" disabledInteractive [attr.aria-describedby]="held() ? 'held-' + head().p.id : null" (click)="held() || applyAll.emit()">
+          {{ label() }}
+        </button>
+      </div>
+    }
+    @if (held()) {
+      <p class="dmg__why" [id]="'held-' + head().p.id"><mat-icon aria-hidden="true">block</mat-icon>{{ held() }}</p>
+    }
+    <ul class="who" aria-label="Quem foi pego">
+      @for (r of rows(); track r.id) {
+        <li>
+          <span class="who__t">
+            <span class="who__n">{{ r.v.target }} <small>· {{ r.share }}</small></span>
+            @if (r.done === undefined) {
+              <app-damage-breakdown [master]="true" [rolls]="[]" [steps]="r.p.steps" [busy]="busy()" [who]="r.v.target" [ignored]="r.ignored" (ignoredChange)="ignore.emit({ id: r.id, keys: $event })" />
+            } @else {
+              @for (s of r.steps; track $index) {
+                <span class="who__s who__s--strong">{{ s }}</span>
+              }
+            }
+            <span class="who__s">{{ r.hp }}</span>
+            @if (r.done === undefined) {
+              <app-instant-death-mark [death]="r.p.instantDeath" [amount]="other() === r.id ? otherValue() : r.v.total" [rolled]="r.v.total" [name]="r.v.target" [down]="r.v.targetDown" />
+            }
+          </span>
+          @if (r.done === undefined) {
+            <b class="who__d">{{ r.v.total }}</b>
+            <button matIconButton type="button" [attr.aria-label]="'Mais ações para ' + r.v.target" [attr.data-row-menu]="r.id" [matMenuTriggerFor]="menu" [disabled]="busy()" disabledInteractive>
+              <mat-icon aria-hidden="true">more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu" xPosition="before" [aria-label]="words().title + ' em ' + r.v.target">
+              <button mat-menu-item type="button" [disabled]="!!r.v.applyHeld" (click)="applyOne.emit({ p: r.p })"><mat-icon aria-hidden="true">check</mat-icon>Aplicar só em {{ r.v.target }}</button>
+              <button mat-menu-item type="button" [disabled]="!!r.v.applyHeld" (click)="askOther.emit(r.p)"><mat-icon aria-hidden="true">edit</mat-icon>Aplicar outro valor em {{ r.v.target }}</button>
+              <button mat-menu-item type="button" (click)="skip.emit(r.p)"><mat-icon aria-hidden="true">close</mat-icon>Não aplicar em {{ r.v.target }}</button>
+            </mat-menu>
+          } @else {
+            <span class="who__d who__d--done">
+              @if (r.done === 'skipped') {
+                não {{ words().applied }}
+              } @else {
+                <mat-icon aria-hidden="true">check</mat-icon>{{ r.done }} {{ words().applied }}
+              }
+            </span>
+          }
+          @if (other() === r.id) {
+            <div class="who__other">
+              <mat-form-field appearance="outline" class="other__field" subscriptSizing="dynamic">
+                <mat-label>{{ words().title }} a aplicar em {{ r.v.target }}</mat-label>
+                <input #otherField matInput type="text" inputmode="numeric" maxlength="4" autocomplete="off" [value]="otherText()" [attr.aria-invalid]="otherValue() === null" (input)="otherInput.emit($event)" (keydown.enter)="!r.v.applyHeld && otherValue() !== null && applyOne.emit({ p: r.p, amount: otherValue()! })" />
+                <mat-hint>{{ otherValue() === null ? 'Digite um número de 0 a 9.999.' : 'O dado deu ' + r.v.total + '.' + words().example }}</mat-hint>
+              </mat-form-field>
+              <div class="dmg__buttons">
+                <button matButton="outlined" type="button" class="dmg__apply" [disabled]="busy() || otherValue() === null || !!r.v.applyHeld" disabledInteractive [attr.aria-describedby]="r.v.applyHeld ? 'held-' + head().p.id : null" (click)="!r.v.applyHeld && otherValue() !== null && applyOne.emit({ p: r.p, amount: otherValue()! })">
+                  Aplicar {{ otherValue() ?? '' }} de {{ words().noun }}
+                </button>
+                <button matButton="outlined" type="button" class="dmg__skip" (click)="closeOther.emit(r.id)">Voltar</button>
+              </div>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="dmg__line">
+      <span class="dmg__formula">{{ dice() }}</span>
+      <span class="dmg__effect">uma rolagem só, para os {{ waiting().length }}</span>
+    </div>
+    <dl class="hits">
+      @for (h of hits(); track h.label) {
+        <div><dt>{{ h.label }}</dt><dd>{{ h.names }}</dd></div>
+      }
+    </dl>
+    @if (head().v.held) {
+      <button matButton="outlined" type="button" class="dmg__off" disabled disabledInteractive [attr.aria-describedby]="'wait-' + head().p.id">
+        {{ head().v.rollWord }}
+      </button>
+      <p class="dmg__why" [id]="'wait-' + head().p.id"><mat-icon aria-hidden="true">block</mat-icon>{{ head().v.held }}</p>
+    } @else if (head().v.fixed) {
+      <app-flat-damage [amount]="head().v.modifier" [busy]="busy()" (ask)="app.emit()" />
+    } @else {
+      <app-damage-roll [it]="head().v" [second]="second()" [(typing)]="typing" [busy]="busy()" (app)="app.emit()" (typed)="typed.emit($event)" />
+    }
+  }
+  @if (error()) {
+    <div class="mr-notice mr-notice--danger" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <p>{{ error() }}</p>
+    </div>
+  }
+</div>

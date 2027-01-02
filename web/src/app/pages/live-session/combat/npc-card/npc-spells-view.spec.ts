@@ -264,3 +264,16 @@ describe('npc spells view', () => {
     });
   });
 });
+
+describe("npc spells view and a stat block's spell attack (#1814)", () => {
+  const touch = cantripAttack('monster:lamia#intoxicating-touch', 'Toque Inebriante');
+
+  it('does not call it a cantrip left out of the list, nor count it', () => {
+    const v = npcSpellView(
+      turnOptions([], [touch, cantripAttack('spell:fire-bolt', 'Raio de Fogo')]),
+    );
+    expect(v.leftOut.map((l) => l.text)).toEqual(['Raio de Fogo. Rola ataque.']);
+    expect(v.leftOutCount).toBe(1);
+    expect(npcSpellView(turnOptions([], [touch])).leftOut).toEqual([]);
+  });
+});

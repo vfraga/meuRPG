@@ -43,12 +43,20 @@ describe('the words of a readied spell or move released on the map (857-02 to 85
   });
 
   it('reads the band of a held spell: the trigger, and the slot it was held with', () => {
-    expect(flat(releaseBand('Quando o ogro passar pela porta', 3))).toEqual({
+    expect(flat(releaseBand('Quando o ogro passar pela porta', 3, 'spell:fireball'))).toEqual({
       lead: 'Preparada:',
       quote: '“Quando o ogro passar pela porta”',
       detail: 'Espaço de 3º nível · gasto ao preparar',
     });
-    expect(flat(releaseBand('Se ele correr', 0)).detail).toBe('Truque · sem espaço');
+    expect(flat(releaseBand('Se ele correr', 0, 'spell:fire-bolt')).detail).toBe(
+      'Truque · sem espaço',
+    );
+  });
+
+  it("does not call a held stat block's spell attack a cantrip (#1814)", () => {
+    for (const key of ['monster:lamia#intoxicating-touch', 'creature:lamia@mesa#touch']) {
+      expect(releaseBand('Se ele correr', 0, key).detail).toBe('');
+    }
   });
 
   it("reads the Mover page's band for the player and for the master (857-06, 857-07)", () => {

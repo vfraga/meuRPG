@@ -721,5 +721,5 @@ func (s *Service) rolledPendings(ctx context.Context, res combatResult, ev actio
 			others = append(others, other)
 		}
 	}
-	return main, others, s.nameActions(ctx, res.session.CampaignID, append(others, main)...)
+	return main, others, s.nameActions(ctx, res.session.CampaignID, v, append(others, main)...)
 }

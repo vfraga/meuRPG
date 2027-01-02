@@ -125,6 +125,7 @@ describe('CombatLogPanel: the notice of a concentration that ended with no hit',
     create(CombatLogEntrySchema, {
       id,
       kind: CombatLogKind.EFFECT,
+      actorLabel: 'Brisa',
       effect: create(CombatLogEffectSchema, {
         sourceKey: 'spell:branding-smite',
         sourceNamePt: 'Clarão na Lâmina',

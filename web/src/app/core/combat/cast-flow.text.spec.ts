@@ -177,7 +177,22 @@ describe('the slot rows and the cast rows, branch by branch', () => {
     const withRoll = rowOf({ save: { outcome: SaveOutcome.FAILED, dc: 14, roll: d20(9) } });
     expect(plain(withRoll.lines[0])).toBe('Resistência: 1d20 (9) + 3 = 12, CD 14');
     expect(withRoll.d20s?.map((d) => d.caption)).toEqual(['Resistência']);
-    expect(withRoll).toMatchObject({ word: 'Falhou', tone: 'good' });
+    expect(withRoll).toMatchObject({ word: 'Falhou', tone: 'bad' });
+  });
+
+  it('marks a failed save apart from a passed one (#1934)', () => {
+    const tone = (save: object) => rowOf({ save: { dc: 14, ...save } }).tone;
+    expect(tone({ outcome: SaveOutcome.FAILED })).toBe('bad');
+    expect(tone({ outcome: SaveOutcome.FAILED, autoFailed: true })).toBe('bad');
+    expect(tone({ outcome: SaveOutcome.SAVED })).toBe('plain');
+  });
+
+  it('says a waiting damage as it will be applied, and the rolled number when no step reaches the reader', () => {
+    const roll = { diceCount: 1, diceSides: 8, faces: [6], modifier: 3, total: 9, physical: false };
+    const summary = (over: object) =>
+      rowOf({}, { status: PendingDamageStatus.ROLLED, amount: 9, roll, ...over } as never).summary;
+    expect(summary({ amountAfterSteps: 4 })).toBe('4 de dano. Esperando o mestre aplicar');
+    expect(summary({})).toBe('9 de dano. Esperando o mestre aplicar');
   });
 
   it('writes the darts and the damage of a target: waiting, without dice, healing, rolled', () => {

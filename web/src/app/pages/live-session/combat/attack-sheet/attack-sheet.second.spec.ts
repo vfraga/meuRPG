@@ -297,6 +297,22 @@ describe('AttackSheet: the second creature of a weapon cantrip (#868)', () => {
     expect(text()).toContain('O dano em Brasa espera o mestre.');
   });
 
+  it('says for both creatures the number that applying takes, resistance and all', async () => {
+    const { el, text, button, choose, settle } = open(damage({ secondCreatures: [brasa] }));
+    await choose('Brasa');
+    const halved = secondRolled('br', PendingDamageStatus.ROLLED);
+    halved.amountAfterSteps = 3;
+    rollDamage.mockResolvedValue({
+      encounter: state.encounter()!,
+      pending: damage({ status: PendingDamageStatus.ROLLED, amount: 12, amountAfterSteps: 6 }),
+      cast: [halved],
+    });
+    button(roll).click();
+    await settle();
+    expect(plain(el.querySelector('.part__num')!.textContent)).toBe('6');
+    expect(text()).toContain('Também em Brasa: 3 de fogo');
+  });
+
   it('8: without a map the master judges the distance, and nothing is chosen', () => {
     const { text, checked } = open(damage({ secondWithinFt: 10 }), EncounterMode.THEATRE);
     expect(text()).toContain('Quem mais é atingido? O mestre decide quem está a 3 m de Goblin 1.');

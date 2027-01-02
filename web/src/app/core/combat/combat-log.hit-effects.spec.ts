@@ -195,6 +195,7 @@ describe('the ended line of a hit effect', () => {
     create(CombatLogEntrySchema, {
       id: 'e',
       kind: CombatLogKind.EFFECT,
+      actorLabel: 'Brisa',
       effect: create(CombatLogEffectSchema, {
         sourceKey: 'spell:branding-smite',
         sourceNamePt: 'Clarão na Lâmina',
@@ -222,6 +223,40 @@ describe('the ended line of a hit effect', () => {
     expect(text(ended({ unused: true, reason: 'duration' }))).toBe(
       'O Clarão na Lâmina de Brisa acabou sem golpe: o tempo da magia passou',
     );
+  });
+
+  describe('of a mark, whose caster is the actor of the entry', () => {
+    const mark = (actorLabel: string, targetLabels: string[], master = false) => {
+      const e = create(CombatLogEntrySchema, {
+        id: 'm',
+        kind: CombatLogKind.EFFECT,
+        actorLabel,
+        effect: create(CombatLogEffectSchema, {
+          sourceKey: 'spell:hunters-mark',
+          sourceNamePt: 'Marca do Caçador',
+          targetLabels,
+          change: CombatLogEffectChange.ENDED,
+          reason: 'concentration',
+          unused: true,
+        }),
+      });
+      return clean(logLine(e, '', { master, players: new Set(['Pensantus']) })?.text);
+    };
+    const named = 'A Marca do Caçador de Pensantus acabou sem golpe: a concentração acabou';
+    const marked = 'Marca do Caçador acabou no Goblin sem golpe: a concentração acabou';
+
+    it('names the caster for who reads the caster row', () => {
+      expect(mark('Pensantus', ['Goblin', 'Pensantus'], true)).toBe(named);
+      expect(mark('Pensantus', ['Goblin', 'Pensantus'])).toBe(named);
+    });
+
+    it('gives another player the marked creature alone', () => {
+      expect(mark('Pensantus', ['Goblin'])).toBe(marked);
+    });
+
+    it('names no caster for who does not see it', () => {
+      expect(mark('', ['Goblin'])).toBe(marked);
+    });
   });
 });
 

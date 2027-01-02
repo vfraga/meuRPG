@@ -37,6 +37,7 @@ export type CombatMasterTabbedReads = Pick<
   | 'nextTurn'
   | 'offers'
   | 'otherOwed'
+  | 'endLoss'
   | 'owed'
   | 'owesReactionOnly'
   | 'phone'

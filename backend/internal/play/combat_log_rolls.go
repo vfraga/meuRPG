@@ -28,15 +28,20 @@ type logRolls struct {
 	reasons  map[string]string
 	requests map[string]playdb.RollModeRequest
 	names    func(string) string
+	// after is what each pending damage comes to, as its row and its card say it.
+	after map[string]int32
 }
 
-func newLogRolls(reasons []playdb.CombatReason, requests []playdb.RollModeRequest, names func(string) string) *logRolls {
-	out := &logRolls{reasons: map[string]string{}, requests: map[string]playdb.RollModeRequest{}, names: names}
+func newLogRolls(reasons []playdb.CombatReason, requests []playdb.RollModeRequest, after []playdb.ListEncounterAfterStepsRow, names func(string) string) *logRolls {
+	out := &logRolls{reasons: map[string]string{}, requests: map[string]playdb.RollModeRequest{}, names: names, after: map[string]int32{}}
 	for _, r := range reasons {
 		out.reasons[r.ID] = r.Reason
 	}
 	for _, r := range requests {
 		out.requests[r.ID] = r
+	}
+	for _, r := range after {
+		out.after[r.ID] = r.AmountAfter
 	}
 	return out
 }
@@ -175,4 +180,29 @@ func (ev actionEvent) absorbedAtZero() int32 {
 		return 0
 	}
 	return ev.Before.Temp - ev.After.Temp
+}
+
+// readsStepsOf says the viewer reads the steps of a damage on the target, and the amount after them: the master, and the
+// player whose own character it hurts.
+func (v combatViewer) readsStepsOf(target playdb.Combatant) bool {
+	return v.master || (target.Kind == kindPlayer && v.owns(target))
+}
+
+// afterOf is what a pending damage comes to, and rolled for one whose row has no amount.
+func (r *logRolls) afterOf(pending string, rolled int32) int32 {
+	if r != nil {
+		if n, ok := r.after[pending]; ok {
+			return n
+		}
+	}
+	return rolled
+}
+
+// owed gives who reads the steps the amount after them, while the damage waits for the master or once it was discarded:
+// the events keep it as rolled.
+func (r *logRolls) owed(d *playv1.CombatLogDamage, pending string, v combatViewer, target playdb.Combatant) {
+	waits := d.GetStatus() == playv1.PendingDamageStatus_PENDING_DAMAGE_STATUS_ROLLED || d.GetStatus() == playv1.PendingDamageStatus_PENDING_DAMAGE_STATUS_DISCARDED
+	if waits && v.readsStepsOf(target) {
+		d.Amount = r.afterOf(pending, d.Amount)
+	}
 }

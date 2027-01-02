@@ -280,10 +280,6 @@ func (a *armed) wantGroupDigests(t *testing.T, step string, want map[string]stri
 	}
 }
 
-// Finding: while a group check is still open, the master already reads a verdict (verdict_known with
-// group_passed from the answers so far, combat_groupcheck.go buildGroupCheckView) whenever the check has a DC;
-// the field comment says "once closed". Frozen as it is: the master's screen reads it as a running tally.
-//
 // TestGroupCheckViewsGolden freezes what the master, each asked player and a player who was not
 // asked read, at each step of a group check: DC hidden, then shown, then asked one by one.
 func TestGroupCheckViewsGolden(t *testing.T) {
@@ -291,7 +287,7 @@ func TestGroupCheckViewsGolden(t *testing.T) {
 	a := newArmed(t)
 	asked := a.mustRequestGroup(t, nil) // Stealth, DC 12, hidden
 	a.wantGroupDigests(t, "asked", map[string]string{
-		"master":             `skill:stealth "Furtividade" open=true dc=12 show=false group=true save=false asked=3 count=0 needed=2 verdict=true/false youRoll=false | Brisa answered=false passed=false/false | Pensantus answered=false passed=false/false | Toren answered=false passed=false/false`,
+		"master":             `skill:stealth "Furtividade" open=true dc=12 show=false group=true save=false asked=3 count=0 needed=2 verdict=false/false youRoll=false | Brisa answered=false passed=false/false | Pensantus answered=false passed=false/false | Toren answered=false passed=false/false`,
 		"Toren's player":     `skill:stealth "Furtividade" open=true dc=0 show=false group=true save=false asked=0 count=0 needed=0 verdict=false/false youRoll=true option=+2/true/ROLL_MODE_KIND_NORMAL | Toren answered=false passed=false/false`,
 		"Pensantus's player": `skill:stealth "Furtividade" open=true dc=0 show=false group=true save=false asked=0 count=0 needed=0 verdict=false/false youRoll=true option=+2/true/ROLL_MODE_KIND_NORMAL | Pensantus answered=false passed=false/false`,
 		"Brisa's player":     `skill:stealth "Furtividade" open=true dc=0 show=false group=true save=false asked=0 count=0 needed=0 verdict=false/false youRoll=true option=+3/true/ROLL_MODE_KIND_NORMAL | Brisa answered=false passed=false/false`,
@@ -299,7 +295,7 @@ func TestGroupCheckViewsGolden(t *testing.T) {
 	a.mustRollGroup(t, a.caio, asked.GetId(), 10) // 12
 	a.mustRollGroup(t, a.ana, asked.GetId(), 4)   // 6
 	a.wantGroupDigests(t, "two answered", map[string]string{
-		"master":             `skill:stealth "Furtividade" open=true dc=12 show=false group=true save=false asked=3 count=1 needed=2 verdict=true/false youRoll=false | Brisa answered=false passed=false/false | Pensantus answered=true faces=[4] mod=2 total=6 phys=false mode=ROLL_MODE_KIND_NORMAL known=true master=false passed=true/false | Toren answered=true faces=[10] mod=2 total=12 phys=false mode=ROLL_MODE_KIND_NORMAL known=true master=false passed=true/true`,
+		"master":             `skill:stealth "Furtividade" open=true dc=12 show=false group=true save=false asked=3 count=1 needed=2 verdict=false/false youRoll=false | Brisa answered=false passed=false/false | Pensantus answered=true faces=[4] mod=2 total=6 phys=false mode=ROLL_MODE_KIND_NORMAL known=true master=false passed=true/false | Toren answered=true faces=[10] mod=2 total=12 phys=false mode=ROLL_MODE_KIND_NORMAL known=true master=false passed=true/true`,
 		"Toren's player":     `skill:stealth "Furtividade" open=true dc=0 show=false group=true save=false asked=0 count=0 needed=0 verdict=false/false youRoll=false | Toren answered=true faces=[10] mod=2 total=12 phys=false mode=ROLL_MODE_KIND_NORMAL known=true master=false passed=false/false`,
 		"Pensantus's player": `skill:stealth "Furtividade" open=true dc=0 show=false group=true save=false asked=0 count=0 needed=0 verdict=false/false youRoll=false | Pensantus answered=true faces=[4] mod=2 total=6 phys=false mode=ROLL_MODE_KIND_NORMAL known=true master=false passed=false/false`,
 		"Brisa's player":     `skill:stealth "Furtividade" open=true dc=0 show=false group=true save=false asked=0 count=0 needed=0 verdict=false/false youRoll=true option=+3/true/ROLL_MODE_KIND_NORMAL | Brisa answered=false passed=false/false`,
@@ -318,7 +314,7 @@ func TestGroupCheckViewsGolden(t *testing.T) {
 		t.Fatalf("RollForPlayer() error = %v", err)
 	}
 	a.wantGroupDigests(t, "save, DC shown, open", map[string]string{
-		"master":             `save:con "Teste de resistência de Constituição" open=true dc=12 show=true group=true save=true asked=3 count=1 needed=2 verdict=true/false youRoll=false | Brisa answered=true faces=[20] mod=4 total=24 phys=false mode=ROLL_MODE_KIND_NORMAL known=true master=false passed=true/true | Pensantus answered=true faces=[1] mod=1 total=2 phys=false mode=ROLL_MODE_KIND_NORMAL known=true master=true passed=true/false | Toren answered=false passed=false/false`,
+		"master":             `save:con "Teste de resistência de Constituição" open=true dc=12 show=true group=true save=true asked=3 count=1 needed=2 verdict=false/false youRoll=false | Brisa answered=true faces=[20] mod=4 total=24 phys=false mode=ROLL_MODE_KIND_NORMAL known=true master=false passed=true/true | Pensantus answered=true faces=[1] mod=1 total=2 phys=false mode=ROLL_MODE_KIND_NORMAL known=true master=true passed=true/false | Toren answered=false passed=false/false`,
 		"Toren's player":     `save:con "Teste de resistência de Constituição" open=true dc=0 show=true group=true save=true asked=0 count=0 needed=0 verdict=false/false youRoll=true option=+4/true/ROLL_MODE_KIND_NORMAL | Toren answered=false passed=false/false`,
 		"Pensantus's player": `save:con "Teste de resistência de Constituição" open=true dc=0 show=true group=true save=true asked=0 count=0 needed=0 verdict=false/false youRoll=false | Pensantus answered=true faces=[1] mod=1 total=2 phys=false mode=ROLL_MODE_KIND_NORMAL known=true master=true passed=true/false`,
 		"Brisa's player":     `save:con "Teste de resistência de Constituição" open=true dc=0 show=true group=true save=true asked=0 count=0 needed=0 verdict=false/false youRoll=false | Brisa answered=true faces=[20] mod=4 total=24 phys=false mode=ROLL_MODE_KIND_NORMAL known=true master=false passed=true/true`,

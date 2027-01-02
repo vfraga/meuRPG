@@ -1299,8 +1299,9 @@ export type GroupCheckView = Message<"meurpg.play.v1.GroupCheckView"> & {
   needed: number;
 
   /**
-   * The group's verdict, once closed. The master always; the players only when the
-   * master shows the DC.
+   * The group's verdict. The master once it is settled: the check is closed, enough passed
+   * already, or not even every missing answer passing would be enough. The players only once
+   * it is closed, when the master shows the DC.
    *
    * @generated from field: bool verdict_known = 10;
    */

@@ -181,6 +181,46 @@ describe('the damage that waits for the master', () => {
     expect(pendingNote([applied])).toBeNull();
   });
 
+  it('counts each rolled damage as it will be applied, its resistance taken', async () => {
+    const { pendingNote } = await import('./attack-flow');
+    const rolled = (amount: number, over: object = {}) =>
+      create(PendingDamageSchema, { status: PendingDamageStatus.ROLLED, amount, ...over });
+    const resisted = rolled(9, { amountAfterSteps: 4 });
+    expect(pendingNote([resisted])).toBe('Falta aplicar 4 de dano');
+    expect(pendingNote([resisted, rolled(5)])).toBe('Falta aplicar 9 de dano');
+    expect(pendingNote([rolled(9, { amountAfterSteps: 0 })])).toBe('Falta aplicar 0 de dano');
+    // No step, or a reader the server sends none to: the rolled number.
+    expect(pendingNote([rolled(9)])).toBe('Falta aplicar 9 de dano');
+  });
+
+  it('counts the targets when several wait to be applied, and adds nothing up', async () => {
+    const { pendingNote } = await import('./attack-flow');
+    const rolled = (id: string, targetId: string) =>
+      create(PendingDamageSchema, { id, targetId, status: PendingDamageStatus.ROLLED, amount: 39 });
+    const four = ['brisa', 'folha', 'pensantus', 'toren'].map((t) => rolled(t, t));
+    expect(pendingNote(four)).toBe('Falta aplicar o dano em 4');
+    expect(pendingNote([rolled('a', 'brisa'), rolled('b', 'brisa')])).toBe(
+      'Falta aplicar 78 de dano',
+    );
+  });
+
+  it("names whose roll it is on another attacker's bar, before the count of targets", async () => {
+    const { masterDamages } = await import('./attack-flow');
+    const rolled = (targetId: string) =>
+      create(PendingDamageSchema, {
+        id: targetId,
+        targetId,
+        attackerId: 'gob',
+        status: PendingDamageStatus.ROLLED,
+        amount: 7,
+      });
+    const e = { combatants: [{ id: 'gob', label: 'Goblin 1' }] } as never;
+    const options = (targets: string[]) => ({ pendingDamages: targets.map(rolled) }) as never;
+    const note = (targets: string[]) => masterDamages(e, options(targets), 'x').otherOwed;
+    expect(note(['brisa', 'toren'])).toBe('Falta aplicar o dano de Goblin 1 em 2');
+    expect(note(['brisa'])).toBe('Falta aplicar 7 de dano de Goblin 1');
+  });
+
   it('keeps only the damages that wait: the master also lists the applied one a take-out could undo', async () => {
     const { openPendingDamages } = await import('./attack-flow');
     const of = (status: PendingDamageStatus) =>

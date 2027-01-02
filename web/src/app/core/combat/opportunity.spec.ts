@@ -14,7 +14,6 @@ import { combatant, encounter, reactionWindow } from './combat-testing';
 import {
   attackLabel,
   attackWaits,
-  barText,
   masterAsk,
   masterNews,
   offersHolding,
@@ -221,14 +220,6 @@ describe('opportunity attacks in words', () => {
       create(OpportunityOfferSchema, { ...toToren, moverId: 'x', forYou: false }),
     ]);
     expect(aPlayer?.title).toBe('Esperando a reação do jogador de Toren');
-  });
-
-  it("says the master's wait on the bar", () => {
-    const e = encounter({ combatants: [toren, g2], opportunityOffers: [toGoblin] });
-    expect(barText(e, () => '')).toBe('Esperando a sua reação: Goblin 2');
-    const player = encounter({ combatants: [toren, g2], opportunityOffers: [toToren] });
-    expect(barText(player, () => 'Caio')).toBe('Esperando a reação do Caio (Toren)');
-    expect(barText(encounter({ combatants: [toren] }), () => '')).toBe('');
   });
 
   it("puts numbers on the offer's attacks from the reactor's options", () => {

@@ -11,6 +11,7 @@ import {
   PendingDamageStatus,
   type TargetInReach,
 } from '../../../gen/meurpg/play/v1/combat_pb';
+import { landingAmount } from './amount-ignoring';
 import { asksLucky } from '../held-rolls/held-roll-offer';
 import { metersText } from '../units';
 import { joinDots, tight } from '../format/text';
@@ -272,15 +273,20 @@ export function openPendingDamages(pendings: readonly PendingDamage[]): PendingD
 export const HEALING_OWED_NOTE = 'Falta rolar a cura';
 
 /** What the master still owes a hit: the damage waiting for "Aplicar", or
- * waiting to be rolled. `null` when nothing is pending. */
+ * waiting to be rolled. `null` when nothing is pending. `whose` (" de Goblin 1") says whose it is, when it is another's. */
 export function pendingNote(
   pendings: readonly PendingDamage[],
   attackerLabel: (p: PendingDamage) => string | undefined = () => undefined,
+  whose = '',
 ): string | null {
   const rolled = pendings.filter((p) => p.status === PendingDamageStatus.ROLLED);
   if (rolled.length > 0) {
-    const sum = rolled.reduce((n, p) => n + p.amount, 0);
-    return `Falta aplicar ${sum} de dano`;
+    const targets = new Set(rolled.map((p) => p.targetId)).size;
+    if (targets > 1) {
+      return `Falta aplicar o dano${whose} em ${targets}`; // a sum nobody takes says nothing
+    }
+    const sum = rolled.reduce((n, p) => n + landingAmount(p), 0);
+    return `Falta aplicar ${sum} de dano${whose}`;
   }
   if (pendings.some((p) => p.status === PendingDamageStatus.AWAITING_REACTION)) {
     return 'Falta a reação do alvo';
@@ -290,12 +296,12 @@ export function pendingNote(
   if (sum && rolls.length === 0) {
     // A take-out asked the attacker for the sum of one damage type again: whose it is.
     const who = attackerLabel(sum);
-    return who ? `Falta a soma de ${who}` : 'Falta rolar o dano';
+    return who ? `Falta a soma de ${who}` : `Falta rolar o dano${whose}`;
   }
   if (rolls.length > 0 && rolls.every((p) => p.healing)) {
-    return HEALING_OWED_NOTE;
+    return `${HEALING_OWED_NOTE}${whose}`;
   }
-  return rolls.length > 0 || sum ? 'Falta rolar o dano' : null;
+  return rolls.length > 0 || sum ? `Falta rolar o dano${whose}` : null;
 }
 
 /** The open damages of one attacker (or, with none, of one target), oldest first. */
@@ -352,11 +358,9 @@ function othersNote(
   const who = labelOf(first.attackerId);
   const { targetId } = first.pendings[0];
   const list = who ? first.pendings : first.pendings.filter((p) => p.targetId === targetId);
-  const note = pendingNote(list, () => who);
-  const unnamed = note?.startsWith('Falta aplicar') || note?.startsWith('Falta rolar ');
   const on = who ? undefined : labelOf(targetId);
-  const whose = on ? ` em ${on}` : who && ` de ${who}`;
-  return whose && unnamed ? `${note}${whose}` : note;
+  const whose = on ? ` em ${on}` : who ? ` de ${who}` : '';
+  return pendingNote(list, () => who, whose);
 }
 
 /**
@@ -371,15 +375,15 @@ export function masterDamages(
   carried: CarriedDamages | null = null,
 ) {
   const last = options ? null : carried;
-  const split = splitPendingDamages(
-    e ? (last?.pendingDamages ?? options?.pendingDamages ?? []) : [],
-    last ? last.subjectId : subjectId,
-  );
+  const all = e ? (last?.pendingDamages ?? options?.pendingDamages ?? []) : [];
+  const split = splitPendingDamages(all, last ? last.subjectId : subjectId);
   const own = last ? [] : split.own;
   const { others } = split;
   const labelOf = (id: string) => e?.combatants.find((c) => c.id === id)?.label;
   const open = openPendingDamages(own);
   return {
+    /** Every damage the master was told of: what the end of the fight takes. */
+    all,
     own,
     owed: pendingNote(own, (p) => labelOf(p.attackerId)),
     /** All that waits of them is the target's reaction. */

@@ -166,8 +166,8 @@ export class NpcCard {
   readonly state = input.required<CombatState>();
   /** The card has its own accent frame (the theatre's, in the middle of the page); inside the rail it is bare. */
   readonly framed = input(true);
-  /** The newest attack of this one was stopped by the target's Escudo (from the log). */
-  readonly reactionStopped = input(false);
+  /** What the log says of this one's newest attack: a Shield that stopped it, or the class it was compared with. */
+  readonly reactionStopped = input<Parameters<typeof resultOf>[2]>(false);
   /** The d6 the server rolled for this creature at the start of its turn (a Recharge action it had spent), from the log. */
   readonly rechargeRolls = input<readonly RechargeRoll[]>([]);
   /** The attacks this one made this round, newest first (from the log: no reaction, no undone one); `null` while the log is not read. */

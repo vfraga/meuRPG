@@ -3,6 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 
 import type { CastRow } from '../../../../core/combat/cast-flow';
 import { SlotDots } from '../../../../shared/slot-dots/slot-dots';
+import { SpellText, type SpellTextData } from '../../../../shared/spell-details/spell-text';
 import { D20Faces } from '../roll-mode/d20-faces';
 import { DuplicatesLabel } from '../duplicates/duplicates-label';
 
@@ -26,9 +27,10 @@ export interface SlotAfter {
  */
 @Component({
   selector: 'app-cast-result',
-  imports: [D20Faces, DuplicatesLabel, MatIconModule],
+  imports: [D20Faces, DuplicatesLabel, MatIconModule, SpellText],
   template: `
-    <div class="res" role="status" aria-live="polite">
+    <div class="res">
+      <div class="res" role="status" aria-live="polite">
       @if (sentence()) {
         <p class="sentence">{{ sentence() }}</p>
       }
@@ -76,6 +78,10 @@ export interface SlotAfter {
       @if (plain()) {
         <p class="plain"><mat-icon aria-hidden="true">auto_awesome</mat-icon>{{ plainText() }}</p>
       }
+      </div>
+      @if (spellText(); as s) {
+        <app-spell-text [spell]="s" />
+      }
     </div>
   `,
   styleUrl: './cast-result.scss',
@@ -86,6 +92,8 @@ export class CastResult {
   readonly plain = input(false);
   /** The words of a plain spell: the player reads of the master, the master reads of himself. */
   readonly plainText = input('A magia foi conjurada: o mestre resolve o efeito.');
+  /** The spell's text, for a cast the app did not apply. */
+  readonly spellText = input<SpellTextData | null>(null);
   /** A spell that reads hit points, in one sentence: "O Goblin 1 adormeceu. Sem efeito no Capitão Goblin." */
   readonly sentence = input('');
   /** The caster's own roll of the pool, `5d8 (2, 4, 1, 5, 3) = 15`: never an enemy's hit points. */

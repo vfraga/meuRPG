@@ -24,7 +24,7 @@
   <div #body class="sheet__body" data-roll>
   <app-undone-notice [notice]="s.notice()" />
   <div class="sheet__foot" [class.sheet__gone]="!s.notice()">
-    <app-undone-button [notice]="s.notice()" [label]="doneLabel" look="sheet__done" (done)="close()" />
+    <app-undone-button [notice]="s.notice()" [label]="doneLabel()" look="sheet__done" (done)="close()" />
   </div>
   <div class="sheet__rest" [hidden]="!!s.notice()">
   @if (s.error()) {
@@ -226,6 +226,7 @@
         [showDamage]="s.stage() === 'done'"
         [damage]="s.damage()"
         [waiting]="waiting()"
+        [waitingLine]="s.waitingLine()"
         [damageLine]="dmg.line()"
         [asking]="s.asking()"
         [also]="s.also()"
@@ -286,7 +287,7 @@
           {{ spent() }}{{ cantrip ? ' Truque: nenhum espaço de magia foi gasto.' : '' }}
         </p>
         <div class="sheet__foot">
-          <button #back matButton="filled" type="button" class="sheet__done" (click)="close()">{{ doneLabel }}</button>
+          <button #back matButton="filled" type="button" class="sheet__done" (click)="close()">{{ doneLabel() }}</button>
         </div>
       }
     }

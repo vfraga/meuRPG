@@ -60,6 +60,15 @@ describe('TurnBar', () => {
     expect(text(el.querySelector('.row'))).not.toContain('Encerrar turno');
   });
 
+  it("lists nothing left in a surprised character's question to end its part (#2089)", () => {
+    const el = setup({ movementLeftFt: 30 }, { joint: ['Brisa'], surprised: true });
+    el.querySelector<HTMLButtonElement>('app-end-part button')!.click();
+    TestBed.tick();
+    const asked = text(el.querySelector('app-end-part .ask__text'));
+    expect(asked).not.toContain('Ainda sobram');
+    expect(asked).toContain('Não dá para reabrir');
+  });
+
   it('asks about the beams still to fire', () => {
     const el = setup(
       { actionUsed: true },

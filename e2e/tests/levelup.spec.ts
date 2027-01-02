@@ -148,7 +148,7 @@ test(
       await passClassStep(p);
       await expect(p.getByText('Passo 2 de 3 · Vida')).toBeVisible();
       await expect(p.getByText('Neste nível não há mais nada para escolher')).toBeVisible();
-      await expect(p.getByText('Ataque Extra')).toBeVisible();
+      await expect(p.getByText('Ataque Extra', { exact: true })).toBeVisible();
       await expect(p.getByText('Média: 6')).toBeVisible();
 
       await p.locator('.dice-choice__card').filter({ hasText: 'Rolar 1d10' }).click();

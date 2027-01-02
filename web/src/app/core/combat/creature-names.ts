@@ -4,6 +4,7 @@ import {
   type Encounter,
 } from '../../../gen/meurpg/play/v1/combat_pb';
 import { article } from '../format/article';
+import { notSurprised } from './surprise';
 
 /**
  * How the table names a player's creatures (MR-037, E9-12): "Lobo atroz 1", "Lobos atrozes (2)",
@@ -134,7 +135,11 @@ export function endLabel(members: readonly Combatant[]): string {
  * What the part about to end still has, for its question: "Os 2 Lobos ainda têm ação e movimento.", "O Nanquim ainda tem
  * movimento.". It is read from the creatures' own economy (the server's numbers); empty when nothing is left.
  */
-export function partLeftSentence(acting: readonly Combatant[]): string {
+export function partLeftSentence(
+  members: readonly Combatant[],
+  surprised: readonly string[] = [],
+): string {
+  const acting = notSurprised(members, surprised);
   if (acting.length === 0) {
     return '';
   }

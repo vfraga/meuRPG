@@ -2,6 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
 import type { AttackRoll, PendingDamage } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { landingAmount } from '../../../../core/combat/amount-ignoring';
 import { article } from '../../../../core/combat/combat-log';
 import { coverBonusText, degreeWord, sourceWord } from '../../../../core/combat/cover';
 import { luckyText } from '../../../../core/combat/lucky';
@@ -112,7 +113,7 @@ import {
             <span class="part__cap">Dano</span>
             @if (damage(); as d) {
               <span class="part__row">
-                <span class="part__num">{{ d.amount }}</span>
+                <span class="part__num">{{ landingAmount(d) }}</span>
                 <span class="part__formula">{{ damageLine() }}{{ d.roll?.physical ? ' · dado físico' : '' }}</span>
               </span>
               @if (also(); as a) {
@@ -134,7 +135,7 @@ import {
             } @else if (duplicate()?.struck) {
               <span class="part__line">{{ noDamage }}</span>
             } @else if (waiting()) {
-              <span class="part__line">Esperando o mestre.</span>
+              <span class="part__line">{{ waitingLine() }}</span>
             } @else {
               <span class="part__line">Sem dano: o ataque errou.</span>
             }
@@ -147,6 +148,7 @@ import {
 })
 export class AttackResult {
   protected readonly isMasterWait = (w: { title: string }): boolean => isMasterWait(w.title);
+  protected readonly landingAmount = landingAmount;
   protected readonly duplicateIcon = DUPLICATE_ICON;
   protected readonly duplicatePill = DUPLICATE_PILL;
   protected readonly noDamage = DUPLICATE_NO_DAMAGE;
@@ -168,6 +170,8 @@ export class AttackResult {
   readonly damage = input<PendingDamage | null>(null);
   /** The hit's damage waits for the target's reaction (Escudo): it is not a miss. */
   readonly waiting = input(false);
+  /** Who is waited for while it does. */
+  readonly waitingLine = input('');
   readonly damageLine = input('');
   /** The attack hit and there is no damage to say (a Net, a web): the outcome says it all, and "Dano" would call it a miss. */
   protected readonly hitWithNone = computed(

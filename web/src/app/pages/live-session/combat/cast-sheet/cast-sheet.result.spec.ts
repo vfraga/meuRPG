@@ -41,7 +41,7 @@ describe('CastSheet: the result and the damage still to roll', () => {
     combatant({ id: 'g2', label: 'Goblin 2' }),
   ];
   const castAnswer = (over: Record<string, unknown> = {}) => ({
-    encounter: encounter({ combatants: people }),
+    encounter: encounter({ combatants: people, currentCombatantId: 's' }),
     cast: {
       targets: [],
       pendingDamages: [],
@@ -87,7 +87,10 @@ describe('CastSheet: the result and the damage still to roll', () => {
       attackBonus: 5,
       diceMode: DiceMode.PLAYERS_CHOOSE,
       preference: DicePreference.APP,
-      state: { encounter: signal(encounter({ combatants: people })), apply: vi.fn() },
+      state: {
+        encounter: signal(encounter({ combatants: people, currentCombatantId: 's' })),
+        apply: vi.fn(),
+      },
       ...opts.data,
     } as unknown as CastSheetData;
     TestBed.configureTestingModule({
@@ -245,7 +248,7 @@ describe('CastSheet: the result and the damage still to roll', () => {
   // The mark's damage is named by the server with a table spell's own key: it is a cantrip, no stat block action.
   it('titles the damage of a mark by the spell, which stays a cantrip once rolled', async () => {
     const rollDamage = vi.fn(async (_c: string, _e: string, id: string) => ({
-      encounter: encounter({ combatants: people }),
+      encounter: encounter({ combatants: people, currentCombatantId: 's' }),
       pending: {
         id,
         status: PendingDamageStatus.ROLLED,
@@ -495,7 +498,7 @@ describe('CastSheet: the result and the damage still to roll', () => {
 
   it('rolls every damage owed in the app, one call each, and plays the dice of each', async () => {
     const rollDamage = vi.fn(async (_c: string, _e: string, id: string) => ({
-      encounter: encounter({ combatants: people }),
+      encounter: encounter({ combatants: people, currentCombatantId: 's' }),
       pending: {
         id,
         status: PendingDamageStatus.ROLLED,

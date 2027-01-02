@@ -175,6 +175,19 @@ describe('DamageBreakdown for the master', () => {
     expect(removed).toEqual([{ partKey: 'sneak-attack', reason: 'a mesa combinou que não vale' }]);
   });
 
+  it('asks about a part with no numbers when the steps change the damage: they count on the roll', () => {
+    const { fixture, plain, button } = setup({
+      master: true,
+      amount: 21,
+      amountAfterSteps: 10,
+      removable: new Set(['sneak-attack']),
+    });
+    button('Tirar').click();
+    fixture.detectChanges();
+    expect(plain()).toContain('Tirar o Ataque Furtivo do dano?');
+    expect(plain()).not.toContain('O dano cai');
+  });
+
   it('offers "Ignorar a resistência" on a step that stands, and sends its source keys', () => {
     const { fixture, el } = setup({ master: true, amount: 10, steps: [fire] });
     const box = el.querySelector<HTMLInputElement>('.step__toggle input')!;

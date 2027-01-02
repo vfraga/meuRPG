@@ -8,6 +8,7 @@ import (
 
 	"connectrpc.com/connect"
 
+	"github.com/PuraFome/meuRPG/backend/internal/platform/conv"
 	"github.com/PuraFome/meuRPG/backend/internal/play/effectmods"
 	"github.com/PuraFome/meuRPG/backend/internal/play/link"
 	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
@@ -19,7 +20,8 @@ import (
 // the cast used (Dice set, PerSlotDice zeroed, as effectmods.DefAtSlot does for a trigger), and the spell's save DC.
 // For the trigger marked_target the cast also writes a second row of the same group on the TARGET: a mark with
 // no modifier and no condition, as visible to the players as the effect (they read its name and nothing more),
-// whose source is the caster. An effect that also has what a spell does to its targets (conditions, other
+// whose source is the caster. The public mark is on the marked creature alone: the caster's own row is then read by
+// the caster's player and the master. An effect that also has what a spell does to its targets (conditions, other
 // modifiers) leaves that on them as a row of its own, which is then the mark. The pair is found by the
 // group, the key and the source, so it needs no column of its own, ends with the caster's concentration like any
 // row it holds, and the undo of the cast (ev.Lasting.Effects) takes both away. A recast ends the old pair first:
@@ -130,6 +132,22 @@ func (ev *effectViewer) markedIDOf(f playdb.CombatantState, caster playdb.Combat
 		target, ok := ev.byID[id]
 		if ok && id != f.CombatantID && carriesMark(rows, f) && ev.v.sees(target) {
 			return id
+		}
+	}
+	return ""
+}
+
+// othersCasterRow says the row is the caster's own of a spell that marks one creature and the viewer does not play the
+// caster: such a player reads the mark alone.
+func (ev *effectViewer) othersCasterRow(st playdb.CombatantState) bool {
+	return markCaster(st) != "" && !ev.v.owns(ev.byID[conv.OrZero(st.SourceID)])
+}
+
+// markCaster is the creature that holds the caster's own row of a spell that marks one creature, "" with none among rows.
+func markCaster(rows ...playdb.CombatantState) string {
+	for _, st := range rows {
+		if hit, ok := effectmods.HitModifier(effectModifiers(st)); ok && hit.Trigger == rules.HitTriggerMarkedTarget {
+			return st.CombatantID
 		}
 	}
 	return ""

@@ -1,7 +1,10 @@
 import { computed } from '@angular/core';
 
 import type { CombatantState, PendingDamage } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { withCondition } from '../../../../core/combat/cast-conditions';
 import { castRows, castSubtitle, effectSentence } from '../../../../core/combat/cast-flow';
+import { offTurn } from '../../../../core/combat/joint-turn';
+import { ActionEconomy } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { joinDots } from '../../../../core/format/text';
 import { shapeText } from '../../../../core/combat/area-text';
 import { poolRollText } from '../../../../core/combat/hp-effects';
@@ -13,6 +16,7 @@ import type { CastDamage } from './cast-damage';
 import type { SlotAfter } from './cast-result';
 import {
   castNotes,
+  appliedNothing,
   castTitle,
   concentrationEnd,
   doneSubtitle,
@@ -106,8 +110,14 @@ export class CastTexts {
   });
   readonly resultRows = computed(() => {
     const pendings = this.damage.pendings();
+    const named = this.s.conditions();
+    const rows = castRows(
+      this.s.cast() ?? resumedCastOf(pendings.values()),
+      pendings,
+      this.labels(),
+    );
     return resultRowsOf(
-      castRows(this.s.cast() ?? resumedCastOf(pendings.values()), pendings, this.labels()),
+      rows.map((r) => withCondition(r, named)),
       this.s.details(),
       this.plain(),
     );
@@ -129,6 +139,14 @@ export class CastTexts {
     return roll ? poolRollText(roll) : '';
   });
   readonly plain = computed(() => isPlainCast(this.s.cast(), this.choices.kind()));
+  readonly showsText = computed(() =>
+    appliedNothing(
+      this.s.cast(),
+      this.choices.kind(),
+      !!this.s.data.npcName,
+      this.s.teleportFt > 0 && this.s.destination() !== null,
+    ),
+  );
   readonly after = computed<SlotAfter | null>(() => slotAfter(this.s.cast(), this.choices.rows()));
   readonly shieldLost = computed(() =>
     shieldLostText(this.s.cast(), this.s.data.shieldFree, this.s.data.shieldName),
@@ -138,10 +156,18 @@ export class CastTexts {
       npcName: this.s.data.npcName,
       name: this.s.data.name,
       economy: this.s.data.economy,
+      reaction: this.reactionSpent(),
+      byMaster: !!this.s.data.master,
       metaOptions: this.choices.metaOptions,
       sorceryPoints: this.choices.sorceryPoints,
     }),
   );
+  /** Off turn a release, or a spell cast as a reaction, spent the reaction. */
+  private reactionSpent(): boolean {
+    const { data } = this.s;
+    const reaction = !!data.release || data.economy === ActionEconomy.REACTION;
+    return reaction && offTurn(data.state.encounter(), data.casterId);
+  }
   /** The roll of the first damage group: its dice, the sum a typed roll may be. */
   readonly nextRoll = computed(() => nextRollOf(this.damage.groups(), this.labels()));
 

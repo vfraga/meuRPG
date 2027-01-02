@@ -2,8 +2,8 @@ import { Component, computed, input, output, signal } from '@angular/core';
 
 import type { Combatant } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import { endLabel, partLeftSentence } from '../../../../core/combat/creature-names';
-import { leftSentence } from '../../../../core/combat/joint-turn';
 import { type MineTab } from '../../../../core/combat/mine';
+import { partLeftOf } from '../../../../core/combat/joint-turn';
 import { EndPart } from '../joint-turn/end-part';
 import { MineTabs } from '../mine-tabs/mine-tabs';
 import { EndTurn } from '../turn-panel/end-turn';
@@ -54,7 +54,7 @@ import { EndTurn } from '../turn-panel/end-turn';
           (endPart)="endPart.emit()"
         />
       } @else {
-        <app-end-turn [own]="tab().members[0]" [attacksLeft]="creatureAttacksLeft()" [settling]="creatureSettling()" [unread]="creatureUnread()" [label]="label()" [busy]="busy()" [waiting]="waiting()" [block]="true" (endTurn)="endPart.emit()" />
+        <app-end-turn [own]="tab().members[0]" [surprised]="surprisedIds().includes(tab().members[0].id)" [attacksLeft]="creatureAttacksLeft()" [settling]="creatureSettling()" [unread]="creatureUnread()" [label]="label()" [busy]="busy()" [waiting]="waiting()" [block]="true" (endTurn)="endPart.emit()" />
       }
     }
   `,
@@ -89,6 +89,8 @@ export class CreatureBar {
   /** The beams or strikes still to make, `''` when there is none (`EndTurn` and `EndPart`). */
   readonly stillToMake = input('');
   readonly surprised = input(false);
+  /** The creatures of the player's that are surprised, as far as this screen may know. */
+  readonly surprisedIds = input<readonly string[]>([]);
   readonly settling = input(false);
   /** The attacks left in the routine of the tab's one creature, and its options being read again. */
   readonly creatureAttacksLeft = input(0);
@@ -103,7 +105,7 @@ export class CreatureBar {
   readonly joint = input<readonly string[] | null>(null);
   protected readonly partLeft = computed(() => {
     const own = this.ownerTurn();
-    return own ? leftSentence(own) : '';
+    return own ? partLeftOf(own, this.surprised()) : '';
   });
 
   readonly select = output<string>();
@@ -112,5 +114,7 @@ export class CreatureBar {
   protected readonly label = computed(() => endLabel(this.tab().members));
   /** The question to end the part is open: the tabs are inert until it is answered. */
   protected readonly asking = signal(false);
-  protected readonly left = computed(() => partLeftSentence(this.tab().acting));
+  protected readonly left = computed(() =>
+    partLeftSentence(this.tab().acting, this.surprisedIds()),
+  );
 }

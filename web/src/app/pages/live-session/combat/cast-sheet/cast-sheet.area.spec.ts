@@ -92,7 +92,7 @@ async function open(
   const castSpell =
     over.castSpell ??
     vi.fn().mockResolvedValue({
-      encounter: encounter({ combatants: [pensantus, toren, goblin] }),
+      encounter: encounter({ combatants: [pensantus, toren, goblin], currentCombatantId: 'p' }),
       cast: { targets: [], pendingDamages: [], metamagicKeys: [], slot: { level: 3, pact: false } },
       summoned: [],
     });
@@ -118,7 +118,9 @@ async function open(
     diceMode: DiceMode.PLAYERS_CHOOSE,
     preference: DicePreference.APP,
     state: {
-      encounter: signal(encounter({ combatants: [pensantus, toren, goblin] })),
+      encounter: signal(
+        encounter({ combatants: [pensantus, toren, goblin], currentCombatantId: 'p' }),
+      ),
       apply: vi.fn(),
     },
     map:

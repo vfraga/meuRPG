@@ -29,6 +29,7 @@ const shield = (id = 'w1') =>
     id,
     kind: ReactionKind.SHIELD,
     reactorId: 't',
+    reactorLabel: 'Toren',
     reactorIsPlayer: true,
     answerNow: true,
     ...opened,
@@ -370,28 +371,26 @@ describe('MasterAutoPass with an offer whose attack was rolled and waits (#1580)
 });
 
 describe('masterWaitNote', () => {
-  const name = (id: string) => (id === 'char-t' ? 'Vinicius' : '');
-
   it('says what the master waits for on a reaction of a player, with the time left of its automatic pass', () => {
     const e = withWindows();
-    const plain = masterWaitNote(e, {}, name);
+    const plain = masterWaitNote(e, {});
     expect(plain).not.toBe('');
     expect(plain).not.toContain('Passa sozinho');
-    expect(masterWaitNote(e, { w1: 12 }, name)).toBe(`${plain} \u00b7 passa sozinho em 12 s`);
+    expect(masterWaitNote(e, { w1: 12 })).toBe(`${plain} \u00b7 passa sozinho em 12 s`);
   });
 
   it('says nothing when nothing waits', () => {
-    expect(masterWaitNote(encounter({ combatants: [toren, goblin] }), {}, name)).toBe('');
+    expect(masterWaitNote(encounter({ combatants: [toren, goblin] }), {})).toBe('');
   });
 
   it('names the player an opportunity attack waits for, before any reaction', () => {
-    const e = withWindows({ opportunityOffers: [offer('o1', 't')] });
-    expect(masterWaitNote(e, { w1: 5 }, name)).toContain('Vinicius');
+    const theirs = { id: 'o1', reactorId: 't', reactorLabel: 'Toren', moverId: 'g', forYou: true };
+    const e = withWindows({ opportunityOffers: [theirs as never] });
+    expect(masterWaitNote(e, { w1: 5 })).toBe('Esperando a reação de Toren · passa sozinho em 5 s');
   });
 });
 
 describe("masterWaitNote of a readied window's wait (#857, 857-08 card 7)", () => {
-  const name = () => '';
   const readied = (over: object = {}) =>
     reactionWindow({
       id: 'r1',
@@ -406,9 +405,39 @@ describe("masterWaitNote of a readied window's wait (#857, 857-08 card 7)", () =
 
   it('says "Esperando a reação de Pensantus" and the time left before the player is on the map', () => {
     const e = encounter({ combatants: [pen, goblin], reactionWindows: [readied()] });
-    expect(masterWaitNote(e, { r1: 24 }, name)).toBe(
+    expect(masterWaitNote(e, { r1: 24 })).toBe(
       'Esperando a reação de Pensantus · passa sozinho em 24 s',
     );
+  });
+
+  it('says no time while the master has the roll step open, before and after the 2 minutes', () => {
+    const e = encounter({ combatants: [pen, goblin], reactionWindows: [readied()] });
+    for (const left of [24, 0]) {
+      expect(masterWaitNote(e, { r1: left }, undefined, new Set(['r1']))).toBe(
+        'Você responde por Pensantus',
+      );
+    }
+  });
+
+  it("asks the master's roll of Repreensão Infernal without a clock", () => {
+    const save = readied({
+      kind: ReactionKind.HELLISH_REBUKE,
+      secondStep: true,
+      prompt: { case: 'hellishRebukeSave', value: { aggressorLabel: 'Ogro' } },
+    });
+    const e = encounter({ combatants: [pen, goblin], reactionWindows: [save] });
+    expect(masterWaitNote(e, { r1: 8 })).toBe('Falta o teste do Ogro');
+  });
+
+  it("keeps the master's missing roll while a readied window counts", () => {
+    const save = readied({
+      id: 'hr',
+      kind: ReactionKind.HELLISH_REBUKE,
+      secondStep: true,
+      prompt: { case: 'hellishRebukeSave', value: { aggressorLabel: 'Ogro' } },
+    });
+    const e = encounter({ combatants: [pen, goblin], reactionWindows: [readied(), save] });
+    expect(masterWaitNote(e, { r1: 108 })).toBe('Falta o teste do Ogro e a reação de Pensantus');
   });
 
   const holding = (kind: ReadiedKind) =>
@@ -424,7 +453,7 @@ describe("masterWaitNote of a readied window's wait (#857, 857-08 card 7)", () =
       combatants: [holding(ReadiedKind.MOVE), goblin],
       reactionWindows: [readied({ rolling: true })],
     });
-    expect(masterWaitNote(e, { r1: 108 }, name)).toBe(
+    expect(masterWaitNote(e, { r1: 108 })).toBe(
       'Pensantus está no mapa · passa sozinho em 1 min 48 s',
     );
   });
@@ -434,7 +463,7 @@ describe("masterWaitNote of a readied window's wait (#857, 857-08 card 7)", () =
       combatants: [holding(ReadiedKind.ATTACK), goblin],
       reactionWindows: [readied({ rolling: true })],
     });
-    expect(masterWaitNote(e, { r1: 108 }, name)).toBe(
+    expect(masterWaitNote(e, { r1: 108 })).toBe(
       'Esperando a reação de Pensantus · passa sozinho em 1 min 48 s',
     );
   });
@@ -453,14 +482,9 @@ describe("masterWaitNote of a readied window's wait (#857, 857-08 card 7)", () =
         } as never),
       ],
     });
-    expect(
-      masterWaitNote(
-        e,
-        { r1: 91 },
-        () => '',
-        () => true,
-      ),
-    ).toBe('Pensantus rola o dado · passa sozinho em 1 min 31 s');
+    expect(masterWaitNote(e, { r1: 91 }, () => true)).toBe(
+      'Pensantus rola o dado · passa sozinho em 1 min 31 s',
+    );
   });
 
   it('says it for a held spell the caller knows is placed on the map', () => {
@@ -468,7 +492,7 @@ describe("masterWaitNote of a readied window's wait (#857, 857-08 card 7)", () =
       combatants: [holding(ReadiedKind.SPELL), goblin],
       reactionWindows: [readied({ rolling: true })],
     });
-    expect(masterWaitNote(e, { r1: 108 }, name, () => true)).toBe(
+    expect(masterWaitNote(e, { r1: 108 }, () => true)).toBe(
       'Pensantus está no mapa · passa sozinho em 1 min 48 s',
     );
   });
@@ -478,7 +502,7 @@ describe("masterWaitNote of a readied window's wait (#857, 857-08 card 7)", () =
       combatants: [pen, goblin],
       reactionWindows: [readied({ rolling: false })],
     });
-    expect(masterWaitNote(e, { r1: 72 }, name)).toBe(
+    expect(masterWaitNote(e, { r1: 72 })).toBe(
       'Esperando a reação de Pensantus · passa sozinho em 1 min 12 s',
     );
   });

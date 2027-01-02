@@ -592,8 +592,9 @@ message GroupCheckView {
   // the DC shown.
   int32 passed_count = 8;
   int32 needed = 9;
-  // The group's verdict, once closed. The master always; the players only when the
-  // master shows the DC.
+  // The group's verdict. The master once it is settled: the check is closed, enough passed
+  // already, or not even every missing answer passing would be enough. The players only once
+  // it is closed, when the master shows the DC.
   bool verdict_known = 10;
   bool group_passed = 11;
   google.protobuf.Timestamp created_at = 12;

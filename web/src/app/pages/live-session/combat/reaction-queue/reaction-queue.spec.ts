@@ -306,6 +306,27 @@ describe("ReactionQueue, the master's side of the reaction windows", () => {
         } as never,
       });
 
+    it('takes the focus to the roll when the second step comes on the window the player answered', async () => {
+      const first = reactionWindow({
+        id: 'save',
+        kind: ReactionKind.HELLISH_REBUKE,
+        reactorLabel: 'Mirta',
+        reactorIsPlayer: true,
+        answerNow: true,
+        prompt: { case: 'hellishRebuke', value: { slots: [] } } as never,
+      } as never);
+      const { fixture, el } = setup([first]);
+      await nextTurn();
+      (document.activeElement as HTMLElement).blur();
+      fixture.componentRef.setInput(
+        'encounter',
+        encounter({ combatants, reactionWindows: [save()] } as never),
+      );
+      fixture.detectChanges();
+      await nextTurn();
+      expect(document.activeElement).toBe(button(el, 'Rolar o teste do Hobgoblin'));
+    });
+
     it('is the master\'s: "Rolar o teste do Hobgoblin" or "Digitar o resultado"', async () => {
       const { fixture, el } = setup([save()]);
       expect(plain(el.querySelector('.card__title')?.textContent)).toBe(

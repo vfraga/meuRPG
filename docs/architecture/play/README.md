@@ -163,6 +163,7 @@ Logic that needs no store, no transport and no `Service` lives in a logic packag
 | `play/nudge` | When each character was last nudged, and each campaign's master last signaled typing, in memory, with the cooldown between two signals |
 | `play/rollbonus` | The fixed bonuses effects add to a roll: their sum and the sources of the roll that show them, hidden from a viewer who may not know them |
 | `play/latejoin` | What the undo of a running fight's entry and initiative keeps, as plain values, what the rolls there left about the first turns and the place of a combatant and of the turn in the order |
+| `play/groupverdict` | When no answer still to come can change the verdict of a group check |
 | `play/loglines` | What the kind of a combat log line says, over plain values: who reads it, when the master acted for a player and its round group |
 | `play/space` | The room a creature's space takes on the grid, over plain values: who holds each square, what keeps the master from putting a space somewhere and the square near another where it has room; the seen edge of an area |
 | `play/tvline` | The sentence of a combat log entry on the table screen, which names no table content (RN-23) |

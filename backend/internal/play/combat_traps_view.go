@@ -1,10 +1,12 @@
 package play
 
 import (
+	"context"
 	"slices"
 
 	playv1 "github.com/PuraFome/meuRPG/backend/gen/meurpg/play/v1"
 	"github.com/PuraFome/meuRPG/backend/internal/play/advantage"
+	"github.com/PuraFome/meuRPG/backend/internal/play/playdb"
 )
 
 // hiddenFrom says the players' line of the firing leaves the creature out for the viewer, as the event kept it: the master
@@ -52,6 +54,8 @@ type trapView struct {
 	status func(pendingID string) (playv1.PendingDamageStatus, bool)
 	// amount says what the master applied when it is not the rolled amount.
 	amount func(pendingID string) (applied, others int32, ok bool)
+	// rolls has what a damage comes to on its row, nil outside the log.
+	rolls *logRolls
 }
 
 // firingProto is the trap's firing as the viewer gets it, built from its event.
@@ -154,6 +158,9 @@ func (v trapView) damageProto(d trapDamageEvent, mine bool) *playv1.TrapDamageDo
 	if now, ok := v.statusOf(d.Pending); ok {
 		status = now
 	}
+	if mine && !d.Applied { // one applied at the firing keeps what landed
+		d.Amount = v.rolls.afterOf(d.Pending, d.Amount) // what the master applied, read next, wins
+	}
 	if !mine && d.Shown > 0 {
 		d.Amount = d.Shown // an NPC's modifiers are kept from this reader (RN-20): as rolled
 	} else if v.amount != nil {
@@ -179,4 +186,65 @@ func (v trapView) statusOf(pendingID string) (playv1.PendingDamageStatus, bool) 
 		return 0, false
 	}
 	return v.status(pendingID)
+}
+
+// trapEntry is the firing as the viewer gets it: everyone gets the trap (it is
+// public now) and what it did, the master the DCs and armor classes too, and the
+// dice are the master's and the target's own player's.
+func (e *logEntry) trapEntry(ctx context.Context, v combatViewer, byID map[string]playdb.Combatant, names *keyNames) *playv1.TrapFiring {
+	if e.ev.Trap == nil {
+		return nil
+	}
+	tv := trapView{
+		rolls:  e.rolls,
+		master: v.master,
+		showDC: v.showSaveDC,
+		owns:   func(id string) bool { return v.owns(byID[id]) },
+		hidden: func(id string) bool {
+			if byID[id].Hidden {
+				return true
+			}
+			i := slices.IndexFunc(e.ev.Trap.Caught, func(cc trapCaughtEvent) bool { return cc.Target == id })
+			if i < 0 {
+				return false
+			}
+			// Hidden when it fired stays hidden; on a fog map an NPC the firing caught is
+			// the line of the players who saw it then.
+			return e.ev.Trap.Caught[i].hiddenFrom(v)
+		},
+		label: func(id string) string { return byID[id].Label },
+		names: func(key string) string { return names.contentName(ctx, key) },
+		status: func(pendingID string) (playv1.PendingDamageStatus, bool) {
+			if dl, ok := e.pend[pendingID]; ok {
+				return dl.status, true
+			}
+			return 0, false
+		},
+		amount: func(pendingID string) (int32, int32, bool) {
+			if dl, ok := e.pend[pendingID]; ok && dl.applied != nil {
+				return dl.applied.Amount, dl.applied.forOthers(), true
+			}
+			return 0, 0, false
+		},
+	}
+	return firingProto(e.ev.Trap, e.id, names.trapName(ctx, e.ev.Trap.PointID), tv)
+}
+
+// trapName is the name of a trap that fired, "" when it was deleted since.
+func (n *keyNames) trapName(ctx context.Context, pointID string) string {
+	if n.s.traps == nil {
+		return ""
+	}
+	if name, ok := n.traps[pointID]; ok {
+		return name
+	}
+	found, err := n.s.traps.TrapNames(ctx, n.campaignID, []string{pointID})
+	if err != nil {
+		n.s.logger.WarnContext(ctx, "play: cannot read a trap's name for the combat log")
+	}
+	if n.traps == nil {
+		n.traps = map[string]string{}
+	}
+	n.traps[pointID] = found[pointID]
+	return found[pointID]
 }

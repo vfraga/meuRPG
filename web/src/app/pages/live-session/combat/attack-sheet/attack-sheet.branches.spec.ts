@@ -327,7 +327,7 @@ describe('AttackSheet: the list of targets', () => {
     expect(sheet.hasMode()).toBe(false);
     expect(sheet.modeReady()).toBe(true);
     expect(sheet.faceCount()).toBe(1);
-    expect(sheet.doneLabel).toBe('Fechar');
+    expect(sheet.doneLabel()).toBe('Fechar');
   });
 
   it('takes a request the combat closed as no request, and one it has not heard of as the one sent', async () => {

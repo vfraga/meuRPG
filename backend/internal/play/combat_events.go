@@ -563,6 +563,8 @@ type actionEvent struct {
 	// AlsoStopped are the other hits on the same target that the Escudo's armor
 	// class stopped too, with the status each one had.
 	AlsoStopped []stoppedHit `json:"also_stopped,omitempty"`
+	// StillHit are the other hits compared with that armor class that still hit, for the log.
+	StillHit []stoppedHit `json:"still_hit,omitempty"`
 	// Extra Attack and the opportunity attack.
 	AttacksBefore int32 `json:"attacks_before,omitempty"`
 	AsReaction    bool  `json:"as_reaction,omitempty"`
@@ -1137,13 +1139,6 @@ func (s *Service) sayLogChange(ctx context.Context, say sayFn, campaignID, encou
 		}
 	}
 	say(campaignID, live.Event{Audience: live.Audience{Players: true}, Message: msg})
-}
-
-// stoppedHit is a pending damage that a later Escudo stopped: its id and the
-// status the undo puts back.
-type stoppedHit struct {
-	Pending    string `json:"pending"`
-	PrevStatus string `json:"prev_status"`
 }
 
 // jsonUnmarshal decodes a stored JSON column.

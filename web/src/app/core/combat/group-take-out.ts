@@ -252,7 +252,11 @@ export function takeOutPlan(
   if (!inTypedGroup(roll, rolls)) {
     return {
       group: false,
-      title: `Tirar ${the(roll.labelPt)}? O dano cai de ${p.amount} para ${Math.max(0, p.amount - partTotal(roll))}.`,
+      // The fall counts on the roll: a damage its steps change gets the question alone.
+      title:
+        p.amountAfterSteps === undefined
+          ? `Tirar ${the(roll.labelPt)}? O dano cai de ${p.amount} para ${Math.max(0, p.amount - partTotal(roll))}.`
+          : `Tirar ${the(roll.labelPt)} do dano?`,
       lines: [],
       notice: '',
       confirm: 'Tirar',

@@ -159,17 +159,36 @@ describe('CastWaitWatch', () => {
     expect(cards[2]).toEqual(cards[0]);
   });
 
-  it("gives the master the server's title, or a plain one, and the master's line", () => {
+  it('names for the master who is awaited as the band does: initiative order, the NPC by name', () => {
+    const of = (id: string, reactorId: string, reactorLabel: string) =>
+      windowOf(ReactionKind.COUNTERSPELL, id, id, {
+        reactorId,
+        reactorLabel,
+        reactorIsPlayer: false,
+      });
+    const now = at({
+      reactionWait: create(ReactionWaitSchema, { titlePt: 'Esperando a sua reação' }),
+      combatants: [
+        combatant({ id: 'z', label: 'Mago 2' }),
+        combatant({ id: 'a', label: 'Mago 1' }),
+      ],
+      reactionWindows: [of('w1', 'a', 'Mago 1'), of('w2', 'z', 'Mago 2')],
+    });
+    const master = new CastWaitWatch(() => now, true);
+    master.hold(held(false, now));
+    expect(master.card()?.title).toBe('Esperando a sua reação: Mago 2 e Mago 1');
+  });
+
+  it("gives the master the server's title with nobody listed, or a plain one, and the master's line", () => {
     const named = at({
       reactionWait: create(ReactionWaitSchema, { titlePt: 'Esperando a reação de Elowen' }),
-      ...asked,
     });
     const master = new CastWaitWatch(() => named, true);
     master.hold(held(false, named));
     expect(master.card()).toEqual({
       icon: 'hourglass_top',
       title: 'Esperando a reação de Elowen',
-      detail: 'Nada foi gasto até a resposta. A pergunta está em “Reações a uma magia”, no turno.',
+      detail: 'Nada foi gasto até a resposta.',
     });
     const quiet = at({ reactionWait: create(ReactionWaitSchema, {}) });
     const other = new CastWaitWatch(() => quiet, true);

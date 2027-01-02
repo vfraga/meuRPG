@@ -33,6 +33,8 @@ export class CastState {
   readonly sent = signal(false);
   readonly error = signal('');
   readonly cast = signal<SpellCast | null>(null);
+  /** The line of the condition each failed save gave, by combatant id (`castConditions`). */
+  readonly conditions = signal<ReadonlyMap<string, string>>(new Map());
   /** The Metamagic options marked: at most one, or Empowered Spell with one other; each may ask for creatures (`picks`). */
   readonly chosenMeta = signal<string[]>([]);
   readonly picks = signal<MetamagicPicks>(NO_PICKS);

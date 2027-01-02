@@ -31,7 +31,7 @@
     }
   }
   @if (r.castWaits()) {
-    <p class="mr-hint" role="status">Esperando o mestre.</p>
+    <p class="mr-hint" role="status">{{ r.awaited(!!master()) }}</p>
   }
   @if (r.cast || r.fromDamages || r.nextRoll()) {
     @if (r.nextRoll()) {
@@ -79,6 +79,7 @@
       [damage]="r.state.damage()"
       [also]="r.state.also()"
       [waiting]="r.waiting()"
+      [waitingLine]="r.awaited(!!master())"
       [damageLine]="r.damage.line()"
     />
     @for (line of r.state.secondWaits(); track line) {

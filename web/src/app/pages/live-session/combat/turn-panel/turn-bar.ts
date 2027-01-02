@@ -1,7 +1,7 @@
 import { isMasterWait } from '../../../../core/combat/reactions';
 import { Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
 import type { Combatant } from '../../../../../gen/meurpg/play/v1/combat_pb';
-import { leftSentence, passNote } from '../../../../core/combat/joint-turn';
+import { passNote, partLeftOf } from '../../../../core/combat/joint-turn';
 import type { MineTab } from '../../../../core/combat/mine';
 import { keepClear } from '../../../../shared/scroll-clearance/scroll-clearance';
 import { EndPart } from '../joint-turn/end-part';
@@ -132,7 +132,7 @@ export class TurnBar {
   protected readonly asking = signal(false);
   protected readonly partLeft = computed(() => {
     const c = this.own();
-    return c ? leftSentence(c) : '';
+    return c ? partLeftOf(c, this.surprised()) : '';
   });
 
   /** "O turno passa quando você e a Brisa encerrarem." */

@@ -1,5 +1,6 @@
 import { reactionWindow } from '../../../../core/combat/combat-testing';
 import type { SlotRow } from '../../../../core/combat/cast-flow';
+import { resultView } from '../../../../core/combat/reaction-results';
 import {
   RACIAL_LEVEL,
   answerOf,
@@ -104,5 +105,22 @@ describe('reaction-sheet-view', () => {
     expect(escapeAction('result', false, true)).toBe('keep');
     expect(escapeAction('result', false, false)).toBe('close');
     expect(escapeAction('gone', false, false)).toBe('close');
+  });
+});
+
+describe('the result of Repreensão Infernal (#1934)', () => {
+  const pill = (saved: boolean) =>
+    resultView(
+      {
+        used: true,
+        result: { case: 'hellishRebuke', value: { saved, save: { faces: [] } } },
+      } as never,
+      win('hellishRebuke', { aggressorLabel: 'Goblin', saveDc: 13, options: [] }),
+      { round: 1, after: null, armorClass: null },
+    ).pill;
+
+  it('marks a passed save with the check and a failed one with the cross', () => {
+    expect(pill(true)).toEqual({ word: 'Passou', good: true });
+    expect(pill(false)).toEqual({ word: 'Falhou', good: false });
   });
 });

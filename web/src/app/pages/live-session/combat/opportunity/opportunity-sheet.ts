@@ -8,6 +8,7 @@ import {
   inject,
   Injector,
   signal,
+  untracked,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -38,6 +39,8 @@ import { goneError } from '../../../../core/combat/gone-errors';
 
 /** How often the prompt's countdown redraws, in ms. */
 const CLOCK_TICK_MS = 1000;
+/** How long the prompt waits for the reactor's attacks before it says they did not come. */
+const OPPORTUNITY_READ_MS = 10_000;
 
 /** What the page hands the opportunity prompt. */
 export interface OpportunitySheetData {
@@ -67,8 +70,8 @@ export type OpportunityAnswer = {
  * its ring: it is a keyboard-style focus); the answers are stacked at the same width,
  * the first weapon's "Atacar com <arma>" the one filled button, with a line of numbers per
  * weapon above them ("Espada longa +5 · 1d8 + 3 cortante"). The weapons are read when the
- * prompt opens: until they are in the attack buttons are off and say why, and if the read fails
- * the prompt says so and offers "Tentar de novo" ("Não atacar" always works, so the offer is
+ * prompt opens, and again on a reconnection or a change of the combat log with none listed: until they are in the attack buttons are
+ * off and say why, and if a read fails or 10 s pass the prompt says so and offers "Tentar de novo" ("Não atacar" always works, so the offer is
  * never stuck). A chosen attack closes the prompt and hands over to the attack sheet, with
  * the mover as its target. It says what is spent (the reaction), never the target's armor
  * class. If the master answered or skipped meanwhile, it says so and only closes.
@@ -122,7 +125,7 @@ export type OpportunityAnswer = {
                 }
               }
             } @else if (readFailed()) {
-              <button matButton="outlined" type="button" class="btn" (click)="read()">Tentar de novo</button>
+              <button matButton="outlined" type="button" class="btn" data-retry (click)="read()">Tentar de novo</button>
             } @else {
               <button matButton="filled" type="button" class="btn btn--off" disabled disabledInteractive>Atacar</button>
             }
@@ -150,6 +153,9 @@ export class OpportunitySheet {
   );
   protected readonly readFailed = signal(false);
   private options: GetTurnOptionsResponse | null = null;
+  /** The number of the newest read, and the clock of its wait. */
+  private reads = 0;
+  private readTimer: ReturnType<typeof setTimeout> | undefined;
   /** The reactor's table dice (Golpe Certeiro) for this attack, once read; none for an NPC (the server lists none). */
   protected readonly dieLine = signal('');
   /** The server passes the offer 30 s after its turn: the start of the offer's own entry, on the monotonic clock. */
@@ -182,7 +188,10 @@ export class OpportunitySheet {
   );
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearInterval(this.clockTimer));
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(this.clockTimer);
+      clearTimeout(this.readTimer);
+    });
     givesWayWhenSettled({ close: () => this.sheet.close(null) }, this.data.state, () =>
       this.gone(),
     );
@@ -192,7 +201,12 @@ export class OpportunitySheet {
       (e) => !this.busy() && !!ownDie(e, this.data.offer.reactorId),
     );
     void this.read();
+    this.readOnTick();
     // The safe answer has the focus, and its ring: the sheet opens for a keyboard-style answer.
+    this.focusSafe();
+  }
+
+  private focusSafe(): void {
     afterNextRender(
       () =>
         (
@@ -204,17 +218,53 @@ export class OpportunitySheet {
     );
   }
 
-  protected async read(): Promise<void> {
-    this.readFailed.set(false);
-    try {
-      const { attacks, options } = await this.data.load();
-      this.options = options;
-      this.dieLine.set(maneuverLine(options.maneuverDice, 'attack'));
-      // The numbers after the name: "+5 · 1d8 + 3 cortante".
-      this.attacks.set(attacks.map((a) => ({ ...a, numbers: a.detail.replace(`${a.name} `, '') })));
-    } catch {
-      this.readFailed.set(true);
+  /** A `logTick` (a reconnection, any change of the log): with no attacks listed, they are read again, quietly. */
+  private readOnTick(): void {
+    const opened = this.data.state.logTick();
+    effect(() => {
+      if (this.data.state.logTick() !== opened) {
+        untracked(() => {
+          if (!this.attacks() && !this.gone()) {
+            // The wait, the sentence and "Tentar de novo" stay as they are: only a press starts the 10 s again.
+            void this.read(false);
+          }
+        });
+      }
+    });
+  }
+
+  /** Reads the attacks; `wait` starts the 10 s again. */
+  protected async read(wait = true): Promise<void> {
+    const mine = ++this.reads;
+    if (wait) {
+      this.readFailed.set(false);
+      clearTimeout(this.readTimer);
+      this.readTimer = setTimeout(() => this.readFailed.set(true), OPPORTUNITY_READ_MS);
     }
+    try {
+      this.list(await this.data.load());
+    } catch {
+      if (mine === this.reads) {
+        clearTimeout(this.readTimer);
+        this.readFailed.set(true);
+      }
+    }
+  }
+
+  /** The first answer that comes, late or not, lists the attacks; any other adds nothing. */
+  private list({ attacks, options }: Awaited<ReturnType<OpportunitySheetData['load']>>): void {
+    if (this.attacks()) {
+      return;
+    }
+    clearTimeout(this.readTimer);
+    // The list takes "Tentar de novo" off: its focus goes to the safe answer.
+    if (document.activeElement?.hasAttribute('data-retry')) {
+      this.focusSafe();
+    }
+    this.options = options;
+    this.dieLine.set(maneuverLine(options.maneuverDice, 'attack'));
+    // The numbers after the name: "+5 · 1d8 + 3 cortante".
+    this.attacks.set(attacks.map((a) => ({ ...a, numbers: a.detail.replace(`${a.name} `, '') })));
   }
 
   protected label(a: ReactorAttack): string {

@@ -122,7 +122,7 @@ func readableTargets(ev actionEvent, v combatViewer, byID map[string]playdb.Comb
 	var out []string
 	for i, id := range l.Targets {
 		t, ok := byID[id]
-		if !ok || t.Hidden {
+		if !ok || t.Hidden || (id == l.MarkCaster && !v.owns(t)) {
 			continue
 		}
 		if t.Kind == kindNPC && ev.Fogged {
@@ -139,7 +139,7 @@ func readableTargets(ev actionEvent, v combatViewer, byID map[string]playdb.Comb
 // forViewer is the entry as the viewer reads it: for a line on several creatures, the line as if its
 // targets were only the ones the viewer may read, and false when there is none.
 func (e *logEntry) forViewer(v combatViewer, byID map[string]playdb.Combatant) (*logEntry, bool) {
-	if v.master || e.ev.Lasting == nil || len(e.ev.Lasting.Targets) < 2 || e.kind != playv1.CombatLogKind_COMBAT_LOG_KIND_EFFECT {
+	if v.master || e.ev.Lasting == nil || len(e.ev.Lasting.Targets) < 2 && e.ev.Lasting.MarkCaster == "" || e.kind != playv1.CombatLogKind_COMBAT_LOG_KIND_EFFECT {
 		return e, true
 	}
 	ids := readableTargets(e.ev, v, byID)

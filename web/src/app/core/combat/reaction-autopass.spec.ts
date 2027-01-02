@@ -13,7 +13,7 @@ import {
   ROLLING_WAIT_SECONDS,
   rollingText,
 } from './reaction-autopass';
-import { windowsBarText } from './reaction-master';
+import { tableWaits } from './reaction-master';
 import { passesAlone } from './wait-age';
 
 const MS = 1000;
@@ -155,7 +155,7 @@ describe("the automatic pass of a player's optional reaction", () => {
       combatants: [combatant({ id: 'pen', label: 'Pensantus' })],
       reactionWindows: [win('w1', ReactionKind.READIED, { unanswered: true })],
     } as never);
-    expect(windowsBarText(e)).toBe('Esperando a reação de Pensantus');
+    expect(tableWaits(e).text).toBe('Esperando a reação de Pensantus');
   });
 
   it("goes with the master's bar text", () => {
@@ -163,7 +163,7 @@ describe("the automatic pass of a player's optional reaction", () => {
       combatants: [combatant({ id: 'pen', label: 'Pensantus' })],
       reactionWindows: [win('w1', ReactionKind.CUTTING_WORDS)],
     } as never);
-    expect(windowsBarText(e)).toBe('Esperando a reação de Pensantus');
+    expect(tableWaits(e).text).toBe('Esperando a reação de Pensantus');
   });
 });
 

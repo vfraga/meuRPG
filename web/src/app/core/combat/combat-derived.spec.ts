@@ -232,6 +232,12 @@ describe('the combat log reads', () => {
     expect(stoppedByReaction([], 'g')).toBe(false);
   });
 
+  it('answers with the class the newest attack was stopped at, for who receives it', () => {
+    const stopped = { kind: CombatLogKind.ATTACK, actorId: 'g', stoppedByReaction: true };
+    const rounds = [round(1, [{ ...stopped, targetArmorClass: 18 }])];
+    expect(stoppedByReaction(rounds, 'g')).toBe(18);
+  });
+
   it('says what a trap did to the player this round, in the first trap that caught them', () => {
     const rounds = [round(2, [caught('x'), caught('t')]), round(1, [caught('t')])];
     expect(trapNote(e, e.combatants[0]!, rounds)?.title).toBe('Você caiu na armadilha Fosso.');

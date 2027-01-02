@@ -645,8 +645,8 @@ func (ev actionEvent) linesBefore() []string {
 }
 
 // overtaken says something passed over since the step, which stays when it is taken back, undid what the step would put back: a
-// turn that passed, the end of an effect or of a concentration, or what an area did to a creature whose conditions the step changed. An
-// answer to a question the step asked goes back with it, and its lines too.
+// turn that passed, the end of an effect, of a concentration or of a table state the step's turn start counted, or what an area did to a
+// creature whose conditions the step changed. An answer to a question the step asked goes back with it, and its lines too.
 func overtaken(c chainEvent, step actionEvent) bool {
 	var back []string
 	for _, e := range c.recent { // newest first: an answer before its lines
@@ -662,7 +662,8 @@ func overtaken(c chainEvent, step actionEvent) bool {
 			continue
 		}
 		caught := ev.ByZoneMove && step.Turn.Snaps[cmp.Or(ev.Target, ev.Actor)].Conditions != nil
-		if caught || turnEnd(e.Kind) || e.Kind == eventLastingEnded || ev.Reaction != nil && ev.Reaction.Kind == concentrationEnd {
+		counted := e.Kind == eventStateChanged && slices.ContainsFunc(step.Turn.States, func(s actionEvent) bool { return s.Actor == ev.Actor })
+		if caught || counted || slices.Contains([]string{eventTurnEnded, eventTurnPartEnded, eventLastingEnded}, e.Kind) || ev.Reaction != nil && ev.Reaction.Kind == concentrationEnd {
 			return true
 		}
 	}

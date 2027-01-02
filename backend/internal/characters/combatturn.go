@@ -174,17 +174,25 @@ func basicDerived(content *rules.Content, b *charactersv1.BasicSheet) rules.Deri
 
 // shapeBasicAttack says whether an attack of a basic sheet is melee or ranged, and how far it
 // goes. With no long range, up to 10 ft is a melee attack with that reach (SRD 5.1: a reach is not
-// a range). For an attack the creature's stat block has, the block says which it is (a spear is
-// melee with a throwing range), whether it is magical, and the long range the sheet does not give.
+// a range). For an attack the creature's stat block also has, the typed distance still decides, and the block
+// fills in only what the sheet does not say: whether it is magical, whether a melee one can be thrown (a
+// spear) and the long range of a ranged or thrown one.
 func shapeBasicAttack(attack *rules.Attack, creature rules.Derived, a *charactersv1.BasicAttack) {
 	ft := int(a.GetRangeFt())
 	attack.LongRangeFt = int(a.GetLongRangeFt())
 	if from, ok := creatureAttackNamed(creature, a.GetName()); ok {
 		attack.Magical = from.Magical
 		attack.Added, attack.BonusTrait = from.Added, from.BonusTrait
-		attack.Melee = from.Melee || ft <= meleeRangeFt
-		if attack.LongRangeFt == 0 {
+		// The typed distance decides; a melee attack the block gives a long range is a throw.
+		attack.Melee = ft <= meleeRangeFt || from.Melee && (ft <= max(maxReachFt, from.ReachFt) || from.LongRangeFt > 0)
+		if attack.LongRangeFt > 0 {
+			return
+		}
+		if !attack.Melee || from.Melee { // a melee one of the block has a long range only when it can be thrown
 			attack.LongRangeFt = from.LongRangeFt
+		}
+		if attack.Melee && ft > meleeRangeFt && ft <= maxReachFt {
+			attack.ReachFt = ft
 		}
 		return
 	}

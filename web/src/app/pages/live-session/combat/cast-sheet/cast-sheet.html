@@ -390,7 +390,7 @@
         />
       }
     } @else {
-      <app-cast-result [rows]="tx.resultRows()" [plain]="tx.plain() && !ar.hitsNobody" [sentence]="tx.sentence()" [pool]="tx.poolText()" [plainText]="caster.plainText" />
+      <app-cast-result [rows]="tx.resultRows()" [plain]="tx.plain() && !ar.hitsNobody" [sentence]="tx.sentence()" [pool]="tx.poolText()" [plainText]="caster.plainText" [spellText]="tx.showsText() ? spellText : null" />
       @if (tx.nextRoll(); as r) {
         <app-cast-damage-roll
           [roll]="r"
@@ -415,7 +415,7 @@
   </div>
 
   <div foot [class.cast__gone]="!notice()">
-    <app-undone-button [notice]="notice()" [label]="caster.doneLabel" look="cast" (done)="close()" />
+    <app-undone-button [notice]="notice()" [label]="caster.doneLabel()" look="cast" (done)="close()" />
   </div>
   @if (waiting.exit(); as f) {
     <div foot [class.cast__gone]="!!notice()">
@@ -535,7 +535,7 @@
   }
   @if (s.done() && !damage.owed()) {
     <div foot [class.cast__gone]="!!notice()">
-      <button #back matButton="filled" type="button" class="cast" (click)="close()">{{ caster.doneLabel }}</button>
+      <button #back matButton="filled" type="button" class="cast" (click)="close()">{{ caster.doneLabel() }}</button>
     </div>
   } @else if (ft.shown() === 'count') {
     <!-- An attack spell's buttons are in its roll; its foot holds only the count of the rays past the slot. -->

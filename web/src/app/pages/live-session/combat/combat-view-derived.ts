@@ -369,7 +369,7 @@ export abstract class CombatViewDerivedDirective extends CombatViewStateDirectiv
     return this.own()?.concentrationSpellNamePt ?? '';
   });
   /** The damages that wait, for the master: those of the one the options were asked for, apart from the others'. */
-  private readonly damages = computed(() =>
+  protected readonly damages = computed(() =>
     masterDamages(
       this.isMaster() ? this.encounter() : null,
       this.options(),
@@ -413,7 +413,7 @@ export abstract class CombatViewDerivedDirective extends CombatViewStateDirectiv
     if (this.sunPainting()) {
       return SUN_PAINTING_WAIT;
     }
-    return this.autoPass.note(e, (id) => this.info().get(id)?.playerName ?? '');
+    return this.autoPass.note(e);
   });
   /** The reactors drawn on the map for whoever answers, with the square the mover left. */
   protected readonly offerMarks = computed<readonly OfferMark[]>(() => {

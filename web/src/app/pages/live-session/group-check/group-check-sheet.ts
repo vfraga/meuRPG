@@ -66,6 +66,14 @@ export interface GroupCheckSheetData {
 
 const STEPS = ['Rolar', 'Resultado'] as const;
 
+/** With the DC hidden the result never reaches the player: the line that says who keeps it, '' with the DC shown. */
+export function keptResult(c: { showDc: boolean; group: boolean } | null | undefined): string {
+  if (!c || c.showDc) {
+    return '';
+  }
+  return c.group ? 'O resultado do grupo fica com o mestre.' : 'O resultado fica com o mestre.';
+}
+
 /** The sheet's title: "Teste em grupo" only for a group check; a request judged one by one is a "Teste" (or "Teste de resistência"). */
 export function groupCheckHeading(c: GroupCheckView | null | undefined): string {
   if (c?.group) {
@@ -194,6 +202,7 @@ export class GroupCheckSheet {
     who: () => ({ characterId: '', name: '' }),
     circumstances: () => circumstancesOfNotes(this.mode(), this.notes()),
   });
+  protected readonly kept = computed(() => keptResult(this.check()));
   /** "Passou" or "Falhou", only when the master shows the DC. */
   protected readonly ownPass = computed(() => {
     const m = this.own();

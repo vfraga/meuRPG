@@ -1,0 +1,97 @@
+@use 'damage-box';
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mr-space-2);
+}
+
+// Every press target is 44 px.
+.mat-mdc-icon-button {
+  --mat-icon-button-state-layer-size: 44px;
+  flex: none;
+}
+
+.hits,
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mr-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hits div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--mr-space-2);
+}
+
+.hits dt {
+  font-weight: 700;
+}
+
+.hits dd {
+  margin: 0;
+}
+
+.who li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mr-space-2);
+  padding-top: var(--mr-space-2);
+  border-top: 1px solid var(--mr-line);
+}
+
+.who__t {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.who__n {
+  font-weight: 700;
+
+  small {
+    font-weight: 400;
+    color: var(--mr-ink-muted);
+  }
+}
+
+.who__s {
+  font-size: var(--mr-font-14);
+  line-height: 19px;
+  color: var(--mr-ink-muted);
+}
+
+.who__s--strong {
+  font-weight: 700;
+  color: var(--mr-ink);
+}
+
+.who__d {
+  font-family: var(--mr-font-display);
+  font-size: var(--mr-font-26);
+}
+
+.who__d--done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-family: inherit;
+  font-size: var(--mr-font-14);
+  font-weight: 700;
+  color: var(--mr-success-ink);
+}
+
+.who__other {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: var(--mr-space-2);
+}

@@ -66,6 +66,7 @@ export type CombatPlayerBoardReads = Pick<
   | 'zoneFlow'
   | 'turnKey'
   | 'creatureAttacksLeft'
+  | 'surprisedCreatures'
   | 'creatureOptions'
 > &
   CombatActionsReads;

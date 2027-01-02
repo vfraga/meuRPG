@@ -148,6 +148,33 @@ func TestUndoRemoval_AQuestionThatLeftWaitsFromTheUndo(t *testing.T) {
 	})
 }
 
+// The removal of the first bard asked has the second one's turn begin. With the first back, the server's pass gives the first
+// its whole time again, and the second its own when its turn comes.
+func TestUndoRemoval_TheSecondOfAGroupWaitsItsOwnTime(t *testing.T) {
+	t.Parallel()
+	tb := playerBards(t)
+	tb.a.mustAttack(t, tb.a.master, tb.e, "Goblin", sword, "Toren", d20(8))
+	gate := &passGate{s: tb.a.h.svc, campaignID: tb.a.campaignID, since: tb.a.h.svc.now()}
+	pass := func(after time.Duration, open int) {
+		t.Helper()
+		tb.a.h.clock.advance(after)
+		if err := gate.passOver(t.Context()); err != nil {
+			t.Fatalf("passOver() error = %v", err)
+		}
+		if n := tb.a.countOf(t, openWindows); n != open {
+			t.Fatalf("%d open windows after the server's pass, want %d", n, open)
+		}
+	}
+	tb.a.mustRemove(t, tb.e, "Reator")
+	tb.a.h.clock.advance(40 * time.Second)
+	tb.a.undoLast(t, tb.e)
+	pass(20*time.Second, 2)
+	first := tb.a.windowOf(t, tb.a.ana, playv1.ReactionKind_REACTION_KIND_CUTTING_WORDS)
+	tb.a.mustAnswer(t, tb.a.ana, tb.e, first.GetId(), passAnswer)
+	pass(20*time.Second, 1)
+	pass(15*time.Second, 0)
+}
+
 // offeredToAHero is a cave where Goblin 1, on turn, left the reach of a hero, and the player who is offered the attack.
 func offeredToAHero(t *testing.T) (*cave, *user) {
 	t.Helper()
@@ -177,4 +204,36 @@ func goesAndComesBack(t *testing.T, a *armed, u *user, gone, undo func()) {
 	if n := a.unpassed(t); n != waiting || n == 0 {
 		t.Errorf("%d wait(s) left after the undo, want %d", n, waiting)
 	}
+}
+
+// A readied action whose target the removal took, and that its readier lost since, has its target again and stays lost.
+func TestUndoRemoval_AReadiedActionLostSinceStaysLost(t *testing.T) {
+	t.Parallel()
+	a := newArmed(t)
+	e := a.passTo(t, a.closeFight(t), "Goblin")
+	req := a.readyAttack(t, e)
+	req.CombatantId, req.TargetCombatantId, req.ActionKey = a.id(t, "Goblin"), a.id(t, "Toren"), sword
+	a.mustReady(t, a.master, req)
+	readied := func(want string) {
+		t.Helper()
+		var got string
+		if err := a.h.pool.QueryRow(t.Context(), `SELECT status || ' ' || COALESCE(target_id::text, 'none') FROM readied_actions WHERE encounter_id = $1`, e.GetId()).Scan(&got); err != nil {
+			t.Fatal(err)
+		}
+		if got != want {
+			t.Fatalf("the readied action is %q, want %q", got, want)
+		}
+	}
+	toren := a.id(t, "Toren")
+	a.mustRemove(t, e, "Toren")
+	readied("waiting none")
+	if _, err := a.adjustHP(t, e, "Goblin", func(r *playv1.AdjustCombatantHitPointsRequest) {
+		r.Change = &playv1.AdjustCombatantHitPointsRequest_Damage{Damage: 200}
+	}); err != nil {
+		t.Fatal(err)
+	}
+	readied("lost none")
+	a.undoLast(t, e)
+	a.undoLast(t, e)
+	readied("lost " + toren)
 }

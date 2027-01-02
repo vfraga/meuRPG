@@ -9,8 +9,8 @@ import { ofSubject, the } from './combat-log-words';
 /**
  * The notice above the log when a concentration ended before the caster's next weapon hit spent the effect it held ("A sua
  * concentração acabou. O Clarão na Lâmina acabou sem golpe."). The caster's player and the master read it; another player
- * reads the log's line alone. What it says is the server's (the effect's `unused` and `reason`, and the caster the line
- * names); nothing here works out a rule.
+ * reads the log's line alone. What it says is the server's (the effect's `unused` and `reason`, and the entry's actor, the
+ * caster); nothing here works out a rule.
  */
 
 /** The effect that lapsed: the spell and the caster it was kept by (a label). */
@@ -72,8 +72,8 @@ export class LapseNotices {
         continue;
       }
       this.seen.add(line.id);
-      // An on-hit effect's caster is its only target (the server writes the caster as the label).
-      const caster = line.effect?.targetLabels[0] ?? '';
+      // The entry's actor is the caster; only a reader whose line has them among the targets reads their row.
+      const caster = line.effect?.targetLabels.includes(line.actorLabel) ? line.actorLabel : '';
       if (caster && (viewer.master || (viewer.ownLabel !== '' && caster === viewer.ownLabel))) {
         notice = { spell: line.effect?.sourceNamePt ?? '', caster };
       }

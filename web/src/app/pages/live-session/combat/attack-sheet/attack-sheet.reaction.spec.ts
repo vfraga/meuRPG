@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Code, ConnectError } from '@connectrpc/connect';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
 import { DiceMode, DicePreference } from '../../../../../gen/meurpg/campaigns/v1/campaigns_pb';
@@ -8,11 +9,12 @@ import {
   CombatantSide,
   EncounterMode,
   PendingDamageStatus,
+  ReactionKind,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
 import type { Attack } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { CombatClient } from '../../../../core/combat/combat-client';
 import { CombatState } from '../../../../core/combat/combat-state';
-import { combatant, encounter } from '../../../../core/combat/combat-testing';
+import { combatant, encounter, reactionWindow } from '../../../../core/combat/combat-testing';
 import { AttackSheet, type AttackSheetData } from './attack-sheet';
 import { nextTurn } from '../../../../../test-settle';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
@@ -219,7 +221,7 @@ describe("AttackSheet: a roll a reaction holds, and the monk's throw back (PM-04
 });
 
 describe('AttackSheet: the hit that waited for Escudo follows the server (R2-07)', () => {
-  async function mountWaiting(options: () => object) {
+  async function mountWaiting(options: () => object, extra: Partial<AttackSheetData> = {}) {
     const enc = encounter({
       mode: EncounterMode.THEATRE,
       currentCombatantId: 't',
@@ -271,6 +273,7 @@ describe('AttackSheet: the hit that waited for Escudo follows the server (R2-07)
       diceMode: DiceMode.APP,
       preference: DicePreference.APP,
       state,
+      ...extra,
     };
     TestBed.configureTestingModule({
       providers: [
@@ -357,5 +360,46 @@ describe('AttackSheet: the hit that waited for Escudo follows the server (R2-07)
     expect(text).toContain('Acertou');
     expect(text.toLowerCase()).not.toContain('esperando o mestre');
     expect(el.querySelector('app-roll-picker, app-multi-roll')).not.toBeNull();
+  });
+
+  it('asks the damage again when the read of the answer fails, with no other change of the combat', async () => {
+    let answered = false;
+    let failed = false;
+    const { fixture, el, state, enc } = await mountWaiting(() => {
+      if (answered && !failed) {
+        failed = true;
+        throw new ConnectError('gateway', Code.Unavailable);
+      }
+      const held = { id: 'p1', status: PendingDamageStatus.AWAITING_REACTION };
+      return { pendingDamages: answered ? [] : [held] };
+    });
+    vi.useFakeTimers();
+    answered = true;
+    state.apply(encounter({ ...enc, revision: 2 } as never));
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(60_000);
+    fixture.detectChanges();
+    vi.useRealTimers();
+    expect(plain(el.textContent)).toContain('Errou');
+  });
+
+  it('names who is waited for on the sheet of the master', async () => {
+    const { fixture, el, state, enc } = await mountWaiting(() => ({}), { master: true });
+    state.apply(
+      encounter({
+        ...enc,
+        revision: 1,
+        reactionWindows: [
+          reactionWindow({
+            kind: ReactionKind.SHIELD,
+            reactorId: 'g',
+            reactorLabel: 'Brisa',
+            reactorIsPlayer: true,
+          } as never),
+        ],
+      } as never),
+    );
+    fixture.detectChanges();
+    expect(plain(el.textContent)).toContain('Esperando a reação de Brisa.');
   });
 });

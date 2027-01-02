@@ -35,7 +35,7 @@ function effectTargets(fx: CombatLogEffect, ctx: LogContext, prep: '' | 'em' | '
   return listNames(names);
 }
 
-type EffectLine = (fx: CombatLogEffect, ctx: LogContext) => string;
+type EffectLine = (fx: CombatLogEffect, ctx: LogContext, actor: string) => string;
 
 /** "(d20 12, total 15 contra CD 14)": the numbers of a saving throw against an effect, for the master. The rolling
  * player reads "(CD 14)" when the table shows the DC and the server sent it. */
@@ -109,21 +109,49 @@ const ENDED_WHY: Readonly<Record<string, string>> = {
   cured: 'uma cura a encerrou',
 };
 
-function endedLine(fx: CombatLogEffect, ctx: LogContext): string {
+function endedLine(fx: CombatLogEffect, ctx: LogContext, actor: string): string {
   if (fx.reason === 'concentration_replaced') {
     // A zone's caster is its only target (the server writes the caster as the label).
     const caster = fx.targetLabels[0] ?? 'alguém';
     return `${fx.sourceNamePt} ${ofSubject(caster, ctx)} acabou: ${caster} começou outra magia de concentração`;
   }
   const why = ENDED_WHY[fx.reason];
-  if (fx.unused) {
-    // An on-hit effect that ended with its hit still waiting; its caster is its only target.
-    const caster = fx.targetLabels[0] ?? 'alguém';
-    const unused = `${upFirst(the(fx.sourceNamePt))} ${ofSubject(caster, ctx)} acabou sem golpe`;
-    return why ? `${unused}: ${why}` : unused;
-  }
   const base = `${fx.sourceNamePt} acabou ${effectTargets(fx, ctx, 'em')}`;
-  return why ? `${base}: ${why}` : base;
+  // An on-hit effect that ended with its hit still waiting. The entry's actor is its caster, named when the line's
+  // targets have them; otherwise the reader gets the creature alone (a mark's targets are the marked one and the caster).
+  let said = base;
+  if (fx.unused) {
+    said = fx.targetLabels.includes(actor)
+      ? `${upFirst(the(fx.sourceNamePt))} ${ofSubject(actor, ctx)} acabou sem golpe`
+      : `${base} sem golpe`;
+  }
+  return why ? `${said}: ${why}` : said;
+}
+
+/** The words of an effect's harm that is still to be rolled or was thrown away, or `null` when it was dealt. */
+function unsettledHarm(fx: CombatLogEffect, of = ''): string | null {
+  if (fx.awaitsRoll) {
+    return `o dano${of} ainda vai ser rolado`;
+  }
+  if (!fx.discarded) {
+    return null;
+  }
+  return fx.amount ? `${harmText(fx)}${of} descartado` : `o dano${of} foi descartado`;
+}
+
+function harmText(fx: CombatLogEffect): string {
+  return `${fx.amount} de dano${fx.damageTypePt ? ` ${fx.damageTypePt}` : ''}`;
+}
+
+/** How the line of a zone's saving throw ends: the damage as the server sends it to this reader (RN-20), or nothing. */
+function saveHarm(fx: CombatLogEffect): string {
+  if (!zoneMeeting(fx)) {
+    return '';
+  }
+  const dealt = fx.amount || fx.damageTypePt ? harmText(fx) : null;
+  const harm = unsettledHarm(fx) ?? dealt;
+  // A save Resistência Lendária made a success already has a colon.
+  return harm ? `${fx.resisted ? ',' : ':'} ${harm}` : '';
 }
 
 /** The damage of an effect. A damage that waits (a zone's, or one a mark opens when its bearer moves, `reason` moved)
@@ -132,18 +160,11 @@ function damageLine(fx: CombatLogEffect, ctx: LogContext): string {
   const moved = fx.reason === 'moved';
   const met = moved ? 'se moveu' : zoneMeeting(fx);
   const of = moved ? ` de ${fx.sourceNamePt}` : '';
-  if (fx.awaitsRoll && met) {
-    return `${upFirst(effectTargets(fx, ctx))} ${met}: o dano${of} ainda vai ser rolado`;
-  }
-  const harm = `${fx.amount} de dano${fx.damageTypePt ? ` ${fx.damageTypePt}` : ''}`;
-  if (fx.discarded && met) {
-    const what = fx.amount ? `${harm}${of} descartado` : `o dano${of} foi descartado`;
-    return `${upFirst(effectTargets(fx, ctx))} ${met}: ${what}`;
-  }
-  return (
-    zoneCatch(fx, ctx, `sofreu ${harm}`) ??
-    `${fx.sourceNamePt} causou ${harm} ${effectTargets(fx, ctx, 'a')}`
-  );
+  const harm = harmText(fx);
+  const said = (met ? unsettledHarm(fx, of) : null) ?? (zoneMeeting(fx) ? harm : null);
+  return said
+    ? `${upFirst(effectTargets(fx, ctx))} ${met}: ${said}`
+    : `${fx.sourceNamePt} causou ${harm} ${effectTargets(fx, ctx, 'a')}`;
 }
 
 const EFFECT_LINES: Partial<Record<CombatLogEffectChange, EffectLine>> = {
@@ -155,12 +176,14 @@ const EFFECT_LINES: Partial<Record<CombatLogEffectChange, EffectLine>> = {
   [CombatLogEffectChange.DURATION_CHANGED]: (fx, ctx) =>
     `A duração de ${fx.sourceNamePt} ${effectTargets(fx, ctx, 'em')} mudou`,
   [CombatLogEffectChange.SAVED]: (fx, ctx) =>
-    resistedSave(fx, ctx) ??
-    zoneCatch(fx, ctx, `passou no teste${effectSaveWords(fx)}${effectSaveNumbers(fx, ctx)}`) ??
-    `${upFirst(effectTargets(fx, ctx))} passou no teste${effectSaveWords(fx)} contra ${fx.sourceNamePt}${effectSaveNumbers(fx, ctx)}`,
+    (resistedSave(fx, ctx) ??
+      zoneCatch(fx, ctx, `passou no teste${effectSaveWords(fx)}${effectSaveNumbers(fx, ctx)}`) ??
+      `${upFirst(effectTargets(fx, ctx))} passou no teste${effectSaveWords(fx)} contra ${fx.sourceNamePt}${effectSaveNumbers(fx, ctx)}`) +
+    saveHarm(fx),
   [CombatLogEffectChange.SAVE_FAILED]: (fx, ctx) =>
-    zoneCatch(fx, ctx, `falhou no teste${effectSaveWords(fx)}${effectSaveNumbers(fx, ctx)}`) ??
-    `${upFirst(effectTargets(fx, ctx))} falhou no teste${effectSaveWords(fx)} contra ${fx.sourceNamePt}${effectSaveNumbers(fx, ctx)}`,
+    (zoneCatch(fx, ctx, `falhou no teste${effectSaveWords(fx)}${effectSaveNumbers(fx, ctx)}`) ??
+      `${upFirst(effectTargets(fx, ctx))} falhou no teste${effectSaveWords(fx)} contra ${fx.sourceNamePt}${effectSaveNumbers(fx, ctx)}`) +
+    saveHarm(fx),
   [CombatLogEffectChange.SAVE_SKIPPED]: (fx, ctx) =>
     `${upFirst(effectTargets(fx, ctx))} não fez o teste${effectSaveWords(fx)} contra ${fx.sourceNamePt}`,
   [CombatLogEffectChange.DAMAGE]: damageLine,
@@ -174,22 +197,23 @@ function effectLine(
   base: Pick<LogLine, 'id' | 'actor' | 'hidden' | 'undoable'>,
   fx: CombatLogEffect,
   ctx: LogContext,
+  actorLabel: string,
 ): LogLine {
   const notes = [luckyText(fx), effectTreatedNote(fx)].filter(Boolean);
   return {
     ...base,
     icon: 'auto_awesome',
     actor: '',
-    text: effectLogText(fx, ctx),
+    text: effectLogText(fx, ctx, actorLabel),
     ...(notes.length > 0 ? { notes } : {}),
   };
 }
 
 /** The line of a lasting effect: "Heroísmo deu 5 PV temporários a Brisa", "Brisa passou no teste de Destreza contra Teia". */
-function effectLogText(fx: CombatLogEffect, ctx: LogContext): string {
+function effectLogText(fx: CombatLogEffect, ctx: LogContext, actor: string): string {
   const named = fx.sourceNamePt ? fx : { ...fx, sourceNamePt: 'Um efeito' };
   const line = EFFECT_LINES[fx.change];
-  return line ? line(named, ctx) : `${named.sourceNamePt}: ${effectTargets(fx, ctx)}`;
+  return line ? line(named, ctx, actor) : `${named.sourceNamePt}: ${effectTargets(fx, ctx)}`;
 }
 
 /** The line of an `EFFECT` entry that has one: an edit of who is in an area, or a lasting effect. */
@@ -203,7 +227,7 @@ export function effectEntryLine(
   }
   return e.effect.change === CombatLogEffectChange.ZONE_MEMBERS_SET
     ? zoneMembersLine(base, e, ctx)
-    : effectLine(base, e.effect, ctx);
+    : effectLine(base, e.effect, ctx, e.actorLabel);
 }
 
 /** "Raio Lunar: Goblin 3 entrou; Goblin 1 saiu.": the master's line of an edit of who is in an area. */

@@ -245,12 +245,12 @@ describe('CombatView, the step of the master who rolls for a player (#938)', () 
     await openStep(m);
     await vi.advanceTimersByTimeAsync(12_000);
     await settle(m.fixture);
-    // The server passes the window once this screen stops saying the step is open, so the line says how long is left.
-    expect(plain(m.el.textContent)).toMatch(/Você responde por Caio · passa sozinho em 1[78] s/);
+    // The server does not pass the window while the step is open, so the line says no time.
+    expect(plain(m.el.textContent)).toContain('Você responde por Caio');
     await vi.advanceTimersByTimeAsync(20_000);
     await settle(m.fixture);
-    expect(plain(m.el.textContent)).toContain('Você responde por Caio · o tempo acabou');
-    expect(plain(m.el.textContent)).not.toContain('o relógio espera');
+    expect(plain(m.el.textContent)).toContain('Você responde por Caio');
+    expect(plain(m.el.textContent)).not.toMatch(/Você responde por Caio ·|o tempo acabou/);
     // A real clock has moved since the last tick; on the fake one it has to be moved, or the count is not read again.
     await vi.advanceTimersByTimeAsync(500);
     await click(m, step(m)!, 'Voltar');
@@ -262,20 +262,11 @@ describe('CombatView, the step of the master who rolls for a player (#938)', () 
     expect(m.callsOf('answerReaction')).toHaveLength(0);
   });
 
-  it('parts the phone bar’s wait at the "·", with the words a screen reader reads kept whole', async () => {
+  it('says no time on the phone bar either', async () => {
     const m = mount([released('caio', 'Caio')], []);
     await openStep(m);
     const chip = m.el.querySelector('.phone__bar > .mr-tag')!;
-    const parts = Array.from(chip.querySelectorAll('.phone__wait > span'), (e) => e);
-    expect(parts.map((e) => plain(e.textContent))).toEqual([
-      'Você responde por Caio',
-      '·',
-      'passa sozinho em 30 s',
-    ]);
-    expect(parts[1].classList.contains('phone__sep')).toBe(true);
-    expect(plain(chip.textContent?.replace('hourglass_top', ''))).toBe(
-      'Você responde por Caio · passa sozinho em 30 s',
-    );
+    expect(plain(chip.textContent?.replace('hourglass_top', ''))).toBe('Você responde por Caio');
   });
 
   it('draws the die on the band while the player types', async () => {

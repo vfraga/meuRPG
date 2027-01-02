@@ -369,3 +369,25 @@ describe('CombatView, the turn passes while the damage off turn is on screen', (
     el.remove();
   });
 });
+
+describe('CombatView, the question before the fight ends with a damage waiting', () => {
+  const question = async (pendings: PendingDamage[], matches: string[]) => {
+    const { el, fixture } = await mount(fight('h'), pendings, matches);
+    button(el, 'Encerrar combate')!.click();
+    await settle(fixture);
+    return plain(el.querySelector('#end-text')?.textContent);
+  };
+
+  it.each([
+    ['laptop', WIDE],
+    ['phone', ['(max-width: 767.98px)']],
+  ])('names what is discarded and whose it is (%s)', async (_, matches) => {
+    const text = await question([damage('p1', 'g', 't'), damage('p2', 'h', 'b')], matches);
+    expect(text).toContain('Será descartado: 5 de dano em Toren e 5 de dano em Brisa.');
+    expect(text).toContain('Não dá para voltar ao combate.');
+  });
+
+  it('is the bare question with nothing waiting', async () => {
+    expect(await question([], WIDE)).not.toContain('descartado');
+  });
+});

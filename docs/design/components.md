@@ -125,6 +125,7 @@ Two lists of choices used by more than one step or screen.
 | `<app-markdown>` (`shared/markdown`) | Our own Markdown parser and renderer: no `innerHTML`, no dependency |
 | `<app-rule-text>`, `<app-srd-text>`, `app-description-lang-button` | The SRD text in our Portuguese translation, with a "Ver em inglês" text button (44 px) that flips every SRD description until reload (`DescriptionLanguage`); the English is in a `lang="en"` block marked "(em inglês)". An entry with no translation shows the English, flagged |
 | `<app-spell-help>` and `openSpellDetails` (`shared/spell-details`) | The 44 px "?" and the spell description: a bottom sheet on a phone, a 560 px dialog from a tablet; over another sheet on a phone it is a dialog drawn as a sheet, so the one below stays open. Title and "Fechar" stay in view; only the text scrolls |
+| `<app-spell-text>` (`shared/spell-details`) | The spell's text in place, the one its "?" opens, behind an outlined button of 44 px (48 on a phone): "Texto do SRD" or "Texto da ficha", by the spell's key. It is read when it opens, and a failed read offers "Tentar de novo". See [combat.md](combat.md) |
 | `img[appRetryImage]` (`shared/retry-image`) | Asks again after 2, 4, 8, 16 and 30 s for an image the server throttled (`429`/`503`) |
 
 ## Map and combat pieces

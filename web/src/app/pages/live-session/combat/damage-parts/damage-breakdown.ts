@@ -71,6 +71,8 @@ export class DamageBreakdown {
   readonly error = input('');
   /** The keys of the sources the master told the app to leave out. */
   readonly ignored = model<readonly string[]>([]);
+  /** Whose damage this is, where several ticks are on the page: each one's accessible name says it. */
+  readonly who = input('');
 
   readonly remove = output<{ partKey: string; reason: string }>();
   /** The master went back from the panel: what the server refused is old news. */
@@ -188,6 +190,10 @@ export class DamageBreakdown {
   }
 
   protected question(r: DamagePartRoll): string {
+    // The fall counts on the roll: a damage its steps change gets the question alone.
+    if (this.after() !== undefined) {
+      return `Tirar ${this.the(r.labelPt)} do dano?`;
+    }
     return `Tirar ${this.the(r.labelPt)}? O dano cai de ${this.amount()} para ${Math.max(0, this.amount() - partTotal(r))}.`;
   }
 

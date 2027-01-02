@@ -17,6 +17,8 @@ export class GroupCheckState {
   /** The player's own character in the check, the only member a player is sent. */
   readonly own = computed<GroupCheckMemberView | null>(() => this.view()?.members[0] ?? null);
   private asked = 0;
+  /** A read answered: a `null` view means there is no check, not that none was read yet. */
+  readonly loaded = signal(false);
 
   async load(api: ContestClient, campaignId: string): Promise<void> {
     const mine = ++this.asked;
@@ -24,6 +26,7 @@ export class GroupCheckState {
       const res = await api.groupCheck(campaignId);
       if (mine === this.asked) {
         this.view.set(res);
+        this.loaded.set(true);
       }
     } catch {
       // Best effort: the next `group_check_changed` asks again.

@@ -1,7 +1,7 @@
 import { create } from '@bufbuild/protobuf';
 import { TestBed } from '@angular/core/testing';
 
-import { type Attack, AttackSchema } from '../../../../../gen/meurpg/rules/v1/rules_pb';
+import { type Attack, AttackKind, AttackSchema } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { AttackChoice } from './attack-choice';
 
 const sword = (key: string, namePt: string) =>
@@ -38,6 +38,15 @@ describe('AttackChoice', () => {
     expect(Array.from(radios).map((r) => r.checked)).toEqual([true, false]);
     radios[1].click();
     expect(t.picked).toEqual(['b']);
+  });
+
+  it("calls a spell's cantrip a cantrip, and not a stat block's spell attack (#1814)", () => {
+    const spellAttack = (key: string) => ({ ...sword(key, 'Toque'), kind: AttackKind.SPELL });
+    const t = render([
+      spellAttack('monster:lamia#intoxicating-touch'),
+      spellAttack('spell:fire-bolt'),
+    ]);
+    expect(t.text('.atk__detail').map((d) => d.startsWith('Truque'))).toEqual([false, true]);
   });
 
   it('says a flat damage and no damage in the row', () => {

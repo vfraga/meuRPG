@@ -110,6 +110,12 @@ export async function tableForXpCombat(masterPage: Page, playerPage: Page, name:
 /** Wins the combat through the API, the way the master would at the table: the
  * Capitão and `goblins` Goblins fall, and the master ends it. The encounter is ENDED. */
 export async function winCombatRPC(master: Page, combat: XpCombat, goblins = 3): Promise<Encounter> {
+  const enc = await fellEnemiesRPC(master, combat, goblins);
+  return combatRPC(master, 'EndEncounter', { campaignId: combat.table.campaignId, encounterId: enc.id });
+}
+
+/** The same fight with every enemy fallen and the combat still running, for a spec that ends it on the screen. */
+export async function fellEnemiesRPC(master: Page, combat: XpCombat, goblins = 3): Promise<Encounter> {
   const { table } = combat;
   let enc = await startEncounterRPC(master, table, [
     { characterId: combat.captainId, count: 1, hidden: false },
@@ -122,7 +128,7 @@ export async function winCombatRPC(master: Page, combat: XpCombat, goblins = 3):
   for (const c of enc.combatants.filter((x) => x.kind !== 'COMBATANT_KIND_PLAYER')) {
     enc = await combatRPC(master, 'AdjustCombatantHitPoints', { campaignId: table.campaignId, encounterId: enc.id, combatantId: c.id, damage: 999 });
   }
-  return combatRPC(master, 'EndEncounter', { campaignId: table.campaignId, encounterId: enc.id });
+  return enc;
 }
 
 /** `AwardXP` through the API: `mode` is the enum's short name (ENEMIES, GOLD, MANUAL). */

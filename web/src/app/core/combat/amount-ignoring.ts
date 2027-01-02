@@ -1,8 +1,14 @@
 import type { PendingDamage } from '../../../gen/meurpg/play/v1/combat_pb';
 import { DamageStepKind, type DamageStep } from '../../../gen/meurpg/play/v1/combat_rolls_pb';
 
+/** The number of a damage that waits: what applying it lands, after resistance, vulnerability and immunity. The server
+ * sends that only to the master and the damaged character's player; everyone else reads the rolled number. */
+export function landingAmount(p: Pick<PendingDamage, 'amount' | 'amountAfterSteps'>): number {
+  return p.amountAfterSteps ?? p.amount;
+}
+
 /** A step the master left out: every one of its sources is ignored. */
-function leftOut(s: DamageStep, ignored: readonly string[]): boolean {
+export function leftOut(s: DamageStep, ignored: readonly string[]): boolean {
   return s.sourceKeys.length > 0 && s.sourceKeys.every((k) => ignored.includes(k));
 }
 
@@ -35,7 +41,7 @@ export function amountIgnoring(
   ignored: readonly string[],
 ): number {
   if (ignored.length === 0) {
-    return p.amountAfterSteps ?? p.amount;
+    return landingAmount(p);
   }
   const steps = p.steps.filter((s) => !s.ignored);
   const whole = steps.filter((s) => s.damageTypeKey === '');

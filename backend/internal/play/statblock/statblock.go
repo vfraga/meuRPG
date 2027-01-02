@@ -128,15 +128,14 @@ func Spell(plan rules.ActionPlan) link.Spell {
 const maxPlanPointFt = 120
 
 // NameActions writes on each pending damage the name its attack_key stands for: a stat block action's (the key
-// holds a "#"), a table spell's ("spell:...@mesa", a mark's damage), or the spell's of a cantrip made with a weapon
-// ("<spell>@mesa@<weapon>"). The key is the
-// viewer's, so a row whose key is kept back from the viewer has no name here either. The content is read once,
-// and only when some row needs it.
-func NameActions(rows []*playv1.PendingDamage, content func() (*rules.Content, error)) error {
+// holds a "#"), a table spell's ("spell:...@mesa", a mark's damage), the spell's of a cantrip made with a weapon
+// ("<spell>@mesa@<weapon>") or, for the master, an SRD spell's. The key is the viewer's, so a row whose key is kept
+// back from the viewer has no name here either. The content is read once, and only when some row needs it.
+func NameActions(rows []*playv1.PendingDamage, master bool, content func() (*rules.Content, error)) error {
 	var c *rules.Content
 	for _, p := range rows {
 		spell, _, made := strings.Cut(p.GetAttackKey(), "@mesa@")
-		own := strings.HasPrefix(p.GetAttackKey(), "spell:") && strings.HasSuffix(p.GetAttackKey(), "@mesa")
+		own := strings.HasPrefix(p.GetAttackKey(), "spell:") && (master || strings.HasSuffix(p.GetAttackKey(), "@mesa"))
 		if !made && !own && !strings.Contains(p.GetAttackKey(), "#") {
 			continue
 		}

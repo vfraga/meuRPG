@@ -18,7 +18,7 @@ import type { DiceMode, DicePreference } from '../../../../gen/meurpg/campaigns/
 import { ContestClient } from '../../../core/combat/contest-client';
 import { askedTest } from '../../../core/combat/contest-master';
 import { GroupCheckState } from '../../../core/combat/group-check-state';
-import { groupCheckHeading, openGroupCheckSheet } from './group-check-sheet';
+import { groupCheckHeading, keptResult, openGroupCheckSheet } from './group-check-sheet';
 
 /**
  * The group check on the player's page (W7-X, board W7-Xc 10): when the master asks the whole party for a check, the sheet opens by
@@ -70,6 +70,7 @@ export class GroupCheckCard {
   });
   /** "Teste em grupo" for a group check; "Teste" (or "Teste de resistência") for a request judged one by one. */
   protected readonly heading = computed(() => groupCheckHeading(this.check()));
+  protected readonly kept = computed(() => keptResult(this.check()));
   /** "um teste de resistência de Constituição", "um teste de Percepção". */
   protected readonly asked = computed(() => askedTest(this.check()?.skillNamePt ?? ''));
   protected readonly line = computed(() => {

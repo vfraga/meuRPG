@@ -313,6 +313,8 @@ Where a behaviour came from a product answer, the [archive](../archive/decisions
 - **Given** the initiative, **when** the master looks at it, **then** the totals show the sum (`1d20 (15) + 4 = 19`), a tie is shown once and the master orders it, "Esperando …" has "Digitar pelo jogador", and "Começar o combate" is blocked with the reason.
 - **Given** a combat running, **when** the master uses "Corrigir iniciativa" on a row and types a total, **then** the dialog says where the combatant goes and from which round before the tap, and a total that cannot be worth now waits, shown in the row ("19 na rodada 3") until the master changes it, gives it up or the round changes (RN-19).
 - **Given** a combat running, **when** the turn passes, **then** the round goes up after the last combatant, and each one's movement, action and reaction come back at the start of their turn. The master has "Próximo turno" and "Encerrar combate" (which asks first), the player has "Encerrar turno".
+  With a damage or a healing still open, the question says what is discarded and who takes it.
+  A damage that waits reads to the master as the number that applying it takes.
 - **Given** a combatant the player cannot see, **when** its turn comes, **then** the bar says "Vez do mestre", and no hidden combatant or NPC number reaches the player (RN-20).
 - **Given** a player whose character has creatures (a familiar, an animal the master gave, summoned creatures), **when** the initiative is open, **then** they also see "Iniciativa de <nome>" for each creature that has not rolled (MR-037).
 - **Given** the player's turn, **when** they open "Mover", **then** they see the range ("Mover 3 m. 2 quadrados para a direita e 1 quadrado para baixo. Depois restam 4,5 m."), "Longe demais: faltam 1,5 m" or "Ocupado" for a refused path, and on desktop can drag the token within range. The app does not let the player go past the turn's movement (RN-21); the master can.
@@ -425,6 +427,8 @@ Where a behaviour came from a product answer, the [archive](../archive/decisions
   A target the master picks by hand stays while it is listed, until a new turn.
   The list keeps the server's order.
   "Rolar ataque" works in the app or typed ("Acertou contra CA 18 do Toren"), and "Aplicar 5 de dano" / "Não aplicar" (which asks "Descartar o dano de 5?").
+  A roll for several targets is one card, with "Aplicar nos 3" over one row for each target.
+  Each row can be applied alone, with another value, or not at all.
   While damage is unapplied, "Próximo turno" asks "Há dano sem aplicar. Passar o turno mesmo assim?".
   Armor class is master-only.
 - **Given** the turn of a player's character that has not acted (no Action, no bonus action, no movement spent), **when** the master taps "Próximo turno", **then** the app asks in place "Passar a vez de Toren, que ainda não agiu?" with "Cancelar" and "Passar a vez" (a turn that passed goes back with "Desfazer última ação" only until the next creature acts); the same question comes, in the same place, from "Encerrar o turno de Toren" while the master acts for the character; an NPC's turn, a character who acted and a character at 0 hit points are not asked: the death save is the whole of their turn, so once it is made "Próximo turno" passes at once.
@@ -508,7 +512,7 @@ Where a behaviour came from a product answer, the [archive](../archive/decisions
 #### Acceptance criteria
 - **Given** a campaign in the by-enemies mode and two defeated goblins (50 XP each), **when** the encounter ends, **then** the 100 XP are divided among the four characters of the group, 25 each. A remainder is rounded down, lost and reported ("2 XP se perdem na divisão").
 - **Given** a campaign by enemies, **when** the combat ends, **then** the master uses the NPC's challenge rating (ND) or types the XP (both ways count the same) **and** chooses who receives the split. Only living player characters receive XP.
-- **Given** the end of a combat, **when** the summary shows "Experiência do combate", **then** "Dar 116 XP a cada um" gives it, and "Agora não" leaves the line "XP do combate ainda não dado". An encounter's XP cannot be given twice.
+- **Given** the end of a combat, **when** the summary shows "Experiência do combate", **then** "Dar 116 XP a cada um" gives it, and "Agora não" leaves the line "XP do combate ainda não dado", but for a fight whose defeated give no XP. An encounter's XP cannot be given twice.
 - **Given** the NPC editor's "Ao ser derrotado", **when** the master sets the ND, **then** it fills the XP, and "Usar 50 XP" goes back to the table's value. A player never reads an NPC's XP (RN-20).
 - **Given** a campaign in the by-milestones mode, **when** the master records a milestone, **then** the characters the master chooses (all the group's living characters come pre-checked) are marked "Pode subir de nível" **and** no XP is counted. The mark goes away when the level rises.
 - **Given** the by-enemies or by-gold modes, **when** the master gives XP to the group on their own ("Dar XP"), **then** the XP goes into the sheets **and** the campaign history shows who gave it, when and why.

@@ -40,7 +40,15 @@ func undoStepOf(last playdb.ListRecentSessionEventsRow, entries []*logEntry) *pl
 	}
 	return &playv1.UndoStep{
 		Kind: cmp.Or(kind, playv1.UndoStepKind_UNDO_STEP_KIND_OTHER), ActorCombatantId: ev.Actor, TargetCombatantId: target,
-		Amount: max(amount, 0), AppliedAtOnce: ev.Applied, Heal: ev.Heal,
+		Amount: max(discardedAfter(last.Kind, entries, ev.Pending, amount), 0), AppliedAtOnce: ev.Applied, Heal: ev.Heal,
 		NotRolled: last.Kind == eventDamageDiscarded && ev.PrevStatus != pendingRolled && ev.Amount == 0,
 	}
+}
+
+// discardedAfter is the amount of the question about a discard: after the steps, as the card said it.
+func discardedAfter(kind string, entries []*logEntry, pending string, amount int32) int32 {
+	if kind != eventDamageDiscarded || len(entries) == 0 {
+		return amount
+	}
+	return entries[0].rolls.afterOf(pending, amount)
 }

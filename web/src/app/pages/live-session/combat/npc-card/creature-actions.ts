@@ -56,6 +56,8 @@ import { freeStep } from './multiattack';
 import { coverNoteOf, distanceText } from './npc-card-view';
 import { combatSubject, RULE_CANCELLED } from '../../../../core/combat/rule-warning';
 import { MasterWarning } from '../../../../shared/rule-warning/master-warning';
+import { SURPRISED_WHY } from '../../../../core/combat/surprise';
+import { MasterHides } from '../contest-master/master-hides';
 
 /** "Usar" on an action placed on the map: the page opens the picker and answers with what the action did (or `null`: nothing was used). */
 export interface CreatureAreaRequest {
@@ -113,6 +115,7 @@ export class CreatureActions {
   protected readonly actions = computed(() => usableActions(this.creature()?.actions));
   private readonly undone = inject(CombatUndone);
   private readonly warning = inject(MasterWarning);
+  private readonly hides = inject(MasterHides);
   /** What the last use did: its result stays under the list until the turn changes or the use is undone. */
   protected readonly outcome = signal<CreatureActionOutcome | null>(null);
   /** The actions used here this turn, one entry a use. */
@@ -183,6 +186,8 @@ export class CreatureActions {
       reminder: o.result.reminder,
       lines: targetLines(o.result, this.labels(), half),
       notes: resultNotes(o.result),
+      // The card of the damage stays with the result, after its last damage too.
+      damaged: ids.size > 0,
       pendings: this.pendings().filter((p) => ids.has(p.id)),
     };
   });
@@ -354,6 +359,9 @@ export class CreatureActions {
 
   /** Why "Usar" cannot be pressed now, or `''`. */
   private whyNot(a: CreatureAction): string {
+    if (this.hides.isSurprised(this.subject().id)) {
+      return SURPRISED_WHY;
+    }
     const limit = this.limitOf(a).why;
     if (limit) {
       return limit;

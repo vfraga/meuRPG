@@ -619,7 +619,15 @@
   "also_stopped": [
     {
       "pending": "x",
-      "prev_status": "x"
+      "prev_status": "x",
+      "ac": 1
+    }
+  ],
+  "still_hit": [
+    {
+      "pending": "x",
+      "prev_status": "x",
+      "ac": 1
     }
   ],
   "attacks_before": 1,
@@ -705,6 +713,7 @@
     ],
     "owner_only": true,
     "unused": true,
+    "mark_caster": "x",
     "zone": "x",
     "mark": "x",
     "quiet": "AQ=="

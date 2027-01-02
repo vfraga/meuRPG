@@ -245,6 +245,8 @@ describe('CastSheet: a readied spell released on the map (#857, boards 857-02 an
     expect(button('Voltar à sessão')).toBeDefined();
     expect(button('Voltar à sua vez')).toBeUndefined();
     expect(plain(el.querySelector('.frame__title')?.textContent)).toBe('Bola de Fogo conjurada');
+    expect(plain(el.textContent)).toContain('Sua reação foi usada.');
+    expect(plain(el.textContent)).not.toContain('Sua ação foi usada.');
   });
 
   it('on "Voltar" takes the mark off with the same call and clear, then closes without a cast', async () => {

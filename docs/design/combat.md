@@ -61,6 +61,12 @@ The browser draws what the server sends (reach from `GetMoveOptions`, totals, ve
 ### The master's combat
 
 - **Combat bar** (`combat-bar`): under the app bar, sticky from 1024 px. It has the round and the name, the token with "Vez do Goblin 1", "Em seguida: …", the tags that wait ("Falta aplicar 5 de dano", "Esperando 2 respostas"; during a reaction, "Falta responder por Seraphin" while the player's answer is due and "Falta o teste da Armadura animada" while the master rolls the aggressor's save), "Encerrar combate" (outlined, asks in place) and "Próximo turno", the one filled button on the screen: the conversation's "Enviar" is outlined while a combat runs. While the initiative is set up the bar holds "Começar o combate" (dashed and `aria-disabled` until everyone has rolled, the reason linked by `aria-describedby`) and "Cancelar combate".
+  After a walk of who is on turn the master's page reads the combat once for the movement spent, so "Próximo turno" asks nothing of a character who walked.
+  With several targets waiting, the tag counts them and adds nothing up: "Falta aplicar o dano em 4".
+  A damage that waits says one number, the one applying it would take, after resistance, vulnerability and immunity; a reader without that number reads the rolled one.
+  The log says the same number as the card while a damage waits and once it is discarded, and so does the question of undoing a discard.
+  With something waiting, the question of "Encerrar combate" first names what is discarded and who takes it, in initiative order ("Será descartado: 9 de dano no Goblin 2 e 5 de dano em Toren.", "dano por rolar no Goblin 2").
+  "Tirar" asks without the two numbers when the steps change the damage.
 - **Two columns from 1024 px, three from 1280 px** (`combat-master-page`, `master-layout`): from 1280 px "Ordem" is on the left (sticky, its own scroll, "Mais N abaixo" when rows are out of sight), the map in the middle (no tabs under it: the map card keeps that height) and the rail (`app-session-rail`) on the right with "Turno" and "Conversa". The rail scrolls inside itself while its tabs and the combat bar stay fixed. The columns stick at the combat bar's measured bottom edge (`--combat-top`, read from the bar by `keepFocusClear`), never at a constant. From 1024 to 1279 px there are two columns, the map (the rest) and the rail (380 px) side by side, and "Ordem" is inside the rail's "Turno", after the zones and before the deaths; under 1024 px the phone layout. In a theatre-of-the-mind combat the NPC's card, its offer and the cover panel take the map's place in the middle column; on a phone the cover panel is in "Turno" and there is no "Mapa" tab. **Width:** from 1280 px the page around the master's three columns is not held to the 1280 px the other pages have (`main.app-content:has(.tri--wide)` in `styles.scss`: up to 2400 px, a 24 px side gutter instead of 48 px); "Ordem" (288 px, or the 64 px strip) and the rail (368 px) keep their widths and the map's column takes the rest, so a 40-column map has squares of about 12 px at 1280, 18 px at 1492 and 23 px at 1728 (a map column of 528, 740 and 976 px). The map's column scrolls on its own when the map is taller than the room under the bar.
 - **The map's card** (`combat-map-card`, C7-02): one header row with the map icon, "Mapa", "Cripta do Corvo · 24 × 16 · 1,5 m" and "Ver mapa" (with its icon: the browser's full screen, or the map's own screen where there is none); under it the two switches "Alcance do Goblin 1" and "Movimento forçado" in one row, their explanations read by a screen reader (`aria-describedby`), not drawn. When the creature on turn walks and flies, a row with its name and "A pé \| Voando" sits under the header, the card's gap below the button; it is never held back for the master, and with the other way chosen a drop of the token on its own square lands or lifts the creature. The legend reads "Personagem · NPC · Escondido (só você vê) · Vez"; there is no line about dragging.
 - **Ordem** (`order-list`): 56 px rows with the token, the name, hit points as a number and a bar, and one state word by priority ("Derrotado", "Caída", "Morrendo · 3 falhas", "Escondido", "Concentração"); everything else (the spell, cover, effects, the challenge rating) is in the opened row. A tap opens the row in place (several can be open; a row with a question stays open): "CA 13 · 14 de 24 PV", "Concentração: Fogo das Fadas" (with the hourglass, and the eye after the name: [the concentration line](#the-concentration-line)) and effects, then "Dano/Cura", "Condições" and "Mais" as three equal buttons on one line, the icon over the label. "Mais" (cover, side, reveal, remove and, for a bard, the group of Palavras de Interrupção) starts with the challenge rating of a monster ("ND 1/4"). The header button folds the column to a strip of tokens with bars; the fold is in memory only.
@@ -85,7 +91,7 @@ The browser draws what the server sends (reach from `GetMoveOptions`, totals, ve
   A damage with no attacker (a web that burns, a spell's zone) is titled "Dano em Toren", grouped by target. One whose creature left the fight has the same title, and the damages of that creature stay together.
   A player character's damage still to roll gives the master the roll here, and the card of that character's own turn has the same roll.
   A healing still to roll is named as one on the card and the bar ("Cura de Brisa em Toren", "Rolar cura", "Falta rolar a cura de Brisa").
-  The bar shows this damage only when the one on turn owes nothing, and only the first group: "Falta aplicar 5 de dano de Goblin 1" (or "em Toren", with no attacker in the fight), "Falta rolar o dano de Goblin 1", or "Falta a reação do alvo", which names nobody.
+  The bar shows this damage only when the one on turn owes nothing, and only the first group: "Falta aplicar 5 de dano de Goblin 1" (or "em Toren", with no attacker in the fight), "Falta aplicar o dano de Goblin 1 em 2" with several targets, "Falta rolar o dano de Goblin 1", or "Falta a reação do alvo", which names nobody.
   "Próximo turno" asks nothing about it, since passing the turn does not discard it.
   On a phone the tag shows, first that applies: what the one on turn owes, what the table waits for, this damage.
   While the one on turn owes only the target's reaction and the table has a wait to say, the tag shows the wait, with its count when it has one.
@@ -141,6 +147,21 @@ On a player character's turn the master's "Turno" leads with that character's ca
 - **Targets:** the rows are the server's list for the character (its vision, reach and cover); a creature it does not see (`not_seen`) is dimmed, and a tap on it says "Pensantus não vê este alvo".
 - **Death save first (C8-03, SRD 5.1):** a downed character's card (`death-save-due`, danger surface) leads "Turno" with "Toren está caído: teste contra a morte", the successes and failures as marks and words, one line of the rule, "Rolar por Toren" (filled) and "Digitar o resultado" (outlined) at 48 px, as the dice mode allows, and "O turno de Toren só passa depois do teste." With advantage or disadvantage (`Combatant.death_save_mode`) it adds the source lines (`app-source-rows`) over the rule, the rule reads "2d20 sem modificador, vale o menor: …" ("vale o maior"), and "Digitar o resultado" opens the two fields "Primeiro d20" and "Segundo d20" (`app-multi-roll`). "Próximo turno" is dashed (`aria-disabled`, still focusable) and the bar says "Falta o teste contra a morte"; the server refuses the end of that turn too.
 - **A reaction nobody answered (C8-04):** after 10 s the player's optional reaction comes to the master at the top of "Turno" (`app-reaction-queue` with `part="late"`, above the held questions and the NPC card), on the warning surface: "Pensantus pode usar Escudo Arcano", the tag "10 s sem resposta", the numbers (the attack against the armor class, with and without the spell), the cost (the reaction and the lowest free slot, "1º nível (3 de 4 livres)"), and "Usar" / "Não usar", outlined, the same size. The bar says "Falta responder por Pensantus · passa sozinho em N s" and the tab count includes it. The master answers, the player may too, the first answer wins and the other reads "Já respondido". With no answer it passes by itself 30 s after the window's turn came (RN-31). The card has no count of its own.
+- **Who the table waits for** (`tableWaits`, `core/combat/reaction-bar.ts`): one sentence, over the windows that hold and the opportunity offers, for the master's bar, the line of an attack sheet or a release result, and the card of a cast that waits.
+  Its pieces come in this order.
+  First the master's own roll of Repreensão Infernal's aggressor's save, whether or not its window is old ("Falta o teste do Ogro", with no clock).
+  Then the master's creatures ("a sua reação (Mago 1)"), or his question ("a sua resposta").
+  Then the players, each once, in initiative order: "responder por Pensantus" for the late ones, who the master may answer for, and "a reação de Tor" for the others; the group of who comes first opens.
+  An offer's player is named by the character.
+  An offer is never late, and one whose attack waits on a window names that window's reactor alone.
+  The master's creatures, and each group of players, list whole names within 30 characters (15 for each when both groups are there), at least one, and count their own rest ("e mais 2").
+  One piece alone reads "Falta …" or "Esperando …" ("Esperando a sua reação: Mago 1"); two or more read "Falta …, … e …".
+  When a piece before the last has its own "e", a comma comes before the last: "…, e …".
+  The line of a readied window ("Pensantus está no mapa", "rola o dado") shows only while that player alone is awaited.
+  A master's action held by the windows of two or more people, or by the master's own roll, says the same sentence, but for a question of the master's that comes first, which says "Responda ao pedido acima.".
+  A player's line on a sheet is the server's, or "Esperando o mestre.".
+  The sheet goes on to the damage when the answer comes, and reads again by itself when a read fails.
+  The queue focuses its first card also when that roll arrives on the window the player answered.
 - **Rolling for someone (C8-05):** in the initiative list of the setup, "Rolar por Brisa" (the app's dice, with the character's bonus) sits beside "Digitar pelo jogador" for each player who has not rolled; in the group check and the scene's requests the same button, with the typed result when the table plays with physical dice. "Começar o combate" is dashed until everyone has rolled.
 
 **A surprised creature** (SRD 5.1, Surprise), a player's character or the master's creature, from the contest state the master reads:
@@ -151,7 +172,9 @@ On a player character's turn the master's "Turno" leads with that character's ca
 
 - The joint turn card says "Surpreso" first in the line under the member's name.
 - The movement box of the turn card draws a dash, which a screen reader hears as "Indisponível".
-- Passing the turn of a surprised character asks nothing.
+- Passing the turn of a surprised character asks nothing, and so does ending the turn of a surprised creature.
+- The question before a part ends lists nothing of a surprised character's or creature's.
+- The NPC card of a surprised creature offers no attack roll, with "Surpreso: não se move, não age e não reage até o fim do turno." under the button.
 
 A player's screen says the surprise of their own character and of their own creature, and marks no one else.
 The row under their map says "Indisponível: Surpresa." with no metres left, and there is no "Mover".
@@ -192,9 +215,18 @@ The master casts any spell of the NPC on turn from its card (`npc-card`, `npc-sp
 - **Two tabs** (`app-tab-list`), when the turn's options hold a spell or a cantrip that asks a saving throw (a full sheet's attack cantrips alone do not count): "Ataques e ações" (the attack card and "Outras ações") and "Magias", with the count of spells in its badge and name. Without one the card has no tabs. The card keeps the tab and the open levels of each combatant in each combat, in memory only.
 - **Levels.** One line for each: "Truques", "1º", "2º"…, and for innate casting "À vontade" and "Por dia". It shows the NPC's slots as dots and in words, or where the slot comes from ("Sem espaço de 1º: gasta um de 2º.", "Espaços de pacto de 3º: …"), and folded it names its spells. Levels start folded, unless there is only one.
 - **Rows.** Each spell is one button: the name, "Ação" or "Bônus" with its economy mark, the hourglass for concentration; a legend under the list says the marks. A spell that only the turn's economy turns off keeps its row, with the `gavel`, and one line above the list says why and "O app avisa antes de conjurar.". Any other spell that cannot be cast is off and says why.
-- **"Fora desta lista"** (a fold) names what has no row: the attack cantrips of a full sheet (they are under "Ataque"), the reactions, and the spells that take too long for a fight. A stat block caster's attack cantrips are rows of "Truques" and open the cast sheet, which rolls to hit.
+- **"Fora desta lista"** (a fold) names what has no row: the attack cantrips of a full sheet (they are under "Ataque"), the reactions, and the spells that take too long for a fight. A stat block caster's attack cantrips are rows of "Truques" and open the cast sheet, which rolls to hit. A cantrip is an attack whose key is a spell's ("spell:…").
+  A creature's own attack that rolls as a spell attack (the lamia's touch, an SRD or a table creature's) is no cantrip: the row, the fold, the attack's sheet and the band of a held one do not call it one.
+A surprised NPC has "Usar" off on its other actions, with the reason of its attack roll.
 - **What a row opens.** On a map, an area spell placed on it opens the master's area dialog (`area-cast/master-area-cast`), with the slot picker above the steps: the lowest free slot is chosen, and another slot asks the preview again, with "Conjurar" waiting for it. A cantrip or a spell cast through a grant has no picker. Revivificar opens its own sheet. Every other spell opens the cast sheet of the players, with the NPC's slots and spell attack bonus.
 - **The cast sheet for an NPC** has the NPC's name at the start of the subtitle, and its target list says "você vê todos", tags the hidden combatants and, without a map, says that the master decides who is in reach. The SRD summoning spells that the app records ask for no target, and a table's own summoning spell draws no list either, since it targets the caster alone. The other SRD conjure spells keep naming a target. The result speaks of the NPC by name ("A ação do Fanático do culto foi usada."), says "A magia foi conjurada: você resolve o efeito." for an effect the app does not apply, adds "As criaturas entram por “Adicionar combatentes”." for an SRD summoning spell (not for a table's own), and closes with "Fechar". The focus goes back to the spell's row, or to its level.
+
+### What a cast's result says
+
+These hold for the master and for a player.
+
+In the cast result, and where a released held spell draws its result, a target that failed its save and took the lasting effect reads the condition it gave ("Condição Paralisado."): the master from the effect of this spell and caster, a player only what the target has now and did not have before.
+A cast the app did not apply (no damage, attack, save or effect) has the spell's text folded under the result, outside the region read aloud; a teleport to a picked square is applied.
 
 ### A cast that waits for an answer
 
@@ -310,14 +342,15 @@ The number and unit travel together (non-breaking space) and a "·" never starts
   A refusal is a danger notice at the top of the step; the typed number stays.
 - **The master's step for a readied action** (#938; `reaction-queue`, `app-master-release-step`): "Atacar por Caio" or "Soltar por Caio" opens the second step inside the row, with no dialog and no filled button.
   First "Rolar no app" and "Digitar por Caio" side by side over a wide "Voltar"; typing shows the field ("Digite o número que saiu no d20 de Caio (1 a 20).") with no total box, "Voltar" beside "Confirmar 14" and "Rolar no app" under them.
-  While it is open the row and the band read "Você responde por Caio · passa sozinho em 24 s" ("o tempo acabou" at the end of the time), and a line under the queue says "Caio ainda pode responder no próprio aparelho: vale a primeira resposta.".
+  While it is open the row and the band read "Você responde por Caio", with no time before or after the 2 minutes, since the window does not pass meanwhile; after "Voltar" they count again from the server's clock.
+  A line under the queue says "Caio ainda pode responder no próprio aparelho: vale a primeira resposta.".
   A hit asks its damage in the same place; once the window left the queue the step is a card of its own, and it has "Fechar" only when no damage is owed to it.
   A window that goes away leaves one sentence and "Fechar": "A ação preparada de Caio foi usada. O resultado está no registro do combate." when the action was used (also while the player still has its damage to roll), "A ação preparada de Caio foi deixada passar." when the log has the pass (it does not say by whom), and otherwise the window's own gone sentence.
   A roll the server drops after holding it gives the step back with what was typed, under "A jogada de Caio não aconteceu. Dá para enviar de novo.".
   What the master picked in the row (the creature, the darts) stays when the queue is drawn again; a pick that can no longer be made falls to none.
   A queue drawn again gives the focus back to the field he was typing in.
   The title of a damage asked in the window or in the row has the size of the d20's, also when it has several types.
-  On a phone the bar's chip is tight (4px around and 4px by the icon), so "Você responde por Valdomiro · passa sozinho em 24 s" takes two lines.
+  On a phone the bar's chip is tight (4px around and 4px by the icon), so "Valdomiro rola o dado · passa sozinho em 1 min 48 s" takes two lines.
   While the player is at the dice, the row and the band read "Caio rola o dado · passa sozinho em 1 min 31 s", with the die icon.
 - **Power attack (Golpe Pesado, #586):** a weapon row whose `AttackOption.power_attacks` lists a trade gets the line "Golpe Pesado: −5 no ataque, +10 no dano" (`row__power`, icon `fitness_center`). The Rolar step then shows "Troca do talento" (`app-power-trade-offer`, one `app-option-card` check per trade, exclusive, OFF at the start of every attack and never remembered; a disabled one shows `disabled_reason_pt`). Ticked, a box reads the attack and the damage before and after ("1d20 + 6 → 1d20 + 1", "2d6 + 3 → 2d6 + 13 cortante, se acertar") and the app's roll button carries the new modifier. The request sends `power_attack_key` only when the trade is ticked and on offer (never the server-only pin), and the idempotency key includes it. The roll line names the target and never its AC ("1d20 (16) + 6 − 5 = 17 contra o Zumbi 1"); with advantage or disadvantage the penalty counts on the d20 that stands. A miss adds no +10 ("sem dano, o +10 não entra"). The damage shows the +10 as an automatic part, never doubled on a critical. The log reads as each viewer should (numbers for the owner and the master; "usou um ataque poderoso" and the part "Golpe Pesado" or "Outra fonte" for the others). The minus sign is the true U+2212 through `signed`.
 - **Reflexos** (Mirror Image; the places that roll an attack: the attack sheet, the cast sheet, the master's NPC card and the window of a readied action): a target with duplicates carries the label "3 reflexos" in the target rows and in the chosen target of the attack and cast sheets, and in the opened row of the order; the NPC card's list of targets has no label, and its notice says the count. Above the dice of each stands one neutral notice, "Arquimago tem 2 reflexos. O d20 dos reflexos vem antes do ataque: com 8 ou mais, o ataque vai num reflexo." (one for each such target of a spell with several rays).
@@ -362,12 +395,40 @@ The number and unit travel together (non-breaking space) and a "·" never starts
   When the card of what was chosen still says why it cannot be held, the sheet says that reason instead and asks for no other pick: "O que você escolheu não pode mais ser preparado: ação já usada."
   A spell that goes takes its slot with it.
 - **Master's card** (`npc-card`): the screen's filled button is "Próximo turno"; "Rolar ataque" is outlined. The result is a block with its head ("Cimitarra em Brisa"), the formula, the pill ("Acertou", "Crítico", "Errou") and "contra CA 18 do Toren"; "Aplicar N de dano" (2 px `accent` outline) with "Não aplicar", which asks on the row. Passing the turn with damage pending asks "Há dano sem aplicar. Passar o turno mesmo assim?". When all that waits is healing, it asks "Há cura sem rolar. Passar o turno mesmo assim?". The roll buttons are off exactly when a roll would be refused.
+  The block says "contra CA N" of the class the attack was compared with last: after Escudo, the raised one, whether it stopped the hit or not.
+  A stopped attack says it only when it is higher than the total, so a Parry's says none.
+  The log adds "(CA N)" after "o Escudo Arcano segurou" only when N is higher than the attack's total, so a Parry's line has no class.
   While a save or a reaction holds the damage, "Aplicar" is off, keeps the focus, and the line under it says whom it waits for ("Espere o teste de concentração de Lira.").
   A rolled damage that would kill a player's character outright (RN-03, `instant_death`) carries the "Morte instantânea" mark (`app-instant-death-mark`) between the hit points line, or the typed field, and the buttons: a danger notice with `skull`, what is left over against the maximum, and what "Aplicar" does.
   The amount it reads is the one on "Aplicar", worked out again from the steps when the master ignores a resistance, vulnerability, immunity or reduction (`amountIgnoring`); the server's number is the one that lands.
   It follows the number typed in "Aplicar outro valor" on every key; an amount that takes the mark away is said to a screen reader only.
   An NPC never has it, and no player's screen shows it.
   The reminder of a concentration save names the whole blow and the DC ("30 de dano, CD 15"); a character taken to 0 hit points has no reminder, as its concentration has ended.
+- **Damage of one roll** (`app-damage-group`): the damages of one cast or breath with the same type, and all healing or all harm, are one card.
+  A damage rolled alone has its own card.
+  The title is the action and whose it is ("Bola de Fogo do Ogro"), or "Dano do Ogro em 3" when the action has no name.
+  A ⋮ beside the title offers "Não aplicar em ninguém", which asks in place ("Descartar o dano em 3?").
+  Before the roll the card has the dice, "uma rolagem só, para os 3", and who takes "Dano inteiro" and who takes "Metade".
+  After it come the formula, one button ("Aplicar nos 3", "Aplicar nos outros 2" or "Aplicar em Brisa") and the list "Quem foi pego".
+  A roll with more than one part has its table by part under the formula, with no "Tirar".
+  Each row has the name, its share, what changes it, the hit points before and after, the number and a ⋮.
+  Under a step of a row that waits is the tick of the card of one damage ("Ignorar a resistência", a vulnerability, an immunity or a reduction too), for that target alone: its number, its hit points after, "Aplicar só em X" and "Aplicar nos N" follow it, and the bar does not.
+  The row's ⋮ offers "Aplicar só em Brisa", "Aplicar outro valor em Brisa" and "Não aplicar em Brisa".
+  A row that is done says "39 aplicado" or "não aplicado", and the focus goes to the next row's ⋮.
+  Its steps leave out the ones the master ignored.
+  "Voltar" returns the focus to the button that opened the question or the field.
+  The buttons that give a reason for being off do nothing when pressed.
+  A creature's damage lands with the roll, and its row says what it took.
+  When a player rolled the cast, the card has rows for the characters that wait only.
+  When a call or the roll of this page leaves none of its damages waiting, the card closes with a line that names who was applied ("Dano aplicado em Brisa e Toren.").
+  That line takes the focus and is read once.
+  A card whose last damage was settled on another page goes with no line.
+  A damage that "Desfazer" brings back waits again in a card.
+  The card of a creature's action stays under its result after the last apply.
+  The concentration reminders stay, one for each character, until the save is answered or the turn passes.
+  A healing card says "Rolar cura", "cura" and "aplicada" in every sentence.
+  A heal lands with the roll, so a healing card never waits with rows to apply.
+  A spell zone's damage names the zone in its own line only ("Zona de magia: Nuvem de Adagas").
 - **Cast sheet:** levels are radio cards with `slot-dots`; a slot with none free is dashed with "Sem espaço livre"; the last slot warns in `warning-surface`.
   With Distant Spell chosen, the targets blocked as too far are the ones the server marks beyond the doubled range, and the row has no number of its own: "Longe demais, mesmo com Magia Distante".
   A spell that rolls to hit has the [distance row](#distance-to-the-target) in a combat without a map.
@@ -396,6 +457,16 @@ The number and unit travel together (non-breaking space) and a "·" never starts
   A ring adds a card under its controls: "Anel de 6 m · 16 quadrados" and "Na muralha agora: …" with the creatures the server named.
   [Spell zones](../architecture/play/spell-zones.md#the-web-onde-fica) has the rules.
 - **Reactions and opportunity attacks** open an `alertdialog` by themselves, with no close button or Esc, and focus on the safe choice ("Deixar passar", "Não atacar"). The result shows only what the player may read: their own numbers, never an NPC's total or armor class.
+  The opportunity attack's question reads the attacks when it opens.
+  After 10 s with no answer, or when the last read fails, it says "Não deu para ler os seus ataques. Dá para tentar de novo, ou não atacar." and offers "Tentar de novo".
+  The 10 s do not end a read.
+  The first answer that comes while the offer lives lists the attacks, once, whichever read it is of.
+  With no attacks listed, the question reads again when the live connection comes back or the combat log changes.
+  Such a read leaves the sentence and "Tentar de novo" where they are: only a press starts the 10 s again.
+  An older read that fails while a newer one is out says nothing.
+  When the list takes a focused "Tentar de novo" off, the focus goes to "Não atacar".
+  The opportunity attack's sheet closes with "Fechar" off turn and says "Sua reação foi usada.", also for a d20 held for a question and opened again.
+  A damage reopened off turn says it when every line of the log for that hit that still waits for the roll was made with the reaction; otherwise, or with the log not read, it says nothing of what was spent.
   The question of a table feature lists whom it may be aimed at once the reactor's options are read.
   From a tablet up its dialog opens at its full height, and on a phone it hangs from the bottom, so the answers do not move when the list comes.
   The question and the list scroll above the answers.
@@ -477,6 +548,7 @@ On a phone, when a square is chosen and the cost card would cover it, the page s
 
 The areas Spirit Guardians, Moonbeam, Cloudkill, Web, Grease, Entangle, Fog Cloud, Darkness, Stinking Cloud, Silence, Spike Growth, Wall of Fire and Flaming Sphere keep on the map (RN-37) are a layer of `app-combat-map-card` (`app-zone-layer`), drawn from the squares the server sent, under the tokens and over the fog drawing; it takes no pointer and is `aria-hidden`, because the list is its accessible twin.
 A cast from the screens lays the zone at the point picked on the map, or around the caster.
+The log's line of a zone's saving throw ends in the damage the server sends to that reader ("…: 5 de dano radiante", "…: o dano ainda vai ser rolado", "…: o dano foi descartado").
 Flaming Sphere takes a free square and asks who is near it (the server's `near_ft`): its two steps are "Onde ela aparece" (hint "Toque num espaço livre a até 18 m de você.") and "Quem está perto dela": one row of steps in the player's sheet, a title over each column in the master's dialog. A refused square says why in a notice under the map, which scrolls into view.
 The picker draws the sphere's one square and, once the server answers, the near squares as the map's zone does, with "A até 1,5 m da esfera" in the legend.
 A square a creature holds, refused by the preview or by the cast, is framed as refused and said under the map ("Goblin 1 está nesse espaço. Escolha um espaço livre.", naming only who the server named, else "Esse espaço está ocupado. Escolha um espaço livre."), "Confirmar local" is off and another square asks again.
@@ -627,6 +699,10 @@ A summoned creature whose casting says so has no initiative and no turn (`acts_o
 ## End of combat
 
 `combat-summary` is a `success-ink` frame with rounds, combatants and defeated; the master also sees "O grupo agora". In an enemies-XP campaign "Voltar à sessão" is outlined and the filled button is the XP one until XP is given.
+
+A fight already over when the page is first read stays closed, for the players and the master, with no highlights card.
+While the summary is closed and the XP is not given, the master of an enemies-XP campaign has only the quiet line of "Agora não" in its place, above the map and the group.
+Its button opens the summary; the line goes once the XP is given.
 
 ## Proposal (needs a board first): "Ver mapa" during a turn
 

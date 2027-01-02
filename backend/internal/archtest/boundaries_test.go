@@ -413,6 +413,7 @@ var playSubpackages = map[string][]string{
 	"rulewarn":     {},                                                   // the master's warning over plain values: the rules a call breaks, the ones confirmed and what the event keeps
 	"spelloptions": {"vitalsdiff", "zonedef"},                            // the cast options of a character's table features: which fit a spell, the sheet's list and the damage they change
 	"latejoin":     {},                                                   // what the undo of a running fight's entry and initiative keeps
+	"groupverdict": {},                                                   // when no answer still to come can change the verdict of a group check
 	"loglines":     {},                                                   // what the kind of a combat log line says: who reads it, when the master acted for a player, its round group
 	"puzzlerules":  {},                                                   // a puzzle's limits and the checks of an imported one
 	"floors":       {},                                                   // the lowest number a die counts as: Reliable Talent and the table's minimum on a d20 and on the damage dice

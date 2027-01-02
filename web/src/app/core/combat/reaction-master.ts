@@ -17,7 +17,7 @@ import { isReadiedWindow, readiedRowFields } from './reaction-readied';
 import { groupSubtitle, groupTitle, reactionName } from './reaction-groups';
 import { REACTION_NAMES, cameToMaster, openWindows } from './reactions';
 
-export { applyHeldReason, heldReason, windowsBarText } from './reaction-bar';
+export { applyHeldReason, awaitedLine, heldReason, tableWaits } from './reaction-bar';
 
 /**
  * The master's side of the reaction windows (PM-04): every open window, grouped by the action that provoked it, in

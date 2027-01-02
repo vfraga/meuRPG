@@ -1,6 +1,7 @@
 // A release with no dice of its own (darts, a saving throw) still rolls its damage in the window's sheet (#938).
 import { ApplicationRef } from '@angular/core';
 import { create } from '@bufbuild/protobuf';
+import { Code, ConnectError } from '@connectrpc/connect';
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
@@ -13,9 +14,11 @@ import {
   ReadiedActionSchema,
   ReadiedKind,
   ReadiedStatus,
+  SaveOutcome,
   SpellCastSchema,
   SpellTargetsSchema,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { LastingEffectOutcome } from '../../../../../gen/meurpg/play/v1/lasting_effects_pb';
 import { SpellDetailsSchema, TurnOptionsSchema } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { CombatClient } from '../../../../core/combat/combat-client';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
@@ -236,6 +239,67 @@ describe('ReadiedWindowSheet: the damage of a release with no dice of its own (#
     s.button('Rolar 2d4 no app').click();
     await s.settle();
     expect(rollDamage.mock.calls[0]).toContainEqual({ inApp: true });
+  });
+
+  it('names the condition the failed save gave, which the target did not have before (#1934)', async () => {
+    const held = cast(flame, [damage(flame.key)]);
+    answerReaction.mockResolvedValue({
+      encounter: encounter({
+        revision: 5,
+        combatants: [
+          combatant({ id: 'caio', label: 'Caio', mine: true }),
+          combatant({ id: 'z1', label: 'Zumbi 1', conditionNamesPt: ['Paralisado'] }),
+        ],
+      } as never),
+      cast: create(SpellCastSchema, {
+        spellKey: flame.key,
+        targets: [
+          {
+            combatantId: 'z1',
+            save: { outcome: SaveOutcome.FAILED },
+            lastingEffect: LastingEffectOutcome.APPLIED,
+          },
+        ],
+        pendingDamages: held.cast.pendingDamages,
+      } as never),
+    });
+    const s = setup(flame);
+    await release(s);
+    expect(flat(s.el.querySelector('app-cast-result'))).toContain('Condição Paralisado.');
+  });
+
+  it('names none of the conditions the target gained between a refused send and the one that landed', async () => {
+    const held = cast(flame, [damage(flame.key)]);
+    const zombie = (conditionNamesPt: string[]) =>
+      encounter({
+        revision: conditionNamesPt.length + 5,
+        combatants: [
+          combatant({ id: 'caio', label: 'Caio', mine: true }),
+          combatant({ id: 'z1', label: 'Zumbi 1', conditionNamesPt }),
+        ],
+        reactionWindows: [window],
+      } as never);
+    answerReaction.mockRejectedValueOnce(new ConnectError('no', Code.FailedPrecondition));
+    const s = setup(flame);
+    await release(s);
+    s.state.apply(zombie(['Cego']));
+    await s.settle();
+    answerReaction.mockResolvedValue({
+      encounter: zombie(['Cego', 'Paralisado']),
+      cast: create(SpellCastSchema, {
+        spellKey: flame.key,
+        targets: [
+          {
+            combatantId: 'z1',
+            save: { outcome: SaveOutcome.FAILED },
+            lastingEffect: LastingEffectOutcome.APPLIED,
+          },
+        ],
+        pendingDamages: held.cast.pendingDamages,
+      } as never),
+    });
+    await release(s);
+    expect(flat(s.el.querySelector('app-cast-result'))).toContain('Condição Paralisado.');
   });
 
   it('closes on the answer when the cast left nothing to roll', async () => {

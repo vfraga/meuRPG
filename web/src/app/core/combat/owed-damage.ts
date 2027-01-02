@@ -8,6 +8,7 @@ import {
   type PendingDamage,
   PendingDamageStatus,
 } from '../../../gen/meurpg/play/v1/combat_pb';
+import { landingAmount } from './amount-ignoring';
 import { awaitsRoll } from './combat-derived';
 import { encounterBlocked } from './combat-errors';
 import { isPlayer, ownCombatant } from './combat-view';
@@ -162,7 +163,7 @@ function noticesOf(
     creature,
     targets: [...targets.values()].map((t) => t.label),
     lines: [...targets.values()].map((t) => lineOf(kind, t.damages, creature, name, t.label)),
-    amount: damage.amountAfterSteps ?? damage.amount,
+    amount: landingAmount(damage),
   }));
 }
 

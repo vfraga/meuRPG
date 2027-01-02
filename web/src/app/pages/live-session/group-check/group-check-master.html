@@ -53,7 +53,7 @@
     </ul>
     @if (verdict()) {
       <p class="card__text">
-        <b>Veredito do grupo (só o mestre):</b> {{ verdict() }}
+        <b>{{ g.verdictKnown ? 'Veredito do grupo' : 'O grupo até agora' }} (só o mestre):</b> {{ verdict() }}
         @if (!g.showDc) {
           Os jogadores veem passou ou falhou só se você mostrar a CD.
         }

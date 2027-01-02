@@ -2,7 +2,7 @@ import { CombatantKind, ReactionKind } from '../../../gen/meurpg/play/v1/combat_
 import { masterWaitNote } from './auto-pass';
 import { combatant, encounter, reactionWindow } from './combat-testing';
 import { legendaryResistanceCard } from './legendary-resistance-card';
-import { heldReason, reactionCards, windowsBarText } from './reaction-master';
+import { heldReason, reactionCards, tableWaits } from './reaction-master';
 import { masterQueue } from './reaction-queue';
 import { holdingWindows, openWindows } from './reactions';
 
@@ -46,8 +46,8 @@ describe('a window that holds nothing', () => {
     expect(openWindows(e).map((w) => w.id)).toEqual(['quiet']);
     expect(holdingWindows(e)).toEqual([]);
     expect(heldReason(e)).toBe('');
-    expect(windowsBarText(e)).toBe('');
-    expect(masterWaitNote(e, {}, () => '')).toBe('');
+    expect(tableWaits(e).text).toBe('');
+    expect(masterWaitNote(e, {})).toBe('');
     const queue = masterQueue(e);
     expect(queue.count).toBe(0);
     expect(queue.items.map((i) => [i.card.id, i.badge, i.waiting])).toEqual([
@@ -58,7 +58,7 @@ describe('a window that holds nothing', () => {
   it('neither waits behind a window that holds nor holds the one that does', () => {
     const e = combat(quiet, resistance('held', false, ['Ignis']));
     expect(holdingWindows(e).map((w) => w.id)).toEqual(['held']);
-    expect(windowsBarText(e)).toBe('Esperando a sua resposta');
+    expect(tableWaits(e).text).toBe('Esperando a sua resposta');
     const queue = masterQueue(e);
     expect(queue.count).toBe(1);
     expect(queue.items.map((i) => [i.card.id, i.badge, i.waiting])).toEqual([

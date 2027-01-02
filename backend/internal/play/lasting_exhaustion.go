@@ -375,3 +375,6 @@ func (s *Service) setNPCExhaustion(ctx context.Context, c *combatTx, who playdb.
 	}
 	return newMax, nil
 }
+
+// ex0 says the level of exhaustion takes the speed to 0 (SRD 5.1, Conditions: level 5).
+func ex0(level int) bool { return combat.ExhaustionAt(level).SpeedZero }

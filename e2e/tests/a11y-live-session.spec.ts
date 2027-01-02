@@ -1993,7 +1993,8 @@ async function scanGroupCheckScreens(browser: Browser, colorScheme: 'light' | 'd
     await expect(open).toContainText('1 de 1 responderam');
     await expectScreenPasses(m, `O teste em grupo aberto do mestre ${where}`);
     await open.getByRole('button', { name: 'Encerrar o teste' }).click();
-    await expect(sheet.getByText('O mestre encerrou o teste.')).toBeVisible();
+    await expect(sheet.getByTestId('group-wait')).toHaveCount(0);
+    await expect(sheet.getByText('O resultado fica com o mestre.')).toBeVisible();
     await expectScreenPasses(p, `O teste em grupo, o resultado ${where}`);
     await closeSheet(sheet);
 

@@ -1,13 +1,14 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './diagnostics';
 
-import { endOpenSessionRPC, startSessionRPC } from './live-session-support';
+import { endOpenSessionRPC, openSessionPage, startSessionRPC } from './live-session-support';
 import {
   callRPC,
   newSignedInContext,
   openXpHistory,
 } from './support';
-import { awardXpRPC, createEnemyRPC, getExperienceRPC, tableForXp, tableForXpCombat, winCombatRPC } from './xp-support';
+import { waitForEncounterRevision } from './revision-support';
+import { awardXpRPC, createEnemyRPC, fellEnemiesRPC, getExperienceRPC, tableForXp, tableForXpCombat, winCombatRPC } from './xp-support';
 
 // MR-016 (XP: by defeated enemies, by gold, by milestones, whenever the master
 // wants, with a history), RN-09 (the campaign's mode), RN-12 (the warning when a
@@ -52,6 +53,7 @@ test(
 
       // The summary: what the defeated are worth, who receives, the division, and one filled button.
       await m.goto(`/campaigns/${campaignId}/session?vista=grupo`);
+      await m.getByRole('button', { name: /XP do combate ainda não dado/ }).click();
       await expect(m.getByRole('heading', { name: 'Combate encerrado' })).toBeVisible();
       const block = m.getByRole('region', { name: 'Experiência do combate' });
       await expect(block).toContainText('Total dos 4 derrotados');
@@ -120,6 +122,7 @@ test(
       campaignId = combat.table.campaignId;
       await winCombatRPC(m, combat);
       await m.goto(`/campaigns/${campaignId}/session?vista=grupo`);
+      await m.getByRole('button', { name: /XP do combate ainda não dado/ }).click();
       const block = m.getByRole('region', { name: 'Experiência do combate' });
 
       await block.getByRole('button', { name: 'Agora não' }).click();
@@ -148,6 +151,57 @@ test(
     }
   },
 );
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+  test(
+    `com o resumo fechado, recarregar a página não o traz de volta: o jogador não vê nada e o mestre vê a linha do XP, a ${viewport.width} px`,
+    { tag: ['@MR-016', '@RN-09'] },
+    async ({ browser }) => {
+      test.setTimeout(180_000);
+      const master = await newSignedInContext(browser, 'Mestre Teste', { viewport });
+      const player = await newSignedInContext(browser, 'Jogador Teste', { viewport });
+      const m = await master.newPage();
+      const p = await player.newPage();
+      await m.goto('/');
+      await p.goto('/');
+      const combat = await tableForXpCombat(m, p, `Resumo fechado ${viewport.width} ${Date.now()}`);
+      const campaignId = combat.table.campaignId;
+      try {
+        await openSessionPage(m, campaignId);
+        await openSessionPage(p, campaignId);
+        await waitForEncounterRevision([m, p], await fellEnemiesRPC(m, combat));
+        await m.getByRole('button', { name: 'Encerrar combate' }).click();
+        await m.getByRole('button', { name: 'Encerrar combate' }).last().click();
+
+        await m.getByRole('button', { name: 'Voltar à sessão' }).click();
+        const line = m.getByRole('button', { name: /XP do combate ainda não dado/ });
+        await expect(line).toBeVisible();
+        const card = p.getByRole('heading', { name: 'O combate acabou' });
+        await expect(card).toBeVisible();
+        await p.getByRole('button', { name: 'Fechar', exact: true }).last().click();
+        await expect(card).toHaveCount(0);
+
+        // The reload reads the fight already over: nothing opens by itself.
+        const read = p.waitForResponse((res) => res.url().endsWith('/GetEncounter') && res.ok());
+        await p.reload();
+        await read;
+        // The map, with its name, is on the page the player reads after the fight was read.
+        await expect(p.locator('#session-map-heading')).toContainText(' · ');
+        await m.reload();
+        await expect(line).toBeVisible();
+        await expect(m.getByRole('heading', { name: 'Combate encerrado' })).toHaveCount(0);
+        await expect(card).toHaveCount(0);
+
+        await line.click();
+        await expect(m.getByRole('heading', { name: 'Combate encerrado' })).toBeVisible();
+      } finally {
+        await endOpenSessionRPC(m, campaignId);
+        await master.close();
+        await player.close();
+      }
+    },
+  );
+}
 
 test('um prêmio avulso, a qualquer hora: os erros aparecem ao sair do campo e o histórico mostra o prêmio', { tag: ['@MR-016', '@RN-09'] }, async ({ browser }) => {
   const master = await newSignedInContext(browser, 'Mestre Teste');

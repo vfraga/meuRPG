@@ -102,7 +102,8 @@ describe('PendingDamages: the parts of a rolled damage and its resistance steps'
     expect(el.querySelectorAll('.take')).toHaveLength(1);
     button('Tirar').click();
     fixture.detectChanges();
-    expect(plain()).toContain('Tirar o Ataque Furtivo? O dano cai de 10 para 6.');
+    expect(plain()).toContain('Tirar o Ataque Furtivo do dano?');
+    expect(plain()).not.toContain('O dano cai');
     const field = el.querySelector<HTMLInputElement>('.ask__field')!;
     field.value = 'a mesa não usa';
     field.dispatchEvent(new Event('input'));

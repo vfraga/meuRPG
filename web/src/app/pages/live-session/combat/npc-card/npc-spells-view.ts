@@ -2,7 +2,6 @@ import type { GetTurnOptionsResponse } from '../../../../../gen/meurpg/play/v1/c
 import {
   ActionEconomy,
   type AttackOption,
-  AttackKind,
   type DisabledReason,
   DisabledReasonCode,
   type SlotChoice,
@@ -13,6 +12,7 @@ import { castRefOf } from '../../../../core/combat/cast-ref';
 import { freeText } from '../../../../core/combat/cast-flow';
 import { grantLine, reasonText } from '../../../../core/combat/combat-options';
 import { onlyEconomy, warnsOnEconomy } from '../../../../core/combat/master-warns';
+import { isCantrip } from '../../../../core/combat/combat-options';
 
 /** The list of an NPC's spells on its card, grouped by level: a pure view of the turn's options. */
 
@@ -94,7 +94,7 @@ const spellsOf = (o: GetTurnOptionsResponse | null): readonly SpellOption[] =>
 const attacksOf = (o: GetTurnOptionsResponse | null): readonly AttackOption[] =>
   o?.options?.attacks ?? [];
 const cantripsOf = (o: GetTurnOptionsResponse | null) =>
-  attacksOf(o).filter((a) => a.attack?.kind === AttackKind.SPELL);
+  attacksOf(o).filter((a) => !!a.attack && isCantrip(a.attack));
 const saveCantripsOf = (o: GetTurnOptionsResponse | null) =>
   cantripsOf(o).filter((a) => (a.attack?.saveDc ?? 0) > 0);
 

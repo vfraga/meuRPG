@@ -408,7 +408,7 @@ test(
       // The master reads that the goblin's move waits for a player, and can go on without them.
       const card = m.getByRole('group', { name: 'Ataque de oportunidade de Pensantus' });
       await expect(card.getByText('Esperando a reação do jogador de Pensantus')).toBeVisible();
-      await expect(m.getByText('Esperando a reação do jogador de Pensantus').first()).toBeVisible();
+      await expect(m.getByText('Esperando a reação de Pensantus').first()).toBeVisible();
 
       // "Atacar com Adaga" hands over to the attack sheet with the goblin as the target.
       await prompt.getByRole('button', { name: 'Atacar com Adaga' }).click();
@@ -709,6 +709,35 @@ test(
       // A square that stays in its reach has no warning.
       await tapSquare(p, 5, 6);
       await expect(p.getByText('Esse salto sai do alcance')).toHaveCount(0);
+    } finally {
+      await done();
+    }
+  },
+);
+
+test(
+  'depois de o jogador andar, o mestre passa a vez sem a pergunta de quem ainda não agiu',
+  { tag: ['@MR-034', '@RN-21'] },
+  async ({ browser }) => {
+    test.setTimeout(240_000);
+    const { m, p, campaignId, done } = await movingTable(browser, 'Andar e passar', pensantusFirst);
+    try {
+      await openSessionPage(m, campaignId);
+      await openSessionPage(p, campaignId);
+      await expect(p.getByRole('heading', { name: 'Sua vez, Pensantus' })).toBeVisible();
+      await expect(m.getByRole('button', { name: 'Próximo turno' })).toBeVisible();
+      await p.getByRole('button', { name: 'Mover', exact: true }).click();
+      await tapSquare(p, 3, 7);
+      // The move tells the master's page the square alone: it reads the fight again for the movement left.
+      const left = m.getByTestId('act-as-card').locator('.tile', { hasText: 'Deslocamento' }).locator('dd');
+      const whole = await left.innerText();
+      await p.getByRole('button', { name: 'Mover para cá' }).click();
+      await expect(p.getByRole('heading', { name: 'Sua vez, Pensantus' })).toBeVisible();
+      await expect(left).not.toHaveText(whole);
+      const walker = (await getEncounterRPC(m, campaignId)).combatants.find((c) => c.label === 'Pensantus')!.id;
+      await m.getByRole('button', { name: 'Próximo turno' }).click();
+      await expect.poll(async () => (await getEncounterRPC(m, campaignId)).currentCombatantId).not.toBe(walker);
+      await expect(m.getByText(/que ainda não agiu/)).toHaveCount(0);
     } finally {
       await done();
     }

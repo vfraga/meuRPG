@@ -32,6 +32,10 @@ export class MasterBoard {
   /** The rolls the master has looked at: those of the scene while "Cena" is shown. */
   private readonly seenRolls = signal(0);
   private readonly castsWaiting = signal(0);
+  /** The answers to asked checks that came while another tab was shown. */
+  private readonly unseenAnswers = signal(0);
+  /** How many had answered each check, as last read; `null` until the page's first read. */
+  private answers: Map<string, number> | null = null;
 
   readonly tab = computed<MasterTab>(() => {
     const tab = resolveTab(this.param(), this.inputs.sceneOpen());
@@ -42,8 +46,10 @@ export class MasterBoard {
     // The conversation is a tab only where it has no rail and no pinned nav.
     return tab === 'conversa' && !this.chatTab() ? 'cena' : tab;
   });
-  /** The new scene rolls, counted from when the master last had "Cena" on screen. */
-  readonly newRolls = computed(() => Math.max(this.inputs.rolls() - this.seenRolls(), 0));
+  /** The new scene rolls and answers to asked checks, counted from when the master last had "Cena" on screen. */
+  readonly newRolls = computed(
+    () => Math.max(this.inputs.rolls() - this.seenRolls(), 0) + this.unseenAnswers(),
+  );
   /** The Conversa is a tab of the board (a tablet). */
   readonly chatTab = computed(() => !!this.inputs.narrow?.() && !this.inputs.phone());
   readonly counts = computed<TabCounts>(() => ({
@@ -70,6 +76,11 @@ export class MasterBoard {
       }
     });
     effect(() => {
+      if (this.tab() === 'cena') {
+        untracked(() => this.unseenAnswers.set(0));
+      }
+    });
+    effect(() => {
       if (this.inputs.openedHere()) {
         untracked(() => this.choose('cena'));
       }
@@ -83,6 +94,17 @@ export class MasterBoard {
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
+  }
+
+  /** The asked check as the group check's panel just read it. The page's first read counts nothing as new. */
+  answersRead({ id, count }: { readonly id: string; readonly count: number }): void {
+    const first = this.answers === null;
+    this.answers ??= new Map();
+    const came = count - (this.answers.get(id) ?? 0);
+    this.answers.set(id, count);
+    if (!first && came > 0 && this.tab() !== 'cena') {
+      this.unseenAnswers.update((n) => n + came);
+    }
   }
 
   /** How many long casts wait for the master (the casting panel says it). */

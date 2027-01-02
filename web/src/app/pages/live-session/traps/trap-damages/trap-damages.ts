@@ -12,6 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { landingAmount } from '../../../../core/combat/amount-ignoring';
 import { create } from '@bufbuild/protobuf';
 import { Code, ConnectError } from '@connectrpc/connect';
 import { MatButtonModule } from '@angular/material/button';
@@ -55,12 +56,6 @@ export function parseAmount(text: string): number | null {
   }
   const n = Number(t);
   return n <= 1000 ? n : null;
-}
-
-/** What applying with no number typed lands: the rolled damage after the character's resistance, vulnerability and
- * immunity, as the server worked it out. */
-function landing(d: TrapDamage): number {
-  return d.amountAfterSteps ?? d.amount;
 }
 
 /**
@@ -130,7 +125,7 @@ export class TrapDamages {
 
   private describe(d: TrapDamage) {
     const vitals = this.vitals().find((v) => v.characterId === d.characterId);
-    const base = landing(d);
+    const base = landingAmount(d);
     const text = this.typed().get(d.id) ?? String(base);
     const amount = parseAmount(text);
     const typeWord = d.damageTypePt ? `de ${d.damageTypePt}` : '';
@@ -226,7 +221,7 @@ export class TrapDamages {
     if (amount === null || this.busy() || this.heldWhy(d)) {
       return;
     }
-    const changed = !d.encounterId || amount !== landing(d) ? amount : undefined;
+    const changed = !d.encounterId || amount !== landingAmount(d) ? amount : undefined;
     // One key for each request the server can tell apart: with no number it works the amount out itself.
     const scope = `apply-${changed ?? 'computed'}`;
     await this.run(d, async () => {
@@ -313,7 +308,7 @@ export class TrapDamages {
         await this.traps.discardDamage(this.campaignId(), d.id, this.keyFor('discard', d.id));
       }
       this.discarding.set(null);
-      this.done.set(`Dano de ${landing(d)} descartado.`);
+      this.done.set(`Dano de ${landingAmount(d)} descartado.`);
       this.settled.emit(d.id);
     });
   }

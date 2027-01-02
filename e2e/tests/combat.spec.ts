@@ -1165,7 +1165,8 @@ test('fora da vez: o ataque de oportunidade gasta a reação, só com ataques co
     await sheet.getByLabel(/Role 1d20/).fill('1');
     await sheet.getByRole('button', { name: 'Confirmar 1' }).click();
     await expect(sheet.getByText('Sua reação foi usada.')).toBeVisible();
-    await sheet.getByRole('button', { name: 'Voltar à sua vez' }).click();
+    // Two buttons are named "Fechar" off turn: the corner's and the one at the foot of the sheet.
+    await sheet.locator('.sheet__foot').getByRole('button', { name: 'Fechar' }).click();
     // The reaction is spent: the line says so, and the action is gone.
     await expect(p.getByText('Sua reação: Usada até o começo do seu próximo turno.')).toBeVisible();
     await expect(p.getByRole('button', { name: /Ataque de oportunidade/ })).toHaveCount(0);

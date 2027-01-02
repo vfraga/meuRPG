@@ -1,3 +1,4 @@
+import { AttackKind } from '../../../gen/meurpg/rules/v1/rules_pb';
 import { type GetTurnOptionsResponse, ReadiedKind } from '../../../gen/meurpg/play/v1/combat_pb';
 import {
   ActionEconomy,
@@ -17,11 +18,11 @@ import {
   attackDetail,
   attackName,
   damageText,
-  isCantrip,
   rangeText,
   reasonText,
   spellLine,
   takesWholeAction,
+  calledCantrip,
 } from './combat-options';
 import { cantripLineOf } from './cantrip-line';
 
@@ -233,10 +234,10 @@ export function readySpellRows(
     sub: tight(
       joinDots(
         [
-          circleLabel(0),
+          calledCantrip(o.attack!) ? circleLabel(0) : '',
           o.attack!.saveDc > 0
             ? `CD ${o.attack!.saveDc}`
-            : isCantrip(o.attack!)
+            : o.attack!.kind === AttackKind.SPELL
               ? 'ataque de magia'
               : '',
           damageText(o.attack!),

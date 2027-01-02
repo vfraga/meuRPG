@@ -124,7 +124,7 @@ var leftByDamageThatEndsAFrenziedRage = slices.Concat(
 	deltaOf("+", "db", "character_vitals[#].", `exhaustion_level=1`),
 	deltaOf("+", "db", "combatants[#].", `conditions[0]=condition:exhaustion | effect_conditions[0]=condition:exhaustion | exhaustion_level=1 | took_damage=false`),
 	deltaOf("+", "master", "", `
-		log R1 ATTACK id=# Goblin>Brisa key=basic:0 outcome=ATTACK_OUTCOME_CRITICAL_HIT damage=14/PENDING_DAMAGE_STATUS_ROLLED/false
+		log R1 ATTACK id=# Goblin>Brisa key=basic:0 outcome=ATTACK_OUTCOME_CRITICAL_HIT damage=7/PENDING_DAMAGE_STATUS_ROLLED/false
 		log.undoable=`),
 	deltaOf("+", "vitals", "", `Brisa.exhaustionLevel=1`),
 	deltaOf("-", "ana bia caio master", "combat.combatants[0].states[0].", `
@@ -140,7 +140,7 @@ var leftByDamageThatEndsAFrenziedRage = slices.Concat(
 		trigger_dice=<nil> | trigger_max_triggers=<nil> | triggers_fired=0`),
 	deltaOf("-", "db", "combatants[#].", `conditions=[] | effect_conditions=[] | exhaustion_level=0 | took_damage=true`),
 	deltaOf("-", "master", "", `
-		log R1 ATTACK id=# Goblin>Brisa key=basic:0 outcome=ATTACK_OUTCOME_CRITICAL_HIT undoable damage=14/PENDING_DAMAGE_STATUS_ROLLED/false
+		log R1 ATTACK id=# Goblin>Brisa key=basic:0 outcome=ATTACK_OUTCOME_CRITICAL_HIT undoable damage=7/PENDING_DAMAGE_STATUS_ROLLED/false
 		log.undoable=#`),
 )
 

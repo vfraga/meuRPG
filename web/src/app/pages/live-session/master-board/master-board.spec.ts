@@ -75,6 +75,41 @@ describe('MasterBoard', () => {
     expect(board.tabs()[0].badge).toBeUndefined();
   });
 
+  it('counts new answers of asked checks like new rolls, with or without a scene, until "Cena" is shown', () => {
+    query.next(convertToParamMap({ vista: 'mapa' }));
+    const board = make();
+    // The page's first read counts nothing as new.
+    board.answersRead({ id: 'a', count: 2 });
+    TestBed.flushEffects();
+    expect(board.tabs()[0].badge).toBeUndefined();
+    board.answersRead({ id: 'a', count: 3 });
+    // A new check starts from no answers; the one before keeps what was not seen.
+    board.answersRead({ id: 'b', count: 1 });
+    TestBed.flushEffects();
+    expect(board.tabs()[0]).toMatchObject({ badge: '2', words: '2 rolagens novas' });
+    sceneOpen.set(true);
+    rolls.set(1);
+    query.next(convertToParamMap({ vista: 'cena' }));
+    TestBed.flushEffects();
+    expect(board.tabs()[0].badge).toBeUndefined();
+    // Read again with the same answers, and an answer while "Cena" is shown: nothing new after.
+    board.answersRead({ id: 'b', count: 1 });
+    board.answersRead({ id: 'b', count: 2 });
+    TestBed.flushEffects();
+    query.next(convertToParamMap({ vista: 'grupo' }));
+    TestBed.flushEffects();
+    expect(board.tabs()[0].badge).toBeUndefined();
+  });
+
+  it('counts the first answer of a check asked after a first read that found none', () => {
+    query.next(convertToParamMap({ vista: 'mapa' }));
+    const board = make();
+    board.answersRead({ id: '', count: 0 });
+    board.answersRead({ id: 'a', count: 1 });
+    TestBed.flushEffects();
+    expect(board.tabs()[0]).toMatchObject({ badge: '1', words: '1 rolagem nova' });
+  });
+
   it('goes to "Cena" when the master opens a scene here', () => {
     query.next(convertToParamMap({ vista: 'mapa' }));
     make();

@@ -103,7 +103,7 @@ function hellishRebukeResult(
     title: `${REACTION_NAMES.hellishRebuke} usada`,
     subtitle: base(ctx).subtitle,
     icon: 'local_fire_department',
-    pill: v.save ? { word: v.saved ? 'Passou' : 'Falhou', good: !v.saved } : null,
+    pill: v.save ? { word: v.saved ? 'Passou' : 'Falhou', good: v.saved } : null,
     text: [
       v.save
         ? `Teste de Destreza ${ofThe([prompt?.aggressorLabel ?? ''])}: ${rollText(v.save)} contra CD ${v.saveDc}. ${upFirst(who)} ${outcome}: ${v.damage} de dano.`

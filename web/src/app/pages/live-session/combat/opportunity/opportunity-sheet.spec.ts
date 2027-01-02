@@ -17,6 +17,8 @@ import { CombatClient } from '../../../../core/combat/combat-client';
 import { combatant, encounter, reactionWindow } from '../../../../core/combat/combat-testing';
 import { CombatState } from '../../../../core/combat/combat-state';
 import { OpportunitySheet, type OpportunitySheetData } from './opportunity-sheet';
+import { mountCombatView } from '../combat-view-testing';
+import { UNARY_DEADLINE_MS } from '../../../../core/connect/transport';
 import { fakeCombatClient } from '../../../../core/combat/combat-client-testing';
 
 const plain = (t: string | null | undefined) =>
@@ -45,6 +47,7 @@ function setup(
     openMs?: bigint;
     later?: number;
     gone?: boolean;
+    load?: OpportunitySheetData['load'];
   } = {},
 ) {
   const state = new CombatState();
@@ -72,6 +75,9 @@ function setup(
     offer,
     round: 2,
     load: async () => {
+      if (opts.load) {
+        return opts.load();
+      }
       if (opts.fail) {
         throw new Error('down');
       }
@@ -123,7 +129,166 @@ function setup(
   return { fixture, el: fixture.nativeElement as HTMLElement, state, declined, closed };
 }
 
+/** The page's own `load` for this offer, and `answer`: the server's answer to its call number `call`, `afterMs` after
+ * the call began. As over the app's transport, a call whose deadline passed first fails (the app's default deadline
+ * when the call sets none). */
+function pageLoad() {
+  const calls: ((afterMs: number) => void)[] = [];
+  const answer = { options: { attacks: [{ attack: { key: 'scimitar', namePt: 'Cimitarra' } }] } };
+  const { opened } = mountCombatView({
+    enc: encounter({
+      combatants: [
+        combatant({ id: 'g2', label: 'Goblin 2' }),
+        combatant({ id: 'toren', label: 'Toren' }),
+      ],
+      opportunityOffers: [
+        { ...offer, attacks: [{ key: 'scimitar', namePt: 'Cimitarra' } as never] },
+      ],
+    }),
+    api: {
+      turnOptions: (...args) =>
+        new Promise((resolve, reject) =>
+          calls.push((afterMs) =>
+            afterMs < ((args[3] as number | undefined) ?? UNARY_DEADLINE_MS)
+              ? resolve(create(GetTurnOptionsResponseSchema, answer))
+              : reject(new ConnectError('late', Code.DeadlineExceeded)),
+          ),
+        ),
+    },
+  });
+  const load = opened[0].config.data['load'] as OpportunitySheetData['load'];
+  TestBed.resetTestingModule();
+  return { load, answer: (call: number, afterMs: number) => calls[call](afterMs) };
+}
+
+/** A `load` that never answers, and how many times it was asked. */
+function hanging() {
+  const answers: ((name: string) => void)[] = [];
+  const load: OpportunitySheetData['load'] = () =>
+    new Promise((resolve) =>
+      answers.push((name) =>
+        resolve({
+          attacks: [{ key: name, name, detail: `${name} +5`, attack: null }],
+          options: create(GetTurnOptionsResponseSchema),
+        }),
+      ),
+    );
+  return { answers, load };
+}
+
 describe('OpportunitySheet', () => {
+  const buttonsOf = (el: HTMLElement) =>
+    Array.from(el.querySelectorAll('.stack .btn'), (b) => plain(b.textContent));
+
+  afterEach(() => vi.useRealTimers());
+
+  it('lists the attacks that the page’s own read brings after 11 s', async () => {
+    const { load, answer } = pageLoad();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { fixture, el } = setup({ load });
+    await vi.advanceTimersByTimeAsync(11_000);
+    fixture.detectChanges();
+    expect(buttonsOf(el)).toEqual(['Não atacar', 'Tentar de novo']);
+    answer(0, 11_000);
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+    expect(buttonsOf(el)).toEqual(['Não atacar', 'Atacar com Cimitarra']);
+  });
+
+  it('after "Tentar de novo", lists the first answer of either of the page’s reads, once', async () => {
+    const { load, answer } = pageLoad();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { fixture, el } = setup({ load });
+    await vi.advanceTimersByTimeAsync(10_000);
+    fixture.detectChanges();
+    el.querySelectorAll<HTMLButtonElement>('.stack .btn')[1].click();
+    await vi.advanceTimersByTimeAsync(1_000);
+    answer(0, 11_000);
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+    expect(buttonsOf(el)).toEqual(['Não atacar', 'Atacar com Cimitarra']);
+    answer(1, 2_000);
+    await vi.advanceTimersByTimeAsync(60_000);
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.weapons li')).toHaveLength(1);
+    expect(buttonsOf(el)).toEqual(['Não atacar', 'Atacar com Cimitarra']);
+  });
+
+  it('reads again when the live connection comes back, without putting the button off', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { answers, load } = hanging();
+    const { fixture, el, state } = setup({ load });
+    expect(answers).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(5_000);
+    state.touchLog();
+    fixture.detectChanges();
+    expect(answers).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(5_000);
+    fixture.detectChanges();
+    expect(buttonsOf(el)).toEqual(['Não atacar', 'Tentar de novo']);
+    // Once the sentence is up, coming back reads behind it: only a press starts the 10 s again.
+    state.touchLog();
+    fixture.detectChanges();
+    expect(answers).toHaveLength(3);
+    expect(plain(el.textContent)).toContain('Não deu para ler os seus ataques.');
+    expect(buttonsOf(el)).toEqual(['Não atacar', 'Tentar de novo']);
+    answers[1]('Adaga');
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+    expect(buttonsOf(el)).toEqual(['Não atacar', 'Atacar com Adaga']);
+    state.touchLog();
+    fixture.detectChanges();
+    expect(answers).toHaveLength(3);
+  });
+
+  /** The sheet past its 10 s, with `focused` of its stacked buttons focused when the attacks come. */
+  async function answeredWithFocusOn(focused: number) {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { answers, load } = hanging();
+    const { fixture, el } = setup({ load });
+    await vi.advanceTimersByTimeAsync(10_000);
+    fixture.detectChanges();
+    el.querySelectorAll<HTMLButtonElement>('.stack .btn')[focused].focus();
+    answers[0]('Adaga');
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return { el, focus: () => plain(document.activeElement?.textContent) };
+  }
+
+  it('moves the focus to "Não atacar" when the list takes the focused "Tentar de novo" off', async () => {
+    const { el, focus } = await answeredWithFocusOn(1);
+    expect(document.activeElement).toBe(el.querySelector('[data-initial-focus]'));
+    expect(focus()).toBe('Não atacar');
+  });
+
+  it('leaves the focus where it is when the list comes and it was elsewhere', async () => {
+    const outside = document.body.appendChild(document.createElement('button'));
+    try {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const { answers, load } = hanging();
+      const { fixture } = setup({ load });
+      await vi.advanceTimersByTimeAsync(10_000);
+      fixture.detectChanges();
+      outside.focus();
+      answers[0]('Adaga');
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(outside);
+    } finally {
+      outside.remove();
+    }
+  });
+
+  it('reads nothing when the connection comes back after the offer is gone', () => {
+    const { answers, load } = hanging();
+    const { fixture, state } = setup({ load, present: false });
+    state.touchLog();
+    fixture.detectChanges();
+    expect(answers).toHaveLength(1);
+  });
+
   it('counts from the server’s start, also when it opens late or after a reload', () => {
     vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'performance'] });
     try {
@@ -196,6 +361,44 @@ describe('OpportunitySheet', () => {
     el.querySelector<HTMLButtonElement>('.stack .btn')!.click();
     await fixture.whenStable();
     expect(declined).toEqual(['o1']);
+  });
+
+  it('says after 10 s that the attacks did not come, reads again on a press, and lists the first answer once', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const answers: ((name: string) => void)[] = [];
+      const load: OpportunitySheetData['load'] = () =>
+        new Promise((resolve) =>
+          answers.push((name) =>
+            resolve({
+              attacks: [{ key: name, name, detail: `${name} +5`, attack: null }],
+              options: create(GetTurnOptionsResponseSchema),
+            }),
+          ),
+        );
+      const { fixture, el } = setup({ load });
+      const names = () =>
+        Array.from(el.querySelectorAll('.stack .btn'), (b) => plain(b.textContent));
+      await vi.advanceTimersByTimeAsync(9_999);
+      fixture.detectChanges();
+      expect(plain(el.textContent)).toContain('Lendo os seus ataques…');
+      await vi.advanceTimersByTimeAsync(1);
+      fixture.detectChanges();
+      expect(plain(el.textContent)).toContain('Não deu para ler os seus ataques.');
+      expect(names()).toEqual(['Não atacar', 'Tentar de novo']);
+      el.querySelectorAll<HTMLButtonElement>('.stack .btn')[1].click();
+      expect(answers).toHaveLength(2);
+      // The first read answers late: its attacks are listed, and the second answer adds nothing.
+      answers[0]('Espada longa');
+      await vi.advanceTimersByTimeAsync(0);
+      answers[1]('Adaga');
+      await vi.advanceTimersByTimeAsync(60_000);
+      fixture.detectChanges();
+      expect(el.querySelectorAll('.weapons li')).toHaveLength(1);
+      expect(names()).toEqual(['Não atacar', 'Atacar com Espada longa']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('turns the offer down, and hands the attack over on "Atacar"', async () => {

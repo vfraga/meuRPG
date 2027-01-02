@@ -21,6 +21,7 @@ import { CombatLaunchNotice } from './combat/combat-launch';
 import { CastingPanel } from './casting/casting-panel';
 import { BardicBlock } from './inspiration/bardic-block';
 import { CombatView } from './combat/combat-view';
+import { XpOwed } from './combat/combat-xp/xp-owed';
 import { FoundTreasures } from './treasure/found-treasures/found-treasures';
 import { GroupCheckCard } from './group-check/group-check-card';
 import { GroupCheckMaster } from './group-check/group-check-master';
@@ -84,6 +85,7 @@ export const LIVE_SESSION_IMPORTS = [
   CastingPanel,
   BardicBlock,
   CombatView,
+  XpOwed,
   FoundTreasures,
   GroupCheckCard,
   GroupCheckMaster,

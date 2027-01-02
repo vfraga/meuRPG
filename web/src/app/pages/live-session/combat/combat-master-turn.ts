@@ -96,6 +96,7 @@ export type CombatMasterTurnReads = Pick<
   | 'turn'
   | 'turnKey'
   | 'creatureAttacksLeft'
+  | 'surprisedCreatures'
   | 'creatureOptions'
 > &
   CombatActionsReads &

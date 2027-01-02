@@ -77,7 +77,7 @@ import { CastCaller } from './cast-caller';
 import { CastChoices } from './cast-choices';
 import { CastDamage } from './cast-damage';
 import { CastDamageRoll } from './cast-damage-roll';
-import { describeSpell } from './cast-describe';
+import { describeSpell, spellTextOf } from './cast-describe';
 import { CastDuplicates } from './cast-duplicates';
 import { followCast } from './cast-follow';
 import { UNDONE_PIECES } from '../undone-notice/undone-notice';
@@ -192,7 +192,7 @@ export class CastSheet {
   /** A readied spell released on the map (#857): its band, its words and what became of its window. */
   protected readonly release = this.data.release;
   protected readonly releaseBand = this.release
-    ? releaseBand(this.release.trigger, this.release.slotLevel)
+    ? releaseBand(this.release.trigger, this.release.slotLevel, this.data.spellKey)
     : null;
   protected readonly backLabel = RELEASE_BACK;
   protected readonly releaseLead = RELEASE_LEAD;
@@ -445,6 +445,9 @@ export class CastSheet {
       this.s.typing.set(false);
     }
   }
+
+  /** The same description, folded in the result of a cast the app did not apply. */
+  protected readonly spellText = spellTextOf(this.catalog, this.data, this.ch);
 
   /** The "?" in the header: the spell's description over this sheet. */
   protected describe(): void {

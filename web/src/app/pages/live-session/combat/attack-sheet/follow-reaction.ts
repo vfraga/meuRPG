@@ -17,29 +17,25 @@ export async function followReaction(
   if (!waiting) {
     return;
   }
-  try {
-    const res = await api.moves.turnOptions(
-      s.data.campaignId,
-      s.data.encounterId,
-      s.data.attackerId,
-    );
-    const now = openPendingDamages(res.pendingDamages).find((p) => p.id === waiting.id);
-    if (s.pending()?.id !== waiting.id || awaitsReaction(now)) {
-      return;
-    }
-    if (now) {
-      s.pending.set(now);
-      s.stage.set(stageAfterRoll(s.roll()?.outcome ?? AttackOutcome.HIT, now));
-      return;
-    }
-    const r = s.roll();
-    if (r) {
-      // A protobuf-es message is a plain object: the same roll, now a miss.
-      s.roll.set({ ...r, outcome: AttackOutcome.MISS });
-    }
-    s.pending.set(null);
-    s.stage.set('done');
-  } catch {
-    // The sheet keeps what it shows; the next change of the combat asks again.
-  }
+  await s.reread.read(
+    () => api.moves.turnOptions(s.data.campaignId, s.data.encounterId, s.data.attackerId),
+    (res) => {
+      const now = openPendingDamages(res.pendingDamages).find((p) => p.id === waiting.id);
+      if (s.pending()?.id !== waiting.id || awaitsReaction(now)) {
+        return;
+      }
+      if (now) {
+        s.pending.set(now);
+        s.stage.set(stageAfterRoll(s.roll()?.outcome ?? AttackOutcome.HIT, now));
+        return;
+      }
+      const r = s.roll();
+      if (r) {
+        // A protobuf-es message is a plain object: the same roll, now a miss.
+        s.roll.set({ ...r, outcome: AttackOutcome.MISS });
+      }
+      s.pending.set(null);
+      s.stage.set('done');
+    },
+  );
 }

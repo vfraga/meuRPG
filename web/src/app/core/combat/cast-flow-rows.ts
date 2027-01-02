@@ -11,6 +11,7 @@ import {
   SpellEffectKind,
   SpellEffectOutcome,
 } from '../../../gen/meurpg/play/v1/combat_pb';
+import { landingAmount } from './amount-ignoring';
 import type { AdvantageSource, RollMode } from '../../../gen/meurpg/play/v1/combat_rolls_pb';
 import { LastingEffectOutcome } from '../../../gen/meurpg/play/v1/lasting_effects_pb';
 import { ActionEconomy } from '../../../gen/meurpg/rules/v1/rules_pb';
@@ -391,7 +392,7 @@ function savePart(t: SpellTargetResult, p: PendingDamage | undefined): RowPart {
   }
   const saved = save.outcome === SaveOutcome.SAVED;
   const word = savedWord(saved, !!p?.half);
-  const tone = saved ? 'plain' : 'good';
+  const tone = saved ? 'plain' : 'bad';
   const dc = save.dc > 0 ? `, CD ${save.dc}` : '';
   if (save.roll) {
     // "Sortudo: 1 → 14": a halfling player's 1 the app rolled again by itself; the formula already has the new face.
@@ -445,9 +446,9 @@ function rollLines(p: PendingDamage, roll: DiceRoll): string[] {
 /** The big line of a rolled damage: "7 de energia", "8 de cura", "6 de frio. Esperando o mestre aplicar". */
 function damageSummary(p: PendingDamage): string {
   if (p.healing) {
-    return `${p.amount} de cura`;
+    return `${landingAmount(p)} de cura`;
   }
-  const base = `${p.amount} de ${sumTypePt(p) || 'dano'}`;
+  const base = `${landingAmount(p)} de ${sumTypePt(p) || 'dano'}`;
   return p.status === PendingDamageStatus.ROLLED ? `${base}. Esperando o mestre aplicar` : base;
 }
 

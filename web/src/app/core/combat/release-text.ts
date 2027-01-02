@@ -4,6 +4,7 @@ import { EncounterBlockedReason } from '../../../gen/meurpg/play/v1/combat_pb';
 import { article } from '../format/article';
 import { ofThe } from './move-plan';
 import { circleLabel } from './combat-grid';
+import { isCantripKey } from './combat-options';
 
 /**
  * The words of a readied spell or move released on the map (#857, #856, boards 857-02 to 857-09): the titles of the cast sheet and the
@@ -37,14 +38,13 @@ export function releaseSubtitle(reactor: string, master: boolean): string {
 }
 
 /** The band of a held spell: "Preparada: “…”" over "Espaço de 3º nível · gasto ao preparar". */
-export function releaseBand(trigger: string, slotLevel: number): ReleaseBand {
+export function releaseBand(trigger: string, slotLevel: number, key: string): ReleaseBand {
+  const noSlot = isCantripKey(key) ? 'Truque · sem espaço' : '';
   return {
     lead: 'Preparada:',
     quote: `“${trigger}”`,
     detail:
-      slotLevel > 0
-        ? `Espaço de ${tight(circleLabel(slotLevel))} · gasto ao preparar`
-        : 'Truque · sem espaço',
+      slotLevel > 0 ? `Espaço de ${tight(circleLabel(slotLevel))} · gasto ao preparar` : noSlot,
   };
 }
 

@@ -38,6 +38,7 @@
       [waiting]="r.creatureLocked()"
       [note]="r.moves.moveNote()"
       [ownerTurn]="r.myTurn() && !r.ownDown() ? r.own() : null"
+      [surprisedIds]="r.surprisedCreatures()"
       [creatureAttacksLeft]="r.creatureAttacksLeft(ct)"
       [creatureSettling]="r.creatureOptions.settling()"
       [creatureUnread]="r.creatureOptions.unread().has(ct.members[0].id)"

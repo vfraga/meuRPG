@@ -378,7 +378,7 @@ func (s *Service) listPendingDamage(ctx context.Context, m authz.Membership, res
 		}
 	}
 	if !v.master {
-		return s.nameActions(ctx, m.CampaignID, res.PendingDamages...) // the attacker's player gets the open ones alone (RN-10)
+		return s.nameActions(ctx, m.CampaignID, v, res.PendingDamages...) // the attacker's player gets the open ones alone (RN-10)
 	}
 	p, listed, err := s.takeOutListing(ctx, d, who)
 	if err != nil {
@@ -390,7 +390,7 @@ func (s *Service) listPendingDamage(ctx context.Context, m authz.Membership, res
 	if err := s.markInstantDeaths(ctx, m.CampaignID, d.cs, v, res.PendingDamages...); err != nil {
 		return err
 	}
-	return s.nameActions(ctx, m.CampaignID, res.PendingDamages...)
+	return s.nameActions(ctx, m.CampaignID, v, res.PendingDamages...)
 }
 
 // listManeuverDice lists the weapon-attack table dice of a player's character (the ones RollAttack takes as

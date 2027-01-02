@@ -494,7 +494,7 @@ const refused = () => {
     { desc: EncounterBlockedSchema, value: { reason: EncounterBlockedReason.OPPORTUNITY_PENDING } },
   ]);
 };
-const USUAL = 'Esperando a reação do mestre: um ataque de oportunidade ainda não foi respondido.';
+const USUAL = 'Um ataque de oportunidade ainda espera resposta.';
 
 describe('CombatView, the refused end of the turn of a player who owes a roll', () => {
   const spent = { ...pen, actionUsed: true, bonusActionUsed: true };

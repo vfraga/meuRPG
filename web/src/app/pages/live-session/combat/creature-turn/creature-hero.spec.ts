@@ -195,6 +195,39 @@ describe('the header and the bar of a commanded creature (#874)', () => {
     expect(flat(el.querySelector('app-end-part .ask__text'))).not.toContain('ataque desta ação');
   });
 
+  it("lists nothing left of a surprised owner's part, in the header and in the bar (#2089)", () => {
+    const { el, fixture } = hero(nadia);
+    fixture.componentRef.setInput('joint', ['Nanquim']);
+    fixture.componentRef.setInput('surprised', true);
+    fixture.detectChanges();
+    for (const root of [el, bar({ joint: ['Nanquim'], surprised: true })]) {
+      root.querySelector<HTMLButtonElement>('app-end-part button')!.click();
+      TestBed.tick();
+      expect(flat(root.querySelector('app-end-part .ask__text'))).not.toContain('Ainda sobram');
+    }
+  });
+
+  it('counts no surprised creature in the question of a group (#2089)', () => {
+    const pack = { ...tab, command: undefined, state: 'turn' as const };
+    const members = [canhao, { ...canhao, id: 'c2', label: 'Nanquim' }];
+    const group = { ...pack, members, acting: members };
+    const el = bar({ tab: group, surprisedIds: ['c'] });
+    el.querySelector<HTMLButtonElement>('app-end-part button')!.click();
+    TestBed.tick();
+    expect(flat(el.querySelector('app-end-part .ask__text'))).toContain(
+      'O Nanquim ainda tem ação e movimento.',
+    );
+  });
+
+  it('ends the turn of a surprised creature without asking (#2089)', () => {
+    const alone = { ...tab, command: undefined, state: 'turn' as const };
+    const one = { ...alone, members: [canhao], acting: [canhao] };
+    const el = bar({ tab: one, surprisedIds: ['c'] });
+    el.querySelector<HTMLButtonElement>('app-end-turn button')!.click();
+    TestBed.tick();
+    expect(el.querySelector('[role="alertdialog"]')).toBeNull();
+  });
+
   it('takes the focus to the title when it appears, as the button that opened the tab is gone', async () => {
     const { el } = hero(null);
     document.body.appendChild(el);

@@ -257,7 +257,8 @@ test('o teste em grupo é encerrado pelo mestre sem mostrar a CD, e a surpresa m
     await expect(open).toContainText('1 de 1');
     await expect(open).not.toContainText('Veredito do grupo');
     await open.getByRole('button', { name: 'Encerrar o teste' }).click();
-    await expect(sheet.getByText('O mestre encerrou o teste.')).toBeVisible();
+    await expect(sheet.getByTestId('group-wait')).toHaveCount(0);
+    await expect(sheet.getByText('O resultado fica com o mestre.')).toBeVisible();
     await expect(p.locator('body')).not.toContainText(/CD 13|CD: 13/);
     await closeSheet(sheet);
 

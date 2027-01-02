@@ -19,6 +19,7 @@ import {
   type PendingDamage,
 } from '../../../../gen/meurpg/play/v1/combat_pb';
 import type { MineTab } from '../../../core/combat/mine';
+import { endLossLine } from '../../../core/combat/end-loss';
 import { removeErrorWords } from '../../../core/combat/take-out-errors';
 import { focusOpenTab } from './area-turn-notice/area-turn-notice';
 import { CombatItems } from './combat-items';
@@ -265,6 +266,7 @@ export abstract class CombatViewItemsDirective extends CombatViewPartsDirective 
     owed: this.owed,
     owesReactionOnly: this.owesReactionOnly,
     otherOwed: this.otherOwed,
+    endLoss: computed(() => endLossLine(this.encounter(), this.damages().all)),
     offturnDamages: this.offturnDamages,
     waitNote: this.waitNote,
     waitWhy: this.waitWhy,
@@ -319,6 +321,7 @@ export abstract class CombatViewItemsDirective extends CombatViewPartsDirective 
     useTextAction: (id: string, key: string) => this.useTextAction(id, key),
     creatureAttacked: (id: string) => this.creatureAttacked(id),
     creatureAttacksLeft: (tab: MineTab) => this.creatureAttacksLeft(tab),
+    surprisedCreatures: this.surprisedCreatures,
     standUp: () => this.standUp(),
     standUpCreature: (id: string) => this.standUp(id),
     openAttack: (key: string) => this.openAttack(key),

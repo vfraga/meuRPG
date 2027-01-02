@@ -5,6 +5,7 @@ import {
   type SpellCast,
   type SpellTargetResult,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import { LastingEffectOutcome } from '../../../../../gen/meurpg/play/v1/lasting_effects_pb';
 import {
   ActionEconomy,
   type MetamagicOption,
@@ -146,6 +147,9 @@ export function castNotes(
     readonly npcName?: string;
     readonly name: string;
     readonly economy: ActionEconomy;
+    /** The cast spent the reaction, on somebody else's turn; `byMaster` is the master's sheet for a player. */
+    readonly reaction?: boolean;
+    readonly byMaster?: boolean;
     readonly metaOptions: readonly MetamagicOption[];
     readonly sorceryPoints: Pool | null;
   },
@@ -167,7 +171,7 @@ export function castNotes(
     );
     out.push(`${metamagicSpentLine(names, c.sorceryPointsSpent, spell.sorceryPoints)}.`);
   }
-  out.push(npc ? npcSpentLine(spell.economy, npc) : spentLine(spell.economy));
+  out.push(npc ? npcSpentLine(spell.economy, npc) : ownSpentLine(spell));
   out.push(...spellNotes(c.spellKey, c));
   return out;
 }
@@ -177,6 +181,18 @@ function concentratingLine(name: string, npc: string | undefined): string {
     return `Você está concentrado em ${name}.`;
   }
   return `${npc} está concentrad${article(npc) === 'a' ? 'a' : 'o'} em ${name}.`;
+}
+
+/** What a character's cast spent: the reaction, or what the spell's casting time says. */
+function ownSpentLine(spell: {
+  readonly economy: ActionEconomy;
+  readonly reaction?: boolean;
+  readonly byMaster?: boolean;
+}): string {
+  if (!spell.reaction) {
+    return spentLine(spell.economy);
+  }
+  return spell.byMaster ? 'A reação dele foi usada.' : 'Sua reação foi usada.';
 }
 
 /** "A ação do Fanático do culto foi usada." */
@@ -232,6 +248,32 @@ export function isPlainCast(c: SpellCast | null, kind: SpellKind): boolean {
         !t.pendingDamageId && t.outcome === AttackOutcome.UNSPECIFIED && !t.save && !t.effectTextPt,
     )
   );
+}
+
+/**
+ * The cast applied nothing to anybody, so its result shows the spell's own text (#1568): a plain spell, or targets with
+ * no damage, attack, save nor effect. Not a failed cast, a zone, nor the creatures the app adds for a character.
+ */
+export function appliedNothing(
+  c: SpellCast | null,
+  kind: SpellKind,
+  npc: boolean,
+  /** The cast took the caster to the square picked on the map. */
+  moved = false,
+): boolean {
+  if (!c || c.failed || c.zoneLaid || moved || (!npc && SUMMONING_SPELLS.has(c.spellKey))) {
+    return false;
+  }
+  const untouched = c.targets.every(
+    (t) =>
+      !t.pendingDamageId &&
+      t.outcome === AttackOutcome.UNSPECIFIED &&
+      !t.save &&
+      !t.effect &&
+      !t.effectTextPt &&
+      t.lastingEffect !== LastingEffectOutcome.APPLIED,
+  );
+  return untouched && (kind === 'plain' || c.targets.length > 0);
 }
 
 /** The roll of the first damage group: its dice, the sum a typed roll may be. */

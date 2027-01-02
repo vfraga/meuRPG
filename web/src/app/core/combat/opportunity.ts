@@ -74,6 +74,11 @@ export function attackWaits(e: Encounter, offer: OpportunityOffer): boolean {
   if (held?.kind === HeldRollKind.WEAPON_ATTACK && held.targetId === offer.moverId) {
     return true;
   }
+  return rolledOnWindow(e, offer);
+}
+
+/** Whether the offer's attack was rolled and waits on a window of its roll: the one who attacks has acted. */
+export function rolledOnWindow(e: Encounter, offer: OpportunityOffer): boolean {
   return holdingWindows(e).some(
     (w) =>
       w.trigger?.actorId === offer.reactorId &&
@@ -121,22 +126,6 @@ export function waitingText(
       ? `${upFirst(names)} ${masters.length === 1 ? 'pode fazer um ataque' : 'podem fazer ataques'} de oportunidade. ${trail}`
       : trail;
   return { title: `Esperando a reação ${listNames(who)}`, detail };
-}
-
-/** "Esperando a sua reação: Goblin 2" on the master's bar, for the offers he answers for NPCs; or
- * who he waits on when the reactor is a player's ("Esperando a reação do Caio (Toren)"). */
-export function barText(e: Encounter, playerName: (characterId: string) => string): string {
-  const own = offersToAnswer(e).filter((o) => reactorIsMasters(e, o));
-  if (own.length > 0) {
-    return `Esperando a sua reação: ${listNames(own.map((o) => o.reactorLabel))}`;
-  }
-  const other = offersToAnswer(e)[0];
-  if (!other) {
-    return '';
-  }
-  const who = combatant(e, other.reactorId);
-  const name = who ? playerName(who.characterId) : '';
-  return `Esperando a reação ${name ? `${ofThe([name])} (${other.reactorLabel})` : `do jogador de ${other.reactorLabel}`}`;
 }
 
 /** The player's question: "O Goblin 2 está saindo do seu alcance. Ataque de oportunidade?"; when the one who would react is one of

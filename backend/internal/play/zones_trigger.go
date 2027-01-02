@@ -262,7 +262,11 @@ func (s *Service) dealZoneDamage(ctx context.Context, c *combatTx, k zoneCatch, 
 	if err != nil {
 		return zoneDamageDealt{}, err
 	}
-	return zoneDamageDealt{amount: d.amount, dtype: k.z.row.DamageType, pending: p, hit: hit, landed: hit.Applied}, nil
+	amount := d.amount
+	if d.steps.Changed { // a character's damage waits for the master: the line has what it takes as it stands
+		amount, hit.Shown = d.steps.Amount, d.raw
+	}
+	return zoneDamageDealt{amount: amount, dtype: k.z.row.DamageType, pending: p, hit: hit, landed: hit.Applied}, nil
 }
 
 // writeZoneCaught writes the line of a creature caught by a zone: why, the saving throw, and the damage.

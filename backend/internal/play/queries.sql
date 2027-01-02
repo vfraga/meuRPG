@@ -1720,6 +1720,12 @@ SELECT * FROM roll_mode_requests
 WHERE encounter_id = $1
 ORDER BY created_at, id;
 
+-- name: ListEncounterAfterSteps :many
+-- What each pending damage of the combat with an amount comes to: after its steps, when it has them, for the log.
+SELECT id, COALESCE(after_steps, amount)::INT4 AS amount_after FROM pending_damages
+WHERE encounter_id = $1 AND amount IS NOT NULL
+ORDER BY id;
+
 -- name: ListEncounterCombatReasons :many
 -- Every reason of the combat, for the log.
 SELECT * FROM combat_reasons
@@ -2461,7 +2467,7 @@ WHERE h.answer_key IS NULL
   AND h.kind <> 'npc_check'
   AND ((h.encounter_id = sqlc.arg(encounter)::UUID AND h.combatant_id = ANY(sqlc.arg(ids)::UUID[]))
     OR (h.combatant_id IS NULL AND h.character_id = ANY(sqlc.arg(characters)::UUID[])))
-ORDER BY h.created_at;
+ORDER BY h.created_at, h.id;
 
 -- name: RestoreInspirationHold :one
 -- Writes again the held roll KeepInspirationHold kept, under its own id and key. The Inspiration its delete gave back is

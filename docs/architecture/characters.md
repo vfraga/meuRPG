@@ -140,7 +140,10 @@ An `invalid_argument` names the field with the proto path (`sheet.full.base_scor
 `BasicSheet` stores `initiative_bonus` (-10 to +20) and up to three `BasicAttack`: name (1 to 40 characters), attack bonus (-10 to +20), damage dice (1 to 20 dice of 4, 6, 8, 10 or 12 faces), damage bonus (-20 to +40), damage type (the SRD's 13), normal range or reach in feet (`range_ft`, 0 to 600) and long range in feet (`long_range_ft`, 0 for none).
 A long range needs a normal range over 5 ft, is not under it and is at most 600.
 With no long range, a normal range of 0 is a melee attack of 1.5 m and one of up to 10 ft is a melee attack with that reach; anything farther is ranged.
-An attack with the name of one in the creature's stat block is melee or ranged as the block says; a long range on the sheet wins over the block's.
+For an attack with the name of one in the creature's stat block, the distance typed on the sheet still decides, and the block fills in only what the sheet does not say.
+A melee attack of the block stays melee up to 10 ft, with that reach, or up to the longer reach the block gives it, and farther when the block lets it be thrown; past both it is ranged.
+A ranged one of the block left empty is a melee attack of 5 ft.
+The block's long range counts only for a ranged or a thrown attack, and one typed on the sheet wins over it.
 The screen asks both in metres, in steps of 1.5 m, and empty means none.
 The old free-text `attack_bonus` and `damage` fields ("1d6+2 cortante") stay in the `.proto` only to read sheets saved before the structured attacks.
 

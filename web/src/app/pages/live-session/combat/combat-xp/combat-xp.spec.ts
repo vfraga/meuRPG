@@ -410,6 +410,27 @@ describe('CombatXp (E7-06)', () => {
     });
   });
 
+  describe('a fight whose defeated give no XP (#1911)', () => {
+    const worthless = [{ ...goblins[0], xpValue: 0 }, ...party];
+
+    it('leaves no line after "Agora não"', async () => {
+      const { fixture, el } = setup(worthless);
+      await ready(fixture);
+      notNow(el).click();
+      await ready(fixture);
+      expect(text(el)).not.toContain('XP do combate ainda não dado');
+      expect(states.at(-1)).toBe('none');
+    });
+
+    it('has no reminder line', async () => {
+      const { fixture, el } = setup(worthless);
+      fixture.componentRef.setInput('reminder', true);
+      await ready(fixture);
+      expect(text(el)).not.toContain('XP do combate ainda não dado');
+      expect(states.at(-1)).toBe('none');
+    });
+  });
+
   describe('"Agora não"', () => {
     it('leaves the quiet line, with the focus on it, and gives nothing', async () => {
       const { fixture, el } = setup();
@@ -552,5 +573,32 @@ describe('CombatXp (E7-06)', () => {
     fixture.detectChanges();
     await ready(fixture);
     expect(experience).toHaveBeenCalledTimes(1);
+  });
+
+  it('is only the quiet line as a reminder, and asks for the summary; nothing once given (#1911)', async () => {
+    const { fixture, el } = setup();
+    fixture.componentRef.setInput('reminder', true);
+    const asked = vi.fn();
+    fixture.componentInstance.openSummary.subscribe(asked);
+    await ready(fixture);
+    expect(el.querySelector('app-xp-actions')).toBeNull();
+    el.querySelector<HTMLButtonElement>('button.later')!.click();
+    expect(asked).toHaveBeenCalled();
+    expect(dialogOpen).not.toHaveBeenCalled();
+
+    listAwards.mockResolvedValue(
+      create(ListXPAwardsResponseSchema, {
+        awards: [
+          create(XPAwardSchema, {
+            id: 'a1',
+            mode: XPAwardMode.XP_AWARD_MODE_ENEMIES,
+            encounterId: 'enc-1',
+          }),
+        ],
+      }),
+    );
+    TestBed.inject(XpChanges).bump();
+    await ready(fixture);
+    expect(text(el).trim()).toBe('');
   });
 });

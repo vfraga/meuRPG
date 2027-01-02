@@ -150,6 +150,39 @@ test(
 );
 
 test(
+  'o mestre ataca quem pode usar Escudo: a folha dele diz quem a mesa espera e segue para o dano quando a resposta chega',
+  { tag: ['@PM-04', '@RN-10'] },
+  async ({ browser }) => {
+    test.setTimeout(240_000);
+    // The Capitão beside Pensantus (who stands on 5, 7): walking away from him asks the master for an opportunity attack.
+    const { m, p, campaignId, done } = await reactionTable(browser, 'Escudo de jogador', false, { ...attackCombatSquares, 'Capitão Goblin': [6, 7] });
+    try {
+      await openSessionPage(m, campaignId);
+      await openSessionPage(p, campaignId);
+      const enc = await getEncounterRPC(m, campaignId);
+      const pensantus = enc.combatants.find((c) => c.label === 'Pensantus')!.id;
+      await waitForEncounterRevision([m, p], await combatRPC(m, 'MoveCombatant', { campaignId, encounterId: enc.id, combatantId: pensantus, col: 3, row: 7 }));
+      await m.getByRole('group', { name: 'Ataque de oportunidade de Capitão Goblin' }).getByRole('button', { name: 'Atacar com Cimitarra' }).click();
+      const sheet = m.getByRole('dialog');
+      await sheet.getByRole('button', { name: 'Digitar o resultado' }).click();
+      await sheet.getByLabel(/Role 1d20/).fill('15');
+      await sheet.getByRole('button', { name: 'Confirmar 15' }).click();
+
+      const waits = sheet.getByText('Esperando a reação de Pensantus.');
+      await expect(waits).toBeVisible();
+      const shield = p.getByRole('alertdialog', { name: 'Você foi atingido: usar Escudo Arcano?' });
+      await shield.getByRole('button', { name: 'Deixar passar' }).click();
+
+      // The same sheet, with no reload: the wait goes and the damage is asked.
+      await expect(waits).toHaveCount(0);
+      await expect(sheet.getByRole('button', { name: 'Digitar o resultado' })).toBeVisible();
+    } finally {
+      await done();
+    }
+  },
+);
+
+test(
   'a Contramágica de um NPC segura a conjuração do jogador, e o mestre responde sem o jogador ler o nome da magia',
   { tag: ['@PM-04', '@RN-10', '@RN-20'] },
   async ({ browser }) => {

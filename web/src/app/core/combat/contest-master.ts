@@ -207,14 +207,17 @@ export function askedTest(skillNamePt: string): string {
     : `um teste de ${skillNamePt}`;
 }
 
-/** The verdict only the master reads: "2 de 5 passaram; precisa de 3. O grupo falhou.". */
+/** What only the master reads: "2 de 5 passaram; precisa de 3. O grupo falhou.". Until the server says the verdict is
+ * known, the count alone, and only of a group with a DC: with no DC nobody passes nor fails. */
 export function groupVerdict(g: GroupCheckView): string {
-  if (!g.verdictKnown) {
+  if (!g.verdictKnown && !(g.group && g.dc > 0)) {
     return '';
   }
-  return `${g.passedCount} de ${g.members.length} passaram; precisa de ${g.needed}. ${
-    g.groupPassed ? 'O grupo passou.' : 'O grupo falhou.'
-  }`;
+  const count = `${g.passedCount} de ${g.members.length} passaram; precisa de ${g.needed}.`;
+  if (!g.verdictKnown) {
+    return count;
+  }
+  return `${count} ${g.groupPassed ? 'O grupo passou.' : 'O grupo falhou.'}`;
 }
 
 /** Why the member's save fails with no die: said of one who has not answered (`auto_fail`) and of one whose failure is written

@@ -74,6 +74,7 @@ import { archmageFight, fanaticCastsRPC, mapFight, openNpcCard, standardFight, t
 import { addEffectRPC, setExhaustionRPC } from './effects-support';
 import { combatant, corridor, holdOver, moverAsHorse, openMasterMap, passage, plate, spaceAlert, spaceStatus, spaceTable, squeezedLegend, type Cell } from './space-support';
 import { scanLight } from './light-walks';
+import { scanOneRoll } from './one-roll-support';
 
 /** The combat (MR-013, E6-01 to E6-16): the grid page, the start dialog, the
  * initiative of the master and of the player, the running combat for each, the
@@ -168,9 +169,21 @@ async function scanCombatScreens(browser: Browser, colorScheme: 'light' | 'dark'
     await expectScreenPasses(p, `Mover, longe demais ${where}`);
     await p.getByRole('button', { name: 'Cancelar' }).click();
 
-    // The end: the master's confirmation in place, then the summary for both.
+    // The end, with a damage waiting: Goblin 1 hits Pensantus as a reaction, from the square beside, and nothing applies it.
+    const beside = { campaignId, encounterId: enc.id, combatantId: id('Goblin 1'), col: (own.col ?? 0) - 1, row: own.row ?? 0 };
+    await combatRPC(m, 'MoveCombatant', { ...beside, forced: true });
+    const hit = await callRPC(m, 'meurpg.play.v1.CombatService/RollAttack', {
+      campaignId, encounterId: enc.id, attackerId: id('Goblin 1'), attackKey: 'basic:0', targetId: id('Pensantus'),
+      idempotencyKey: crypto.randomUUID(), d20Faces: [20, 20], asReaction: true,
+    });
+    expect(hit.ok(), await hit.text()).toBeTruthy();
+    const pendingDamageId = ((await hit.json()).pendingDamage as { id: string }).id;
+    await rollDamageRPC(m, campaignId, enc.id, pendingDamageId);
+    await waitForEncounterRevision([m], await getEncounterRPC(m, campaignId));
+
+    // The master's confirmation in place, then the summary for both.
     await m.getByRole('button', { name: 'Encerrar combate' }).click();
-    await expect(m.getByRole('alertdialog', { name: 'Encerrar o combate?' })).toBeVisible();
+    await expect(m.getByRole('alertdialog', { name: 'Encerrar o combate?' })).toContainText(/Será descartado: \d+ de dano em Pensantus\./);
     await expectScreenPasses(m, `Encerrar o combate, confirmação ${where}`);
     await m.getByRole('button', { name: 'Encerrar combate' }).last().click();
     await expect(m.getByRole('heading', { name: 'Combate encerrado' })).toBeVisible();
@@ -3503,7 +3516,7 @@ async function scanBonusDieDamageScreens(browser: Browser, colorScheme: 'light' 
     await scanWidths(p, 'Os dois campos do dano da magia', () => fields().first());
 
     await openSessionPage(m, campaignId);
-    const waiting = () => m.locator('app-pending-damages').getByRole('group', { name: /^Dano de Pensantus em / }).first();
+    const waiting = () => m.locator('app-pending-damages').getByRole('group', { name: /^Dano de fogo: Mãos Flamejantes de Pensantus/ });
     await scanWidths(m, 'O dano que o mestre espera de quem joga', waiting);
   } finally {
     if (campaignId) {
@@ -4572,4 +4585,16 @@ for (const [scheme, width] of [['light', 390], ['dark', 1440]] as const) {
     test.setTimeout(240_000);
     await scanUndoneScreens(browser, scheme, width);
   });
+}
+
+for (const [colorScheme, theme] of [
+  ['light', 'claro'],
+  ['dark', 'escuro'],
+] as const) {
+  for (const width of [390, 768, 1280]) {
+    test(`o cartão de uma rolagem para dois alvos passa no axe no tema ${theme} (${width}px)`, { tag: ['@a11y', '@MR-014', '@RN-02'] }, async ({ browser }) => {
+      test.setTimeout(240_000);
+      await scanOneRoll(browser, colorScheme, width);
+    });
+  }
 }

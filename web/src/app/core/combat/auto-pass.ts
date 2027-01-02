@@ -7,13 +7,13 @@ import {
   ReadiedKind,
   type ReactionWindow,
 } from '../../../gen/meurpg/play/v1/combat_pb';
-import { attackWaits, barText, offersToAnswer, reactorIsMasters } from './opportunity';
+import { attackWaits, offersToAnswer, reactorIsMasters } from './opportunity';
 import { revealBarText } from './hidden-reveal';
 import { AutoPassClock, autoPassText } from './reaction-autopass';
 import { readiedOfWindow } from './reaction-readied';
 import { masterAnsweringText, masterBarWait, rollingDice } from './readied-wait';
 import { holdingWindows, openWindows } from './reactions';
-import { windowsBarText } from './reaction-master';
+import { tableWaits } from './reaction-master';
 
 /** How often the master's screen counts down the automatic pass of a player's optional reaction. */
 const AUTO_PASS_TICK_MS = 1000;
@@ -50,27 +50,30 @@ function offerWindowsOf(e: Encounter): readonly ReactionWindow[] {
 export function masterWaitNote(
   e: Encounter,
   left: Readonly<Record<string, number>>,
-  playerName: (characterId: string) => string,
   /** Whether a readied window's held action is released on the map: only then is the mark "on the map" (a player choosing targets sets it too). */
   onMap: (w: ReactionWindow) => boolean = (w) => readiedOfWindow(e, w)?.kind === ReadiedKind.MOVE,
   /** The readied windows the master is answering on this screen (#938). */
   answering: ReadonlySet<string> = new Set(),
 ): string {
-  const other = revealBarText(e) || barText(e, playerName);
-  if (other) {
-    return other;
+  const reveal = revealBarText(e);
+  if (reveal) {
+    return reveal;
   }
   const mine = openWindows(e).find((w) => answering.has(w.id));
   if (mine) {
-    return masterAnsweringText(mine.reactorLabel, left[mine.id]);
+    return masterAnsweringText(mine.reactorLabel);
   }
   const soonest = Math.min(...Object.values(left));
-  const text = windowsBarText(e);
-  // A readied window says where its player is, and counts a minute as a minute (#857).
+  const { text, roll } = tableWaits(e);
+  // A readied window says where its player is, and counts a minute as a minute (#857), while that player alone is awaited.
   const readied = holdingWindows(e).find(
     (w) => w.kind === ReactionKind.READIED && left[w.id] === soonest,
   );
-  if (readied && text && Number.isFinite(soonest)) {
+  if (
+    readied &&
+    Number.isFinite(soonest) &&
+    text === `Esperando a reação de ${readied.reactorLabel}`
+  ) {
     const dice = rollingDice(readied);
     return masterBarWait(
       readied.reactorLabel,
@@ -79,7 +82,8 @@ export function masterWaitNote(
       dice,
     );
   }
-  return text && Number.isFinite(soonest)
+  // The master's own roll has no clock, whatever another window counts.
+  return text && !roll && Number.isFinite(soonest)
     ? `${text} · ${autoPassText(soonest).toLowerCase()}`
     : text;
 }
@@ -109,8 +113,8 @@ export class MasterAutoPass {
   );
 
   /** The master's band: what he waits for, with the time left (`masterWaitNote`). */
-  note(e: Encounter, playerName: (characterId: string) => string): string {
-    return masterWaitNote(e, this.windowsLeft(), playerName, undefined, this.ctx.held?.());
+  note(e: Encounter): string {
+    return masterWaitNote(e, this.windowsLeft(), undefined, this.ctx.held?.());
   }
 
   constructor(private readonly ctx: AutoPassContext) {

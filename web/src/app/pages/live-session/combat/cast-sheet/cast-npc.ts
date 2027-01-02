@@ -1,5 +1,6 @@
 import { computed } from '@angular/core';
 
+import { offTurn } from '../../../../core/combat/joint-turn';
 import { RELEASE_DONE } from '../../../../core/combat/release-text';
 import { idsWhere, plainTextOf } from './cast-sheet-view';
 import type { CastSheetData } from './cast-sheet-types';
@@ -17,6 +18,11 @@ export function casterView(data: CastSheetData) {
     noMap: !!npc && !!data.theatre,
     /** The NPC's name, bold at the start of the subtitle. */
     lead: npc ?? '',
-    doneLabel: data.release ? RELEASE_DONE : npc ? 'Fechar' : 'Voltar à sua vez',
+    doneLabel: computed(() => {
+      if (data.release) {
+        return RELEASE_DONE;
+      }
+      return npc || offTurn(data.state.encounter(), data.casterId) ? 'Fechar' : 'Voltar à sua vez';
+    }),
   };
 }

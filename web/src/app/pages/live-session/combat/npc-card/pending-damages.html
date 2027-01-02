@@ -1,7 +1,35 @@
-@for (it of items(); track it.p.id) {
+@for (card of items(); track card.key) {
+  @if (card.group) {
+    <app-damage-group
+      [members]="card.members"
+      [encounter]="encounter()"
+      [busy]="busy()"
+      [flat]="flat()"
+      [second]="secondOf(card.lead.p.id)"
+      [(typing)]="typing"
+      [error]="errorOf(card.key)"
+      [discarding]="discarding() === card.key"
+      [other]="other()"
+      [otherText]="otherText()"
+      [otherValue]="otherValue()"
+      (app)="rollInApp(card.lead.p)"
+      (typed)="typedRoll(card.lead, $event)"
+      (applyAll)="calls.applyMembers(card.raw)"
+      (applyOne)="calls.applyMembers(card.raw, $event)"
+      (skip)="calls.discardMembers(card.raw, $event)"
+      (ignore)="setIgnored($event.id, $event.keys)"
+      (askAll)="discarding.set(card.key)"
+      (discardAll)="calls.discardMembers(card.raw)"
+      (back)="discarding.set(null)"
+      (askOther)="askOther($event)"
+      (closeOther)="closeOther($event)"
+      (otherInput)="onOther($event)"
+    />
+  } @else {
+  @let it = card.members[0].v;
   <div class="dmg" [class.dmg--flat]="flat()" [attr.aria-label]="it.groupName" role="group">
-    @if (named()) {
-      <b class="dmg__title">{{ it.title }}</b>
+    @if (it.heading) {
+      <b class="dmg__title">{{ it.heading }}</b>
     }
     @for (s of it.sources; track s.testId) {
       <p class="dmg__trap" [attr.data-testid]="s.testId">{{ s.line }}</p>
@@ -96,7 +124,7 @@
         <p class="dmg__effect">{{ it.noTakeOut }}</p>
       }
     } @else if (it.rolled) {
-      @let heldId = it.applyHeld ? 'held-' + it.p.id : null;
+      @let heldId = it.heldId;
       <ng-container [ngTemplateOutlet]="figureLine" [ngTemplateOutletContext]="{ $implicit: it.figure }" />
       <div class="dmg__line">
         <span class="dmg__formula">{{ it.line }}</span>
@@ -127,7 +155,7 @@
       }
       @if (other() === it.p.id) {
         <mat-form-field appearance="outline" class="other__field" subscriptSizing="dynamic">
-          <mat-label>Dano a aplicar</mat-label>
+          <mat-label>{{ it.words.title }} a aplicar</mat-label>
           <input
             #otherInput
             matInput
@@ -138,10 +166,10 @@
             [value]="otherText()"
             [attr.aria-invalid]="otherValue() === null"
             (input)="onOther($event)"
-            (keydown.enter)="otherValue() !== null && apply(it.p, otherValue()!)"
+            (keydown.enter)="otherValue() !== null && calls.apply(it.p, otherValue()!)"
           />
           <mat-hint>
-            {{ otherValue() === null ? 'Digite um número de 0 a 9.999.' : 'O dado deu ' + it.total + '. Por exemplo, metade por resistência.' }}
+            {{ otherValue() === null ? 'Digite um número de 0 a 9.999.' : 'O dado deu ' + it.total + '.' + it.words.example }}
           </mat-hint>
         </mat-form-field>
       }
@@ -153,10 +181,10 @@
         [down]="it.targetDown"
       />
       @if (discarding() === it.p.id) {
-        <div class="ask" role="alertdialog" data-confirm [attr.aria-label]="'Descartar o dano de ' + it.total">
-          <p class="ask__text">Descartar o dano de {{ it.total }}?</p>
+        <div class="ask" role="alertdialog" data-confirm [attr.aria-label]="'Descartar ' + it.words.the + ' de ' + it.total">
+          <p class="ask__text">Descartar {{ it.words.the }} de {{ it.total }}?</p>
           <!-- "Voltar" sits where "Não aplicar" was (the right column), so a second click of a double-click lands on the safe choice. -->
-          <button matButton="outlined" type="button" class="ask__danger" [disabled]="busy()" (click)="discard(it.p)">
+          <button matButton="outlined" type="button" class="ask__danger" [disabled]="busy()" (click)="calls.discard(it.p)">
             Descartar
           </button>
           <button #safe matButton="outlined" type="button" (click)="discarding.set(null)">Voltar</button>
@@ -170,16 +198,16 @@
             [disabled]="busy() || otherValue() === null || !!it.applyHeld"
             disabledInteractive
             [attr.aria-describedby]="heldId"
-            (click)="otherValue() !== null && apply(it.p, otherValue()!)"
+            (click)="otherValue() !== null && calls.apply(it.p, otherValue()!)"
           >
-            Aplicar {{ otherValue() ?? '' }} de dano
+            Aplicar {{ otherValue() ?? '' }} de {{ it.words.noun }}
           </button>
           <button matButton="outlined" type="button" class="dmg__skip" (click)="closeOther(it.p.id)">Voltar</button>
         </div>
       } @else {
         <div class="dmg__buttons">
-          <button matButton="outlined" type="button" class="dmg__apply" [disabled]="busy() || !!it.applyHeld" disabledInteractive [attr.aria-describedby]="heldId" (click)="apply(it.p)">
-            Aplicar {{ it.total }} de dano
+          <button matButton="outlined" type="button" class="dmg__apply" [disabled]="busy() || !!it.applyHeld" disabledInteractive [attr.aria-describedby]="heldId" (click)="calls.apply(it.p)">
+            Aplicar {{ it.total }} de {{ it.words.noun }}
           </button>
           <button matButton="outlined" type="button" class="dmg__skip" (click)="askDiscard(it.p.id)">Não aplicar</button>
         </div>
@@ -200,35 +228,33 @@
       @if (it.fixed) {
         <app-flat-damage [amount]="it.modifier" [busy]="busy()" (ask)="rollInApp(it.p)" />
       } @else {
-        @if (it.crit && typing()) {
-          <p class="dmg__crit" data-testid="critical-hint">{{ it.crit }}</p>
-        }
         <app-damage-roll
           [it]="it"
           [second]="secondOf(it.p.id)"
           [(typing)]="typing"
           [busy]="busy()"
           (app)="rollInApp(it.p)"
-          (typed)="it.fields.length ? rollParts(it.p, it.fields, $event.sums, $event.secondSum) : rollTyped(it.p, $event.sums[0], $event.secondSum)"
+          (typed)="typedRoll(card.members[0], $event)"
         />
       }
     }
   </div>
+  }
 }
-<span class="mr-visually-hidden" role="status">{{ settled() }}</span>
+<span class="mr-visually-hidden" role="status">{{ settled() === calls.focusedLine() ? '' : settled() }}</span>
 @if (settled()) {
-  <p class="settled" aria-hidden="true"><mat-icon>check</mat-icon>{{ settled() }}</p>
+  <p class="settled" [attr.aria-hidden]="settled() === calls.focusedLine() ? null : 'true'" tabindex="-1"><mat-icon>check</mat-icon>{{ settled() }}</p>
 }
-@if (reminder()) {
+@for (r of calls.reminders.texts(); track r) {
   <div class="mr-notice mr-notice--warning" role="status">
     <mat-icon aria-hidden="true">info</mat-icon>
-    <p>{{ reminder() }}</p>
+    <p>{{ r }}</p>
   </div>
 }
-@if (error()) {
+@if (calls.error() && !calls.errorAt()) {
   <div class="mr-notice mr-notice--danger" role="alert">
     <mat-icon aria-hidden="true">error</mat-icon>
-    <p>{{ error() }}</p>
+    <p>{{ calls.error() }}</p>
   </div>
 }
 <ng-template #figureLine let-figure>

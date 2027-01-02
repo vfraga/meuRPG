@@ -91,7 +91,8 @@ func TestAnAdjustmentOfWhoLeftRefusesTheUndo(t *testing.T) {
 		"a hit die spent": func(t *testing.T) (*armed, *playv1.Encounter, edits) {
 			t.Helper()
 			a := newBlessParty(t)
-			return a, a.closeFight(t), edits{func(q *playv1.AdjustCharacterVitalsRequest) { q.HitDiceUsed = &one }}
+			e := a.closeFight(t)
+			return a, e, edits{func(q *playv1.AdjustCharacterVitalsRequest) { q.HitDiceUsed = &one }}
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

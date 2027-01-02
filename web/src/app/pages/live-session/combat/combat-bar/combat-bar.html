@@ -131,6 +131,7 @@
       <div class="confirm__text">
         <h2 id="end-title" class="confirm__title">Encerrar o combate?</h2>
         <p id="end-text">
+          {{ endLoss() }}
           @if (theatre()) {
             Não dá para voltar ao combate.
           } @else {

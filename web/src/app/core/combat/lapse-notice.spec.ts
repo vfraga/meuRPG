@@ -14,10 +14,12 @@ const clean = (s: string) => s.replace(/ /g, ' ');
 const ended = (
   id: string,
   fx: MessageInitShape<typeof CombatLogEffectSchema> = {},
+  actorLabel = 'Brisa',
 ): CombatLogEntry =>
   create(CombatLogEntrySchema, {
     id,
     kind: CombatLogKind.EFFECT,
+    actorLabel,
     effect: create(CombatLogEffectSchema, {
       sourceKey: 'spell:branding-smite',
       sourceNamePt: 'Clarão na Lâmina',
@@ -87,10 +89,32 @@ describe('LapseNotices', () => {
     const n = new LapseNotices();
     const m = viewer({ master: true, ownLabel: '' });
     read(n, [], m);
-    expect(read(n, [ended('a', { targetLabels: ['Goblin 1'] })], m).notice).toEqual({
+    expect(read(n, [ended('a', { targetLabels: ['Goblin 1'] }, 'Goblin 1')], m).notice).toEqual({
       spell: 'Clarão na Lâmina',
       caster: 'Goblin 1',
     });
+  });
+
+  it('names the actor of the line, not the creature it marked', () => {
+    const readers = [viewer({ master: true, ownLabel: '' }), viewer({ ownLabel: 'Pensantus' })];
+    for (const v of readers) {
+      const n = new LapseNotices();
+      read(n, [], v);
+      const line = ended('a', { targetLabels: ['Goblin', 'Pensantus'] }, 'Pensantus');
+      expect(read(n, [line], v).notice).toEqual({
+        spell: 'Clarão na Lâmina',
+        caster: 'Pensantus',
+      });
+    }
+  });
+
+  it('says nothing to a player who reads the marked creature alone, their own included', () => {
+    for (const [i, label] of ['Goblin', 'Brisa'].entries()) {
+      const n = new LapseNotices();
+      read(n, []);
+      const line = ended(`m${i}`, { targetLabels: [label] }, 'Pensantus');
+      expect(read(n, [line]).notice).toBeNull();
+    }
   });
 
   it('says nothing to another player: the log line is theirs', () => {

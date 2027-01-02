@@ -1,4 +1,4 @@
-@switch (view()) {
+@switch (drawn()) {
   @case ('loading') {
     <section class="mr-panel" aria-labelledby="xp-title">
       <h2 class="mr-panel__title" id="xp-title">Experiência do combate</h2>
@@ -54,7 +54,7 @@
   @case ('later') {
     <section class="mr-panel" aria-labelledby="xp-title">
       <h2 class="mr-panel__title" id="xp-title">Experiência do combate</h2>
-      <button #later matButton type="button" class="later" (click)="openLater()">
+      <button #later matButton type="button" class="later" (click)="pressLater()">
         XP do combate ainda não dado<mat-icon iconPositionEnd aria-hidden="true">chevron_right</mat-icon>
       </button>
     </section>

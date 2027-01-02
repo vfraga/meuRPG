@@ -16,6 +16,8 @@ export interface DamageRollForm {
   readonly fixedText: string;
   readonly label: string;
   readonly typedHint: string;
+  /** A critical hit's line: what to roll under the table's rule. */
+  readonly crit: string;
   /** "Dano total" and "Rolar dano", or the words of a healing. */
   readonly totalNote: string;
   readonly rollWord: string;
@@ -32,6 +34,9 @@ export interface DamageRollForm {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MultiRoll, RollPicker, SecondQuestion],
   template: `
+    @if (it().crit && typing()) {
+      <p class="dmg__crit" data-testid="critical-hint">{{ it().crit }}</p>
+    }
     @if (second().asks() || it().fields.length > 0) {
       @if (second().asks()) {
         <app-second-question [second]="second()" [target]="it().target" />
@@ -77,6 +82,13 @@ export interface DamageRollForm {
   styles: `
     :host {
       display: contents;
+    }
+
+    .dmg__crit {
+      margin: 0 0 var(--mr-space-2);
+      font-size: var(--mr-font-15);
+      line-height: 20px;
+      font-weight: 700;
     }
   `,
 })

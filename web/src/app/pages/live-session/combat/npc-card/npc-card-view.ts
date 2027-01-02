@@ -8,6 +8,7 @@ import {
   type PendingDamage,
   type TargetInReach,
 } from '../../../../../gen/meurpg/play/v1/combat_pb';
+import type { LoggedStop } from '../../../../core/combat/combat-derived';
 import { isDead } from '../../../../core/combat/combat-view';
 import {
   type Attack,
@@ -15,6 +16,7 @@ import {
   DisabledReasonCode,
 } from '../../../../../gen/meurpg/rules/v1/rules_pb';
 import { isHit, outcomeWord } from '../../../../core/combat/attack-flow';
+import { classRaised } from '../../../../core/combat/raised-class';
 import { attackName, reasonText } from '../../../../core/combat/combat-options';
 import { rollFormula } from '../../../../core/combat/combat-dice';
 import { article } from '../../../../core/combat/combat-log';
@@ -40,6 +42,7 @@ import type { RollField } from '../../../../shared/multi-roll/multi-roll';
 import { nowBesideText } from '../../../../core/combat/beside';
 import type { AttackResult } from '../../../../core/combat/combat-client-types';
 import { combatantArmorClass } from '../../../../core/combat/combat-effects';
+import { SURPRISED_WHY } from '../../../../core/combat/surprise';
 
 /** The d20 the master types when the roll has advantage or disadvantage: one field for each die. */
 export const D20_FIELDS: readonly RollField[] = [
@@ -103,6 +106,9 @@ export function rollWhyOf(
     return onlyHealing(pendings)
       ? 'Role a cura anterior antes de rolar outro ataque.'
       : 'Role ou aplique o dano do ataque anterior antes de rolar outro.';
+  }
+  if (options?.contestState?.surprised) {
+    return SURPRISED_WHY;
   }
   const off = (options?.options?.attacks ?? []).find(
     (a) =>
@@ -173,12 +179,18 @@ function resultWord(roll: AttackRoll, stopped: boolean, shield: string): string 
 }
 
 /** The armor class the roll was compared with ("contra CA 18 do Toren"), or `''` when the server sent none. */
-function againstText(roll: AttackRoll, target: Combatant | undefined): string {
-  if (roll.targetArmorClass === undefined) {
+function againstText(
+  roll: AttackRoll,
+  target: Combatant | undefined,
+  stopped: boolean | number,
+): string {
+  const ac = typeof stopped === 'number' ? stopped : roll.targetArmorClass;
+  // A miss a reaction stopped says the class only when it is the one the reaction raised.
+  if (ac === undefined || (stopped !== false && !classRaised(ac, roll.d20?.total))) {
     return '';
   }
   const label = target?.label ?? '';
-  return `contra CA ${roll.targetArmorClass} ${article(label) === 'a' ? 'da' : 'do'} ${label}`;
+  return `contra CA ${ac} ${article(label) === 'a' ? 'da' : 'do'} ${label}`;
 }
 
 /** What the duplicates' d20 of the roll says, or `null` for an ordinary attack. */
@@ -210,25 +222,34 @@ function verdictOf(roll: AttackRoll, stopped: boolean, shield: string, destroyed
     : { word, icon: 'close', tone: 'miss' };
 }
 
+/** The roll with the class the log has for it (the one it was compared with last), and what stopped it. */
+function asLogged(sent: AttackRoll, logged: LoggedStop) {
+  if (typeof logged !== 'object') {
+    return { roll: sent, stopped: logged };
+  }
+  const same = logged.targetId === sent.targetId && logged.total === sent.d20?.total;
+  return { roll: same ? { ...sent, targetArmorClass: logged.ac } : sent, stopped: false as const };
+}
+
 /** The result box of the last roll. Escudo can turn a hit into a miss after the roll (the master's answer, or the
  * player's), and a reaction that holds the roll (Palavras de Interrupção) leaves no outcome until it is answered. */
 export function resultOf(
   last: LastRoll | null,
   e: Encounter,
-  stopped: boolean,
+  logged: LoggedStop,
   shield: string,
   attacks: readonly Attack[] = [],
 ) {
   if (!last) {
     return null;
   }
-  const roll = last.roll;
+  const { roll, stopped } = asLogged(last.roll, logged);
   const attack = attacks.find((a) => a.key === roll.attackKey);
   const target = e.combatants.find((c) => c.id === roll.targetId);
   const duplicate = duplicateOf(roll);
   return {
     duplicate,
-    ...verdictOf(roll, stopped, shield, !!duplicate?.destroyed),
+    ...verdictOf(roll, !!stopped, shield, !!duplicate?.destroyed),
     held: roll.heldForReaction,
     hit: !roll.heldForReaction && !stopped && isHit(roll.outcome),
     // The head of the block (C7-02): "Cimitarra em Brisa".
@@ -237,7 +258,7 @@ export function resultOf(
     formula: roll.d20 ? rollFormula(roll.d20) : '',
     physical: roll.d20?.physical ?? false,
     // A duplicate's armor class is nobody's to read.
-    against: duplicate?.struck ? '' : againstText(roll, target),
+    against: duplicate?.struck ? '' : againstText(roll, target, stopped),
   };
 }
 

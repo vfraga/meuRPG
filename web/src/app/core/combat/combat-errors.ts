@@ -235,10 +235,7 @@ const BLOCKED_TEXT: ReadonlyMap<EncounterBlockedReason, string> = new Map([
     EncounterBlockedReason.NOT_DYING,
     'Esse personagem não falhou três testes contra a morte. A tela foi atualizada.',
   ],
-  [
-    EncounterBlockedReason.OPPORTUNITY_PENDING,
-    'Esperando a reação do mestre: um ataque de oportunidade ainda não foi respondido.',
-  ],
+  [EncounterBlockedReason.OPPORTUNITY_PENDING, 'Um ataque de oportunidade ainda espera resposta.'],
   [
     EncounterBlockedReason.NOT_ENDED,
     'O combate ainda não terminou. Os destaques aparecem quando ele acabar.',

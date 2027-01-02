@@ -88,6 +88,15 @@ function plainLine(
   );
 }
 
+/** The target's hit points before and after a healing: up to the maximum, the beast's in Wild Shape. */
+function healedLine(target: HitPointsTarget, total: number): string {
+  const beast = target.wildShapeBeastKey !== '' && target.wildShapeHitPointsCurrent !== undefined;
+  const label = beast ? target.wildShapeBeastNamePt || 'Forma animal' : target.label;
+  const now = (beast ? target.wildShapeHitPointsCurrent : target.hitPointsCurrent) ?? 0;
+  const max = beast ? target.wildShapeHitPointsMax : target.hitPointsMax;
+  return max === undefined ? '' : hitPointsLine(label, now, max, Math.min(max, now + total));
+}
+
 /** The target's hit points before and after the damage. A druid in Wild Shape loses the temporary points first, then
  * the beast's ("Lobo: 11 de 11 PV, depois 4"); what the beast cannot take passes to the druid (SRD 5.1, "Wild Shape"). */
 export function effectLine(target: HitPointsTarget, total: number): string {
@@ -123,6 +132,11 @@ function heldText(p: PendingDamage, e: Encounter, target: Combatant | undefined)
   return `Espere a reação ${article(target?.label ?? '') === 'a' ? 'da' : 'do'} ${target?.label ?? 'alvo'}.`;
 }
 
+/** The word after the number of a roll: its damage type, or "cura" for a healing, which has none. */
+function typeOrCure(p: PendingDamage): string {
+  return p.damageTypePt || (p.healing ? 'cura' : '');
+}
+
 /** What the roll form of a damage shows: its dice, the sum a typed roll may be and the critical's line (RN-24). With the
  * dice a feature adds to a critical hit, the dice and the sum count them, as the server does. */
 function rollForm(p: PendingDamage) {
@@ -139,7 +153,7 @@ function rollForm(p: PendingDamage) {
     label: extra ? brutalLabel(p, goal) : rollLabel(name, own.count, goal),
     rollWord: p.healing ? 'Rolar cura' : 'Rolar dano',
     totalNote: p.healing ? 'Cura total' : 'Dano total',
-    line: p.roll ? damageFormula(p.roll, p.damageTypePt, extraDiceOf(p), p.criticalMax) : '',
+    line: p.roll ? damageFormula(p.roll, typeOrCure(p), extraDiceOf(p), p.criticalMax) : '',
     crit: p.critical ? ((extra ? criticalSentence(p, p.damageTypePt) : hint) ?? '') : '',
     typedHint: extra
       ? brutalTypedHint(p)
@@ -366,6 +380,6 @@ export function pendingCard(
     ...names(p, attacker, target),
     targetDown: atZero(target),
     ...rollForm(p),
-    effect: rolled && target ? effectLine(target, total) : '',
+    effect: rolled && target ? (p.healing ? healedLine : effectLine)(target, total) : '',
   };
 }

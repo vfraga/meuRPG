@@ -72,7 +72,7 @@
         <mat-icon aria-hidden="true">schedule</mat-icon>
         <p>
           <b>Esperando o mestre.</b>
-          {{ check()?.group ? 'O resultado do grupo aparece quando ele encerrar o teste.' : 'Ele encerra o teste quando quiser.' }}
+          {{ kept() || (check()?.group ? 'O resultado do grupo aparece quando ele encerrar o teste.' : 'Ele encerra o teste quando quiser.') }}
         </p>
       </div>
     } @else {
@@ -85,7 +85,7 @@
           <p><b>{{ verdict() }}</b></p>
         </div>
       } @else {
-        <p class="line">O mestre encerrou o teste.</p>
+        <p class="line">{{ kept() || 'O mestre encerrou o teste.' }}</p>
       }
     }
   }

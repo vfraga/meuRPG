@@ -990,13 +990,7 @@ describe('CombatView state: the master bar and the clock of the automatic pass',
       enc: encounter({ combatants: [toren, goblin], ...offers(offerToPlayer()) }),
       master: true,
     });
-    expect(player.view.waitNote()).toBe('Esperando a reação do jogador de Toren');
-    const named = mountCombatView({
-      enc: encounter({ combatants: [toren, goblin], ...offers(offerToPlayer()) }),
-      master: true,
-      inputs: { partyInfo: new Map([['toren-c', { classSummary: '', playerName: 'Caio' }]]) },
-    });
-    expect(named.view.waitNote()).toBe('Esperando a reação do Caio (Toren)');
+    expect(player.view.waitNote()).toBe('Esperando a reação de Toren');
   });
 
   it('why "Próximo turno" waits for the questions, for the master only', () => {

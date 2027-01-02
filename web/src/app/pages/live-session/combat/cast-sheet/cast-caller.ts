@@ -6,6 +6,7 @@ import {
   type PoolDie,
   type RayDie,
 } from '../../../../core/combat/combat-client-types';
+import { castConditions } from '../../../../core/combat/cast-conditions';
 import { CastBefore, CastHeld } from '../../../../core/combat/cast-wait';
 import { ActionKey, answerLost } from '../../../../core/connect/idempotency';
 import { HeldRollAsked } from '../../../../core/held-rolls/held-roll-offer';
@@ -164,7 +165,7 @@ export class CastCaller {
         }
         this.host.md.fav.spent();
         this.host.duplicates.succeeded();
-        this.show(res.encounter, res.cast);
+        this.show(res.encounter, res.cast, this.before.of(res.encounter));
       },
       (err) => {
         // A lost answer keeps the sheet as it was sent: sent again, it is the same cast. A held one was sent.
@@ -214,7 +215,9 @@ export class CastCaller {
   }
 
   /** The cast as the result step shows it. */
-  show(encounter: Encounter, cast: SpellCast): void {
+  show(encounter: Encounter, cast: SpellCast, before = this.s.data.state.encounter()): void {
+    const { casterId, master } = this.s.data;
+    this.s.conditions.set(castConditions(cast, before, encounter, casterId, !!master));
     this.s.data.state.apply(encounter);
     this.s.cast.set(cast);
     const shown = castShow(this.s.data.name, cast);
