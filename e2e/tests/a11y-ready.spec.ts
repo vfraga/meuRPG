@@ -1188,8 +1188,12 @@ async function expectChipIconWhole(m: Page): Promise<void> {
 async function expectChipInTwoLines(m: Page): Promise<void> {
   const chip = m.locator('.phone__bar > .mr-tag');
   await expect(chip).toContainText('passa sozinho em');
+  await chip.locator('.phone__wait > span:not(.phone__sep)').nth(1).evaluate((el) => {
+    el.firstChild!.nodeValue = 'passa sozinho em 2 min';
+  });
   const box = (await chip.boundingBox())!;
   expect(box.height).toBeLessThan(50);
+  await expect(chip).not.toContainText('em 2 min');
   // The clock's part starts the second line, and the "·" before it is not drawn.
   const parts = chip.locator('.phone__wait > span:not(.phone__sep)');
   await expect(parts.nth(1)).toHaveText(/^\s*passa sozinho/);
